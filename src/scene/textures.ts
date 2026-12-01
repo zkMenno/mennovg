@@ -1,0 +1,504 @@
+import * as THREE from 'three';
+
+function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Could not acquire 2D canvas context');
+  }
+  return [canvas, ctx];
+}
+
+function toTexture(canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  if (repeatX !== 1 || repeatY !== 1) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Wide-plank warm light oak wood floor */
+export function createWoodFloorTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(1024, 1024);
+  ctx.fillStyle = '#c9a67d';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  const plankCount = 8;
+  const plankH = 1024 / plankCount;
+  const shades = ['#caa87e', '#c29c70', '#d1b088', '#be986c', '#ccb08a', '#c49f74', '#cfb087', '#c19c71'];
+
+  for (let i = 0; i < plankCount; i++) {
+    const y = i * plankH;
+    ctx.fillStyle = shades[i % shades.length];
+    ctx.fillRect(0, y, 1024, plankH);
+
+    // Subtle horizontal wood grain streaks
+    for (let g = 0; g < 26; g++) {
+      const gy = y + ((g * 4.9 + i * 7) % plankH);
+      ctx.strokeStyle = g % 2 === 0 ? 'rgba(110, 74, 42, 0.09)' : 'rgba(255, 240, 215, 0.08)';
+      ctx.lineWidth = 1 + (g % 3);
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.bezierCurveTo(340, gy + Math.sin(g + i) * 4, 680, gy - Math.cos(g) * 4, 1024, gy);
+      ctx.stroke();
+    }
+
+    // Horizontal plank seam
+    ctx.fillStyle = 'rgba(85, 58, 34, 0.35)';
+    ctx.fillRect(0, y, 1024, 2);
+
+    // Staggered vertical end seam
+    const seamX = ((i * 317 + 190) % 860) + 80;
+    ctx.fillStyle = 'rgba(85, 58, 34, 0.28)';
+    ctx.fillRect(seamX, y, 2, plankH);
+  }
+
+  return toTexture(canvas, 2, 2);
+}
+
+/** Woven boho-chic geometric rug (cream, terracotta, sage, ochre) */
+export function createBohoRugTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(1024, 640);
+
+  // Woven cream linen base
+  ctx.fillStyle = '#efe5d4';
+  ctx.fillRect(0, 0, 1024, 640);
+
+  // Subtle woven threads
+  for (let y = 0; y < 640; y += 6) {
+    ctx.fillStyle = y % 12 === 0 ? 'rgba(180, 155, 125, 0.14)' : 'rgba(255, 252, 245, 0.16)';
+    ctx.fillRect(0, y, 1024, 2);
+  }
+
+  // Outer terracotta border
+  ctx.strokeStyle = '#bf6a4b';
+  ctx.lineWidth = 22;
+  ctx.strokeRect(36, 36, 1024 - 72, 640 - 72);
+
+  // Inner sage pinstripe
+  ctx.strokeStyle = '#6f8567';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(64, 64, 1024 - 128, 640 - 128);
+
+  // Diamond lattice motif
+  ctx.strokeStyle = '#3e332c';
+  ctx.lineWidth = 5;
+  const cols = 6;
+  const rows = 3;
+  const startX = 110;
+  const startY = 105;
+  const cellW = (1024 - 220) / cols;
+  const cellH = (640 - 210) / rows;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cx = startX + c * cellW + cellW / 2;
+      const cy = startY + r * cellH + cellH / 2;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - cellH * 0.42);
+      ctx.lineTo(cx + cellW * 0.44, cy);
+      ctx.lineTo(cx, cy + cellH * 0.42);
+      ctx.lineTo(cx - cellW * 0.44, cy);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Inner terracotta/ochre diamond accent
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#c97654' : '#d2a256';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - cellH * 0.18);
+      ctx.lineTo(cx + cellW * 0.19, cy);
+      ctx.lineTo(cx, cy + cellH * 0.18);
+      ctx.lineTo(cx - cellW * 0.19, cy);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  return toTexture(canvas);
+}
+
+/** Permaculture design sheet for the kitchen island (GardenLayer) */
+export function createPermacultureTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(1024, 720);
+
+  // Warm drafting parchment paper
+  ctx.fillStyle = '#f6efe0';
+  ctx.fillRect(0, 0, 1024, 720);
+
+  // Faint drafting grid
+  ctx.strokeStyle = 'rgba(115, 130, 104, 0.16)';
+  ctx.lineWidth = 1;
+  for (let x = 32; x < 1024; x += 32) {
+    ctx.beginPath();
+    ctx.moveTo(x, 24);
+    ctx.lineTo(x, 696);
+    ctx.stroke();
+  }
+  for (let y = 32; y < 720; y += 32) {
+    ctx.beginPath();
+    ctx.moveTo(24, y);
+    ctx.lineTo(1000, y);
+    ctx.stroke();
+  }
+
+  // Drafting border
+  ctx.strokeStyle = '#3b4a38';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(24, 24, 976, 672);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(32, 32, 960, 656);
+
+  // Topographic contour lines
+  ctx.strokeStyle = 'rgba(138, 114, 78, 0.45)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(48, 120 + i * 86);
+    ctx.bezierCurveTo(320, 70 + i * 82, 620, 185 + i * 74, 970, 110 + i * 80);
+    ctx.stroke();
+  }
+
+  // Water swale & retention pond
+  ctx.fillStyle = 'rgba(104, 162, 178, 0.58)';
+  ctx.strokeStyle = '#3a7a8c';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(690, 415, 125, 76, -0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Winding gravel path
+  ctx.strokeStyle = '#d4b483';
+  ctx.lineWidth = 24;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(95, 620);
+  ctx.bezierCurveTo(280, 500, 390, 380, 540, 290);
+  ctx.bezierCurveTo(640, 230, 770, 200, 915, 130);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#8b6f47';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Zone 1 raised beds (bottom-left)
+  ctx.fillStyle = '#c89b6e';
+  ctx.strokeStyle = '#5c4631';
+  ctx.lineWidth = 2.5;
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(105 + i * 54, 435, 38, 120);
+    ctx.strokeRect(105 + i * 54, 435, 38, 120);
+    ctx.fillStyle = '#739463';
+    ctx.fillRect(111 + i * 54, 443, 26, 104);
+    ctx.fillStyle = '#c89b6e';
+  }
+
+  // Fruit tree guilds (canopy circles with inner rings)
+  const trees: Array<[number, number, number, string]> = [
+    [220, 210, 68, '#6e9460'],
+    [355, 175, 58, '#81a46b'],
+    [475, 165, 52, '#5c8150'],
+    [290, 320, 54, '#7c9f69'],
+    [470, 470, 62, '#698f5c'],
+    [835, 290, 60, '#789d65'],
+    [875, 485, 55, '#628854'],
+    [560, 560, 46, '#87aa71'],
+  ];
+
+  for (const [x, y, r, color] of trees) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#364d31';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner guild ring + trunk dot
+    ctx.strokeStyle = 'rgba(54, 77, 49, 0.4)';
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#4e3927';
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Compass rose (top-right)
+  ctx.save();
+  ctx.translate(910, 102);
+  ctx.strokeStyle = '#3b4a38';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 30, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -34);
+  ctx.lineTo(7, -6);
+  ctx.lineTo(0, 34);
+  ctx.lineTo(-7, -6);
+  ctx.closePath();
+  ctx.fillStyle = '#bf6a4b';
+  ctx.fill();
+  ctx.fillStyle = '#3b4a38';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('N', 0, -40);
+  ctx.restore();
+
+  // Architectural title block (bottom-right)
+  ctx.fillStyle = 'rgba(246, 239, 224, 0.94)';
+  ctx.fillRect(676, 588, 304, 88);
+  ctx.strokeStyle = '#3b4a38';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(676, 588, 304, 88);
+  ctx.fillStyle = '#2d3b2b';
+  ctx.font = 'bold 26px Georgia, serif';
+  ctx.fillText('GARDENLAYER', 696, 626);
+  ctx.fillStyle = '#5f6f58';
+  ctx.font = '15px sans-serif';
+  ctx.fillText('PERMACULTURE SITE PLAN · 1:200', 696, 654);
+
+  return toTexture(canvas);
+}
+
+/** D&D battlemat texture for the dining table (DungeonTracker) */
+export function createBattlematTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(768, 512);
+
+  // Warm parchment battlemat
+  ctx.fillStyle = '#e7d7b7';
+  ctx.fillRect(0, 0, 768, 512);
+
+  // 1-inch square grid
+  ctx.strokeStyle = 'rgba(110, 88, 60, 0.25)';
+  ctx.lineWidth = 1.5;
+  const step = 32;
+  for (let x = 0; x <= 768; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= 512; y += step) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(768, y);
+    ctx.stroke();
+  }
+
+  // Hand-drawn dungeon stone rooms
+  ctx.fillStyle = 'rgba(125, 108, 86, 0.28)';
+  ctx.fillRect(96, 96, 224, 192);
+  ctx.fillRect(320, 160, 128, 64);
+  ctx.fillRect(448, 96, 224, 288);
+
+  // Dark ink dungeon walls
+  ctx.strokeStyle = '#3a2d22';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(96, 96, 224, 192);
+  ctx.strokeRect(448, 96, 224, 288);
+  ctx.beginPath();
+  ctx.moveTo(320, 160);
+  ctx.lineTo(448, 160);
+  ctx.moveTo(320, 224);
+  ctx.lineTo(448, 224);
+  ctx.stroke();
+
+  // Clear corridor doorways
+  ctx.strokeStyle = '#e0cfa9';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(320, 166);
+  ctx.lineTo(320, 218);
+  ctx.moveTo(448, 166);
+  ctx.lineTo(448, 218);
+  ctx.stroke();
+
+  // Arcane summoning circle in boss room
+  ctx.strokeStyle = '#a34832';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(560, 240, 62, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(560, 240, 44, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Underground stream in lower-left
+  ctx.fillStyle = 'rgba(82, 136, 160, 0.45)';
+  ctx.beginPath();
+  ctx.moveTo(64, 416);
+  ctx.bezierCurveTo(180, 355, 295, 445, 415, 390);
+  ctx.lineTo(415, 445);
+  ctx.bezierCurveTo(295, 495, 180, 405, 64, 468);
+  ctx.closePath();
+  ctx.fill();
+
+  return toTexture(canvas);
+}
+
+/** EV Shortlist progress UI displayed on the office corner PC monitor */
+export function createEVMonitorTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(1024, 576);
+
+  // Clean slate-charcoal app canvas
+  ctx.fillStyle = '#14191f';
+  ctx.fillRect(0, 0, 1024, 576);
+
+  // Top nav bar
+  ctx.fillStyle = '#1c242d';
+  ctx.fillRect(0, 0, 1024, 68);
+  ctx.fillStyle = '#57c995';
+  ctx.beginPath();
+  ctx.arc(42, 34, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f2f5f7';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('EV Shortlist', 68, 42);
+
+  // Progress badge
+  ctx.fillStyle = 'rgba(87, 201, 149, 0.16)';
+  ctx.fillRect(710, 17, 282, 34);
+  ctx.strokeStyle = 'rgba(87, 201, 149, 0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(710, 17, 282, 34);
+  ctx.fillStyle = '#7ce2b3';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('PHASE 0 · 40 MODELS · 7 SOURCES', 724, 39);
+
+  // Summary metric cards
+  const metrics = [
+    ['Real-World Range', 'Mild · Winter · Hwy', '#57c995'],
+    ['Fast Charging', 'km / 10 min', '#5aa9e6'],
+    ['Used Prices', 'NL · DE · FR · BE · UK', '#e5a952'],
+  ];
+  metrics.forEach(([title, sub, accent], i) => {
+    const x = 32 + i * 326;
+    ctx.fillStyle = '#1b222a';
+    ctx.fillRect(x, 92, 304, 86);
+    ctx.fillStyle = accent;
+    ctx.fillRect(x, 92, 5, 86);
+    ctx.fillStyle = '#eef2f5';
+    ctx.font = 'bold 19px sans-serif';
+    ctx.fillText(title, x + 20, 128);
+    ctx.fillStyle = '#9aa8b6';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(sub, x + 20, 156);
+  });
+
+  // Catalogue comparison rows
+  const cars = [
+    ['Hyundai IONIQ 5 (77 kWh)', '415 km', '210 km / 10m', '€28,900', 0.86],
+    ['Tesla Model 3 RWD (Highland)', '460 km', '185 km / 10m', '€31,500', 0.94],
+    ['Kia Niro EV (64 kWh)', '365 km', '115 km / 10m', '€21,400', 0.75],
+    ['Renault Megane E-Tech EV60', '355 km', '135 km / 10m', '€22,800', 0.72],
+    ['Polestar 2 Long Range', '430 km', '165 km / 10m', '€27,200', 0.88],
+  ] as const;
+
+  ctx.fillStyle = '#1b222a';
+  ctx.fillRect(32, 204, 960, 340);
+
+  // Table header
+  ctx.fillStyle = '#8b99a8';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('MODEL & GENERATION', 56, 238);
+  ctx.fillText('REAL RANGE', 420, 238);
+  ctx.fillText('CHARGE SPEED', 640, 238);
+  ctx.fillText('TYPICAL USED', 845, 238);
+
+  cars.forEach(([name, range, charge, price, pct], idx) => {
+    const y = 260 + idx * 54;
+    if (idx % 2 === 0) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+      ctx.fillRect(40, y - 8, 944, 48);
+    }
+    ctx.fillStyle = '#f0f4f8';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(name, 56, y + 20);
+
+    // Range bar
+    ctx.fillStyle = '#293440';
+    ctx.fillRect(420, y + 8, 120, 12);
+    ctx.fillStyle = '#57c995';
+    ctx.fillRect(420, y + 8, 120 * pct, 12);
+    ctx.fillStyle = '#d3dde6';
+    ctx.font = '14px sans-serif';
+    ctx.fillText(range, 550, y + 19);
+
+    ctx.fillStyle = '#8bc4f0';
+    ctx.fillText(charge, 640, y + 19);
+
+    ctx.fillStyle = '#f2c172';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(price, 845, y + 19);
+  });
+
+  return toTexture(canvas);
+}
+
+/** Framed boho botanical wall print */
+export function createBotanicalArtTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 640);
+
+  ctx.fillStyle = '#f5eee2';
+  ctx.fillRect(0, 0, 512, 640);
+
+  // Terracotta arch
+  ctx.fillStyle = '#c87353';
+  ctx.beginPath();
+  ctx.arc(256, 270, 145, Math.PI, 0);
+  ctx.lineTo(401, 515);
+  ctx.lineTo(111, 515);
+  ctx.closePath();
+  ctx.fill();
+
+  // Warm sun circle
+  ctx.fillStyle = '#e8c488';
+  ctx.beginPath();
+  ctx.arc(330, 175, 42, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Stylized botanical branch
+  ctx.strokeStyle = '#2f3d2d';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(220, 515);
+  ctx.quadraticCurveTo(245, 340, 295, 220);
+  ctx.stroke();
+
+  const leaves: Array<[number, number, number]> = [
+    [232, 430, -0.7],
+    [258, 395, 0.7],
+    [244, 345, -0.6],
+    [276, 315, 0.65],
+    [262, 270, -0.5],
+    [292, 250, 0.55],
+  ];
+  ctx.fillStyle = '#486044';
+  for (const [lx, ly, rot] of leaves) {
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  return toTexture(canvas);
+}

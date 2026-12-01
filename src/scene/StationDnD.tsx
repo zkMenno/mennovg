@@ -1,0 +1,249 @@
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Outlines } from '@react-three/drei';
+import * as THREE from 'three';
+import { StationId } from '../data/stations';
+import { createBattlematTexture } from './textures';
+import { Character } from './props/Character';
+import { StationWrapper } from './StationWrapper';
+import { getToonGradient, INK_OUTLINE } from './toon';
+
+interface StationDnDProps {
+  active: boolean;
+  showPin: boolean;
+  evening: boolean;
+  onSelect: (id: StationId) => void;
+}
+
+function DiningChair({
+  position,
+  rotation,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+}) {
+  const grad = useMemo(() => getToonGradient(), []);
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.46, 0.05, 0.46]} />
+        <meshToonMaterial color="#a6794d" gradientMap={grad} />
+        <Outlines thickness={0.012} color={INK_OUTLINE} />
+      </mesh>
+      <mesh position={[0, 0.78, -0.21]} castShadow>
+        <boxGeometry args={[0.44, 0.56, 0.045]} />
+        <meshToonMaterial color="#916640" gradientMap={grad} />
+        <Outlines thickness={0.012} color={INK_OUTLINE} />
+      </mesh>
+      {[
+        [-0.19, 0.23, -0.19],
+        [0.19, 0.23, -0.19],
+        [-0.19, 0.23, 0.19],
+        [0.19, 0.23, 0.19],
+      ].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]} castShadow>
+          <cylinderGeometry args={[0.022, 0.018, 0.46, 8]} />
+          <meshToonMaterial color="#825a37" gradientMap={grad} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Rustic farmhouse dining table with 1 DM behind a screen + 4 players + battlemat + dice */
+export function StationDnD({ active, showPin, evening, onSelect }: StationDnDProps) {
+  const grad = useMemo(() => getToonGradient(), []);
+  const battlematTex = useMemo(() => createBattlematTexture(), []);
+  const candleLightRef = useRef<THREE.PointLight>(null);
+
+  useFrame(({ clock }) => {
+    if (!candleLightRef.current) return;
+    const t = clock.getElapsedTime();
+    candleLightRef.current.intensity = 2.6 + Math.sin(t * 7.5) * 0.28 + Math.cos(t * 13) * 0.15;
+  });
+
+  return (
+    <StationWrapper id="dnd" active={active} showPin={showPin} onSelect={onSelect}>
+      <group position={[1.95, 0, 1.45]}>
+        {/* Solid farmhouse walnut tabletop */}
+        <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
+          <boxGeometry args={[2.55, 0.09, 1.48]} />
+          <meshToonMaterial color="#8c623d" gradientMap={grad} />
+          <Outlines thickness={0.016} color={INK_OUTLINE} />
+        </mesh>
+
+        {/* Trestle table legs */}
+        {[-0.95, 0.95].map((x, idx) => (
+          <group key={idx} position={[x, 0.38, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.1, 0.76, 1.1]} />
+              <meshToonMaterial color="#734e30" gradientMap={grad} />
+              <Outlines thickness={0.014} color={INK_OUTLINE} />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0, 0.22, 0]} castShadow>
+          <boxGeometry args={[1.9, 0.08, 0.1]} />
+          <meshToonMaterial color="#734e30" gradientMap={grad} />
+        </mesh>
+
+        {/* Dungeon battlemat in the center */}
+        <mesh position={[-0.18, 0.832, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[1.42, 0.94]} />
+          <meshToonMaterial map={battlematTex} gradientMap={grad} />
+        </mesh>
+
+        {/* Miniature hero & monster tokens */}
+        {[
+          { pos: [-0.45, 0.88, -0.14], color: '#4e85b3' },
+          { pos: [-0.32, 0.88, 0.1], color: '#d46c49' },
+          { pos: [-0.52, 0.88, 0.18], color: '#6ba353' },
+          { pos: [-0.15, 0.88, -0.05], color: '#e0ad48' },
+          { pos: [0.22, 0.91, 0.02], color: '#a8382f', boss: true },
+        ].map((token, i) => (
+          <group key={i} position={token.pos as [number, number, number]}>
+            <mesh castShadow>
+              <cylinderGeometry
+                args={[token.boss ? 0.048 : 0.032, token.boss ? 0.055 : 0.036, token.boss ? 0.12 : 0.08, 10]}
+              />
+              <meshToonMaterial color={token.color} gradientMap={grad} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Polyhedral dice (d20s) */}
+        {[
+          [-0.78, 0.85, 0.48, '#d44d4d'],
+          [0.05, 0.85, 0.52, '#4d88bd'],
+          [-0.55, 0.85, -0.5, '#e3ad42'],
+          [0.24, 0.85, -0.48, '#5ea369'],
+        ].map(([x, y, z, color], i) => (
+          <mesh key={i} position={[x as number, y as number, z as number]} castShadow>
+            <icosahedronGeometry args={[0.032, 0]} />
+            <meshToonMaterial color={color as string} gradientMap={grad} />
+          </mesh>
+        ))}
+
+        {/* Character sheets */}
+        {[
+          [-0.6, 0.831, 0.54, 0.06],
+          [0.28, 0.831, 0.54, -0.08],
+          [-0.6, 0.831, -0.54, -0.05],
+          [0.28, 0.831, -0.54, 0.09],
+        ].map(([x, y, z, rot], i) => (
+          <mesh key={i} position={[x, y, z]} rotation={[-Math.PI / 2, 0, rot]}>
+            <planeGeometry args={[0.3, 0.22]} />
+            <meshToonMaterial color="#f7f1e3" gradientMap={grad} />
+          </mesh>
+        ))}
+
+        {/* 3-panel DM Screen */}
+        <group position={[0.88, 0.98, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.03, 0.3, 0.54]} />
+            <meshToonMaterial color="#422f24" gradientMap={grad} />
+            <Outlines thickness={0.012} color={INK_OUTLINE} />
+          </mesh>
+          <mesh position={[-0.018, 0, 0]}>
+            <boxGeometry args={[0.008, 0.24, 0.46]} />
+            <meshStandardMaterial color="#d4a557" metalness={0.65} roughness={0.35} />
+          </mesh>
+          <mesh position={[0.1, 0, -0.38]} rotation={[0, -0.55, 0]} castShadow>
+            <boxGeometry args={[0.03, 0.3, 0.3]} />
+            <meshToonMaterial color="#422f24" gradientMap={grad} />
+            <Outlines thickness={0.012} color={INK_OUTLINE} />
+          </mesh>
+          <mesh position={[0.1, 0, 0.38]} rotation={[0, 0.55, 0]} castShadow>
+            <boxGeometry args={[0.03, 0.3, 0.3]} />
+            <meshToonMaterial color="#422f24" gradientMap={grad} />
+            <Outlines thickness={0.012} color={INK_OUTLINE} />
+          </mesh>
+        </group>
+
+        {/* Warm tabletop candle */}
+        <group position={[0.56, 0.83, -0.34]}>
+          <mesh position={[0, 0.06, 0]} castShadow>
+            <cylinderGeometry args={[0.035, 0.038, 0.12, 10]} />
+            <meshToonMaterial color="#f8eedc" gradientMap={grad} />
+          </mesh>
+          <mesh position={[0, 0.14, 0]}>
+            <sphereGeometry args={[0.022, 8, 8]} />
+            <meshStandardMaterial
+              color="#fff0b8"
+              emissive="#ff9f38"
+              emissiveIntensity={evening ? 3.0 : 1.1}
+            />
+          </mesh>
+          {evening && (
+            <pointLight
+              ref={candleLightRef}
+              position={[0, 0.26, 0]}
+              color="#ffae52"
+              intensity={2.6}
+              distance={5}
+              decay={2}
+            />
+          )}
+        </group>
+
+        {/* 1 DM */}
+        <DiningChair position={[1.52, 0, 0]} rotation={[0, -Math.PI / 2, 0]} />
+        <Character
+          position={[1.42, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          shirtColor="#594363"
+          pantsColor="#312c36"
+          hairColor="#3d2c22"
+          seated
+          hasGlasses
+          bobOffset={0.4}
+        />
+
+        {/* 4 Players */}
+        <DiningChair position={[-0.6, 0, -1.04]} rotation={[0, 0, 0]} />
+        <Character
+          position={[-0.6, 0, -0.94]}
+          rotation={[0, 0, 0]}
+          shirtColor="#cf6c4a"
+          pantsColor="#3a4857"
+          hairColor="#8f633e"
+          seated
+          bobOffset={1.2}
+        />
+
+        <DiningChair position={[0.3, 0, -1.04]} rotation={[0, 0, 0]} />
+        <Character
+          position={[0.3, 0, -0.94]}
+          rotation={[0, 0, 0]}
+          shirtColor="#5e8d64"
+          pantsColor="#4a423b"
+          hairColor="#2c2420"
+          seated
+          bobOffset={2.1}
+        />
+
+        <DiningChair position={[-0.6, 0, 1.04]} rotation={[0, Math.PI, 0]} />
+        <Character
+          position={[-0.6, 0, 0.94]}
+          rotation={[0, Math.PI, 0]}
+          shirtColor="#deb052"
+          pantsColor="#394957"
+          hairColor="#66432e"
+          seated
+          bobOffset={3.0}
+        />
+
+        <DiningChair position={[0.3, 0, 1.04]} rotation={[0, Math.PI, 0]} />
+        <Character
+          position={[0.3, 0, 0.94]}
+          rotation={[0, Math.PI, 0]}
+          shirtColor="#527c9c"
+          pantsColor="#383533"
+          hairColor="#b07c4f"
+          seated
+          bobOffset={4.1}
+        />
+      </group>
+    </StationWrapper>
+  );
+}

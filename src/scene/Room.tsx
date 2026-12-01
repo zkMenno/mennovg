@@ -1,0 +1,194 @@
+import { useMemo } from 'react';
+import { Outlines } from '@react-three/drei';
+import {
+  createBohoRugTexture,
+  createBotanicalArtTexture,
+  createWoodFloorTexture,
+} from './textures';
+import { Plant } from './props/Plant';
+import { getToonGradient, INK_OUTLINE } from './toon';
+
+interface RoomProps {
+  evening: boolean;
+}
+
+export function Room({ evening }: RoomProps) {
+  const grad = useMemo(() => getToonGradient(), []);
+  const woodFloorTex = useMemo(() => createWoodFloorTexture(), []);
+  const bohoRugTex = useMemo(() => createBohoRugTexture(), []);
+  const botanicalTex = useMemo(() => createBotanicalArtTexture(), []);
+
+  return (
+    <group>
+      {/* Main architectural floor slab (10 x 8.4) */}
+      <mesh position={[0, -0.15, 0]} receiveShadow>
+        <boxGeometry args={[10.2, 0.3, 8.6]} />
+        <meshToonMaterial color="#9e7a54" gradientMap={grad} />
+        <Outlines thickness={0.018} color={INK_OUTLINE} />
+      </mesh>
+      <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[10, 8.4]} />
+        <meshToonMaterial map={woodFloorTex} gradientMap={grad} />
+      </mesh>
+
+      {/* Back wall (z = -4.2) — warm butter-cream plaster */}
+      <mesh position={[0, 2.2, -4.32]} receiveShadow castShadow>
+        <boxGeometry args={[10.2, 4.4, 0.24]} />
+        <meshToonMaterial color="#f7f0df" gradientMap={grad} />
+        <Outlines thickness={0.02} color={INK_OUTLINE} />
+      </mesh>
+      {/* Back wall farmhouse shiplap wainscoting */}
+      <mesh position={[0, 0.65, -4.18]} receiveShadow>
+        <boxGeometry args={[10, 1.3, 0.04]} />
+        <meshToonMaterial color="#ede2cc" gradientMap={grad} />
+      </mesh>
+      <mesh position={[0, 1.31, -4.16]}>
+        <boxGeometry args={[10, 0.06, 0.08]} />
+        <meshToonMaterial color="#e0d3ba" gradientMap={grad} />
+      </mesh>
+
+      {/* Left wall (x = -5.1) — warm butter-cream plaster */}
+      <mesh position={[-5.12, 2.2, 0]} receiveShadow castShadow>
+        <boxGeometry args={[0.24, 4.4, 8.6]} />
+        <meshToonMaterial color="#f2e9d6" gradientMap={grad} />
+        <Outlines thickness={0.02} color={INK_OUTLINE} />
+      </mesh>
+      {/* Left wall shiplap wainscoting */}
+      <mesh position={[-4.98, 0.65, 0]} receiveShadow>
+        <boxGeometry args={[0.04, 1.3, 8.4]} />
+        <meshToonMaterial color="#e8ddc7" gradientMap={grad} />
+      </mesh>
+      <mesh position={[-4.96, 1.31, 0]}>
+        <boxGeometry args={[0.08, 0.06, 8.4]} />
+        <meshToonMaterial color="#dbd0b8" gradientMap={grad} />
+      </mesh>
+
+      {/* Exposed farmhouse oak ceiling beams */}
+      <mesh position={[0, 4.18, -3.98]} castShadow receiveShadow>
+        <boxGeometry args={[10.1, 0.28, 0.34]} />
+        <meshToonMaterial color="#8c633f" gradientMap={grad} />
+        <Outlines thickness={0.016} color={INK_OUTLINE} />
+      </mesh>
+      <mesh position={[-4.82, 4.18, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.34, 0.28, 8.5]} />
+        <meshToonMaterial color="#8c633f" gradientMap={grad} />
+        <Outlines thickness={0.016} color={INK_OUTLINE} />
+      </mesh>
+
+      {/* Matte-black industrial-farmhouse window on left wall */}
+      <group position={[-4.98, 2.55, 0.6]}>
+        {/* Outer black steel frame */}
+        <mesh>
+          <boxGeometry args={[0.08, 2.0, 2.7]} />
+          <meshStandardMaterial color="#272524" roughness={0.55} metalness={0.35} />
+        </mesh>
+        {/* Glowing window glass */}
+        <mesh position={[0.03, 0, 0]}>
+          <boxGeometry args={[0.03, 1.84, 2.54]} />
+          <meshStandardMaterial
+            color={evening ? '#28364f' : '#fff6e0'}
+            emissive={evening ? '#1e2c45' : '#ffecd0'}
+            emissiveIntensity={evening ? 0.5 : 0.85}
+            roughness={0.2}
+          />
+        </mesh>
+        {/* Window muntin bars */}
+        <mesh position={[0.05, 0, 0]}>
+          <boxGeometry args={[0.04, 1.9, 0.05]} />
+          <meshStandardMaterial color="#272524" roughness={0.55} metalness={0.35} />
+        </mesh>
+        <mesh position={[0.05, 0, -0.84]}>
+          <boxGeometry args={[0.04, 1.9, 0.04]} />
+          <meshStandardMaterial color="#272524" roughness={0.55} metalness={0.35} />
+        </mesh>
+        <mesh position={[0.05, 0, 0.84]}>
+          <boxGeometry args={[0.04, 1.9, 0.04]} />
+          <meshStandardMaterial color="#272524" roughness={0.55} metalness={0.35} />
+        </mesh>
+        <mesh position={[0.05, 0.06, 0]}>
+          <boxGeometry args={[0.04, 0.05, 2.6]} />
+          <meshStandardMaterial color="#272524" roughness={0.55} metalness={0.35} />
+        </mesh>
+        {/* Warm oak windowsill */}
+        <mesh position={[0.1, -1.03, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.24, 0.07, 2.86]} />
+          <meshStandardMaterial color="#9f7852" roughness={0.78} />
+        </mesh>
+        {/* Little terracotta pot on the windowsill */}
+        <Plant position={[0.1, -0.99, 0.82]} variant="table" scale={0.75} potColor="#cf815f" />
+      </group>
+
+      {/* Woven boho rug under the lounge / host corner */}
+      <mesh position={[-2.1, 0.018, 1.65]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[3.9, 2.55]} />
+        <meshStandardMaterial map={bohoRugTex} roughness={0.96} />
+      </mesh>
+
+      {/* Floating oak shelves on the back wall (center-left, behind island) */}
+      <group position={[-2.15, 2.45, -4.02]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[2.1, 0.07, 0.34]} />
+          <meshStandardMaterial color="#9c754f" roughness={0.78} />
+        </mesh>
+        {/* Shelf books & ceramics */}
+        <mesh position={[-0.72, 0.16, 0]} castShadow>
+          <boxGeometry args={[0.12, 0.26, 0.2]} />
+          <meshStandardMaterial color="#6e8465" roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.58, 0.14, 0]} castShadow>
+          <boxGeometry args={[0.1, 0.22, 0.19]} />
+          <meshStandardMaterial color="#c46d4e" roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.45, 0.17, 0]} castShadow>
+          <boxGeometry args={[0.11, 0.28, 0.2]} />
+          <meshStandardMaterial color="#d8b982" roughness={0.85} />
+        </mesh>
+        {/* Ceramic vase */}
+        <mesh position={[0.15, 0.17, 0]} castShadow>
+          <cylinderGeometry args={[0.07, 0.1, 0.28, 14]} />
+          <meshStandardMaterial color="#f0e7d8" roughness={0.65} />
+        </mesh>
+        {/* Small potted plant on shelf */}
+        <Plant position={[0.72, 0.035, 0]} variant="table" scale={0.85} potColor="#b56548" />
+      </group>
+
+      {/* Framed boho botanical print on the back wall (between island & office) */}
+      <group position={[0.35, 2.52, -4.16]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.96, 1.22, 0.06]} />
+          <meshStandardMaterial color="#876342" roughness={0.78} />
+        </mesh>
+        <mesh position={[0, 0, 0.035]}>
+          <planeGeometry args={[0.84, 1.1]} />
+          <meshStandardMaterial map={botanicalTex} roughness={0.85} />
+        </mesh>
+      </group>
+
+      {/* Woven macramé wall hanging on the left wall (near lounge) */}
+      <group position={[-4.96, 2.5, -2.15]}>
+        {/* Wooden dowel */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.025, 0.025, 1.0, 10]} />
+          <meshStandardMaterial color="#8b6543" roughness={0.8} />
+        </mesh>
+        {/* Woven cream diamond body */}
+        <mesh position={[0.02, -0.34, 0]} castShadow>
+          <boxGeometry args={[0.04, 0.62, 0.72]} />
+          <meshStandardMaterial color="#efe6d6" roughness={0.95} />
+        </mesh>
+        {/* Tassel fringe strips */}
+        {[-0.28, -0.14, 0, 0.14, 0.28].map((z, idx) => (
+          <mesh key={idx} position={[0.02, -0.76, z]}>
+            <cylinderGeometry args={[0.016, 0.012, 0.26, 6]} />
+            <meshStandardMaterial color="#e5dac6" roughness={0.95} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Tall statement fiddle-leaf plant in the back-left corner */}
+      <Plant position={[-4.3, 0, -3.5]} scale={1.35} variant="floor" potColor="#c46d4e" />
+      {/* Smaller accent plant in the front-left corner */}
+      <Plant position={[-4.25, 0, 3.2]} scale={0.95} variant="floor" potColor="#d39c6a" />
+    </group>
+  );
+}
