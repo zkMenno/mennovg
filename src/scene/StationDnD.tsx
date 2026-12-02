@@ -213,6 +213,10 @@ export function StationDnD({
           pantsColor="#312c36"
           hairColor="#3d2c22"
           skinColor="#efc8a2"
+          hat="beanie"
+          hatColor="#7a3b34"
+          hasBeard
+          beardColor="#4a3628"
           seated
           hasGlasses
           bobOffset={0.4}
@@ -228,14 +232,29 @@ export function StationDnD({
           seat={[-0.6, -0.94]}
           seatRotation={0}
           bobOffset={1.2}
-          look={{ shirtColor: '#cf6c4a', pantsColor: '#3a4857', hairColor: '#8f633e', skinColor: '#f3cdab' }}
+          look={{
+            shirtColor: '#cf6c4a',
+            pantsColor: '#3a4857',
+            hairColor: '#8f4a2a',
+            skinColor: '#f3cdab',
+            figure: 'fem',
+            hairStyle: 'ponytail',
+          }}
         />
         <TablePlayer
           index={1}
           seat={[0.3, -0.94]}
           seatRotation={0}
           bobOffset={2.1}
-          look={{ shirtColor: '#5e8d64', pantsColor: '#4a423b', hairColor: '#17130f', skinColor: '#ecc49c' }}
+          look={{
+            shirtColor: '#5e8d64',
+            pantsColor: '#4a423b',
+            hairColor: '#17130f',
+            skinColor: '#ecc49c',
+            hairStyle: 'short',
+            hat: 'cap',
+            hatColor: '#2f4a6b',
+          }}
         />
         <TablePlayer
           index={2}
@@ -248,6 +267,8 @@ export function StationDnD({
             hairColor: '#241a14',
             skinColor: '#b07a52',
             hairStyle: 'curly',
+            figure: 'fem',
+            earrings: true,
           }}
         />
         <TablePlayer
@@ -258,9 +279,11 @@ export function StationDnD({
           look={{
             shirtColor: '#527c9c',
             pantsColor: '#383533',
-            hairColor: '#d8b06a',
+            hairColor: '#c9a062',
             skinColor: '#f5d3b4',
-            hairStyle: 'long',
+            hairStyle: 'buzz',
+            hasBeard: true,
+            beardColor: '#b08850',
           }}
         />
       </group>

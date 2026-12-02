@@ -68,8 +68,9 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
     <group ref={groupRef}>
       <Character
         motion={motion}
-        shirtColor="#6d9e98"
-        pantsColor="#3e4f63"
+        shirtColor="#9a4a32"
+        flannel
+        pantsColor="#3d5578"
         hairColor="#9e7b52"
         holdingMug
         hasGlasses
