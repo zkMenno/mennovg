@@ -1,0 +1,39 @@
+# AGENTS.md — `mennovg` (`https://menno.vg`)
+
+Single source of truth for agents working on Menno's personal website (`zkMenno/mennovg`).
+
+## 1. Deploy & Release Rule (Pre-V1 Fast Lane)
+- **Active rule (Menno, 2 Dec 2026):** Until Menno explicitly says **V1 is done**, changes to `mennovg` may be pushed **directly to live on `https://menno.vg`** without waiting for his "merge" approval.
+- **How a live push works:**
+  1. Run `npm run build` in `zkMenno/mennovg` and confirm TypeScript + Vite succeed cleanly.
+  2. Commit and push to `zkMenno/mennovg` (`main`).
+  3. Copy `dist/*` into `zkMenno/AppInfra/caddy/mennovg/` on a dated branch (e.g. `mennovg-<topic>-YYYY-MM-DD`), open a PR in `zkMenno/AppInfra`, wait for the `Deploy infra` PR check to pass, and merge it so `Deploy infra` deploys to the server.
+- **Non-negotiable `AppInfra` guardrails (always apply, even in Pre-V1 fast lane):**
+  - Only touch `caddy/mennovg/` (and `caddy/sites/mennovg.caddy` / `README.md` if headers change). Never touch `compose.yml`, databases, auth, secrets, or DNS without Menno's explicit approval.
+  - If `caddy/sites/mennovg.caddy` or `AppInfra` config changes, run the independent `reviewer` checklist (`.claude/agents/reviewer.md`) before merging.
+  - Never delete branches in `zkMenno/AppInfra` (Menno deletes branches) and never force-push.
+- **When Menno declares V1 done:** Switch back to standard `AppInfra` Tier 1 rules (wait for Menno's "merge" on `AppInfra` PRs).
+
+## 2. Security & CSP Rules
+- **Strict self-hosted CSP:** `mennovg.caddy` enforces `default-src 'none'` with self-hosted scripts/images/fonts only (`script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'`).
+- **Never add external CDNs, Google Fonts links, analytics scripts, or third-party asset URLs** in `index.html`, CSS, or 3D textures. Bundle all images/logos via Vite (`src/assets/`).
+
+## 3. Product & Visual Direction
+- **Theme:** Studio Ghibli / Solarpunk isometric 3D diorama with point-and-click game UX (subtle hover outlines, `grab` / `grabbing` / `pointer` cursor states, bottom action verb tooltip, clickable props & easter eggs).
+- **Setting:** Rural hamlet / large suburban permaculture plot (neighboring cottages, classic 3-blade wind turbine on the distant hill, living green roof with solar panels, geodesic greenhouse dome, raised beds, fruit trees, herb spiral, pond, beehive, charging EV, and hidden backyard easter eggs behind the house).
+- **Entry flow:** Opens on the sunlit Solarpunk property exterior, then glides smoothly inside after ~2.4s while lifting the roof/exterior shell away.
+- **Lighting:** Defaults to **Auto** (local clock + `prefers-color-scheme`), cycling `Auto → Afternoon → Evening` with a smooth multi-stop golden-hour sunset transition, solar garden path bollards, and a clickable corner floor lamp in Menno's workspace.
+- **UI Container:** Centered **tactile field-tablet popup window** (`src/components/DetailDrawer.tsx`) with click-outside and `Esc` to close (not a fixed sidebar).
+
+## 4. Stations & Content Rules
+1. **About Me (`me`)** — Menno's desk corner with his likeness (round gold-bridge glasses, sandy-brown half-up Japanese man bun + loose shoulder-length hair, trimmed beard, sage-teal shirt, coffee mug) beside his oak desk and Second Brain monitor.
+   - Highlights: second-brain creation & agentic knowledge bases for organizations, agentic MCP experience (Figma, Google Workspace, GitHub), and co-creating branding/UI with Claude in Claude Design & Figma.
+   - Links: LinkedIn (`https://www.linkedin.com/in/mennovg/`), Resume (Google Doc until PDF is provided), GitHub (`https://github.com/zkMenno`).
+2. **GardenLayer (`garden`)** — Farmhouse butcher-block kitchen island with unrolled permaculture site plan. Uses official light-mode logo on the blueprint paper and switches light/dark horizontal logos in the tablet popup.
+3. **DungeonTracker (`dnd`)** — Walnut dining table with 1 DM behind a screen + 4 players, battlemat, and clickable lucky d20. Uses the gold d20 mark on the dark-walnut DM screen, light-mode horizontal logo on the battlemat, and switches light/dark horizontal logos in the tablet popup.
+4. **EV Shortlist (`ev`)** — Prototyping whiteboard corner (reflecting Phase 0 prototyping status) with hand-sketched hierarchy, Explore table wireframe, sticky notes, and overhead picture light.
+
+## 5. Development Workflow
+- Stack: React 18, TypeScript (strict), Vite, Three.js (`@react-three/fiber`, `@react-three/drei`).
+- Keep `src/data/stations.ts` as the single source of truth for station metadata, camera presets, and links.
+- Run `npm run build` before committing; update `README.md` whenever structure or deploy steps change.
