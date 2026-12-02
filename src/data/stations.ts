@@ -159,8 +159,8 @@ export const STATIONS: Record<StationId, StationData> = {
   ev: {
     id: 'ev',
     navLabel: 'EV Shortlist',
-    hoverVerb: 'Check EV Shortlist Monitor',
-    tag: 'Office Corner · In Progress',
+    hoverVerb: 'Inspect EV Shortlist Whiteboard',
+    tag: 'Whiteboard Corner · Prototyping',
     title: 'EV Shortlist',
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',

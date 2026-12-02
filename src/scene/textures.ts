@@ -502,3 +502,187 @@ export function createBotanicalArtTexture(): THREE.CanvasTexture {
 
   return toTexture(canvas);
 }
+
+/** Menno's personal desk monitor: Second Brain / Agentic Knowledge Base graph UI */
+export function createSecondBrainMonitorTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(1024, 576);
+
+  ctx.fillStyle = '#171c22';
+  ctx.fillRect(0, 0, 1024, 576);
+
+  // Header bar
+  ctx.fillStyle = '#202730';
+  ctx.fillRect(0, 0, 1024, 60);
+  ctx.fillStyle = '#d4825f';
+  ctx.beginPath();
+  ctx.arc(38, 30, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f2ede4';
+  ctx.font = 'bold 21px sans-serif';
+  ctx.fillText('Second Brain · Agentic Knowledge Base', 62, 37);
+
+  // Left sidebar notes list
+  ctx.fillStyle = '#1c222b';
+  ctx.fillRect(22, 80, 260, 470);
+  const notes = [
+    'Org Memory Graph',
+    'Agent Retrieval Rules',
+    'GardenLayer Guilds',
+    'DungeonTracker 5e',
+    'EV Shortlist Spec',
+    'AppInfra Runbook',
+  ];
+  notes.forEach((n, i) => {
+    const y = 114 + i * 52;
+    if (i === 0) {
+      ctx.fillStyle = 'rgba(212, 130, 95, 0.2)';
+      ctx.fillRect(34, y - 22, 236, 36);
+    }
+    ctx.fillStyle = i === 0 ? '#f5d2b8' : '#a7b4c2';
+    ctx.font = i === 0 ? 'bold 16px sans-serif' : '15px sans-serif';
+    ctx.fillText(`• ${n}`, 46, y);
+  });
+
+  // Knowledge graph nodes & links on right
+  const nodes: Array<[number, number, string, string, number]> = [
+    [640, 290, 'Org Brain', '#d4825f', 30],
+    [450, 190, 'Docs & SOPs', '#78b878', 22],
+    [820, 185, 'AI Agents', '#6bb2e2', 24],
+    [470, 420, 'Projects', '#e5b85c', 22],
+    [810, 415, 'Decisions', '#b58de0', 22],
+    [640, 135, 'Sources', '#7ce2b3', 18],
+    [650, 465, 'Playbooks', '#e88b76', 18],
+  ];
+
+  // Edges
+  ctx.strokeStyle = 'rgba(180, 198, 215, 0.34)';
+  ctx.lineWidth = 3;
+  for (let i = 1; i < nodes.length; i++) {
+    ctx.beginPath();
+    ctx.moveTo(nodes[0][0], nodes[0][1]);
+    ctx.lineTo(nodes[i][0], nodes[i][1]);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(nodes[1][0], nodes[1][1]);
+  ctx.lineTo(nodes[5][0], nodes[5][1]);
+  ctx.lineTo(nodes[2][0], nodes[2][1]);
+  ctx.stroke();
+
+  // Nodes
+  for (const [x, y, label, col, r] of nodes) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#eef2f5';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + r + 22);
+  }
+  ctx.textAlign = 'left';
+
+  return toTexture(canvas);
+}
+
+/** EV Shortlist prototyping whiteboard with hand-sketched architecture & sticky notes */
+export function createEVWhiteboardTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(1024, 680);
+
+  // Clean dry-erase whiteboard surface
+  ctx.fillStyle = '#f8f7f2';
+  ctx.fillRect(0, 0, 1024, 680);
+
+  // Subtle faint dot grid
+  ctx.fillStyle = 'rgba(120, 130, 140, 0.16)';
+  for (let x = 32; x < 1024; x += 32) {
+    for (let y = 32; y < 680; y += 32) {
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+
+  // Hand-written marker header
+  ctx.fillStyle = '#1f2933';
+  ctx.font = 'bold 42px Georgia, serif';
+  ctx.fillText('EV Shortlist — Prototyping', 44, 78);
+  ctx.strokeStyle = '#3b9b72';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(44, 92);
+  ctx.lineTo(540, 88);
+  ctx.stroke();
+
+  // Sticky notes along top-right
+  const stickies: Array<[number, number, string, string, string]> = [
+    [640, 34, '#fde28a', 'PHASE 0', '40 Seed Models'],
+    [820, 42, '#a7e8c4', 'DATA', '7 Open Sources'],
+    [810, 210, '#fbc4ab', 'MARKETS', 'NL·DE·FR·BE·UK'],
+    [820, 380, '#bde0fe', 'RULE #1', 'Every # traced!'],
+  ];
+  for (const [sx, sy, bg, title, body] of stickies) {
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(sx + 6, sy + 6, 160, 135);
+    ctx.fillStyle = bg;
+    ctx.fillRect(sx, sy, 160, 135);
+    ctx.fillStyle = '#26211c';
+    ctx.font = 'bold 19px sans-serif';
+    ctx.fillText(title, sx + 14, sy + 42);
+    ctx.font = '16px sans-serif';
+    ctx.fillText(body, sx + 14, sy + 78);
+  }
+
+  // Sketched hierarchy flow: Make -> Model -> Gen -> Variant
+  const boxes = ['Make', 'Model', 'Generation', 'Variant'];
+  ctx.strokeStyle = '#2d4a66';
+  ctx.lineWidth = 4;
+  boxes.forEach((b, i) => {
+    const bx = 48 + i * 182;
+    const by = 148;
+    ctx.strokeRect(bx, by, 142, 62);
+    ctx.fillStyle = '#1f2933';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(b, bx + 18, by + 39);
+    if (i < boxes.length - 1) {
+      ctx.beginPath();
+      ctx.moveTo(bx + 146, by + 31);
+      ctx.lineTo(bx + 176, by + 31);
+      ctx.stroke();
+    }
+  });
+
+  // Hand-sketched UI wireframe box (Explore Table)
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(48, 258, 710, 370);
+  ctx.fillStyle = '#2d6a4f';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('Explore Table Wireframe (Real Range + km / 10 min)', 72, 300);
+
+  // Sketched comparison rows
+  const rows = [
+    ['IONIQ 5 (77 kWh)', '415 km', '210 km/10m', 0.85],
+    ['Model 3 Highland', '460 km', '185 km/10m', 0.94],
+    ['Kia Niro EV', '365 km', '115 km/10m', 0.72],
+    ['Megane E-Tech', '355 km', '135 km/10m', 0.7],
+  ] as const;
+
+  rows.forEach(([name, range, chg, pct], idx) => {
+    const ry = 352 + idx * 66;
+    ctx.fillStyle = '#26323d';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(name, 74, ry);
+
+    ctx.fillStyle = '#dbe5e0';
+    ctx.fillRect(320, ry - 18, 170, 20);
+    ctx.fillStyle = '#3b9b72';
+    ctx.fillRect(320, ry - 18, 170 * pct, 20);
+
+    ctx.fillStyle = '#1f2933';
+    ctx.font = '18px sans-serif';
+    ctx.fillText(range, 505, ry - 2);
+    ctx.fillStyle = '#2b6cb0';
+    ctx.fillText(chg, 605, ry - 2);
+  });
+
+  return toTexture(canvas);
+}
