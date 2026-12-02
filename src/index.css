@@ -99,6 +99,7 @@ body,
 
 .hud-brand__title {
   margin: 0;
+  color: var(--text);
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 600;
@@ -136,6 +137,111 @@ body,
 .hud-btn:hover {
   transform: translateY(-1px);
   background: var(--surface-strong);
+}
+
+/* === Accent HUD button + "Get in touch" menu === */
+.hud-btn--accent {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+.hud-btn--accent:hover,
+.hud-btn--accent.is-open {
+  background: var(--accent-hover);
+}
+
+.contact-menu {
+  position: relative;
+}
+
+.contact-menu__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 260px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: contact-pop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: top right;
+}
+
+@keyframes contact-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.contact-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.14s ease;
+}
+
+.contact-menu__item:hover,
+.contact-menu__item:focus-visible {
+  background: var(--surface-muted);
+  outline: none;
+}
+
+.contact-menu__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--accent);
+}
+
+.contact-menu__glyph {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.contact-menu__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contact-menu__label {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.contact-menu__detail {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-menu__panel {
+    animation: none;
+  }
 }
 
 /* === Bottom Pill Navigation === */
@@ -203,44 +309,143 @@ body,
 
 /* === 3D Floating Scene Pins === */
 .scene-pin {
+  --pin-ink: #2a221c;
+  --pin-accent: #b85f41;
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
+  gap: 9px;
+  padding: 5px 15px 5px 5px;
   border-radius: 999px;
-  border: 1px solid rgba(56, 42, 30, 0.18);
-  background: rgba(251, 247, 240, 0.92);
-  color: #2a221c;
+  border: 1px solid rgba(120, 88, 58, 0.22);
+  background: linear-gradient(180deg, rgba(255, 252, 246, 0.97), rgba(244, 235, 220, 0.95));
+  color: var(--pin-ink);
   font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(34, 24, 15, 0.18);
-  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 8px 22px rgba(34, 24, 15, 0.22),
+    0 2px 5px rgba(34, 24, 15, 0.12);
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.22s ease,
+    background-color 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
-.scene-pin__dot {
-  width: 7px;
-  height: 7px;
+/* Little "stem" pointing down at the prop. */
+.scene-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  transform: translateX(-50%) rotate(45deg);
+  background: rgb(244, 235, 220);
+  border-right: 1px solid rgba(120, 88, 58, 0.22);
+  border-bottom: 1px solid rgba(120, 88, 58, 0.22);
+  border-radius: 0 0 2px 0;
+}
+
+.scene-pin__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: #b85f41;
+  background: #fffaf2;
+  box-shadow: 0 0 0 1px rgba(120, 88, 58, 0.18);
+  overflow: hidden;
 }
 
-.scene-pin--hover,
-.scene-pin:hover {
-  transform: scale(1.06);
-  background: #ffffff;
+.scene-pin__icon img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.scene-pin__icon--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene-pin__icon--ev {
+  color: #fdf9f4;
+  background: linear-gradient(160deg, #6f8f62, #4d6a45);
+  box-shadow: 0 0 0 1px rgba(60, 84, 54, 0.4);
+}
+
+/* Both labels occupy the same grid cell; only opacity/position animates, so the
+   pin's size never changes while the cursor is on it. */
+.scene-pin__labels {
+  display: grid;
+  overflow: hidden;
+}
+
+.scene-pin__text {
+  grid-area: 1 / 1;
+  text-align: left;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scene-pin__text--hover {
+  opacity: 0;
+  transform: translateY(70%);
+  color: var(--pin-accent);
+}
+
+.scene-pin--hover .scene-pin__text--default {
+  opacity: 0;
+  transform: translateY(-70%);
+}
+
+.scene-pin--hover .scene-pin__text--hover {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scene-pin--hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 12px 28px rgba(34, 24, 15, 0.26),
+    0 3px 6px rgba(34, 24, 15, 0.14);
+}
+
+.scene-pin:focus-visible {
+  outline: 2px solid var(--pin-accent);
+  outline-offset: 3px;
 }
 
 .scene-pin--active {
-  background: #b85f41;
+  background: linear-gradient(180deg, #c46b4c, #a9563a);
   color: #fdf9f4;
   border-color: rgba(255, 255, 255, 0.35);
 }
 
-.scene-pin--active .scene-pin__dot {
-  background: #fdf9f4;
+.scene-pin--active::after {
+  background: #a9563a;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.scene-pin--active .scene-pin__text--hover {
+  color: #fdf9f4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-pin,
+  .scene-pin__text {
+    transition: none;
+  }
 }
 
 /* === Point-and-click Action Toast & Prop Speech Bubble === */
@@ -381,6 +586,26 @@ body,
   white-space: nowrap;
 }
 
+.tablet-header__id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tablet-photo {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--surface-muted);
+  box-shadow: 0 0 0 1px var(--border), 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.tablet-header__id .drawer__subtitle {
+  margin-top: 4px;
+}
+
 .tablet-logo {
   display: block;
   height: 38px;
@@ -420,6 +645,7 @@ body,
 
 .drawer__title {
   margin: 0;
+  color: var(--text);
   font-family: var(--font-serif);
   font-size: 1.85rem;
   line-height: 1.1;

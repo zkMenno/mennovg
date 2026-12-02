@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DetailDrawer } from './components/DetailDrawer';
@@ -53,7 +54,12 @@ export function App() {
   }, []);
 
   const handleHoverChange = useCallback((hovering: boolean, verb?: string) => {
-    setHoverVerb(hovering ? verb ?? 'Inspect' : null);
+    setHoverVerb((prev) => {
+      if (hovering) return verb ?? 'Inspect';
+      // Only clear the tooltip if it still belongs to whatever just stopped
+      // being hovered; another station may have taken over in the meantime.
+      return verb === undefined || prev === verb ? null : prev;
+    });
   }, []);
 
   const handleInspectProp = useCallback((message: string) => {
@@ -96,8 +102,9 @@ export function App() {
       <div className={`canvas-stage ${cursorClass}`}>
         <SceneErrorBoundary>
           <Canvas
-            shadows
+            shadows="soft"
             dpr={[1, 2]}
+            gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
             camera={{
               position: EXTERIOR_CAMERA.position,
               fov: 38,

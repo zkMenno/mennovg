@@ -1,4 +1,5 @@
 import { STATION_ORDER, STATIONS, ViewMode } from '../data/stations';
+import { ContactMenu } from './ContactMenu';
 
 export type LightingMode = 'auto' | 'day' | 'evening';
 
@@ -55,6 +56,7 @@ export function Hud({
           >
             {lightLabel}
           </button>
+          <ContactMenu />
         </div>
       </header>
 

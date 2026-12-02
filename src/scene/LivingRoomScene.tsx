@@ -124,8 +124,10 @@ function DayNightLighting({ evening }: { evening: boolean }) {
         intensity={1.85}
         color="#fff0d4"
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={4096}
+        shadow-mapSize-height={4096}
+        shadow-radius={6}
+        shadow-normalBias={0.02}
         shadow-camera-near={1}
         shadow-camera-far={44}
         shadow-camera-left={-18}
