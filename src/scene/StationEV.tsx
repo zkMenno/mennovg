@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Outlines } from '@react-three/drei';
 import { StationId } from '../data/stations';
-import { createEVMonitorTexture } from './textures';
+import { createEVWhiteboardTexture } from './textures';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
 import { getToonGradient, INK_OUTLINE } from './toon';
@@ -14,7 +14,11 @@ interface StationEVProps {
   onHoverChange?: (hovering: boolean, verb?: string) => void;
 }
 
-/** Modern farmhouse office corner with oak desk, ultrawide monitor showing EV Shortlist progress, brass lamp & chair */
+/**
+ * EV Shortlist Prototyping Corner:
+ * Large rolling architectural whiteboard with sketched wireframes & sticky notes,
+ * marker tray, wall corkboard with pinned cards, drafting stool & small sketch table.
+ */
 export function StationEV({
   active,
   showPin,
@@ -23,7 +27,7 @@ export function StationEV({
   onHoverChange,
 }: StationEVProps) {
   const grad = useMemo(() => getToonGradient(), []);
-  const monitorTex = useMemo(() => createEVMonitorTexture(), []);
+  const whiteboardTex = useMemo(() => createEVWhiteboardTexture(), []);
 
   return (
     <StationWrapper
@@ -34,139 +38,126 @@ export function StationEV({
       onHoverChange={onHoverChange}
     >
       <group position={[2.45, 0, -2.95]}>
-        {/* Modern oak desk top */}
-        <mesh position={[0, 0.8, 0]} castShadow receiveShadow>
-          <boxGeometry args={[2.35, 0.08, 1.05]} />
-          <meshToonMaterial color="#c2925e" gradientMap={grad} />
-          <Outlines thickness={0.015} color={INK_OUTLINE} />
-        </mesh>
-
-        {/* Matte-black steel desk legs */}
-        {[-1.02, 1.02].map((x, i) => (
-          <group key={i} position={[x, 0.39, 0]}>
-            <mesh position={[0, 0, -0.4]} castShadow>
-              <boxGeometry args={[0.05, 0.78, 0.05]} />
-              <meshToonMaterial color="#2b2927" gradientMap={grad} />
-            </mesh>
-            <mesh position={[0, 0, 0.4]} castShadow>
-              <boxGeometry args={[0.05, 0.78, 0.05]} />
-              <meshToonMaterial color="#2b2927" gradientMap={grad} />
-            </mesh>
-            <mesh position={[0, -0.36, 0]}>
-              <boxGeometry args={[0.05, 0.04, 0.85]} />
-              <meshToonMaterial color="#2b2927" gradientMap={grad} />
-            </mesh>
-          </group>
-        ))}
-
-        {/* Desk mat */}
-        <mesh position={[-0.04, 0.844, 0.16]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[1.15, 0.48]} />
-          <meshToonMaterial color="#3e3936" gradientMap={grad} />
-        </mesh>
-
-        {/* Ultrawide PC Monitor displaying EV Shortlist progress */}
-        <group position={[0, 1.32, -0.24]}>
-          <mesh position={[0, -0.47, 0.04]} castShadow>
-            <boxGeometry args={[0.38, 0.025, 0.24]} />
-            <meshToonMaterial color="#2f2e2d" gradientMap={grad} />
+        {/* === Large Rolling Prototyping Whiteboard (EV Shortlist) === */}
+        <group position={[0, 0, -0.25]} rotation={[0, -0.16, 0]}>
+          {/* Matte-black rolling frame legs */}
+          {[-1.08, 1.08].map((x, i) => (
+            <group key={i} position={[x, 0, 0]}>
+              <mesh position={[0, 1.05, 0]} castShadow>
+                <cylinderGeometry args={[0.032, 0.032, 2.05, 10]} />
+                <meshToonMaterial color="#2f2d2b" gradientMap={grad} />
+              </mesh>
+              {/* Horizontal foot bar */}
+              <mesh position={[0, 0.06, 0]} castShadow>
+                <boxGeometry args={[0.07, 0.055, 0.68]} />
+                <meshToonMaterial color="#2f2d2b" gradientMap={grad} />
+              </mesh>
+            </group>
+          ))}
+          {/* Lower crossbar */}
+          <mesh position={[0, 0.38, 0]}>
+            <boxGeometry args={[2.16, 0.045, 0.045]} />
+            <meshToonMaterial color="#2f2d2b" gradientMap={grad} />
           </mesh>
-          <mesh position={[0, -0.24, -0.04]} castShadow>
-            <boxGeometry args={[0.09, 0.46, 0.05]} />
-            <meshToonMaterial color="#2f2e2d" gradientMap={grad} />
+
+          {/* Warm oak-framed whiteboard panel */}
+          <mesh position={[0, 1.5, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.12, 1.38, 0.07]} />
+            <meshToonMaterial color="#b98a57" gradientMap={grad} />
+            <Outlines thickness={0.016} color={INK_OUTLINE} />
           </mesh>
-          <mesh castShadow>
-            <boxGeometry args={[1.38, 0.78, 0.055]} />
-            <meshToonMaterial color="#25282c" gradientMap={grad} />
-            <Outlines thickness={0.015} color={INK_OUTLINE} />
-          </mesh>
-          <mesh position={[0, 0, 0.032]}>
-            <planeGeometry args={[1.3, 0.7]} />
+          {/* Sketched EV Shortlist dry-erase surface */}
+          <mesh position={[0, 1.5, 0.04]}>
+            <planeGeometry args={[1.98, 1.24]} />
             <meshStandardMaterial
-              map={monitorTex}
-              emissiveMap={monitorTex}
-              emissive="#ffffff"
-              emissiveIntensity={evening ? 0.95 : 0.45}
-              roughness={0.22}
+              map={whiteboardTex}
+              emissive="#fff7e6"
+              emissiveIntensity={evening ? 0.25 : 0.05}
+              roughness={0.35}
             />
+          </mesh>
+
+          {/* Marker tray + colorful dry-erase markers & eraser */}
+          <mesh position={[0, 0.8, 0.08]} castShadow>
+            <boxGeometry args={[1.65, 0.035, 0.1]} />
+            <meshToonMaterial color="#3b3734" gradientMap={grad} />
+          </mesh>
+          {[
+            [-0.45, '#3b9b72'],
+            [-0.25, '#cf5d47'],
+            [-0.05, '#3b7cb8'],
+          ].map(([mx, col], i) => (
+            <mesh key={i} position={[mx as number, 0.83, 0.09]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.014, 0.014, 0.14, 8]} />
+              <meshToonMaterial color={col as string} gradientMap={grad} />
+            </mesh>
+          ))}
+          <mesh position={[0.45, 0.84, 0.09]}>
+            <boxGeometry args={[0.14, 0.045, 0.06]} />
+            <meshToonMaterial color="#59504a" gradientMap={grad} />
+          </mesh>
+        </group>
+
+        {/* === Warm Overhead Picture Light illuminating the Whiteboard in Evening mode === */}
+        <group position={[0, 2.55, -0.95]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.72, 0.06, 0.12]} />
+            <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
           </mesh>
           {evening && (
             <pointLight
-              position={[0, 0, 0.55]}
-              color="#79d6b3"
-              intensity={1.6}
-              distance={3.8}
+              position={[0, -0.25, 0.65]}
+              color="#ffd694"
+              intensity={4.2}
+              distance={5.8}
               decay={2}
             />
           )}
         </group>
 
-        {/* Mechanical keyboard & wireless mouse */}
-        <mesh position={[-0.1, 0.86, 0.18]} castShadow>
-          <boxGeometry args={[0.52, 0.028, 0.18]} />
-          <meshToonMaterial color="#f2eadc" gradientMap={grad} />
-          <Outlines thickness={0.008} color={INK_OUTLINE} />
-        </mesh>
-        <mesh position={[0.34, 0.858, 0.2]} castShadow>
-          <boxGeometry args={[0.09, 0.028, 0.14]} />
-          <meshToonMaterial color="#302e2c" gradientMap={grad} />
-        </mesh>
-
-        {/* Brass architect desk lamp */}
-        <group position={[-0.86, 0.84, -0.18]}>
-          <mesh position={[0, 0.02, 0]} castShadow>
-            <cylinderGeometry args={[0.11, 0.12, 0.04, 14]} />
-            <meshStandardMaterial color="#d1a256" metalness={0.72} roughness={0.32} />
+        {/* === Small Prototyping Side Stand with Sticky-Note Stack & Plant === */}
+        <group position={[-1.45, 0, 0.35]}>
+          <mesh position={[0, 0.64, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.36, 0.36, 0.05, 18]} />
+            <meshToonMaterial color="#bf905e" gradientMap={grad} />
+            <Outlines thickness={0.013} color={INK_OUTLINE} />
           </mesh>
-          <mesh position={[0, 0.26, -0.02]} rotation={[0.15, 0, -0.18]} castShadow>
-            <cylinderGeometry args={[0.015, 0.015, 0.48, 8]} />
-            <meshStandardMaterial color="#d1a256" metalness={0.72} roughness={0.32} />
-          </mesh>
-          <mesh position={[0.14, 0.52, 0.04]} rotation={[0.35, 0, -0.65]} castShadow>
-            <coneGeometry args={[0.12, 0.18, 14]} />
-            <meshStandardMaterial color="#d1a256" metalness={0.7} roughness={0.34} />
-          </mesh>
-          {evening && (
-            <pointLight
-              position={[0.2, 0.45, 0.12]}
-              color="#ffd28a"
-              intensity={3.0}
-              distance={4.5}
-              decay={2}
-            />
-          )}
-        </group>
-
-        {/* Small potted succulent */}
-        <Plant position={[0.88, 0.84, -0.16]} variant="table" scale={0.78} potColor="#efe7da" />
-
-        {/* Mid-century modern office chair */}
-        <group position={[0.05, 0, 0.92]} rotation={[0, -0.32, 0]}>
-          <mesh position={[0, 0.24, 0]} castShadow>
-            <cylinderGeometry args={[0.035, 0.035, 0.44, 10]} />
-            <meshToonMaterial color="#2e2b29" gradientMap={grad} />
-          </mesh>
-          {[0, 1.25, 2.5, 3.75, 5.0].map((a, i) => (
+          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((a, i) => (
             <mesh
               key={i}
-              position={[Math.cos(a) * 0.17, 0.05, Math.sin(a) * 0.17]}
-              rotation={[0, -a, 0]}
+              position={[Math.cos(a) * 0.18, 0.31, Math.sin(a) * 0.18]}
               castShadow
             >
-              <boxGeometry args={[0.32, 0.035, 0.04]} />
+              <cylinderGeometry args={[0.024, 0.02, 0.62, 8]} />
+              <meshToonMaterial color="#87603c" gradientMap={grad} />
+            </mesh>
+          ))}
+          {/* Sticky note pad & prototype notebook */}
+          <mesh position={[-0.08, 0.68, 0.06]} rotation={[0, 0.25, 0]}>
+            <boxGeometry args={[0.16, 0.035, 0.16]} />
+            <meshToonMaterial color="#fde28a" gradientMap={grad} />
+          </mesh>
+          <Plant position={[0.12, 0.66, -0.08]} variant="table" scale={0.72} potColor="#cf6d49" />
+        </group>
+
+        {/* === Wooden Drafting Stool === */}
+        <group position={[0.78, 0, 0.72]}>
+          <mesh position={[0, 0.62, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.24, 0.22, 0.06, 16]} />
+            <meshToonMaterial color="#d2ab74" gradientMap={grad} />
+            <Outlines thickness={0.013} color={INK_OUTLINE} />
+          </mesh>
+          {[
+            [-0.14, 0.31, -0.14],
+            [0.14, 0.31, -0.14],
+            [-0.14, 0.31, 0.14],
+            [0.14, 0.31, 0.14],
+          ].map((leg, i) => (
+            <mesh key={i} position={leg as [number, number, number]} castShadow>
+              <cylinderGeometry args={[0.018, 0.015, 0.62, 8]} />
               <meshToonMaterial color="#2e2b29" gradientMap={grad} />
             </mesh>
           ))}
-          <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
-            <boxGeometry args={[0.56, 0.08, 0.52]} />
-            <meshToonMaterial color="#b36c41" gradientMap={grad} />
-            <Outlines thickness={0.013} color={INK_OUTLINE} />
-          </mesh>
-          <mesh position={[0, 0.78, 0.24]} rotation={[0.14, 0, 0]} castShadow>
-            <boxGeometry args={[0.54, 0.52, 0.08]} />
-            <meshToonMaterial color="#b36c41" gradientMap={grad} />
-            <Outlines thickness={0.013} color={INK_OUTLINE} />
-          </mesh>
         </group>
       </group>
     </StationWrapper>

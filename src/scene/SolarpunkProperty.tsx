@@ -255,7 +255,9 @@ export function SolarpunkProperty({
   const greenhouseLightRef = useRef<THREE.PointLight>(null);
   const nightGlowRef = useRef(evening ? 1 : 0);
 
-  const [hoveredProp, setHoveredProp] = useState<'house' | 'greenhouse' | 'ev' | 'hive' | null>(null);
+  const [hoveredProp, setHoveredProp] = useState<
+    'house' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | null
+  >(null);
 
   useFrame((_, delta) => {
     const target = isExterior ? 1 : 0;
@@ -656,6 +658,166 @@ export function SolarpunkProperty({
       <FruitTree position={[3.8, -0.28, -8.2]} scale={1.35} fruitColor="#f0cb51" />
       <FruitTree position={[8.6, -0.28, -4.8]} scale={1.2} fruitColor="#e25a48" />
       <FruitTree position={[-11.8, -0.28, -7.5]} scale={1.25} fruitColor="#df4b3d" />
+
+      {/* === BACKYARD EASTER EGGS (orbit behind the house to discover!) === */}
+
+      {/* 1. Lush Vertical Green Plant Wall on the exterior back of the farmhouse */}
+      <group
+        position={[-0.6, 1.95, -4.48]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onInspectProp?.('🌿 Easter Egg! Vertical Living Wall — 24 herbs & ferns thriving on the shaded north wall.');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredProp('greenwall');
+          onHoverChange?.(true, 'Inspect Secret Living Wall');
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHoveredProp(null);
+          onHoverChange?.(false);
+        }}
+      >
+        {/* Cedar trellis backing */}
+        <mesh castShadow>
+          <boxGeometry args={[4.4, 2.35, 0.08]} />
+          <meshToonMaterial color="#8f643e" gradientMap={grad} />
+          <Outlines
+            thickness={hoveredProp === 'greenwall' ? 0.028 : 0.014}
+            color={hoveredProp === 'greenwall' ? '#ffe29a' : INK_OUTLINE}
+          />
+        </mesh>
+        {/* Grid of lush leafy planter pockets */}
+        {Array.from({ length: 18 }).map((_, i) => {
+          const col = i % 6;
+          const row = Math.floor(i / 6);
+          const px = -1.75 + col * 0.7;
+          const py = -0.72 + row * 0.72;
+          return (
+            <group key={i} position={[px, py, -0.1]}>
+              <mesh castShadow>
+                <dodecahedronGeometry args={[0.28 + (i % 3) * 0.04, 0]} />
+                <meshToonMaterial
+                  color={i % 3 === 0 ? '#5ea045' : i % 3 === 1 ? '#7cb852' : '#4a853a'}
+                  gradientMap={grad}
+                />
+              </mesh>
+              {i % 4 === 0 && (
+                <mesh position={[0.08, 0.06, -0.18]}>
+                  <sphereGeometry args={[0.075, 8, 8]} />
+                  <meshToonMaterial color={i % 8 === 0 ? '#f4c553' : '#e87860'} gradientMap={grad} />
+                </mesh>
+              )}
+            </group>
+          );
+        })}
+      </group>
+
+      {/* 2. Cozy Wooden Dog House behind the house */}
+      <group
+        position={[2.55, -0.28, -5.2]}
+        rotation={[0, Math.PI, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onInspectProp?.('🐶 Woof! You found the secret backyard doghouse!');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredProp('doghouse');
+          onHoverChange?.(true, 'Inspect Backyard Doghouse');
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHoveredProp(null);
+          onHoverChange?.(false);
+        }}
+      >
+        {/* Timber walls */}
+        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.05, 0.9, 1.2]} />
+          <meshToonMaterial color="#c4925e" gradientMap={grad} />
+          <Outlines
+            thickness={hoveredProp === 'doghouse' ? 0.028 : 0.016}
+            color={hoveredProp === 'doghouse' ? '#ffe29a' : INK_OUTLINE}
+          />
+        </mesh>
+        {/* Pitched terracotta roof */}
+        <mesh position={[0, 1.12, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+          <coneGeometry args={[0.98, 0.58, 4]} />
+          <meshToonMaterial color="#c96544" gradientMap={grad} />
+          <Outlines thickness={0.016} color={INK_OUTLINE} />
+        </mesh>
+        {/* Cozy dark doorway */}
+        <mesh position={[0, 0.34, 0.61]}>
+          <boxGeometry args={[0.46, 0.62, 0.04]} />
+          <meshToonMaterial color="#2b211b" gradientMap={grad} />
+        </mesh>
+        {/* Little cream bone nameplate above door */}
+        <mesh position={[0, 0.74, 0.62]}>
+          <boxGeometry args={[0.36, 0.11, 0.03]} />
+          <meshToonMaterial color="#f5ecda" gradientMap={grad} />
+        </mesh>
+        {/* Dog water bowl outside */}
+        <mesh position={[0.68, 0.09, 0.42]} castShadow>
+          <cylinderGeometry args={[0.16, 0.2, 0.16, 12]} />
+          <meshToonMaterial color="#4e84a8" gradientMap={grad} />
+        </mesh>
+      </group>
+
+      {/* 3. Hidden Permaculture Garden Gnome + Wooden Compost Bin */}
+      <group
+        position={[-3.4, -0.28, -5.2]}
+        rotation={[0, Math.PI + 0.3, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onInspectProp?.('🧙‍♂️ Easter Egg found! Backyard Permaculture Gnome (+10 Compost Wisdom).');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredProp('gnome');
+          onHoverChange?.(true, 'Inspect Secret Garden Gnome');
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHoveredProp(null);
+          onHoverChange?.(false);
+        }}
+      >
+        {/* Slatted wooden compost bin */}
+        <mesh position={[-0.75, 0.44, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.95, 0.88, 0.9]} />
+          <meshToonMaterial color="#9c6e44" gradientMap={grad} />
+          <Outlines thickness={0.015} color={INK_OUTLINE} />
+        </mesh>
+        {/* Cute little garden gnome */}
+        <group position={[0.15, 0, 0.18]}>
+          {/* Sage tunic body */}
+          <mesh position={[0, 0.24, 0]} castShadow>
+            <cylinderGeometry args={[0.14, 0.19, 0.44, 10]} />
+            <meshToonMaterial color="#4f7c52" gradientMap={grad} />
+            <Outlines
+              thickness={hoveredProp === 'gnome' ? 0.025 : 0.012}
+              color={hoveredProp === 'gnome' ? '#ffe29a' : INK_OUTLINE}
+            />
+          </mesh>
+          {/* Face & fluffy white beard */}
+          <mesh position={[0, 0.5, 0]}>
+            <sphereGeometry args={[0.11, 10, 10]} />
+            <meshToonMaterial color="#f2cca8" gradientMap={grad} />
+          </mesh>
+          <mesh position={[0, 0.42, 0.08]}>
+            <coneGeometry args={[0.1, 0.22, 8]} />
+            <meshToonMaterial color="#f7f4ec" gradientMap={grad} />
+          </mesh>
+          {/* Pointy red gnome hat */}
+          <mesh position={[0, 0.72, -0.02]} rotation={[-0.15, 0, 0]} castShadow>
+            <coneGeometry args={[0.14, 0.36, 10]} />
+            <meshToonMaterial color="#cf483b" gradientMap={grad} />
+            <Outlines thickness={0.012} color={INK_OUTLINE} />
+          </mesh>
+        </group>
+      </group>
 
       {/* === Warm Timber Garden Fence === */}
       <group position={[0, -0.28, -6.2]}>

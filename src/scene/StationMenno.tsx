@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Outlines } from '@react-three/drei';
 import { StationId } from '../data/stations';
 import { Character } from './props/Character';
+import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
+import { createSecondBrainMonitorTexture } from './textures';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationMennoProps {
@@ -14,7 +16,11 @@ interface StationMennoProps {
   onInspectProp?: (message: string) => void;
 }
 
-/** Lounge area with Menno (glasses, Japanese man bun + loose hair, beard), armchair, interactive corner floor lamp & second-brain table */
+/**
+ * Menno's Desk Corner: oak & black-steel desk with Second Brain monitor, brass architect lamp,
+ * Menno standing right beside his desk (glasses, Japanese man bun + loose hair, beard),
+ * clickable brass floor lamp for dark mode, and the boho pouf (for the sleeping cat!).
+ */
 export function StationMenno({
   active,
   showPin,
@@ -24,6 +30,7 @@ export function StationMenno({
   onInspectProp,
 }: StationMennoProps) {
   const grad = useMemo(() => getToonGradient(), []);
+  const monitorTex = useMemo(() => createSecondBrainMonitorTexture(), []);
   const [lampOn, setLampOn] = useState(true);
   const [lampHovered, setLampHovered] = useState(false);
 
@@ -39,10 +46,10 @@ export function StationMenno({
         onHoverChange={onHoverChange}
       >
         <group position={[-2.2, 0, 1.75]}>
-          {/* Menno standing with coffee mug — round glasses, sandy-blond Japanese man bun + loose back hair, trimmed beard */}
+          {/* Menno standing right beside his desk, holding his coffee mug */}
           <Character
-            position={[-0.25, 0, 0.15]}
-            rotation={[0, 0.45, 0]}
+            position={[0.45, 0, 0.25]}
+            rotation={[0, 0.35, 0]}
             shirtColor="#6d9e98"
             pantsColor="#3e4f63"
             hairColor="#9e7b52"
@@ -54,87 +61,130 @@ export function StationMenno({
             bobOffset={0}
           />
 
-          {/* Modern farmhouse linen armchair with draped throw blanket */}
-          <group position={[-1.25, 0, -0.35]} rotation={[0, 0.52, 0]}>
-            {[
-              [-0.42, 0.16, -0.38],
-              [0.42, 0.16, -0.38],
-              [-0.42, 0.16, 0.38],
-              [0.42, 0.16, 0.38],
-            ].map((pos, i) => (
-              <mesh key={i} position={pos as [number, number, number]} castShadow>
-                <cylinderGeometry args={[0.035, 0.025, 0.32, 8]} />
-                <meshToonMaterial color="#966c44" gradientMap={grad} />
-              </mesh>
+          {/* === Modern Oak & Black-Steel Desk (moved here near Menno!) === */}
+          <group position={[-1.05, 0, -0.15]} rotation={[0, Math.PI / 2, 0]}>
+            {/* Desk top */}
+            <mesh position={[0, 0.8, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.25, 0.08, 1.02]} />
+              <meshToonMaterial color="#c2925e" gradientMap={grad} />
+              <Outlines thickness={0.015} color={INK_OUTLINE} />
+            </mesh>
+            {/* Black steel frame legs */}
+            {[-0.98, 0.98].map((x, i) => (
+              <group key={i} position={[x, 0.39, 0]}>
+                <mesh position={[0, 0, -0.38]} castShadow>
+                  <boxGeometry args={[0.05, 0.78, 0.05]} />
+                  <meshToonMaterial color="#2b2927" gradientMap={grad} />
+                </mesh>
+                <mesh position={[0, 0, 0.38]} castShadow>
+                  <boxGeometry args={[0.05, 0.78, 0.05]} />
+                  <meshToonMaterial color="#2b2927" gradientMap={grad} />
+                </mesh>
+                <mesh position={[0, -0.36, 0]}>
+                  <boxGeometry args={[0.05, 0.04, 0.8]} />
+                  <meshToonMaterial color="#2b2927" gradientMap={grad} />
+                </mesh>
+              </group>
             ))}
-            <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
-              <boxGeometry args={[1.05, 0.24, 0.96]} />
-              <meshToonMaterial color="#efe6d6" gradientMap={grad} />
-              <Outlines thickness={0.015} color={INK_OUTLINE} />
-            </mesh>
-            <mesh position={[0, 0.84, -0.38]} rotation={[-0.12, 0, 0]} castShadow receiveShadow>
-              <boxGeometry args={[1.05, 0.72, 0.22]} />
-              <meshToonMaterial color="#ebe1cf" gradientMap={grad} />
-              <Outlines thickness={0.015} color={INK_OUTLINE} />
-            </mesh>
-            <mesh position={[-0.48, 0.62, 0]} castShadow>
-              <boxGeometry args={[0.14, 0.32, 0.94]} />
-              <meshToonMaterial color="#e8ddc9" gradientMap={grad} />
-              <Outlines thickness={0.014} color={INK_OUTLINE} />
-            </mesh>
-            <mesh position={[0.48, 0.62, 0]} castShadow>
-              <boxGeometry args={[0.14, 0.32, 0.94]} />
-              <meshToonMaterial color="#e8ddc9" gradientMap={grad} />
-              <Outlines thickness={0.014} color={INK_OUTLINE} />
-            </mesh>
-            {/* Boho terracotta throw pillow */}
-            <mesh position={[0.2, 0.68, -0.18]} rotation={[0.22, -0.25, -0.18]} castShadow>
-              <boxGeometry args={[0.38, 0.36, 0.14]} />
-              <meshToonMaterial color="#d26c49" gradientMap={grad} />
-              <Outlines thickness={0.013} color={INK_OUTLINE} />
-            </mesh>
-            {/* Cozy knitted sage throw blanket draped over left armrest */}
-            <mesh position={[-0.5, 0.54, 0.18]} rotation={[0, 0, 0.12]} castShadow>
-              <boxGeometry args={[0.18, 0.46, 0.42]} />
-              <meshToonMaterial color="#759469" gradientMap={grad} />
-              <Outlines thickness={0.011} color={INK_OUTLINE} />
-            </mesh>
-          </group>
 
-          {/* Round oak side table with Second-Brain notebooks & tablet */}
-          <group position={[0.58, 0, -0.45]}>
-            <mesh position={[0, 0.56, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[0.42, 0.42, 0.055, 24]} />
-              <meshToonMaterial color="#bf905e" gradientMap={grad} />
-              <Outlines thickness={0.014} color={INK_OUTLINE} />
+            {/* Desk mat */}
+            <mesh position={[-0.04, 0.844, 0.16]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+              <planeGeometry args={[1.1, 0.46]} />
+              <meshToonMaterial color="#3e3936" gradientMap={grad} />
             </mesh>
-            {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle, i) => (
-              <mesh
-                key={i}
-                position={[Math.cos(angle) * 0.22, 0.27, Math.sin(angle) * 0.22]}
-                castShadow
-              >
-                <cylinderGeometry args={[0.028, 0.022, 0.54, 8]} />
-                <meshToonMaterial color="#87603c" gradientMap={grad} />
+
+            {/* Ultrawide Monitor showing Second Brain / Agentic Knowledge Base */}
+            <group position={[0, 1.32, -0.22]}>
+              <mesh position={[0, -0.47, 0.04]} castShadow>
+                <boxGeometry args={[0.38, 0.025, 0.24]} />
+                <meshToonMaterial color="#2f2e2d" gradientMap={grad} />
               </mesh>
-            ))}
-            {/* Knowledge base notebooks */}
-            <mesh position={[-0.1, 0.61, 0.06]} rotation={[0, 0.3, 0]} castShadow>
-              <boxGeometry args={[0.28, 0.045, 0.21]} />
+              <mesh position={[0, -0.24, -0.04]} castShadow>
+                <boxGeometry args={[0.09, 0.46, 0.05]} />
+                <meshToonMaterial color="#2f2e2d" gradientMap={grad} />
+              </mesh>
+              <mesh castShadow>
+                <boxGeometry args={[1.34, 0.76, 0.055]} />
+                <meshToonMaterial color="#25282c" gradientMap={grad} />
+                <Outlines thickness={0.015} color={INK_OUTLINE} />
+              </mesh>
+              <mesh position={[0, 0, 0.032]}>
+                <planeGeometry args={[1.26, 0.68]} />
+                <meshStandardMaterial
+                  map={monitorTex}
+                  emissiveMap={monitorTex}
+                  emissive="#ffffff"
+                  emissiveIntensity={evening ? 0.92 : 0.45}
+                  roughness={0.22}
+                />
+              </mesh>
+            </group>
+
+            {/* Keyboard & mouse */}
+            <mesh position={[-0.1, 0.86, 0.18]} castShadow>
+              <boxGeometry args={[0.5, 0.028, 0.17]} />
+              <meshToonMaterial color="#f2eadc" gradientMap={grad} />
+              <Outlines thickness={0.008} color={INK_OUTLINE} />
+            </mesh>
+            <mesh position={[0.32, 0.858, 0.2]} castShadow>
+              <boxGeometry args={[0.09, 0.028, 0.14]} />
+              <meshToonMaterial color="#302e2c" gradientMap={grad} />
+            </mesh>
+
+            {/* Brass architect desk lamp */}
+            <group position={[-0.84, 0.84, -0.16]}>
+              <mesh position={[0, 0.02, 0]} castShadow>
+                <cylinderGeometry args={[0.1, 0.11, 0.04, 14]} />
+                <meshStandardMaterial color="#d1a256" metalness={0.72} roughness={0.32} />
+              </mesh>
+              <mesh position={[0, 0.26, -0.02]} rotation={[0.15, 0, -0.18]} castShadow>
+                <cylinderGeometry args={[0.015, 0.015, 0.46, 8]} />
+                <meshStandardMaterial color="#d1a256" metalness={0.72} roughness={0.32} />
+              </mesh>
+              <mesh position={[0.14, 0.5, 0.04]} rotation={[0.35, 0, -0.65]} castShadow>
+                <coneGeometry args={[0.11, 0.17, 14]} />
+                <meshStandardMaterial color="#d1a256" metalness={0.7} roughness={0.34} />
+              </mesh>
+            </group>
+
+            {/* Small desk succulent & notebooks */}
+            <Plant position={[0.84, 0.84, -0.16]} variant="table" scale={0.76} potColor="#efe7da" />
+            <mesh position={[0.78, 0.86, 0.22]} rotation={[0, -0.25, 0]} castShadow>
+              <boxGeometry args={[0.26, 0.04, 0.19]} />
               <meshToonMaterial color="#5d8354" gradientMap={grad} />
             </mesh>
-            <mesh position={[-0.08, 0.65, 0.04]} rotation={[0, 0.12, 0]} castShadow>
-              <boxGeometry args={[0.25, 0.035, 0.19]} />
-              <meshToonMaterial color="#f0e4ce" gradientMap={grad} />
-            </mesh>
-            {/* Resting field tablet on table */}
-            <mesh position={[0.14, 0.6, -0.08]} rotation={[0, -0.35, 0]} castShadow>
-              <boxGeometry args={[0.22, 0.018, 0.16]} />
-              <meshToonMaterial color="#2f2a26" gradientMap={grad} />
-            </mesh>
+
+            {/* Mid-century cognac leather desk chair */}
+            <group position={[-0.08, 0, 0.88]} rotation={[0, 0.35, 0]}>
+              <mesh position={[0, 0.24, 0]} castShadow>
+                <cylinderGeometry args={[0.035, 0.035, 0.44, 10]} />
+                <meshToonMaterial color="#2e2b29" gradientMap={grad} />
+              </mesh>
+              {[0, 1.25, 2.5, 3.75, 5.0].map((a, i) => (
+                <mesh
+                  key={i}
+                  position={[Math.cos(a) * 0.17, 0.05, Math.sin(a) * 0.17]}
+                  rotation={[0, -a, 0]}
+                  castShadow
+                >
+                  <boxGeometry args={[0.32, 0.035, 0.04]} />
+                  <meshToonMaterial color="#2e2b29" gradientMap={grad} />
+                </mesh>
+              ))}
+              <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
+                <boxGeometry args={[0.56, 0.08, 0.52]} />
+                <meshToonMaterial color="#b36c41" gradientMap={grad} />
+                <Outlines thickness={0.013} color={INK_OUTLINE} />
+              </mesh>
+              <mesh position={[0, 0.78, 0.24]} rotation={[0.14, 0, 0]} castShadow>
+                <boxGeometry args={[0.54, 0.52, 0.08]} />
+                <meshToonMaterial color="#b36c41" gradientMap={grad} />
+                <Outlines thickness={0.013} color={INK_OUTLINE} />
+              </mesh>
+            </group>
           </group>
 
-          {/* Woven boho jute pouf */}
+          {/* Woven boho jute pouf (where the sleeping orange cat curls up) */}
           <mesh position={[0.35, 0.2, 0.85]} castShadow receiveShadow>
             <cylinderGeometry args={[0.36, 0.38, 0.38, 20]} />
             <meshToonMaterial color="#d2ab74" gradientMap={grad} />
@@ -143,9 +193,9 @@ export function StationMenno({
         </group>
       </StationWrapper>
 
-      {/* === Interactive Brass & Linen Floor Lamp in Menno's Corner (lights lounge in Dark Mode!) === */}
+      {/* === Interactive Brass & Linen Floor Lamp in Menno's Desk Corner === */}
       <group
-        position={[-4.25, 0, 1.35]}
+        position={[-4.25, 0, 2.75]}
         onClick={(e) => {
           if (!showPin) return;
           e.stopPropagation();
@@ -153,7 +203,7 @@ export function StationMenno({
           setLampOn(next);
           onInspectProp?.(
             (evening ? next : !next)
-              ? '💡 Corner floor lamp switched on — cozy glow!'
+              ? '💡 Corner floor lamp switched on — warm glow over the desk!'
               : '💡 Corner floor lamp switched off',
           );
         }}
@@ -169,18 +219,15 @@ export function StationMenno({
           onHoverChange?.(false);
         }}
       >
-        {/* Brass base */}
         <mesh position={[0, 0.03, 0]} castShadow>
           <cylinderGeometry args={[0.24, 0.26, 0.06, 16]} />
           <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
           <Outlines thickness={lampHovered ? 0.022 : 0.012} color={lampHovered ? '#f7d58b' : INK_OUTLINE} />
         </mesh>
-        {/* Tall slender brass stem */}
         <mesh position={[0, 0.96, 0]} castShadow>
           <cylinderGeometry args={[0.024, 0.028, 1.86, 10]} />
           <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
         </mesh>
-        {/* Warm pleated linen shade */}
         <mesh position={[0, 1.94, 0]} castShadow>
           <cylinderGeometry args={[0.22, 0.34, 0.44, 16]} />
           <meshStandardMaterial
@@ -191,13 +238,12 @@ export function StationMenno({
           />
           <Outlines thickness={lampHovered ? 0.024 : 0.014} color={lampHovered ? '#ffe29a' : INK_OUTLINE} />
         </mesh>
-        {/* Warm light pool illuminating Menno's corner in Evening / Dark mode */}
         {isLampLit && (
           <pointLight
-            position={[0.2, 1.75, 0.15]}
+            position={[0.45, 1.75, -0.35]}
             color="#ffcb7a"
             intensity={evening ? 5.2 : 1.4}
-            distance={6.8}
+            distance={7.0}
             decay={2}
           />
         )}
