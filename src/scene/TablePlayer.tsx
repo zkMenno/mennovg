@@ -1,7 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { ComponentProps } from 'react';
 import { Character, CharacterMotion } from './props/Character';
+
+type CharacterLook = Omit<ComponentProps<typeof Character>, 'motion' | 'seated' | 'position' | 'rotation'>;
 import { stepAlongPath, turnToward, WALK_SPEED } from './walker';
 
 /** World position of the D&D table group; players are rendered inside it. */
@@ -23,14 +26,7 @@ export interface TablePlayerProps {
   index: number;
   seat: [number, number]; // local x, z of the seated figure
   seatRotation: number;
-  look: {
-    shirtColor: string;
-    pantsColor: string;
-    hairColor: string;
-    skinColor: string;
-    hairStyle?: 'short' | 'curly' | 'long';
-    hasGlasses?: boolean;
-  };
+  look: Partial<CharacterLook> & { shirtColor: string; pantsColor: string; hairColor: string; skinColor: string };
   bobOffset: number;
 }
 
