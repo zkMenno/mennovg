@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { StationId } from '../data/stations';
-import { createBattlematTexture } from './textures';
+import { createBattlematTexture, createDmCrestTexture } from './textures';
 import { Character } from './props/Character';
 import { StationWrapper } from './StationWrapper';
 import { getToonGradient, INK_OUTLINE } from './toon';
@@ -63,6 +63,7 @@ export function StationDnD({
 }: StationDnDProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const battlematTex = useMemo(() => createBattlematTexture(), []);
+  const dmCrestTex = useMemo(() => createDmCrestTexture(), []);
   const candleLightRef = useRef<THREE.PointLight>(null);
 
   useFrame(({ clock }) => {
@@ -160,9 +161,9 @@ export function StationDnD({
             <meshToonMaterial color="#422f24" gradientMap={grad} />
             <Outlines thickness={0.012} color={INK_OUTLINE} />
           </mesh>
-          <mesh position={[-0.018, 0, 0]}>
-            <boxGeometry args={[0.008, 0.24, 0.46]} />
-            <meshStandardMaterial color="#d4a557" metalness={0.65} roughness={0.35} />
+          <mesh position={[-0.017, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+            <planeGeometry args={[0.48, 0.26]} />
+            <meshStandardMaterial map={dmCrestTex} roughness={0.45} metalness={0.2} />
           </mesh>
           <mesh position={[0.1, 0, -0.38]} rotation={[0, -0.55, 0]} castShadow>
             <boxGeometry args={[0.03, 0.3, 0.3]} />

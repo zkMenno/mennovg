@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import gardenLogoLightUrl from '../assets/logos/GardenLayer_logo_light-mode.png';
+import dtLogoLightUrl from '../assets/logos/DungeonTracker_logo_horizontal_light-mode.png';
+import dtD20DarkUrl from '../assets/logos/DungeonTracker_logo_d20-mark_dark-mode.png';
 
 function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
@@ -369,7 +371,63 @@ export function createBattlematTexture(): THREE.CanvasTexture {
   ctx.closePath();
   ctx.fill();
 
-  return toTexture(canvas);
+  // Official DungeonTracker horizontal light-mode crest in lower-right parchment cartouche
+  const drawMatLogo = (logoImg?: HTMLImageElement) => {
+    ctx.fillStyle = 'rgba(246, 237, 217, 0.94)';
+    ctx.fillRect(468, 434, 276, 56);
+    ctx.strokeStyle = '#6f4e37';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(468, 434, 276, 56);
+    if (logoImg && logoImg.naturalWidth > 0) {
+      const targetW = 246;
+      const targetH = (logoImg.naturalHeight / logoImg.naturalWidth) * targetW;
+      ctx.drawImage(logoImg, 483, 462 - targetH / 2, targetW, targetH);
+    }
+  };
+
+  drawMatLogo();
+  const tex = toTexture(canvas);
+  const img = new Image();
+  img.onload = () => {
+    drawMatLogo(img);
+    tex.needsUpdate = true;
+  };
+  img.src = dtLogoLightUrl;
+
+  return tex;
+}
+
+/** Dark walnut + gold d20 crest texture for the front of the DM Screen */
+export function createDmCrestTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 320);
+
+  const drawCrest = (d20Img?: HTMLImageElement) => {
+    ctx.fillStyle = '#3b291f';
+    ctx.fillRect(0, 0, 512, 320);
+
+    // Ornate double gold inlay border
+    ctx.strokeStyle = '#d4a557';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(16, 16, 480, 288);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, 456, 264);
+
+    if (d20Img && d20Img.naturalWidth > 0) {
+      const size = 190;
+      ctx.drawImage(d20Img, 256 - size / 2, 160 - size / 2, size, size);
+    }
+  };
+
+  drawCrest();
+  const tex = toTexture(canvas);
+  const img = new Image();
+  img.onload = () => {
+    drawCrest(img);
+    tex.needsUpdate = true;
+  };
+  img.src = dtD20DarkUrl;
+
+  return tex;
 }
 
 /** EV Shortlist progress UI displayed on the office corner PC monitor */
