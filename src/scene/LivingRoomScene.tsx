@@ -13,6 +13,9 @@ interface LivingRoomSceneProps {
   evening: boolean;
   resetNonce: number;
   onSelectView: (mode: ViewMode) => void;
+  onHoverChange?: (hovering: boolean, verb?: string) => void;
+  onDragChange?: (dragging: boolean) => void;
+  onInspectProp?: (message: string) => void;
 }
 
 export function LivingRoomScene({
@@ -20,6 +23,9 @@ export function LivingRoomScene({
   evening,
   resetNonce,
   onSelectView,
+  onHoverChange,
+  onDragChange,
+  onInspectProp,
 }: LivingRoomSceneProps) {
   const isExterior = viewMode === 'exterior';
   const activeStation: StationId | null =
@@ -28,18 +34,18 @@ export function LivingRoomScene({
   return (
     <>
       {/* Sunny Ghibli sky blue in daytime, deep cozy twilight in evening */}
-      <color attach="background" args={[evening ? '#1b2230' : '#cde6f2']} />
-      <fog attach="fog" args={[evening ? '#1b2230' : '#dcecf2', 26, 56]} />
+      <color attach="background" args={[evening ? '#1a2230' : '#c8e4f2']} />
+      <fog attach="fog" args={[evening ? '#1a2230' : '#d8ecf4', 28, 62]} />
 
       {/* Warm storybook sunlight & sky/meadow hemisphere bounce */}
       <hemisphereLight
         args={[
-          evening ? '#4b5f85' : '#e8f4ff',
-          evening ? '#222b24' : '#9dbd68',
-          evening ? 0.55 : 0.95,
+          evening ? '#4b5f85' : '#eaf5ff',
+          evening ? '#222b24' : '#9cbd67',
+          evening ? 0.55 : 0.96,
         ]}
       />
-      <ambientLight intensity={evening ? 0.2 : 0.35} color={evening ? '#8ba2c7' : '#fff7e8'} />
+      <ambientLight intensity={evening ? 0.22 : 0.36} color={evening ? '#8ba2c7' : '#fff7e8'} />
 
       {/* Crisp golden afternoon sun casting storybook shadows */}
       <directionalLight
@@ -51,10 +57,10 @@ export function LivingRoomScene({
         shadow-mapSize-height={2048}
         shadow-camera-near={1}
         shadow-camera-far={44}
-        shadow-camera-left={-16}
-        shadow-camera-right={16}
-        shadow-camera-top={16}
-        shadow-camera-bottom={-16}
+        shadow-camera-left={-18}
+        shadow-camera-right={18}
+        shadow-camera-top={18}
+        shadow-camera-bottom={-18}
         shadow-bias={-0.0005}
       />
 
@@ -65,14 +71,21 @@ export function LivingRoomScene({
         color={evening ? '#f7b97c' : '#ffe8c8'}
       />
 
-      {/* Atmospheric Ghibli clouds, sunlit motes/fireflies, draped vines, string lights & cat */}
-      <Atmosphere evening={evening} />
+      {/* Rural wind turbine, Ghibli clouds, motes/fireflies, vines, string lights & clickable cat */}
+      <Atmosphere
+        evening={evening}
+        showInteriorProps={!isExterior}
+        onHoverChange={onHoverChange}
+        onInspectProp={onInspectProp}
+      />
 
-      {/* Solarpunk exterior property & animated living roof */}
+      {/* Rural Solarpunk homestead & clickable outdoor props */}
       <SolarpunkProperty
         isExterior={isExterior}
         evening={evening}
         onEnterHouse={() => onSelectView('overview')}
+        onHoverChange={onHoverChange}
+        onInspectProp={onInspectProp}
       />
 
       {/* Interior farmhouse living room & 4 interactive stations */}
@@ -81,29 +94,40 @@ export function LivingRoomScene({
         <StationMenno
           active={activeStation === 'me'}
           showPin={!isExterior}
+          evening={evening}
           onSelect={(id) => onSelectView(id)}
+          onHoverChange={onHoverChange}
+          onInspectProp={onInspectProp}
         />
         <StationGarden
           active={activeStation === 'garden'}
           showPin={!isExterior}
           evening={evening}
           onSelect={(id) => onSelectView(id)}
+          onHoverChange={onHoverChange}
         />
         <StationDnD
           active={activeStation === 'dnd'}
           showPin={!isExterior}
           evening={evening}
           onSelect={(id) => onSelectView(id)}
+          onHoverChange={onHoverChange}
+          onInspectProp={onInspectProp}
         />
         <StationEV
           active={activeStation === 'ev'}
           showPin={!isExterior}
           evening={evening}
           onSelect={(id) => onSelectView(id)}
+          onHoverChange={onHoverChange}
         />
       </group>
 
-      <CameraRig viewMode={viewMode} resetNonce={resetNonce} />
+      <CameraRig
+        viewMode={viewMode}
+        resetNonce={resetNonce}
+        onDragChange={onDragChange}
+      />
     </>
   );
 }

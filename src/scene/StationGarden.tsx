@@ -11,15 +11,28 @@ interface StationGardenProps {
   showPin: boolean;
   evening: boolean;
   onSelect: (id: StationId) => void;
+  onHoverChange?: (hovering: boolean, verb?: string) => void;
 }
 
 /** Farmhouse butcher-block kitchen island with a large unrolled permaculture design sheet */
-export function StationGarden({ active, showPin, evening, onSelect }: StationGardenProps) {
+export function StationGarden({
+  active,
+  showPin,
+  evening,
+  onSelect,
+  onHoverChange,
+}: StationGardenProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const permacultureTex = useMemo(() => createPermacultureTexture(), []);
 
   return (
-    <StationWrapper id="garden" active={active} showPin={showPin} onSelect={onSelect}>
+    <StationWrapper
+      id="garden"
+      active={active}
+      showPin={showPin}
+      onSelect={onSelect}
+      onHoverChange={onHoverChange}
+    >
       <group position={[-2.05, 0, -1.75]}>
         {/* Cream painted shiplap island base */}
         <mesh position={[0, 0.48, 0]} castShadow receiveShadow>

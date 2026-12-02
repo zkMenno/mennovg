@@ -13,9 +13,10 @@ import {
 interface CameraRigProps {
   viewMode: ViewMode;
   resetNonce: number;
+  onDragChange?: (dragging: boolean) => void;
 }
 
-export function CameraRig({ viewMode, resetNonce }: CameraRigProps) {
+export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
 
@@ -65,6 +66,10 @@ export function CameraRig({ viewMode, resetNonce }: CameraRigProps) {
       maxPolarAngle={Math.PI / 2 - 0.12}
       onStart={() => {
         isAnimating.current = false;
+        onDragChange?.(true);
+      }}
+      onEnd={() => {
+        onDragChange?.(false);
       }}
     />
   );

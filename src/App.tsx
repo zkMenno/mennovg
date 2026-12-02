@@ -10,7 +10,12 @@ export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('exterior');
   const [evening, setEvening] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [hoverVerb, setHoverVerb] = useState<string | null>(null);
+  const [propToast, setPropToast] = useState<string | null>(null);
+
   const userInteractedRef = useRef(false);
+  const toastTimerRef = useRef<number | null>(null);
 
   const selectView = useCallback((mode: ViewMode) => {
     userInteractedRef.current = true;
@@ -18,7 +23,17 @@ export function App() {
     setResetNonce((n) => n + 1);
   }, []);
 
-  // On first load, show the sunlit Solarpunk property, then glide smoothly inside
+  const handleHoverChange = useCallback((hovering: boolean, verb?: string) => {
+    setHoverVerb(hovering ? verb ?? 'Inspect' : null);
+  }, []);
+
+  const handleInspectProp = useCallback((message: string) => {
+    setPropToast(message);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setPropToast(null), 3800);
+  }, []);
+
+  // On first load, show the sunlit rural Solarpunk property, then glide smoothly inside
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (!userInteractedRef.current) {
@@ -41,9 +56,15 @@ export function App() {
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
 
+  const cursorClass = isDragging
+    ? 'cursor-grabbing'
+    : hoverVerb
+      ? 'cursor-pointer'
+      : 'cursor-grab';
+
   return (
     <main className={`app-shell ${evening ? 'theme-evening' : 'theme-day'}`}>
-      <div className="canvas-stage">
+      <div className={`canvas-stage ${cursorClass}`}>
         <SceneErrorBoundary>
           <Canvas
             shadows
@@ -52,7 +73,7 @@ export function App() {
               position: EXTERIOR_CAMERA.position,
               fov: 38,
               near: 0.1,
-              far: 90,
+              far: 95,
             }}
           >
             <LivingRoomScene
@@ -60,6 +81,9 @@ export function App() {
               evening={evening}
               resetNonce={resetNonce}
               onSelectView={selectView}
+              onHoverChange={handleHoverChange}
+              onDragChange={setIsDragging}
+              onInspectProp={handleInspectProp}
             />
           </Canvas>
         </SceneErrorBoundary>
@@ -72,6 +96,13 @@ export function App() {
         onToggleEvening={() => setEvening((prev) => !prev)}
         onResetView={() => selectView(viewMode === 'exterior' ? 'overview' : 'exterior')}
       />
+
+      {/* Point-and-click action tooltip or interactive prop toast */}
+      {(propToast || hoverVerb) && !activeStation && (
+        <div className={`action-toast ${propToast ? 'action-toast--message' : ''}`} role="status">
+          {propToast ?? hoverVerb}
+        </div>
+      )}
 
       <DetailDrawer
         stationId={activeStation}

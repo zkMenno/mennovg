@@ -11,15 +11,28 @@ interface StationEVProps {
   showPin: boolean;
   evening: boolean;
   onSelect: (id: StationId) => void;
+  onHoverChange?: (hovering: boolean, verb?: string) => void;
 }
 
 /** Modern farmhouse office corner with oak desk, ultrawide monitor showing EV Shortlist progress, brass lamp & chair */
-export function StationEV({ active, showPin, evening, onSelect }: StationEVProps) {
+export function StationEV({
+  active,
+  showPin,
+  evening,
+  onSelect,
+  onHoverChange,
+}: StationEVProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const monitorTex = useMemo(() => createEVMonitorTexture(), []);
 
   return (
-    <StationWrapper id="ev" active={active} showPin={showPin} onSelect={onSelect}>
+    <StationWrapper
+      id="ev"
+      active={active}
+      showPin={showPin}
+      onSelect={onSelect}
+      onHoverChange={onHoverChange}
+    >
       <group position={[2.45, 0, -2.95]}>
         {/* Modern oak desk top */}
         <mesh position={[0, 0.8, 0]} castShadow receiveShadow>

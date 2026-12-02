@@ -13,6 +13,8 @@ interface StationDnDProps {
   showPin: boolean;
   evening: boolean;
   onSelect: (id: StationId) => void;
+  onHoverChange?: (hovering: boolean, verb?: string) => void;
+  onInspectProp?: (message: string) => void;
 }
 
 function DiningChair({
@@ -51,7 +53,14 @@ function DiningChair({
 }
 
 /** Rustic farmhouse dining table with 1 DM behind a screen + 4 players + battlemat + dice */
-export function StationDnD({ active, showPin, evening, onSelect }: StationDnDProps) {
+export function StationDnD({
+  active,
+  showPin,
+  evening,
+  onSelect,
+  onHoverChange,
+  onInspectProp,
+}: StationDnDProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const battlematTex = useMemo(() => createBattlematTexture(), []);
   const candleLightRef = useRef<THREE.PointLight>(null);
@@ -63,7 +72,14 @@ export function StationDnD({ active, showPin, evening, onSelect }: StationDnDPro
   });
 
   return (
-    <StationWrapper id="dnd" active={active} showPin={showPin} onSelect={onSelect}>
+    <group>
+      <StationWrapper
+        id="dnd"
+        active={active}
+        showPin={showPin}
+        onSelect={onSelect}
+        onHoverChange={onHoverChange}
+      >
       <group position={[1.95, 0, 1.45]}>
         {/* Solid farmhouse walnut tabletop */}
         <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
@@ -244,6 +260,38 @@ export function StationDnD({ active, showPin, evening, onSelect }: StationDnDPro
           bobOffset={4.1}
         />
       </group>
-    </StationWrapper>
+      </StationWrapper>
+
+      {/* Interactive oversized lucky d20 on the front-left corner of the D&D table (click to roll!) */}
+      <mesh
+        position={[0.85, 0.87, 2.02]}
+        castShadow
+        onClick={(e) => {
+          if (!showPin) return;
+          e.stopPropagation();
+          const roll = Math.floor(Math.random() * 20) + 1;
+          const flair =
+            roll === 20
+              ? ' — CRITICAL HIT!'
+              : roll === 1
+                ? ' — Critical miss!'
+                : '';
+          onInspectProp?.(`🎲 Rolled a d20: ${roll}${flair}`);
+        }}
+        onPointerOver={(e) => {
+          if (!showPin) return;
+          e.stopPropagation();
+          onHoverChange?.(true, 'Roll Lucky d20');
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          onHoverChange?.(false);
+        }}
+      >
+        <icosahedronGeometry args={[0.075, 0]} />
+        <meshToonMaterial color="#d44d4d" gradientMap={grad} />
+        <Outlines thickness={0.015} color="#ffe29a" />
+      </mesh>
+    </group>
   );
 }
