@@ -1,27 +1,39 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Outlines } from '@react-three/drei';
+import { Html, Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface AtmosphereProps {
   evening: boolean;
+  showInteriorProps: boolean;
+  onHoverChange?: (hovering: boolean, verb?: string) => void;
+  onInspectProp?: (message: string) => void;
 }
 
 /**
- * Adds the dreamy Ghibli + Stray atmosphere:
+ * Dreamy Ghibli + Stray atmosphere + Rural Wind Turbine + Clickable Cat:
+ * - Regular sleek 3-blade wind turbine turning peacefully in the rural background
  * - Puffy sunlit cumulus clouds drifting across the sky
  * - Gently floating golden dust motes (day) / fireflies (evening)
  * - Draped hanging vines across the exposed oak beams
  * - Warm Edison string lights along the back oak beam
- * - A little orange cat curled up sleeping on the boho pouf
+ * - Interactive sleeping orange cat on the boho pouf (click to pet!)
  */
-export function Atmosphere({ evening }: AtmosphereProps) {
+export function Atmosphere({
+  evening,
+  showInteriorProps,
+  onHoverChange,
+  onInspectProp,
+}: AtmosphereProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const cloudsRef = useRef<THREE.Group>(null);
   const motesRef = useRef<THREE.Group>(null);
-  const blimpRef = useRef<THREE.Group>(null);
-  const rotorRef = useRef<THREE.Group>(null);
+  const turbineBladesRef = useRef<THREE.Group>(null);
+  const catRef = useRef<THREE.Group>(null);
+
+  const [catHovered, setCatHovered] = useState(false);
+  const [catPurrUntil, setCatPurrUntil] = useState(0);
 
   const motes = useMemo(
     () =>
@@ -39,14 +51,10 @@ export function Atmosphere({ evening }: AtmosphereProps) {
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (cloudsRef.current) {
-      cloudsRef.current.position.x = Math.sin(t * 0.05) * 2.2;
+      cloudsRef.current.position.x = Math.sin(t * 0.045) * 2.4;
     }
-    if (blimpRef.current) {
-      blimpRef.current.position.y = 11.2 + Math.sin(t * 0.55) * 0.45;
-      blimpRef.current.rotation.z = Math.sin(t * 0.35) * 0.04;
-    }
-    if (rotorRef.current) {
-      rotorRef.current.rotation.z = t * 1.8;
+    if (turbineBladesRef.current) {
+      turbineBladesRef.current.rotation.z = -t * 0.95;
     }
     if (motesRef.current) {
       motesRef.current.children.forEach((child, i) => {
@@ -55,40 +63,44 @@ export function Atmosphere({ evening }: AtmosphereProps) {
         child.position.x = m.x + Math.cos(t * m.speed * 0.7 + m.phase) * 0.18;
       });
     }
+    if (catRef.current) {
+      const purring = Date.now() < catPurrUntil;
+      catRef.current.position.y = 0.42 + (purring ? Math.abs(Math.sin(t * 9)) * 0.055 : Math.sin(t * 1.6) * 0.008);
+    }
   });
+
+  const isPurring = Date.now() < catPurrUntil;
 
   return (
     <group>
-      {/* === Floating Solarpunk Wind-Turbine Blimp (tethered in distant valley) === */}
-      <group ref={blimpRef} position={[12.5, 11.2, -19.5]} rotation={[0, -0.55, 0]}>
-        {/* Outer inflatable white shroud ring */}
-        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <cylinderGeometry args={[1.55, 1.35, 2.3, 14, 1, true]} />
-          <meshToonMaterial color={evening ? '#8a94a6' : '#f7f2e4'} gradientMap={grad} side={2} />
+      {/* === Regular Modern 3-Blade Wind Turbine in the Rural Background === */}
+      <group position={[15.5, 0.1, -21.5]} rotation={[0, -0.45, 0]}>
+        {/* Tapered white tower */}
+        <mesh position={[0, 5.2, 0]} castShadow>
+          <cylinderGeometry args={[0.16, 0.38, 10.4, 12]} />
+          <meshToonMaterial color={evening ? '#8c97a8' : '#f5f4f0'} gradientMap={grad} />
           <Outlines thickness={0.02} color={INK_OUTLINE} />
         </mesh>
-        {/* Stabilizer fins */}
-        {[0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2].map((a, i) => (
-          <mesh
-            key={i}
-            position={[Math.cos(a) * 1.55, Math.sin(a) * 1.55, -0.6]}
-            rotation={[0, 0, a]}
-          >
-            <boxGeometry args={[0.55, 0.12, 0.8]} />
-            <meshToonMaterial color={evening ? '#7e8899' : '#efe7d2'} gradientMap={grad} />
+        {/* Nacelle housing */}
+        <mesh position={[0, 10.45, 0.15]} castShadow>
+          <boxGeometry args={[0.52, 0.46, 1.15]} />
+          <meshToonMaterial color={evening ? '#848fa0' : '#efeee9'} gradientMap={grad} />
+          <Outlines thickness={0.018} color={INK_OUTLINE} />
+        </mesh>
+        {/* Rotating 3-blade hub */}
+        <group ref={turbineBladesRef} position={[0, 10.45, 0.78]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.24, 0.5, 10]} />
+            <meshToonMaterial color={evening ? '#919cad' : '#ffffff'} gradientMap={grad} />
           </mesh>
-        ))}
-        {/* Spinning wind-turbine rotor inside the shroud */}
-        <group ref={rotorRef} position={[0, 0, 0.2]}>
-          <mesh>
-            <sphereGeometry args={[0.2, 8, 8]} />
-            <meshToonMaterial color="#c46d4e" gradientMap={grad} />
-          </mesh>
-          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((a, i) => (
-            <mesh key={i} rotation={[0, 0, a]}>
-              <boxGeometry args={[0.14, 2.3, 0.04]} />
-              <meshToonMaterial color="#4a4038" gradientMap={grad} />
-            </mesh>
+          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle, i) => (
+            <group key={i} rotation={[0, 0, angle]}>
+              <mesh position={[0, 2.25, 0]} castShadow>
+                <boxGeometry args={[0.24, 4.4, 0.06]} />
+                <meshToonMaterial color={evening ? '#95a0b0' : '#fbfaf6'} gradientMap={grad} />
+                <Outlines thickness={0.016} color={INK_OUTLINE} />
+              </mesh>
+            </group>
           ))}
         </group>
       </group>
@@ -108,12 +120,13 @@ export function Atmosphere({ evening }: AtmosphereProps) {
           </mesh>
         </group>
       )}
+
       {/* === Puffy Ghibli Cumulus Clouds === */}
       <group ref={cloudsRef}>
         {[
-          { pos: [-12, 13.5, -24], s: 1.5 },
-          { pos: [6, 15, -27], s: 1.85 },
-          { pos: [20, 12.5, -20], s: 1.35 },
+          { pos: [-12, 13.5, -26], s: 1.5 },
+          { pos: [6, 15, -29], s: 1.85 },
+          { pos: [22, 12.5, -22], s: 1.35 },
           { pos: [-22, 12, -12], s: 1.4 },
         ].map((c, idx) => (
           <group key={idx} position={c.pos as [number, number, number]} scale={c.s}>
@@ -147,7 +160,7 @@ export function Atmosphere({ evening }: AtmosphereProps) {
         ))}
       </group>
 
-      {/* === Draped Hanging Vines over the Oak Ceiling Beams (Stray inspo) === */}
+      {/* === Draped Hanging Vines over the Oak Ceiling Beams === */}
       {[
         [-3.6, 4.02, -3.88, 1.15],
         [-1.1, 4.02, -3.88, 0.85],
@@ -196,21 +209,39 @@ export function Atmosphere({ evening }: AtmosphereProps) {
         })}
       </group>
 
-      {/* === Sleeping Orange Cat curled up on the Boho Pouf (Stray nod!) === */}
-      <group position={[-1.85, 0.42, 2.6]} rotation={[0, 0.65, 0]}>
-        {/* Curled warm ginger body */}
+      {/* === Interactive Sleeping Orange Cat on the Boho Pouf (click to pet!) === */}
+      <group
+        ref={catRef}
+        position={[-1.85, 0.42, 2.6]}
+        rotation={[0, 0.65, 0]}
+        onClick={(e) => {
+          if (!showInteriorProps) return;
+          e.stopPropagation();
+          setCatPurrUntil(Date.now() + 2600);
+          onInspectProp?.('🐱 Purr~ The cat stretches happily on the woven pouf.');
+        }}
+        onPointerOver={(e) => {
+          if (!showInteriorProps) return;
+          e.stopPropagation();
+          setCatHovered(true);
+          onHoverChange?.(true, 'Pet the Cat');
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setCatHovered(false);
+          onHoverChange?.(false);
+        }}
+      >
         <mesh scale={[1.25, 0.72, 1.0]} castShadow>
           <sphereGeometry args={[0.17, 14, 12]} />
           <meshToonMaterial color="#d97b3b" gradientMap={grad} />
-          <Outlines thickness={0.012} color={INK_OUTLINE} />
+          <Outlines thickness={catHovered ? 0.024 : 0.012} color={catHovered ? '#ffe29a' : INK_OUTLINE} />
         </mesh>
-        {/* Head resting on paws */}
         <mesh position={[0.15, 0.05, 0.07]} castShadow>
           <sphereGeometry args={[0.1, 12, 10]} />
           <meshToonMaterial color="#e08646" gradientMap={grad} />
-          <Outlines thickness={0.01} color={INK_OUTLINE} />
+          <Outlines thickness={catHovered ? 0.02 : 0.01} color={catHovered ? '#ffe29a' : INK_OUTLINE} />
         </mesh>
-        {/* Pointy cat ears */}
         <mesh position={[0.17, 0.14, 0.02]} rotation={[0.15, 0, -0.2]}>
           <coneGeometry args={[0.032, 0.075, 4]} />
           <meshToonMaterial color="#d97b3b" gradientMap={grad} />
@@ -219,11 +250,15 @@ export function Atmosphere({ evening }: AtmosphereProps) {
           <coneGeometry args={[0.032, 0.075, 4]} />
           <meshToonMaterial color="#d97b3b" gradientMap={grad} />
         </mesh>
-        {/* Curled tail */}
         <mesh position={[-0.12, 0.01, 0.14]} rotation={[0, 0.5, 0]} castShadow>
           <capsuleGeometry args={[0.028, 0.18, 4, 8]} />
           <meshToonMaterial color="#c96b2f" gradientMap={grad} />
         </mesh>
+        {isPurring && (
+          <Html position={[0.1, 0.35, 0]} center distanceFactor={9}>
+            <div className="prop-bubble">Purr~ ♡</div>
+          </Html>
+        )}
       </group>
     </group>
   );

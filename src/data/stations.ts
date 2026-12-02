@@ -16,6 +16,7 @@ export interface StationStat {
 export interface StationData {
   id: StationId;
   navLabel: string;
+  hoverVerb: string;
   tag: string;
   title: string;
   subtitle: string;
@@ -25,18 +26,16 @@ export interface StationData {
   highlights: string[];
   stack: string[];
   links: StationLink[];
-  /** Camera position & lookAt target when this station is focused */
   camera: {
     position: [number, number, number];
     target: [number, number, number];
   };
-  /** World-space position of the floating 3D label */
   labelPosition: [number, number, number];
 }
 
 export const EXTERIOR_CAMERA = {
-  position: [15.8, 12.2, 16.5] as [number, number, number],
-  target: [0.4, 1.4, 0.8] as [number, number, number],
+  position: [15.4, 11.4, 16.0] as [number, number, number],
+  target: [0.3, 1.3, 0.8] as [number, number, number],
 };
 
 export const OVERVIEW_CAMERA = {
@@ -48,39 +47,55 @@ export const STATIONS: Record<StationId, StationData> = {
   me: {
     id: 'me',
     navLabel: 'About Me',
-    tag: 'The Host',
+    hoverVerb: 'Talk to Menno',
+    tag: 'The Host · Lounge Corner',
     title: 'Menno',
-    subtitle: 'Builder of practical tools, gardens & tabletop worlds',
-    status: 'Available for interesting chats',
+    subtitle: 'Second-brain & agentic knowledge architect · Indie builder',
+    status: 'Open to consulting & collaborations',
     description:
-      'Welcome to my living room. I like turning messy, real-world problems into calm, opinionated web apps—whether that means planning a permaculture food forest, running smoother Dungeons & Dragons sessions, or comparing used electric cars with honest numbers.',
+      'Welcome to my living room! I help organizations design second brains and agentic knowledge bases—turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can actually reason over. Outside of work, I build calm, practical web apps for permaculture, D&D, and used EVs.',
     stats: [
-      { label: 'Active Builds', value: '3 Apps' },
+      { label: 'Specialty', value: 'Agentic KBs' },
+      { label: 'Indie Builds', value: '3 Web Apps' },
       { label: 'Hosting', value: 'Self-hosted EU' },
-      { label: 'Focus', value: 'Product & Systems' },
     ],
     highlights: [
-      'Designs and ships end-to-end web products with AI-assisted engineering workflows',
+      'Designs second-brain systems & agentic knowledge bases for organizations (structured memory, retrieval, and AI-assisted workflows)',
+      'Ships end-to-end web products with disciplined AI-assisted engineering workflows',
       'Self-hosts everything on a lean Hetzner Arm VPS stack (AppInfra + Caddy + Postgres)',
-      'Obsessed with clear data provenance, offline resilience, and zero-bloat UI',
-      'Away from the screen: permaculture design, tabletop RPGs, and good coffee',
+      'Away from the screen: permaculture food forests, tabletop RPGs, vanlife, and good coffee',
     ],
-    stack: ['Product Design', 'TypeScript', 'Postgres + PostGIS', 'Self-Hosting', 'AI Workflows'],
+    stack: [
+      'Second Brains',
+      'Agentic Knowledge Bases',
+      'Product & Systems',
+      'AI Workflows',
+      'Self-Hosting',
+    ],
     links: [
-      { label: 'GitHub', href: 'https://github.com/zkMenno', primary: true, external: true },
-      { label: 'LinkedIn', href: 'https://linkedin.com', external: true },
-      { label: 'Resume (PDF)', href: '#resume', external: false },
-      { label: 'Email Me', href: 'mailto:hello@mennovg.com', external: true },
+      {
+        label: 'LinkedIn',
+        href: 'https://www.linkedin.com/in/mennovg/',
+        primary: true,
+        external: true,
+      },
+      {
+        label: 'Resume',
+        href: 'https://docs.google.com/document/d/1ATlf-6SjqPYJw80JMXzw02fpAdhrwMg0YyeET9B5_L8/edit?tab=t.0#heading=h.jk4v1648ih6h',
+        external: true,
+      },
+      { label: 'GitHub', href: 'https://github.com/zkMenno', external: true },
     ],
     camera: {
-      position: [1.5, 3.0, 6.0],
-      target: [-1.7, 1.15, 1.75],
+      position: [1.5, 2.8, 5.7],
+      target: [-2.1, 1.15, 1.65],
     },
-    labelPosition: [-2.4, 2.35, 1.75],
+    labelPosition: [-2.4, 2.4, 1.75],
   },
   garden: {
     id: 'garden',
     navLabel: 'GardenLayer',
+    hoverVerb: 'Inspect Permaculture Plan',
     tag: 'Kitchen Island · Permaculture',
     title: 'GardenLayer',
     subtitle: 'Multi-user garden & permaculture site planner',
@@ -104,14 +119,15 @@ export const STATIONS: Record<StationId, StationData> = {
       { label: 'View on GitHub', href: 'https://github.com/zkMenno/GardenLayer', external: true },
     ],
     camera: {
-      position: [1.5, 4.0, 2.2],
-      target: [-1.45, 1.1, -1.65],
+      position: [1.3, 3.85, 2.1],
+      target: [-1.85, 1.05, -1.7],
     },
     labelPosition: [-2.05, 2.55, -1.75],
   },
   dnd: {
     id: 'dnd',
     navLabel: 'DungeonTracker',
+    hoverVerb: 'Join the D&D Table',
     tag: 'Dining Table · Tabletop RPG',
     title: 'DungeonTracker',
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
@@ -135,14 +151,15 @@ export const STATIONS: Record<StationId, StationData> = {
       { label: 'View on GitHub', href: 'https://github.com/zkMenno/DungeonTracker', external: true },
     ],
     camera: {
-      position: [5.3, 3.8, 5.9],
-      target: [2.1, 0.95, 1.4],
+      position: [5.1, 3.7, 5.7],
+      target: [1.95, 0.95, 1.45],
     },
-    labelPosition: [1.9, 2.35, 1.4],
+    labelPosition: [1.95, 2.4, 1.45],
   },
   ev: {
     id: 'ev',
     navLabel: 'EV Shortlist',
+    hoverVerb: 'Check EV Shortlist Monitor',
     tag: 'Office Corner · In Progress',
     title: 'EV Shortlist',
     subtitle: 'Find the right used EV, then the right car',
@@ -165,8 +182,8 @@ export const STATIONS: Record<StationId, StationData> = {
       { label: 'View on GitHub', href: 'https://github.com/zkMenno/EV-Shortlist', primary: true, external: true },
     ],
     camera: {
-      position: [4.5, 3.05, 0.9],
-      target: [2.4, 1.35, -2.5],
+      position: [4.3, 2.95, 0.7],
+      target: [2.45, 1.35, -2.85],
     },
     labelPosition: [2.45, 2.55, -2.65],
   },
