@@ -1,5 +1,7 @@
 import gardenLogoLight from '../assets/logos/GardenLayer_logo_light-mode.png';
 import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.png';
+import dtLogoLight from '../assets/logos/DungeonTracker_logo_horizontal_light-mode.png';
+import dtLogoDark from '../assets/logos/DungeonTracker_logo_horizontal_dark-mode.png';
 
 export type StationId = 'me' | 'garden' | 'dnd' | 'ev';
 export type ViewMode = 'exterior' | 'overview' | StationId;
@@ -145,6 +147,11 @@ export const STATIONS: Record<StationId, StationData> = {
     title: 'DungeonTracker',
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
     status: 'Live in Production',
+    logo: {
+      light: dtLogoLight,
+      dark: dtLogoDark,
+      alt: 'DungeonTracker',
+    },
     description:
       'Built for real game nights around a table. Syncs character sheets from D&D Beyond, rolls 3D dice with automatic damage riders, shares live party state with the DM screen, and keeps working even when the basement Wi-Fi drops. Its branding and UI design were completely co-created with Claude in Claude Design and Figma.',
     stats: [
