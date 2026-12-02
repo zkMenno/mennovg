@@ -45,17 +45,28 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
         {station && (
           <div className="tablet-screen">
             <div className="tablet-header">
-              <div>
-                {station.logo ? (
+              <div className={station.photo ? 'tablet-header__id' : undefined}>
+                {station.photo && (
                   <img
-                    src={evening ? station.logo.dark : station.logo.light}
-                    alt={station.logo.alt}
-                    className="tablet-logo"
+                    src={station.photo.src}
+                    alt={station.photo.alt}
+                    className="tablet-photo"
+                    width={72}
+                    height={72}
                   />
-                ) : (
-                  <h2 className="drawer__title">{station.title}</h2>
                 )}
-                <p className="drawer__subtitle">{station.subtitle}</p>
+                <div>
+                  {station.logo ? (
+                    <img
+                      src={evening ? station.logo.dark : station.logo.light}
+                      alt={station.logo.alt}
+                      className="tablet-logo"
+                    />
+                  ) : (
+                    <h2 className="drawer__title">{station.title}</h2>
+                  )}
+                  <p className="drawer__subtitle">{station.subtitle}</p>
+                </div>
               </div>
               <span className="tablet-status">{station.status}</span>
             </div>

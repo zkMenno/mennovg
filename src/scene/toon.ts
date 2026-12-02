@@ -3,27 +3,32 @@ import * as THREE from 'three';
 let cachedGradient: THREE.DataTexture | null = null;
 
 /**
- * Shared 4-band cel-shading gradient map for Studio Ghibli / storybook MeshToonMaterial.
- * Uses NearestFilter for crisp, painterly shadow steps instead of smooth plastic gradients.
+ * Shared shading ramp for MeshToonMaterial. A soft, linearly-filtered ramp with a
+ * warm shadow end gives a painted, higher-fidelity look instead of hard cel bands.
  */
 export function getToonGradient(): THREE.DataTexture {
   if (cachedGradient) return cachedGradient;
 
-  // 4 stepped luminance bands (warm shadow -> mid shadow -> lit -> bright sunlit)
+  // Warm shadow -> soft mid-tones -> sunlit, sampled smoothly.
   const colors = new Uint8Array([
-    132, 122, 118, 255,
-    182, 174, 168, 255,
-    228, 224, 218, 255,
-    255, 253, 248, 255,
+    120, 108, 112, 255,
+    146, 136, 138, 255,
+    176, 168, 166, 255,
+    204, 198, 192, 255,
+    226, 222, 214, 255,
+    242, 239, 232, 255,
+    252, 250, 244, 255,
+    255, 254, 250, 255,
   ]);
 
-  const texture = new THREE.DataTexture(colors, 4, 1, THREE.RGBAFormat);
-  texture.minFilter = THREE.NearestFilter;
-  texture.magFilter = THREE.NearestFilter;
+  const texture = new THREE.DataTexture(colors, 8, 1, THREE.RGBAFormat);
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
   cachedGradient = texture;
   return texture;
 }
 
-export const INK_OUTLINE = '#3c2d22';
+/** Outline colour: a soft warm brown rather than near-black ink, for a less cartoony look. */
+export const INK_OUTLINE = '#6e5643';

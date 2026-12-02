@@ -2,6 +2,10 @@ import gardenLogoLight from '../assets/logos/GardenLayer_logo_light-mode.png';
 import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.png';
 import dtLogoLight from '../assets/logos/DungeonTracker_logo_horizontal_light-mode.png';
 import dtLogoDark from '../assets/logos/DungeonTracker_logo_horizontal_dark-mode.png';
+import dtMark from '../assets/pins/dungeontracker-d20.png';
+import gardenMark from '../assets/pins/gardenlayer-mark.png';
+import mennoAvatar from '../assets/photos/menno-avatar.jpg';
+import mennoPortrait from '../assets/photos/menno-portrait.jpg';
 
 export type StationId = 'me' | 'garden' | 'dnd' | 'ev';
 export type ViewMode = 'exterior' | 'overview' | StationId;
@@ -18,10 +22,18 @@ export interface StationStat {
   value: string;
 }
 
+/** Icon shown in the floating scene pin: a bundled image, or a built-in SVG glyph. */
+export type StationPinIcon =
+  | { kind: 'image'; src: string; round?: boolean }
+  | { kind: 'ev' };
+
 export interface StationData {
   id: StationId;
   navLabel: string;
   hoverVerb: string;
+  pinIcon: StationPinIcon;
+  /** Optional portrait shown next to the title in the tablet popup. */
+  photo?: { src: string; alt: string };
   tag: string;
   title: string;
   subtitle: string;
@@ -58,8 +70,10 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'me',
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
+    pinIcon: { kind: 'image', src: mennoAvatar, round: true },
+    photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'The Host · Desk Corner',
-    title: 'Menno',
+    title: 'Menno van Ginkel',
     subtitle: 'Second-brain & agentic knowledge architect · Indie builder',
     status: 'Open to consulting & collaborations',
     description:
@@ -106,6 +120,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'garden',
     navLabel: 'GardenLayer',
     hoverVerb: 'Inspect Permaculture Plan',
+    pinIcon: { kind: 'image', src: gardenMark },
     tag: 'Kitchen Island · Permaculture',
     title: 'GardenLayer',
     subtitle: 'Multi-user garden & permaculture site planner',
@@ -143,6 +158,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'dnd',
     navLabel: 'DungeonTracker',
     hoverVerb: 'Join the D&D Table',
+    pinIcon: { kind: 'image', src: dtMark },
     tag: 'Dining Table · Tabletop RPG',
     title: 'DungeonTracker',
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
@@ -179,7 +195,8 @@ export const STATIONS: Record<StationId, StationData> = {
   ev: {
     id: 'ev',
     navLabel: 'EV Shortlist',
-    hoverVerb: 'Inspect EV Shortlist Whiteboard',
+    hoverVerb: 'Inspect Whiteboard',
+    pinIcon: { kind: 'ev' },
     tag: 'Whiteboard Corner · Prototyping',
     title: 'EV Shortlist',
     subtitle: 'Find the right used EV, then the right car',

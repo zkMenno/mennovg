@@ -1,8 +1,8 @@
-import { ReactNode, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { STATIONS, StationId } from '../data/stations';
+import { STATIONS, StationId, StationPinIcon } from '../data/stations';
 
 interface StationWrapperProps {
   id: StationId;
@@ -14,7 +14,17 @@ interface StationWrapperProps {
 }
 
 /**
- * Point-and-click station wrapper: subtle hover elevation + warm golden hover glow + action tooltip.
+ * Grace period before a hover ends. Pointer events fire `out` → `over` when the
+ * cursor crosses between child meshes, or moves from the 3D prop onto the HTML
+ * pin floating above it. Without this delay those gaps toggle the hover state
+ * for a single frame, which is what made the pins flicker.
+ */
+const HOVER_LEAVE_DELAY_MS = 120;
+
+/**
+ * Point-and-click station wrapper: subtle hover elevation + action tooltip.
+ * Hover is tracked from two sources (the 3D prop and its HTML pin) and merged,
+ * so moving between them never drops the hover.
  */
 export function StationWrapper({
   id,
@@ -25,12 +35,63 @@ export function StationWrapper({
   children,
 }: StationWrapperProps) {
   const [hovered, setHovered] = useState(false);
+  const sources = useRef({ mesh: false, pin: false });
+  const leaveTimer = useRef<number | null>(null);
   const groupRef = useRef<THREE.Group>(null);
   const station = STATIONS[id];
 
+  const sync = useCallback(() => {
+    const isOver = sources.current.mesh || sources.current.pin;
+    if (leaveTimer.current !== null) {
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = null;
+    }
+    if (isOver) {
+      setHovered(true);
+    } else {
+      leaveTimer.current = window.setTimeout(() => {
+        leaveTimer.current = null;
+        setHovered(false);
+      }, HOVER_LEAVE_DELAY_MS);
+    }
+  }, []);
+
+  const setSource = useCallback(
+    (source: 'mesh' | 'pin', value: boolean) => {
+      if (sources.current[source] === value) return;
+      sources.current[source] = value;
+      sync();
+    },
+    [sync],
+  );
+
+  // Report hover changes once per real transition, not on every pointer event.
+  const isHovering = hovered && showPin;
+  useEffect(() => {
+    // The verb is passed on leave too, so the parent only clears its tooltip if it
+    // still belongs to this station (another pin may already be hovered).
+    onHoverChange?.(isHovering, station.hoverVerb);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHovering]);
+
+  // Drop hover when pins are hidden (e.g. while a station is open).
+  useEffect(() => {
+    if (!showPin) {
+      sources.current = { mesh: false, pin: false };
+      sync();
+    }
+  }, [showPin, sync]);
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
+
   useFrame((_, delta) => {
     if (!groupRef.current) return;
-    const targetScale = hovered && showPin ? 1.018 : 1;
+    const targetScale = isHovering ? 1.018 : 1;
     const next = THREE.MathUtils.lerp(
       groupRef.current.scale.x,
       targetScale,
@@ -50,13 +111,11 @@ export function StationWrapper({
       onPointerOver={(e) => {
         if (!showPin) return;
         e.stopPropagation();
-        setHovered(true);
-        onHoverChange?.(true, station.hoverVerb);
+        setSource('mesh', true);
       }}
       onPointerOut={(e) => {
         e.stopPropagation();
-        setHovered(false);
-        onHoverChange?.(false);
+        setSource('mesh', false);
       }}
     >
       {children}
@@ -71,28 +130,63 @@ export function StationWrapper({
           <button
             type="button"
             className={`scene-pin ${active ? 'scene-pin--active' : ''} ${
-              hovered ? 'scene-pin--hover' : ''
+              isHovering ? 'scene-pin--hover' : ''
             }`}
+            aria-label={`${station.hoverVerb} (${station.navLabel})`}
             onClick={(e) => {
               e.stopPropagation();
               onSelect(id);
             }}
-            onMouseEnter={() => {
-              setHovered(true);
-              onHoverChange?.(true, station.hoverVerb);
-            }}
-            onMouseLeave={() => {
-              setHovered(false);
-              onHoverChange?.(false);
-            }}
+            onPointerEnter={() => setSource('pin', true)}
+            onPointerLeave={() => setSource('pin', false)}
+            onFocus={() => setSource('pin', true)}
+            onBlur={() => setSource('pin', false)}
           >
-            <span className="scene-pin__dot" />
-            <span className="scene-pin__text">
-              {hovered ? station.hoverVerb : station.navLabel}
+            <PinIcon icon={station.pinIcon} />
+            {/* Both labels share one grid cell, so the pin keeps the width of the
+                longer one and never resizes under the cursor. */}
+            <span className="scene-pin__labels">
+              <span className="scene-pin__text scene-pin__text--default">
+                {station.hoverVerb}
+              </span>
+              <span className="scene-pin__text scene-pin__text--hover" aria-hidden="true">
+                {station.navLabel}
+              </span>
             </span>
           </button>
         </Html>
       )}
     </group>
+  );
+}
+
+function PinIcon({ icon }: { icon: StationPinIcon }) {
+  if (icon.kind === 'image') {
+    return (
+      <span className={`scene-pin__icon ${icon.round ? 'scene-pin__icon--photo' : ''}`}>
+        <img src={icon.src} alt="" draggable={false} />
+      </span>
+    );
+  }
+  // EV Shortlist: a charging plug with a spark, drawn inline (no external assets).
+  return (
+    <span className="scene-pin__icon scene-pin__icon--ev" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+        <path
+          d="M9 3v4M15 3v4M7 7h10v3.5a5 5 0 0 1-10 0V7Z"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 15.5V19a2 2 0 0 0 2 2h1"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <path d="M12.6 8.6 10.9 11h2.2l-1.7 2.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
