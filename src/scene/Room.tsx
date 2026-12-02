@@ -23,7 +23,7 @@ export function Room({ evening }: RoomProps) {
       {/* Main architectural floor slab (10 x 8.4) */}
       <mesh position={[0, -0.15, 0]} receiveShadow>
         <boxGeometry args={[10.2, 0.3, 8.6]} />
-        <meshToonMaterial color="#9e7a54" gradientMap={grad} />
+        <meshToonMaterial color="#6f4a2e" gradientMap={grad} />
         <Outlines thickness={0.018} color={INK_OUTLINE} />
       </mesh>
       <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>

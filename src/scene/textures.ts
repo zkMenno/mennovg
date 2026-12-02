@@ -27,43 +27,111 @@ function toTexture(canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1): THREE.C
   return tex;
 }
 
-/** Wide-plank warm light oak wood floor */
+/**
+ * Wide-plank medium walnut floor with real-looking grain: fine wavy lines,
+ * cathedral arcs, the odd knot, and per-plank tone variation.
+ */
 export function createWoodFloorTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(1024, 1024);
-  ctx.fillStyle = '#c9a67d';
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  const plankCount = 8;
-  const plankH = 1024 / plankCount;
-  const shades = ['#caa87e', '#c29c70', '#d1b088', '#be986c', '#ccb08a', '#c49f74', '#cfb087', '#c19c71'];
+  const size = 2048;
+  const [canvas, ctx] = makeCanvas(size, size);
+  const plankCount = 10;
+  const plankH = size / plankCount;
+  // Medium walnut: warmer and lighter than true dark walnut.
+  const shades = ['#8d6140', '#835838', '#966a47', '#7d5435', '#90643f', '#87603d', '#9a6e49', '#80573a'];
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
 
   for (let i = 0; i < plankCount; i++) {
     const y = i * plankH;
-    ctx.fillStyle = shades[i % shades.length];
-    ctx.fillRect(0, y, 1024, plankH);
+    // Each row holds two boards of different lengths, each with its own tone.
+    const seamX = 300 + rnd() * (size - 600);
+    const boards: [number, number][] = [
+      [0, seamX],
+      [seamX, size],
+    ];
+    boards.forEach(([x0, x1], bi) => {
+      const w = x1 - x0;
+      const base = shades[(i * 3 + bi * 5) % shades.length];
+      const grad = ctx.createLinearGradient(x0, y, x1, y + plankH);
+      grad.addColorStop(0, base);
+      grad.addColorStop(0.5, shadeHex(base, 6));
+      grad.addColorStop(1, shadeHex(base, -5));
+      ctx.fillStyle = grad;
+      ctx.fillRect(x0, y, w, plankH);
 
-    // Subtle horizontal wood grain streaks
-    for (let g = 0; g < 26; g++) {
-      const gy = y + ((g * 4.9 + i * 7) % plankH);
-      ctx.strokeStyle = g % 2 === 0 ? 'rgba(110, 74, 42, 0.09)' : 'rgba(255, 240, 215, 0.08)';
-      ctx.lineWidth = 1 + (g % 3);
+      ctx.save();
       ctx.beginPath();
-      ctx.moveTo(0, gy);
-      ctx.bezierCurveTo(340, gy + Math.sin(g + i) * 4, 680, gy - Math.cos(g) * 4, 1024, gy);
-      ctx.stroke();
-    }
+      ctx.rect(x0, y, w, plankH);
+      ctx.clip();
 
-    // Horizontal plank seam
-    ctx.fillStyle = 'rgba(85, 58, 34, 0.35)';
-    ctx.fillRect(0, y, 1024, 2);
+      // Fine straight-ish grain
+      for (let g = 0; g < 70; g++) {
+        const gy = y + rnd() * plankH;
+        const dark = rnd() < 0.6;
+        ctx.strokeStyle = dark
+          ? `rgba(52, 30, 15, ${0.06 + rnd() * 0.12})`
+          : `rgba(255, 226, 186, ${0.04 + rnd() * 0.06})`;
+        ctx.lineWidth = 0.6 + rnd() * 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x0, gy);
+        const amp = 2 + rnd() * 5;
+        for (let x = x0; x <= x1; x += 64) {
+          ctx.lineTo(x, gy + Math.sin(x * 0.006 + g) * amp);
+        }
+        ctx.stroke();
+      }
 
-    // Staggered vertical end seam
-    const seamX = ((i * 317 + 190) % 860) + 80;
-    ctx.fillStyle = 'rgba(85, 58, 34, 0.28)';
-    ctx.fillRect(seamX, y, 2, plankH);
+      // Cathedral arcs (flat-sawn figure)
+      const arcs = 1 + Math.floor(rnd() * 2);
+      for (let c = 0; c < arcs; c++) {
+        const cx = x0 + w * (0.2 + rnd() * 0.6);
+        const cy = y + plankH * (0.35 + rnd() * 0.3);
+        for (let r = 0; r < 9; r++) {
+          ctx.strokeStyle = `rgba(48, 27, 13, ${0.08 + (r % 3) * 0.035})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 60 + r * 34, 9 + r * 6, 0, Math.PI * 0.08, Math.PI * 0.92, true);
+          ctx.stroke();
+        }
+      }
+
+      // Occasional knot
+      if (rnd() < 0.35) {
+        const kx = x0 + w * (0.15 + rnd() * 0.7);
+        const ky = y + plankH * (0.3 + rnd() * 0.4);
+        for (let r = 5; r > 0; r--) {
+          ctx.fillStyle = `rgba(45, 25, 12, ${0.1 + (5 - r) * 0.08})`;
+          ctx.beginPath();
+          ctx.ellipse(kx, ky, r * 6, r * 3.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    });
+
+    // Plank seams: long edge + end joint, with a faint highlight
+    ctx.fillStyle = 'rgba(38, 22, 10, 0.55)';
+    ctx.fillRect(0, y, size, 3);
+    ctx.fillStyle = 'rgba(255, 220, 180, 0.12)';
+    ctx.fillRect(0, y + 3, size, 2);
+    ctx.fillStyle = 'rgba(38, 22, 10, 0.5)';
+    ctx.fillRect(seamX, y, 3, plankH);
   }
 
   return toTexture(canvas, 2, 2);
+}
+
+/** Lighten (positive) or darken (negative) a #rrggbb colour by a percentage. */
+function shadeHex(hex: string, percent: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (c: number) => Math.max(0, Math.min(255, Math.round(c + (percent / 100) * 255)));
+  const r = f((n >> 16) & 255);
+  const g = f((n >> 8) & 255);
+  const b = f(n & 255);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
 }
 
 /** Woven boho-chic geometric rug (cream, terracotta, sage, ochre) */

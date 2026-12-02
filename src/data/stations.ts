@@ -202,7 +202,7 @@ export const STATIONS: Record<StationId, StationData> = {
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',
     description:
-      'A free, independent catalogue of electric cars for second-hand buyers across Europe. Every range and charging figure is traceable to its source, with side-by-side comparisons and direct links out to local marketplaces.',
+      'A free, independent catalogue of electric cars for second-hand buyers across Europe. Every range and charging figure is traceable to its source, with side-by-side comparisons and direct links out to local marketplaces. I’m building it with Gemini in Google Antigravity.',
     stats: [
       { label: 'Seed Catalogue', value: '40 Models' },
       { label: 'Open Sources', value: '7 Pipelines' },
@@ -213,6 +213,7 @@ export const STATIONS: Record<StationId, StationData> = {
       'Real-world range (mild, winter, motorway) & km added per 10 minutes of fast charging',
       'Every number carries source, retrieval date, licence, and confidence rating',
       'Instant URL-persisted Explore table & 4-car compare tray with no sign-up required',
+      'Built with Gemini in Google Antigravity: a coordinator conversation plus short-lived batch agents',
     ],
     stack: ['Next.js', 'TypeScript', 'Python Pipeline', 'JSON Schema', 'Postgres + PostGIS'],
     links: [
