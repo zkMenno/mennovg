@@ -1,25 +1,18 @@
 import * as THREE from 'three';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DetailDrawer } from './components/DetailDrawer';
-import { Hud, LightingMode } from './components/Hud';
+import { Hud } from './components/Hud';
+import { LightingMode, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
 
-function isLocalEvening(): boolean {
-  const hour = new Date().getHours();
-  if (hour >= 19 || hour < 7) return true;
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-    return hour >= 17 || hour < 8;
-  }
-  return false;
-}
-
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('exterior');
-  const [lightingMode, setLightingMode] = useState<LightingMode>('auto');
-  const [autoEvening, setAutoEvening] = useState<boolean>(() => isLocalEvening());
+  const [lightingMode, setLightingMode] = useState<LightingMode>('cycle');
+  const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
+  const [clockHours, setClockHours] = useState<number>(timeState.hours);
   const [resetNonce, setResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [hoverVerb, setHoverVerb] = useState<string | null>(null);
@@ -28,24 +21,25 @@ export function App() {
   const userInteractedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
 
-  // Keep Auto mode synced with the visitor's local clock
+  // The 3D scene advances the simulated clock; mirror it into React a few times a
+  // second for night-dependent materials and the HUD clock.
+  useEffect(() => {
+    timeState.mode = lightingMode;
+  }, [lightingMode]);
+
   useEffect(() => {
     const interval = window.setInterval(() => {
-      setAutoEvening(isLocalEvening());
-    }, 60_000);
+      setEvening(isNight(timeState.hours));
+      setClockHours(timeState.hours);
+    }, 250);
     return () => window.clearInterval(interval);
   }, []);
 
-  const evening = useMemo(() => {
-    if (lightingMode === 'auto') return autoEvening;
-    return lightingMode === 'evening';
-  }, [lightingMode, autoEvening]);
-
   const cycleLighting = useCallback(() => {
     setLightingMode((prev) =>
-      prev === 'auto' ? (autoEvening ? 'day' : 'evening') : prev === 'day' ? 'evening' : 'auto',
+      prev === 'cycle' ? 'auto' : prev === 'auto' ? 'day' : prev === 'day' ? 'evening' : 'cycle',
     );
-  }, [autoEvening]);
+  }, []);
 
   const selectView = useCallback((mode: ViewMode) => {
     userInteractedRef.current = true;
@@ -109,7 +103,7 @@ export function App() {
               position: EXTERIOR_CAMERA.position,
               fov: 38,
               near: 0.1,
-              far: 95,
+              far: 170,
             }}
           >
             <LivingRoomScene
@@ -128,7 +122,7 @@ export function App() {
       <Hud
         viewMode={viewMode}
         lightingMode={lightingMode}
-        evening={evening}
+        clockHours={clockHours}
         onSelectView={selectView}
         onCycleLighting={cycleLighting}
         onResetView={() => selectView(viewMode === 'exterior' ? 'overview' : 'exterior')}

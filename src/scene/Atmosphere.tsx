@@ -27,7 +27,6 @@ export function Atmosphere({
   onInspectProp,
 }: AtmosphereProps) {
   const grad = useMemo(() => getToonGradient(), []);
-  const cloudsRef = useRef<THREE.Group>(null);
   const motesRef = useRef<THREE.Group>(null);
   const turbineBladesRef = useRef<THREE.Group>(null);
   const catRef = useRef<THREE.Group>(null);
@@ -50,9 +49,6 @@ export function Atmosphere({
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    if (cloudsRef.current) {
-      cloudsRef.current.position.x = Math.sin(t * 0.045) * 2.4;
-    }
     if (turbineBladesRef.current) {
       turbineBladesRef.current.rotation.z = -t * 0.95;
     }
@@ -121,30 +117,7 @@ export function Atmosphere({
         </group>
       )}
 
-      {/* === Puffy Ghibli Cumulus Clouds === */}
-      <group ref={cloudsRef}>
-        {[
-          { pos: [-12, 13.5, -26], s: 1.5 },
-          { pos: [6, 15, -29], s: 1.85 },
-          { pos: [22, 12.5, -22], s: 1.35 },
-          { pos: [-22, 12, -12], s: 1.4 },
-        ].map((c, idx) => (
-          <group key={idx} position={c.pos as [number, number, number]} scale={c.s}>
-            <mesh>
-              <sphereGeometry args={[1.6, 12, 10]} />
-              <meshToonMaterial color={evening ? '#3a465e' : '#ffffff'} gradientMap={grad} />
-            </mesh>
-            <mesh position={[1.4, -0.35, 0.2]}>
-              <sphereGeometry args={[1.15, 10, 10]} />
-              <meshToonMaterial color={evening ? '#364158' : '#f7fbff'} gradientMap={grad} />
-            </mesh>
-            <mesh position={[-1.35, -0.4, -0.1]}>
-              <sphereGeometry args={[1.1, 10, 10]} />
-              <meshToonMaterial color={evening ? '#364158' : '#f7fbff'} gradientMap={grad} />
-            </mesh>
-          </group>
-        ))}
-      </group>
+      {/* Clouds now live in Clouds.tsx (drifting, tinted by time of day). */}
 
       {/* === Floating Sunlit Motes / Evening Fireflies === */}
       <group ref={motesRef}>

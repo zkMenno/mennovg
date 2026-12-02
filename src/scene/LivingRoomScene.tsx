@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import { StationId, ViewMode } from '../data/stations';
 import { Atmosphere } from './Atmosphere';
 import { CameraRig } from './CameraRig';
+import { Clouds } from './Clouds';
+import { Dog } from './Dog';
+import { StationFx } from './StationFx';
+import { sceneBus } from './sceneBus';
+import { FIXED_HOURS, CYCLE_SECONDS, hourDelta, localHours, nightFactor, timeState } from './timeOfDay';
 import { Room } from './Room';
 import { SolarpunkProperty } from './SolarpunkProperty';
 import { StationDnD } from './StationDnD';
@@ -44,10 +49,27 @@ const NIGHT_AMB = new THREE.Color('#8ba2c7');
 const DAY_FILL = new THREE.Color('#ffe8c8');
 const NIGHT_FILL = new THREE.Color('#f7b97c');
 
-/** Smoothly animates sky, fog, sun arc, and ambient lights through a warm golden-hour sunset */
+/** Advances the simulated clock: fast in Day-cycle mode, real time in Auto, eased to a fixed hour otherwise. */
+function TimeDriver() {
+  useFrame((_, delta) => {
+    // Real elapsed time (capped at 1 s for tab switches), so slow devices keep the right pace.
+    const dt = Math.min(delta, 1);
+    const mode = timeState.mode;
+    if (mode === 'cycle') {
+      timeState.hours = (timeState.hours + (dt * 24) / CYCLE_SECONDS) % 24;
+      return;
+    }
+    const target = mode === 'auto' ? localHours() : FIXED_HOURS[mode];
+    const d = hourDelta(timeState.hours, target);
+    const step = Math.sign(d) * Math.min(Math.abs(d), dt * 7); // ease through dusk, ~7 h per second
+    timeState.hours = (timeState.hours + step + 24) % 24;
+  });
+  return null;
+}
+
+/** Sky, fog, sun/moon arc and ambient light, all driven by the simulated hour. */
 function DayNightLighting({ evening }: { evening: boolean }) {
   const { scene } = useThree();
-  const nightRef = useRef(evening ? 1 : 0);
 
   const hemiRef = useRef<THREE.HemisphereLight>(null);
   const ambRef = useRef<THREE.AmbientLight>(null);
@@ -57,18 +79,16 @@ function DayNightLighting({ evening }: { evening: boolean }) {
   const tmpSky = useRef(new THREE.Color());
   const tmpFog = useRef(new THREE.Color());
   const tmpSun = useRef(new THREE.Color());
+  const cloudShade = useRef(0);
 
-  useFrame((_, delta) => {
-    const target = evening ? 1 : 0;
-    // Gradual ~2.5s smooth transition through golden dusk
-    nightRef.current = THREE.MathUtils.lerp(
-      nightRef.current,
-      target,
-      1 - Math.exp(-delta * 1.15),
-    );
-    const t = nightRef.current;
+  useFrame(({ clock }) => {
+    const hours = timeState.hours;
+    // Passing clouds now and then soften the sunlight.
+    const e = clock.getElapsedTime();
+    cloudShade.current = Math.max(0, Math.sin(e * 0.21) * Math.sin(e * 0.077 + 1.3));
+    const t = nightFactor(hours);
 
-    // 3-stop sky & fog interpolation (Day -> Golden Sunset at 0.5 -> Twilight Night)
+    // 3-stop sky & fog interpolation (Day -> golden sunrise/sunset at 0.5 -> night)
     if (t < 0.5) {
       const k = t * 2;
       tmpSky.current.copy(DAY_SKY).lerp(DUSK_SKY, k);
@@ -90,11 +110,15 @@ function DayNightLighting({ evening }: { evening: boolean }) {
 
     if (sunRef.current) {
       sunRef.current.color.copy(tmpSun.current);
-      sunRef.current.intensity = THREE.MathUtils.lerp(1.85, 0.45, t);
+      sunRef.current.intensity = THREE.MathUtils.lerp(1.85, 0.45, t) * (1 - cloudShade.current * 0.25);
+      // Sun travels east -> west across the day; the moon takes over at night.
+      const a = ((hours - 6) / 12) * Math.PI;
+      const sunX = -Math.cos(a) * 18;
+      const sunY = 3 + Math.max(Math.sin(a), 0) * 15;
       sunRef.current.position.set(
-        THREE.MathUtils.lerp(-12, -10, t),
-        THREE.MathUtils.lerp(16, 11, t),
-        THREE.MathUtils.lerp(10, 8, t),
+        THREE.MathUtils.lerp(sunX, -10, t),
+        THREE.MathUtils.lerp(sunY, 12, t),
+        THREE.MathUtils.lerp(9, 8, t),
       );
     }
     if (hemiRef.current) {
@@ -115,7 +139,7 @@ function DayNightLighting({ evening }: { evening: boolean }) {
   return (
     <>
       <color attach="background" args={[evening ? '#1a2230' : '#c8e4f2']} />
-      <fog attach="fog" args={[evening ? '#1a2230' : '#d8ecf4', 28, 62]} />
+      <fog attach="fog" args={[evening ? '#1a2230' : '#d8ecf4', 40, 120]} />
       <hemisphereLight ref={hemiRef} args={['#eaf5ff', '#9cbd67', 0.96]} />
       <ambientLight ref={ambRef} intensity={0.36} color="#fff7e8" />
       <directionalLight
@@ -153,10 +177,13 @@ export function LivingRoomScene({
   const isExterior = viewMode === 'exterior';
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
+  sceneBus.selected = activeStation;
 
   return (
     <>
+      <TimeDriver />
       <DayNightLighting evening={evening} />
+      <Clouds />
 
       {/* Rural wind turbine, Ghibli clouds, motes/fireflies, vines, string lights & clickable cat */}
       <Atmosphere
@@ -178,6 +205,8 @@ export function LivingRoomScene({
       {/* Interior farmhouse living room & 4 interactive stations */}
       <group>
         <Room evening={evening} />
+        <StationFx />
+        <Dog interactive={!isExterior} onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
         <StationMenno
           active={activeStation === 'me'}
           showPin={!isExterior}

@@ -124,7 +124,7 @@ function createMeadowTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
+  tex.repeat.set(9, 9); // meadow disc is 130 m across
   return tex;
 }
 
@@ -181,10 +181,10 @@ const ORCHARD: { p: [number, number, number]; s: number; c: string }[] = [
   { p: [-15.2, -0.28, 9.4], s: 1.1, c: '#e88a3a' },
   { p: [-20.2, -0.28, 0.6], s: 1.25, c: '#df4b3d' },
   { p: [-19.6, -0.28, -9.8], s: 1.3, c: '#f0cb51' },
-  { p: [-8.2, -0.28, -11.4], s: 1.2, c: '#e25a48' },
+  { p: [-9.6, -0.28, -13.6], s: 1.2, c: '#e25a48' },
   { p: [-0.4, -0.28, -12.6], s: 1.3, c: '#f0cb51' },
   { p: [7.4, -0.28, -12.2], s: 1.15, c: '#df4b3d' },
-  { p: [12.4, -0.28, -9.6], s: 1.3, c: '#e88a3a' },
+  { p: [16.2, -0.28, -11.2], s: 1.3, c: '#e88a3a' },
   { p: [14.2, -0.28, -2.4], s: 1.2, c: '#df4b3d' },
   { p: [23.6, -0.28, 2.2], s: 1.25, c: '#f0cb51' },
   { p: [19.4, -0.28, -6.8], s: 1.35, c: '#e25a48' },
@@ -278,13 +278,14 @@ function Forest({ evening }: { evening: boolean }) {
     const broadleaf: THREE.Matrix4[] = [];
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
-    for (let i = 0; i < 220; i++) {
+    for (let i = 0; i < 320; i++) {
       const angle = rand(i) * Math.PI * 2;
-      const radius = 25 + rand(i + 500) * 14;
+      const radius = 25 + rand(i + 500) * 30;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
       if (Math.abs(z - roadZ(x)) < 4) continue; // keep the lane clear
-      if (radius > 40.5) continue;
+      if (inLake(x, z, 3) || nearRiver(x, z, 3.5)) continue; // and the water
+      if (radius > 54) continue;
       const s = 0.85 + rand(i + 900) * 0.9;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand(i + 70) * Math.PI);
       m.compose(new THREE.Vector3(x, -0.28, z), q, new THREE.Vector3(s, s * (0.9 + rand(i + 33) * 0.5), s));
@@ -402,6 +403,208 @@ function SunflowerField({ position }: { position: [number, number, number] }) {
   );
 }
 
+/** Lake in the back of the view (ellipse) and the river that feeds it. */
+const LAKE = { x: -14, z: -31, rx: 13, rz: 6.5 };
+const RIVER_POINTS: [number, number][] = [
+  [34, -64],
+  [27, -50],
+  [18, -44],
+  [9, -40],
+  [0, -36],
+  [-6, -33],
+];
+
+function inLake(x: number, z: number, margin = 0): boolean {
+  const dx = (x - LAKE.x) / (LAKE.rx + margin);
+  const dz = (z - LAKE.z) / (LAKE.rz + margin);
+  return dx * dx + dz * dz < 1;
+}
+
+const RIVER_SAMPLES = (() => {
+  const curve = new THREE.CatmullRomCurve3(RIVER_POINTS.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+  return curve.getSpacedPoints(80);
+})();
+
+function nearRiver(x: number, z: number, dist: number): boolean {
+  return RIVER_SAMPLES.some((p) => Math.hypot(p.x - x, p.z - z) < dist);
+}
+
+/** Flat ribbon along a list of points (used for the river). */
+function pathRibbon(points: THREE.Vector3[], width: (t: number) => number, y: number): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  points.forEach((pt, i) => {
+    const prev = points[Math.max(0, i - 1)];
+    const next = points[Math.min(points.length - 1, i + 1)];
+    const dir = new THREE.Vector3().subVectors(next, prev).setY(0).normalize();
+    const n = new THREE.Vector3(-dir.z, 0, dir.x);
+    const w = width(i / (points.length - 1)) / 2;
+    positions.push(pt.x + n.x * w, y, pt.z + n.z * w, pt.x - n.x * w, y, pt.z - n.z * w);
+    if (i < points.length - 1) {
+      const a = i * 2;
+      indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Lake, river and a ring of soft distant hills, tinted by the fog. */
+function Landscape({ evening }: { evening: boolean }) {
+  const grad = useMemo(() => getToonGradient(), []);
+  const river = useMemo(() => pathRibbon(RIVER_SAMPLES, (t) => 1.6 + t * 2.2, -0.272), []);
+  const riverBank = useMemo(() => pathRibbon(RIVER_SAMPLES, (t) => 2.8 + t * 2.6, -0.276), []);
+  const waterRef = useRef<THREE.MeshStandardMaterial>(null);
+  useFrame(({ clock }) => {
+    // A faint shimmer on the water
+    if (waterRef.current) waterRef.current.roughness = 0.12 + Math.sin(clock.getElapsedTime() * 0.8) * 0.04;
+  });
+  const water = evening ? '#2a4a66' : '#5ca7c8';
+  const shore = evening ? '#5b5848' : '#d8c896';
+
+  const hills = useMemo(
+    () =>
+      Array.from({ length: 14 }).map((_, i) => {
+        const a = Math.PI * (1.05 + (i / 13) * 0.9); // the back half of the horizon
+        const r = 78 + rand(i + 300) * 18;
+        return {
+          x: Math.cos(a) * r,
+          z: Math.sin(a) * r,
+          w: 16 + rand(i + 310) * 18,
+          h: 9 + rand(i + 320) * 13,
+          tone: i % 3,
+        };
+      }),
+    [],
+  );
+  const hillTones = evening ? ['#24342f', '#1f2d2a', '#2a3a35'] : ['#7fa36a', '#6e955f', '#8db07a'];
+
+  return (
+    <group>
+      {/* Lake with a sandy shore */}
+      <mesh position={[LAKE.x, -0.278, LAKE.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.rx + 1.4, LAKE.rz + 1.4, 1]}>
+        <circleGeometry args={[1, 48]} />
+        <meshToonMaterial color={shore} gradientMap={grad} />
+      </mesh>
+      <mesh position={[LAKE.x, -0.27, LAKE.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.rx, LAKE.rz, 1]}>
+        <circleGeometry args={[1, 48]} />
+        <meshStandardMaterial ref={waterRef} color={water} roughness={0.12} metalness={0.25} />
+      </mesh>
+      {/* A little jetty */}
+      <mesh position={[LAKE.x + 3, -0.12, LAKE.z + LAKE.rz - 0.6]} castShadow>
+        <boxGeometry args={[1.1, 0.1, 3.2]} />
+        <meshToonMaterial color="#9b7a55" gradientMap={grad} />
+      </mesh>
+      {/* River */}
+      <mesh geometry={riverBank}>
+        <meshToonMaterial color={shore} gradientMap={grad} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={river}>
+        <meshStandardMaterial color={water} roughness={0.15} metalness={0.25} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Distant rolling hills */}
+      {hills.map((h, i) => (
+        <mesh key={i} position={[h.x, -0.3, h.z]} scale={[h.w, h.h, h.w * 0.6]}>
+          <sphereGeometry args={[1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshToonMaterial color={hillTones[h.tone]} gradientMap={grad} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Polytunnel with rows of staked tomatoes, peppers and lettuces. */
+function Polytunnel({ position }: { position: [number, number, number] }) {
+  const grad = useMemo(() => getToonGradient(), []);
+  const length = 6.4;
+  const radius = 1.75;
+  return (
+    <group position={position}>
+      {/* Translucent cover */}
+      <mesh position={[0, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[radius, radius, length, 28, 1, true, 0, Math.PI]} />
+        <meshStandardMaterial
+          color="#f4f8f2"
+          transparent
+          opacity={0.32}
+          roughness={0.4}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Hoops */}
+      {Array.from({ length: 6 }).map((_, i) => (
+        <mesh key={i} position={[-length / 2 + (i * length) / 5, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[radius, 0.03, 6, 28, Math.PI]} />
+          <meshToonMaterial color="#d9dcd6" gradientMap={grad} />
+        </mesh>
+      ))}
+      {/* Two beds */}
+      {[-0.7, 0.7].map((z) => (
+        <mesh key={z} position={[0, 0.1, z]} receiveShadow>
+          <boxGeometry args={[length - 0.4, 0.2, 0.8]} />
+          <meshToonMaterial color="#6e4f35" gradientMap={grad} />
+        </mesh>
+      ))}
+      {/* Tomatoes on stakes (back bed) */}
+      {Array.from({ length: 7 }).map((_, i) => {
+        const x = -2.6 + i * 0.85;
+        return (
+          <group key={`t${i}`} position={[x, 0.2, -0.7]}>
+            <mesh position={[0, 0.55, 0]}>
+              <cylinderGeometry args={[0.015, 0.015, 1.1, 5]} />
+              <meshToonMaterial color="#a88a5c" gradientMap={grad} />
+            </mesh>
+            {[0.3, 0.6, 0.88].map((y, j) => (
+              <mesh key={j} position={[(j - 1) * 0.06, y, 0.05]}>
+                <icosahedronGeometry args={[0.17 - j * 0.03, 1]} />
+                <meshToonMaterial color={j % 2 ? '#4f8a3a' : '#5f9a44'} gradientMap={grad} />
+              </mesh>
+            ))}
+            {[
+              [0.12, 0.42, 0.14],
+              [-0.1, 0.55, 0.13],
+              [0.06, 0.72, 0.15],
+            ].map((p, j) => (
+              <mesh key={`f${j}`} position={p as [number, number, number]}>
+                <sphereGeometry args={[0.045, 10, 8]} />
+                <meshToonMaterial color={j === 1 && i % 3 === 0 ? '#e8a23a' : '#d9412f'} gradientMap={grad} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
+      {/* Peppers and lettuces (front bed) */}
+      {Array.from({ length: 10 }).map((_, i) => {
+        const x = -2.7 + i * 0.6;
+        const lettuce = i % 2 === 0;
+        return (
+          <group key={`l${i}`} position={[x, 0.22, 0.7]}>
+            <mesh position={[0, lettuce ? 0.1 : 0.2, 0]} scale={lettuce ? [1, 0.6, 1] : [0.8, 1.1, 0.8]}>
+              <icosahedronGeometry args={[lettuce ? 0.17 : 0.14, 1]} />
+              <meshToonMaterial color={lettuce ? '#8cc65a' : '#4a8236'} gradientMap={grad} />
+            </mesh>
+            {!lettuce && (
+              <mesh position={[0.06, 0.18, 0.08]}>
+                <capsuleGeometry args={[0.03, 0.05, 4, 8]} />
+                <meshToonMaterial color={i % 4 === 1 ? '#e8c23a' : '#c9362a'} gradientMap={grad} />
+              </mesh>
+            )}
+          </group>
+        );
+      })}
+      {/* Door frame at one end */}
+      <mesh position={[length / 2, 0.9, 0]}>
+        <boxGeometry args={[0.06, 1.8, 0.9]} />
+        <meshToonMaterial color="#8a5a34" gradientMap={grad} transparent opacity={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
 function RaisedBed({
   position,
   rotation = [0, 0, 0],
@@ -474,6 +677,42 @@ export function SolarpunkProperty({
       roofTerrace: tiled(tile, 8.4 / 0.9, 4.1 / 0.9),
     };
   }, []);
+  // Walls as extruded shapes with real holes for the door and windows.
+  const walls = useMemo(() => {
+    const wallWithHoles = (w: number, h: number, holes: [number, number, number, number][]) => {
+      const shape = new THREE.Shape();
+      shape.moveTo(-w / 2, -h / 2);
+      shape.lineTo(w / 2, -h / 2);
+      shape.lineTo(w / 2, h / 2);
+      shape.lineTo(-w / 2, h / 2);
+      shape.closePath();
+      holes.forEach(([cx, cy, hw, hh]) => {
+        const p = new THREE.Path();
+        p.moveTo(cx - hw / 2, cy - hh / 2);
+        p.lineTo(cx - hw / 2, cy + hh / 2);
+        p.lineTo(cx + hw / 2, cy + hh / 2);
+        p.lineTo(cx + hw / 2, cy - hh / 2);
+        p.closePath();
+        shape.holes.push(p);
+      });
+      const g = new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false });
+      g.translate(0, 0, -0.12);
+      return g;
+    };
+    return {
+      // [centre x, centre y, width, height] relative to the wall centre (y = 2.15)
+      front: wallWithHoles(10.6, 4.45, [
+        [-0.6, -0.92, 1.32, 2.42],
+        [-3.3, -0.1, 2.0, 1.35],
+        [2.7, -0.1, 2.2, 1.35],
+        [4.35, -0.1, 0.7, 1.35],
+      ]),
+      right: wallWithHoles(8.84, 4.45, [
+        [-0.6, -0.55, 3.4, 2.4],
+        [2.85, -0.1, 1.4, 1.35],
+      ]),
+    };
+  }, []);
   const gableGeom = useMemo(() => {
     // Triangle in the (z, y) plane: eaves at ±4.42, ridge 2.65 above the wall top.
     const shape = new THREE.Shape();
@@ -527,13 +766,12 @@ export function SolarpunkProperty({
     <group>
       {/* === Surrounding Sunlit Rural Meadow === */}
       <mesh position={[0, -0.3, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[42, 48]} />
+        <circleGeometry args={[130, 64]} />
         <meshToonMaterial map={meadowTex} color={evening ? '#465d41' : '#ffffff'} gradientMap={grad} />
       </mesh>
 
       {/* Soft rural hamlet hills & hedgerows (suburban/countryside, not steep cliffs) */}
       {[
-        { pos: [-16, 0.8, -22], scale: [18, 2.8, 11], color: evening ? '#2d3f35' : '#96bf63' },
         { pos: [14, 1.1, -24], scale: [22, 3.4, 12], color: evening ? '#283830' : '#85b357' },
         { pos: [-24, 0.9, -4], scale: [13, 2.6, 18], color: evening ? '#2f4036' : '#a1c86b' },
       ].map((hill, i) => (
@@ -619,7 +857,7 @@ export function SolarpunkProperty({
       />
       <pointLight
         ref={greenhouseLightRef}
-        position={[9.2, 1.35, -1.6]}
+        position={[12.6, 1.35, -6.6]}
         color="#ffd285"
         intensity={0}
         distance={8}
@@ -641,9 +879,9 @@ export function SolarpunkProperty({
         ))}
       </group>
 
-      {/* === Clickable Geodesic Glass Greenhouse Dome === */}
+      {/* === Clickable Geodesic Glass Greenhouse Dome (off to the side) === */}
       <group
-        position={[9.2, -0.28, -1.6]}
+        position={[12.6, -0.28, -6.6]}
         onClick={(e) => {
           e.stopPropagation();
           onInspectProp?.('🌱 Geodesic Greenhouse — Heirloom tomatoes, figs & spring seedlings thriving at 24°C.');
@@ -697,7 +935,7 @@ export function SolarpunkProperty({
         rotation={[0, 0.42, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('⚡ Home Solar EV Charger — Charging at 7.4 kW directly from the roof panels (84% SoC).');
+          onInspectProp?.('⚡ Carport solar charger: charging at 7.4 kW straight from the panels overhead (84%).');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -734,6 +972,56 @@ export function SolarpunkProperty({
             <meshToonMaterial color="#2f2e2d" gradientMap={grad} />
           </mesh>
         ))}
+        {/* Carport: gravel pad, timber posts and a solar roof */}
+        <mesh position={[0.2, 0.03, 0]} receiveShadow>
+          <boxGeometry args={[3.7, 0.06, 4.7]} />
+          <meshToonMaterial color="#c9bba1" gradientMap={grad} />
+        </mesh>
+        {[
+          [-1.55, -2.1],
+          [1.95, -2.1],
+          [-1.55, 2.1],
+          [1.95, 2.1],
+        ].map(([x, z], i) => (
+          <mesh key={i} position={[x, 1.2, z]} castShadow>
+            <boxGeometry args={[0.16, 2.4, 0.16]} />
+            <meshToonMaterial color="#8a5a34" gradientMap={grad} />
+            <Outlines thickness={0.012} color={INK_OUTLINE} />
+          </mesh>
+        ))}
+        <group position={[0.2, 2.45, 0]} rotation={[0, 0, 0.06]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[4.0, 0.12, 4.9]} />
+            <meshToonMaterial color="#9a6a42" gradientMap={grad} />
+            <Outlines thickness={0.014} color={INK_OUTLINE} />
+          </mesh>
+          <mesh position={[0, 0.08, 0]}>
+            <boxGeometry args={[3.6, 0.05, 4.4]} />
+            <meshStandardMaterial color="#1f3150" roughness={0.3} metalness={0.4} />
+          </mesh>
+        </group>
+        {/* Charging cable from the post to the car's port */}
+        <mesh>
+          <tubeGeometry
+            args={[
+              new THREE.CatmullRomCurve3([
+                new THREE.Vector3(1.33, 0.92, 0.6),
+                new THREE.Vector3(1.22, 0.35, 0.75),
+                new THREE.Vector3(1.0, 0.25, 0.95),
+                new THREE.Vector3(0.86, 0.62, 1.05),
+              ]),
+              24,
+              0.022,
+              8,
+              false,
+            ]}
+          />
+          <meshToonMaterial color="#26282b" gradientMap={grad} />
+        </mesh>
+        <mesh position={[0.85, 0.62, 1.05]}>
+          <boxGeometry args={[0.04, 0.09, 0.12]} />
+          <meshStandardMaterial color="#57c995" emissive="#57c995" emissiveIntensity={1.2} />
+        </mesh>
         <group position={[1.45, 0, 0.6]}>
           <mesh position={[0, 0.65, 0]} castShadow>
             <boxGeometry args={[0.22, 1.3, 0.22]} />
@@ -865,7 +1153,7 @@ export function SolarpunkProperty({
       <FruitTree position={[-3.2, -0.28, -7.8]} scale={1.45} fruitColor="#df4b3d" />
       <FruitTree position={[3.8, -0.28, -8.2]} scale={1.35} fruitColor="#f0cb51" />
       <FruitTree position={[8.6, -0.28, -4.8]} scale={1.2} fruitColor="#e25a48" />
-      <FruitTree position={[-11.8, -0.28, -7.5]} scale={1.25} fruitColor="#df4b3d" />
+      <FruitTree position={[-14.2, -0.28, -6.4]} scale={1.25} fruitColor="#df4b3d" />
       {/* Orchard rows spreading across the open land */}
       {ORCHARD.map((t, i) => (
         <FruitTree key={i} position={t.p} scale={t.s} fruitColor={t.c} />
@@ -1031,6 +1319,12 @@ export function SolarpunkProperty({
         </group>
       </group>
 
+      {/* === Lake, river and distant hills === */}
+      <Landscape evening={evening} />
+
+      {/* === Polytunnel with tomatoes, peppers and lettuce === */}
+      <Polytunnel position={[-8.2, -0.28, -8.6]} />
+
       {/* === Mixed forest around the land + sunflower field === */}
       <Forest evening={evening} />
       <SunflowerField position={[16, -0.28, 3.6]} />
@@ -1066,49 +1360,72 @@ export function SolarpunkProperty({
           const frame = '#f3ead8';
           const PITCH = Math.atan(0.6); // ~31°
           const RIDGE_Y = 7.15;
+          // Window set into a real opening: four frame bars, see-through glass, mullions, sill.
           const Window = ({
             position,
             size,
             rotationY = 0,
+            mullions = true,
           }: {
             position: [number, number, number];
             size: [number, number];
             rotationY?: number;
-          }) => (
-            <group position={position} rotation={[0, rotationY, 0]}>
-              <mesh>
-                <boxGeometry args={[size[0] + 0.22, size[1] + 0.22, 0.08]} />
-                <meshToonMaterial color={frame} gradientMap={grad} />
-                <Outlines thickness={0.016} color={INK_OUTLINE} />
-              </mesh>
-              <mesh position={[0, 0, 0.05]}>
-                <boxGeometry args={[size[0], size[1], 0.04]} />
-                <meshToonMaterial color={glass} gradientMap={grad} />
-              </mesh>
-              {/* Mullions */}
-              <mesh position={[0, 0, 0.08]}>
-                <boxGeometry args={[0.07, size[1], 0.03]} />
-                <meshToonMaterial color={frame} gradientMap={grad} />
-              </mesh>
-              <mesh position={[0, 0, 0.08]}>
-                <boxGeometry args={[size[0], 0.07, 0.03]} />
-                <meshToonMaterial color={frame} gradientMap={grad} />
-              </mesh>
-              {/* Sill */}
-              <mesh position={[0, -size[1] / 2 - 0.14, 0.1]}>
-                <boxGeometry args={[size[0] + 0.4, 0.08, 0.2]} />
-                <meshToonMaterial color={frame} gradientMap={grad} />
-              </mesh>
-            </group>
-          );
+            mullions?: boolean;
+          }) => {
+            const [w, h] = size;
+            const bar = 0.09;
+            return (
+              <group position={position} rotation={[0, rotationY, 0]}>
+                {[
+                  { p: [0, h / 2 + bar / 2, 0], s: [w + bar * 2, bar, 0.3] },
+                  { p: [0, -h / 2 - bar / 2, 0], s: [w + bar * 2, bar, 0.3] },
+                  { p: [-w / 2 - bar / 2, 0, 0], s: [bar, h, 0.3] },
+                  { p: [w / 2 + bar / 2, 0, 0], s: [bar, h, 0.3] },
+                ].map((f, i) => (
+                  <mesh key={i} position={f.p as [number, number, number]}>
+                    <boxGeometry args={f.s as [number, number, number]} />
+                    <meshToonMaterial color={frame} gradientMap={grad} />
+                    <Outlines thickness={0.012} color={INK_OUTLINE} />
+                  </mesh>
+                ))}
+                <mesh>
+                  <planeGeometry args={[w, h]} />
+                  <meshStandardMaterial
+                    color={evening ? '#ffd99a' : '#cfe6f2'}
+                    transparent
+                    opacity={evening ? 0.22 : 0.16}
+                    roughness={0.05}
+                    metalness={0.1}
+                    depthWrite={false}
+                    side={THREE.DoubleSide}
+                  />
+                </mesh>
+                {mullions && (
+                  <>
+                    <mesh position={[0, 0, 0.02]}>
+                      <boxGeometry args={[0.05, h, 0.04]} />
+                      <meshToonMaterial color={frame} gradientMap={grad} />
+                    </mesh>
+                    <mesh position={[0, 0, 0.02]}>
+                      <boxGeometry args={[w, 0.05, 0.04]} />
+                      <meshToonMaterial color={frame} gradientMap={grad} />
+                    </mesh>
+                  </>
+                )}
+                <mesh position={[0, -h / 2 - 0.12, 0.16]}>
+                  <boxGeometry args={[w + 0.35, 0.07, 0.22]} />
+                  <meshToonMaterial color={frame} gradientMap={grad} />
+                </mesh>
+              </group>
+            );
+          };
 
           return (
             <>
-              {/* Front wall */}
+              {/* Front wall (real openings so you can peek inside) */}
               <group position={[0, 2.15, 4.3]}>
-                <mesh castShadow receiveShadow>
-                  <boxGeometry args={[10.6, 4.45, 0.24]} />
-                  <meshToonMaterial map={house.front} gradientMap={grad} />
+                <mesh geometry={walls.front} castShadow receiveShadow>
+                  <meshToonMaterial map={house.gable} gradientMap={grad} />
                   <Outlines {...outline} />
                 </mesh>
                 <mesh position={[0, -1.95, 0.05]}>
@@ -1116,16 +1433,12 @@ export function SolarpunkProperty({
                   <meshToonMaterial color="#9f988c" gradientMap={grad} />
                 </mesh>
                 {/* Door with frame and step */}
-                <mesh position={[-0.6, -0.86, 0.13]}>
-                  <boxGeometry args={[1.6, 2.6, 0.06]} />
-                  <meshToonMaterial color={frame} gradientMap={grad} />
-                </mesh>
-                <mesh position={[-0.6, -0.92, 0.17]} castShadow>
+                <mesh position={[-0.6, -0.92, 0.02]} castShadow>
                   <boxGeometry args={[1.32, 2.42, 0.08]} />
                   <meshToonMaterial color="#5e7457" gradientMap={grad} />
                   <Outlines thickness={0.018} color={INK_OUTLINE} />
                 </mesh>
-                <mesh position={[-0.12, -0.95, 0.24]}>
+                <mesh position={[-0.12, -0.95, 0.09]}>
                   <sphereGeometry args={[0.06, 10, 8]} />
                   <meshToonMaterial color="#e6c26a" gradientMap={grad} />
                 </mesh>
@@ -1133,22 +1446,32 @@ export function SolarpunkProperty({
                   <boxGeometry args={[1.9, 0.18, 0.7]} />
                   <meshToonMaterial color="#b8b0a2" gradientMap={grad} />
                 </mesh>
-                <Window position={[-3.3, -0.1, 0.12]} size={[2.0, 1.35]} />
-                <Window position={[2.7, -0.1, 0.12]} size={[2.2, 1.35]} />
+                <Window position={[-3.3, -0.1, 0]} size={[2.0, 1.35]} />
+                <Window position={[2.7, -0.1, 0]} size={[2.2, 1.35]} />
+                <Window position={[4.35, -0.1, 0]} size={[0.7, 1.35]} mullions={false} />
               </group>
 
-              {/* Right wall */}
-              <group position={[5.18, 2.15, 0]}>
-                <mesh castShadow receiveShadow>
-                  <boxGeometry args={[0.24, 4.45, 8.84]} />
-                  <meshToonMaterial map={house.side} gradientMap={grad} />
+              {/* Right wall with a big sliding glass door */}
+              <group position={[5.18, 2.15, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <mesh geometry={walls.right} castShadow receiveShadow>
+                  <meshToonMaterial map={house.gable} gradientMap={grad} />
                   <Outlines {...outline} />
                 </mesh>
-                <mesh position={[0.05, -1.95, 0]}>
-                  <boxGeometry args={[0.3, 0.56, 8.9]} />
+                <mesh position={[0, -1.95, 0.05]}>
+                  <boxGeometry args={[8.9, 0.56, 0.3]} />
                   <meshToonMaterial color="#9f988c" gradientMap={grad} />
                 </mesh>
-                <Window position={[0.12, -0.1, 0.8]} size={[2.4, 1.35]} rotationY={Math.PI / 2} />
+                {/* Sliding bay door: two glass leaves, one slid half open */}
+                <Window position={[-0.6, -0.55, 0]} size={[3.4, 2.4]} mullions={false} />
+                <mesh position={[-0.6, -0.55, 0.03]}>
+                  <boxGeometry args={[0.07, 2.4, 0.05]} />
+                  <meshToonMaterial color={frame} gradientMap={grad} />
+                </mesh>
+                <mesh position={[-0.6, -1.86, 0.32]} receiveShadow>
+                  <boxGeometry args={[3.8, 0.12, 0.7]} />
+                  <meshToonMaterial color="#9b7a55" gradientMap={grad} />
+                </mesh>
+                <Window position={[2.85, -0.1, 0]} size={[1.4, 1.35]} />
               </group>
 
               {/* Left wall (behind the terrace) */}
