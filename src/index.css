@@ -1,5 +1,6 @@
 :root {
-  /* Self-hosted via @fontsource (imported in main.tsx), no external font requests. */
+  /* Self-hosted in src/fonts.css (no external font requests). The temporary
+     FontSwitcher overrides these two variables while Menno picks a pair. */
   --font-display: 'Aladin', Georgia, serif;
   --font-body: 'Mate', Georgia, 'Times New Roman', serif;
 
@@ -218,7 +219,7 @@ body,
 }
 
 .contact-menu__glyph {
-  font-family: var(--font-display);
+  font-family: Georgia, serif;
   font-weight: 700;
   font-size: 16px;
   line-height: 1;
@@ -917,10 +918,12 @@ body,
 
 .tech-group h3 {
   margin: 0 0 8px;
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
 }
 
 @media (max-width: 860px) {
@@ -1097,11 +1100,14 @@ body,
 }
 
 .drawer__section h3 {
-  margin: 0 0 8px;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
 }
 
 .drawer__list {
@@ -1241,3 +1247,121 @@ body,
   color: var(--text-muted);
 }
 
+
+/* === TEMPORARY font trial panel (remove with FontSwitcher.tsx) === */
+.font-trial {
+  position: fixed;
+  left: 20px;
+  bottom: 24px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.font-trial__toggle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 700 1.05rem Georgia, serif;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.font-trial__toggle.is-open {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.font-trial__panel {
+  width: min(560px, calc(100vw - 40px));
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  color: var(--text);
+}
+
+.font-trial__title {
+  margin: 0 0 6px;
+  font: 700 0.72rem system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.font-trial__row {
+  border: 0;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.font-trial__row legend {
+  font: 600 0.78rem system-ui, sans-serif;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.font-trial__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.font-trial__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+
+.font-trial__option.is-active {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.font-trial__sample {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.font-trial__name {
+  font: 500 0.72rem system-ui, sans-serif;
+  color: var(--text-muted);
+}
+
+.font-trial__copy {
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--accent);
+  font: 600 0.78rem system-ui, sans-serif;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .font-trial {
+    bottom: 96px;
+    left: 12px;
+  }
+}
