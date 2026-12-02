@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DetailDrawer } from './components/DetailDrawer';
+import { FontSwitcher } from './components/FontSwitcher';
 import { Hud } from './components/Hud';
 import { LightingMode, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
@@ -134,6 +135,9 @@ export function App() {
           {propToast ?? hoverVerb}
         </div>
       )}
+
+      {/* TEMPORARY: font trial, remove once the pair is chosen */}
+      <FontSwitcher />
 
       <DetailDrawer
         stationId={activeStation}

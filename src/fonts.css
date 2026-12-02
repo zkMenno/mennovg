@@ -1,0 +1,76 @@
+/*
+ * Self-hosted web fonts (all SIL Open Font License, see src/assets/fonts/OFL-*.txt).
+ * Subset to Latin + punctuation as woff2. A browser only downloads a face once
+ * text actually uses it, so unused trial fonts cost nothing.
+ */
+
+/* Headings */
+@font-face {
+  font-family: 'Aladin';
+  src: url('./assets/fonts/aladin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Asimovian';
+  src: url('./assets/fonts/asimovian.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bonheur Royale';
+  src: url('./assets/fonts/bonheur-royale.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Body */
+@font-face {
+  font-family: 'Mate';
+  src: url('./assets/fonts/mate.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mate';
+  src: url('./assets/fonts/mate-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Simonetta';
+  src: url('./assets/fonts/simonetta.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Simonetta';
+  src: url('./assets/fonts/simonetta-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Simonetta';
+  src: url('./assets/fonts/simonetta-black.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./assets/fonts/newsreader.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./assets/fonts/newsreader-italic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
