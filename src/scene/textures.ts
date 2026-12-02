@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import gardenLogoLightUrl from '../assets/logos/GardenLayer_logo_light-mode.png';
 
 function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
@@ -260,20 +261,39 @@ export function createPermacultureTexture(): THREE.CanvasTexture {
   ctx.fillText('N', 0, -40);
   ctx.restore();
 
-  // Architectural title block (bottom-right)
-  ctx.fillStyle = 'rgba(246, 239, 224, 0.94)';
-  ctx.fillRect(676, 588, 304, 88);
-  ctx.strokeStyle = '#3b4a38';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(676, 588, 304, 88);
-  ctx.fillStyle = '#2d3b2b';
-  ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('GARDENLAYER', 696, 626);
-  ctx.fillStyle = '#5f6f58';
-  ctx.font = '15px sans-serif';
-  ctx.fillText('PERMACULTURE SITE PLAN · 1:200', 696, 654);
+  // Architectural title block (bottom-right) with official GardenLayer light-mode logo
+  const drawTitleBlock = (logoImg?: HTMLImageElement) => {
+    ctx.fillStyle = 'rgba(246, 239, 224, 0.96)';
+    ctx.fillRect(656, 566, 324, 110);
+    ctx.strokeStyle = '#3b4a38';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(656, 566, 324, 110);
 
-  return toTexture(canvas);
+    if (logoImg && logoImg.naturalWidth > 0) {
+      const targetW = 276;
+      const targetH = (logoImg.naturalHeight / logoImg.naturalWidth) * targetW;
+      ctx.drawImage(logoImg, 680, 578, targetW, Math.min(targetH, 58));
+    } else {
+      ctx.fillStyle = '#2d3b2b';
+      ctx.font = 'bold 26px Georgia, serif';
+      ctx.fillText('GARDENLAYER', 682, 616);
+    }
+    ctx.fillStyle = '#5f6f58';
+    ctx.font = '15px sans-serif';
+    ctx.fillText('PERMACULTURE SITE PLAN · 1:200', 680, 658);
+  };
+
+  drawTitleBlock();
+  const tex = toTexture(canvas);
+
+  const img = new Image();
+  img.onload = () => {
+    drawTitleBlock(img);
+    tex.needsUpdate = true;
+  };
+  img.src = gardenLogoLightUrl;
+
+  return tex;
 }
 
 /** D&D battlemat texture for the dining table (DungeonTracker) */

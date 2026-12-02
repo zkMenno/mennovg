@@ -2,6 +2,7 @@ import { STATIONS, StationId } from '../data/stations';
 
 interface DetailDrawerProps {
   stationId: StationId | null;
+  evening: boolean;
   onClose: () => void;
 }
 
@@ -9,7 +10,7 @@ interface DetailDrawerProps {
  * Tactile field-tablet popup window (centered modal with subtle walnut/slate bezel,
  * camera dot, clean linen paper display, and click-outside-to-close backdrop).
  */
-export function DetailDrawer({ stationId, onClose }: DetailDrawerProps) {
+export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps) {
   const station = stationId ? STATIONS[stationId] : null;
 
   return (
@@ -45,7 +46,15 @@ export function DetailDrawer({ stationId, onClose }: DetailDrawerProps) {
           <div className="tablet-screen">
             <div className="tablet-header">
               <div>
-                <h2 className="drawer__title">{station.title}</h2>
+                {station.logo ? (
+                  <img
+                    src={evening ? station.logo.dark : station.logo.light}
+                    alt={station.logo.alt}
+                    className="tablet-logo"
+                  />
+                ) : (
+                  <h2 className="drawer__title">{station.title}</h2>
+                )}
                 <p className="drawer__subtitle">{station.subtitle}</p>
               </div>
               <span className="tablet-status">{station.status}</span>
