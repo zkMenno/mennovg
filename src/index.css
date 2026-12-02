@@ -1,6 +1,7 @@
 :root {
-  --font-serif: 'Fraunces', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Self-hosted via @fontsource (imported in main.tsx), no external font requests. */
+  --font-display: 'Aladin', Georgia, serif;
+  --font-body: 'Mate', Georgia, 'Times New Roman', serif;
 
   /* Farmhouse + Modern + Boho Chic — Daytime Palette */
   --surface: rgba(248, 243, 234, 0.9);
@@ -42,7 +43,7 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
@@ -100,7 +101,7 @@ body,
 .hud-brand__title {
   margin: 0;
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -123,7 +124,7 @@ body,
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 0.84rem;
   font-weight: 600;
   padding: 9px 15px;
@@ -132,6 +133,10 @@ body,
   backdrop-filter: blur(12px);
   box-shadow: var(--shadow);
   transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.hud-btn--toggle {
+  font-variant-numeric: tabular-nums;
 }
 
 .hud-btn:hover {
@@ -213,7 +218,7 @@ body,
 }
 
 .contact-menu__glyph {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
   line-height: 1;
@@ -269,7 +274,7 @@ body,
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 0.85rem;
   font-weight: 600;
   padding: 9px 15px;
@@ -320,7 +325,7 @@ body,
   border: 1px solid rgba(120, 88, 58, 0.22);
   background: linear-gradient(180deg, rgba(255, 252, 246, 0.97), rgba(244, 235, 220, 0.95));
   color: var(--pin-ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.005em;
@@ -481,7 +486,7 @@ body,
   border-radius: 999px;
   background: #fffaf0;
   color: #2a221c;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -1035,7 +1040,7 @@ body,
 .drawer__title {
   margin: 0;
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.85rem;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -1227,7 +1232,7 @@ body,
 
 .fallback-card h2 {
   margin: 6px 0 8px;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
 }
 
 .fallback-card p {

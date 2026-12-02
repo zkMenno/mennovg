@@ -1,12 +1,12 @@
 import { STATION_ORDER, STATIONS, ViewMode } from '../data/stations';
 import { ContactMenu } from './ContactMenu';
+import { LightingMode, formatHours } from '../scene/timeOfDay';
 
-export type LightingMode = 'auto' | 'day' | 'evening';
 
 interface HudProps {
   viewMode: ViewMode;
   lightingMode: LightingMode;
-  evening: boolean;
+  clockHours: number;
   onSelectView: (mode: ViewMode) => void;
   onCycleLighting: () => void;
   onResetView: () => void;
@@ -15,21 +15,22 @@ interface HudProps {
 export function Hud({
   viewMode,
   lightingMode,
-  evening,
+  clockHours,
   onSelectView,
   onCycleLighting,
   onResetView,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
 
+  const clock = formatHours(clockHours);
   const lightLabel =
-    lightingMode === 'auto'
-      ? evening
-        ? '🕒 Auto · Evening'
-        : '🕒 Auto · Day'
-      : lightingMode === 'day'
-        ? '☀️ Afternoon'
-        : '🌙 Evening';
+    lightingMode === 'cycle'
+      ? `🔄 Day cycle · ${clock}`
+      : lightingMode === 'auto'
+        ? `🕒 Auto · ${clock}`
+        : lightingMode === 'day'
+          ? '☀️ Afternoon'
+          : '🌙 Evening';
 
   return (
     <>
@@ -52,7 +53,7 @@ export function Hud({
             type="button"
             className="hud-btn hud-btn--toggle"
             onClick={onCycleLighting}
-            title="Cycle lighting: Auto (local time) → Afternoon → Evening"
+            title="Cycle lighting: Day cycle (24 h in 90 s) → Auto (your local time) → Afternoon → Evening"
           >
             {lightLabel}
           </button>

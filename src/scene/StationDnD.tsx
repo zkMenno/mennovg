@@ -6,6 +6,7 @@ import { StationId } from '../data/stations';
 import { createBattlematTexture, createDmCrestTexture } from './textures';
 import { Character } from './props/Character';
 import { StationWrapper } from './StationWrapper';
+import { TablePlayer } from './TablePlayer';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationDnDProps {
@@ -211,54 +212,56 @@ export function StationDnD({
           shirtColor="#594363"
           pantsColor="#312c36"
           hairColor="#3d2c22"
+          skinColor="#efc8a2"
           seated
           hasGlasses
           bobOffset={0.4}
         />
 
-        {/* 4 Players */}
+        {/* 4 Players: they sometimes get up and wander to another station */}
         <DiningChair position={[-0.6, 0, -1.04]} rotation={[0, 0, 0]} />
-        <Character
-          position={[-0.6, 0, -0.94]}
-          rotation={[0, 0, 0]}
-          shirtColor="#cf6c4a"
-          pantsColor="#3a4857"
-          hairColor="#8f633e"
-          seated
-          bobOffset={1.2}
-        />
-
         <DiningChair position={[0.3, 0, -1.04]} rotation={[0, 0, 0]} />
-        <Character
-          position={[0.3, 0, -0.94]}
-          rotation={[0, 0, 0]}
-          shirtColor="#5e8d64"
-          pantsColor="#4a423b"
-          hairColor="#2c2420"
-          seated
-          bobOffset={2.1}
-        />
-
         <DiningChair position={[-0.6, 0, 1.04]} rotation={[0, Math.PI, 0]} />
-        <Character
-          position={[-0.6, 0, 0.94]}
-          rotation={[0, Math.PI, 0]}
-          shirtColor="#deb052"
-          pantsColor="#394957"
-          hairColor="#66432e"
-          seated
-          bobOffset={3.0}
-        />
-
         <DiningChair position={[0.3, 0, 1.04]} rotation={[0, Math.PI, 0]} />
-        <Character
-          position={[0.3, 0, 0.94]}
-          rotation={[0, Math.PI, 0]}
-          shirtColor="#527c9c"
-          pantsColor="#383533"
-          hairColor="#b07c4f"
-          seated
+        <TablePlayer
+          index={0}
+          seat={[-0.6, -0.94]}
+          seatRotation={0}
+          bobOffset={1.2}
+          look={{ shirtColor: '#cf6c4a', pantsColor: '#3a4857', hairColor: '#8f633e', skinColor: '#f3cdab' }}
+        />
+        <TablePlayer
+          index={1}
+          seat={[0.3, -0.94]}
+          seatRotation={0}
+          bobOffset={2.1}
+          look={{ shirtColor: '#5e8d64', pantsColor: '#4a423b', hairColor: '#17130f', skinColor: '#ecc49c' }}
+        />
+        <TablePlayer
+          index={2}
+          seat={[-0.6, 0.94]}
+          seatRotation={Math.PI}
+          bobOffset={3.0}
+          look={{
+            shirtColor: '#deb052',
+            pantsColor: '#394957',
+            hairColor: '#241a14',
+            skinColor: '#b07a52',
+            hairStyle: 'curly',
+          }}
+        />
+        <TablePlayer
+          index={3}
+          seat={[0.3, 0.94]}
+          seatRotation={Math.PI}
           bobOffset={4.1}
+          look={{
+            shirtColor: '#527c9c',
+            pantsColor: '#383533',
+            hairColor: '#d8b06a',
+            skinColor: '#f5d3b4',
+            hairStyle: 'long',
+          }}
         />
       </group>
       </StationWrapper>

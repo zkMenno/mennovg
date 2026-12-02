@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Outlines } from '@react-three/drei';
 import { StationId } from '../data/stations';
-import { Character } from './props/Character';
+import { WalkingMenno } from './WalkingMenno';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
 import { createSecondBrainMonitorTexture } from './textures';
@@ -31,10 +31,11 @@ export function StationMenno({
 }: StationMennoProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const monitorTex = useMemo(() => createSecondBrainMonitorTexture(), []);
-  const [lampOn, setLampOn] = useState(true);
+  // null = follow day/night (on in the evening); a click overrides until night/day flips.
+  const [lampOverride, setLampOverride] = useState<boolean | null>(null);
   const [lampHovered, setLampHovered] = useState(false);
-
-  const isLampLit = evening ? lampOn : !lampOn;
+  useEffect(() => setLampOverride(null), [evening]);
+  const isLampLit = lampOverride ?? evening;
 
   return (
     <group>
@@ -46,20 +47,8 @@ export function StationMenno({
         onHoverChange={onHoverChange}
       >
         <group position={[-2.2, 0, 1.75]}>
-          {/* Menno standing right beside his desk, holding his coffee mug */}
-          <Character
-            position={[0.45, 0, 0.25]}
-            rotation={[0, 0.35, 0]}
-            shirtColor="#6d9e98"
-            pantsColor="#3e4f63"
-            hairColor="#9e7b52"
-            holdingMug
-            hasGlasses
-            hasBeard
-            hairStyle="japanese-bun"
-            scale={1.12}
-            bobOffset={0}
-          />
+          {/* Menno: walks to the station you point at, waves when you point at him */}
+          <WalkingMenno origin={[-2.2, 0, 1.75]} />
 
           {/* === Modern Oak & Black-Steel Desk (moved here near Menno!) === */}
           <group position={[-1.05, 0, -0.15]} rotation={[0, Math.PI / 2, 0]}>
@@ -199,19 +188,17 @@ export function StationMenno({
         onClick={(e) => {
           if (!showPin) return;
           e.stopPropagation();
-          const next = !lampOn;
-          setLampOn(next);
+          const next = !isLampLit;
+          setLampOverride(next);
           onInspectProp?.(
-            (evening ? next : !next)
-              ? '💡 Corner floor lamp switched on — warm glow over the desk!'
-              : '💡 Corner floor lamp switched off',
+            next ? '💡 Corner floor lamp on: warm glow over the desk' : '💡 Corner floor lamp off',
           );
         }}
         onPointerOver={(e) => {
           if (!showPin) return;
           e.stopPropagation();
           setLampHovered(true);
-          onHoverChange?.(true, 'Toggle Corner Lamp');
+          onHoverChange?.(true, isLampLit ? 'Turn Lamp Off' : 'Turn Lamp On');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();

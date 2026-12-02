@@ -1,8 +1,7 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
-import * as THREE from 'three';
 import { STATIONS, StationId, StationPinIcon } from '../data/stations';
+import { sceneBus } from './sceneBus';
 
 interface StationWrapperProps {
   id: StationId;
@@ -22,7 +21,8 @@ interface StationWrapperProps {
 const HOVER_LEAVE_DELAY_MS = 120;
 
 /**
- * Point-and-click station wrapper: subtle hover elevation + action tooltip.
+ * Point-and-click station wrapper: action pin + hover state shared with the scene
+ * (stations run their own hover animations via `sceneBus`).
  * Hover is tracked from two sources (the 3D prop and its HTML pin) and merged,
  * so moving between them never drops the hover.
  */
@@ -37,7 +37,6 @@ export function StationWrapper({
   const [hovered, setHovered] = useState(false);
   const sources = useRef({ mesh: false, pin: false });
   const leaveTimer = useRef<number | null>(null);
-  const groupRef = useRef<THREE.Group>(null);
   const station = STATIONS[id];
 
   const sync = useCallback(() => {
@@ -68,6 +67,9 @@ export function StationWrapper({
   // Report hover changes once per real transition, not on every pointer event.
   const isHovering = hovered && showPin;
   useEffect(() => {
+    // Shared with the 3D scene: Menno walks over, station animations play.
+    if (isHovering) sceneBus.hovered = id;
+    else if (sceneBus.hovered === id) sceneBus.hovered = null;
     // The verb is passed on leave too, so the parent only clears its tooltip if it
     // still belongs to this station (another pin may already be hovered).
     onHoverChange?.(isHovering, station.hoverVerb);
@@ -89,20 +91,8 @@ export function StationWrapper({
     [],
   );
 
-  useFrame((_, delta) => {
-    if (!groupRef.current) return;
-    const targetScale = isHovering ? 1.018 : 1;
-    const next = THREE.MathUtils.lerp(
-      groupRef.current.scale.x,
-      targetScale,
-      1 - Math.exp(-delta * 10),
-    );
-    groupRef.current.scale.setScalar(next);
-  });
-
   return (
     <group
-      ref={groupRef}
       onClick={(e) => {
         if (!showPin) return;
         e.stopPropagation();
