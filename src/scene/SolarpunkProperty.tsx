@@ -250,6 +250,10 @@ export function SolarpunkProperty({
 
   const shellRef = useRef<THREE.Group>(null);
   const progressRef = useRef(isExterior ? 1 : 0);
+  const gardenLight1Ref = useRef<THREE.PointLight>(null);
+  const gardenLight2Ref = useRef<THREE.PointLight>(null);
+  const greenhouseLightRef = useRef<THREE.PointLight>(null);
+  const nightGlowRef = useRef(evening ? 1 : 0);
 
   const [hoveredProp, setHoveredProp] = useState<'house' | 'greenhouse' | 'ev' | 'hive' | null>(null);
 
@@ -267,6 +271,17 @@ export function SolarpunkProperty({
       shellRef.current.scale.setScalar(0.001 + p * 0.999);
       shellRef.current.visible = p > 0.03;
     }
+
+    // Smooth gradual fade-in of solar garden lights during dusk
+    nightGlowRef.current = THREE.MathUtils.lerp(
+      nightGlowRef.current,
+      evening ? 1 : 0,
+      1 - Math.exp(-delta * 1.3),
+    );
+    const g = nightGlowRef.current;
+    if (gardenLight1Ref.current) gardenLight1Ref.current.intensity = g * 3.8;
+    if (gardenLight2Ref.current) gardenLight2Ref.current.intensity = g * 3.4;
+    if (greenhouseLightRef.current) greenhouseLightRef.current.intensity = g * 3.2;
   });
 
   return (
@@ -342,6 +357,64 @@ export function SolarpunkProperty({
           <meshToonMaterial color="#dfd4c0" gradientMap={grad} />
         </mesh>
       ))}
+
+      {/* === Warm Solar Garden Path Bollards (glow softly in Evening / Dark mode) === */}
+      {[
+        [-1.85, -0.28, 5.8],
+        [0.65, -0.28, 6.2],
+        [-1.85, -0.28, 9.4],
+        [0.65, -0.28, 9.6],
+        [3.3, -0.28, 5.6],
+        [6.1, -0.28, 3.6],
+      ].map(([x, y, z], i) => (
+        <group key={i} position={[x, y, z]}>
+          {/* Dark timber/metal bollard post */}
+          <mesh position={[0, 0.24, 0]} castShadow>
+            <cylinderGeometry args={[0.055, 0.065, 0.48, 8]} />
+            <meshToonMaterial color="#3b332d" gradientMap={grad} />
+          </mesh>
+          {/* Warm glowing lantern head */}
+          <mesh position={[0, 0.52, 0]}>
+            <cylinderGeometry args={[0.075, 0.065, 0.14, 10]} />
+            <meshStandardMaterial
+              color="#fff1c4"
+              emissive="#ffbc59"
+              emissiveIntensity={evening ? 2.6 : 0.22}
+            />
+          </mesh>
+          {/* Tiny solar cap */}
+          <mesh position={[0, 0.61, 0]}>
+            <cylinderGeometry args={[0.095, 0.095, 0.035, 10]} />
+            <meshToonMaterial color="#2f2a27" gradientMap={grad} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Smoothly fading warm evening garden & greenhouse pools of light */}
+      <pointLight
+        ref={gardenLight1Ref}
+        position={[-0.6, 1.1, 7.6]}
+        color="#ffc56e"
+        intensity={0}
+        distance={10}
+        decay={2}
+      />
+      <pointLight
+        ref={gardenLight2Ref}
+        position={[5.2, 1.1, 4.4]}
+        color="#ffcb78"
+        intensity={0}
+        distance={9}
+        decay={2}
+      />
+      <pointLight
+        ref={greenhouseLightRef}
+        position={[9.2, 1.35, -1.6]}
+        color="#ffd285"
+        intensity={0}
+        distance={8}
+        decay={2}
+      />
 
       {/* Cozy wooden garden bench outside the right wall */}
       <group position={[6.1, -0.28, 1.3]} rotation={[0, Math.PI / 2, 0]}>

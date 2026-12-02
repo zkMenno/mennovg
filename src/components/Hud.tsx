@@ -1,21 +1,34 @@
 import { STATION_ORDER, STATIONS, ViewMode } from '../data/stations';
 
+export type LightingMode = 'auto' | 'day' | 'evening';
+
 interface HudProps {
   viewMode: ViewMode;
+  lightingMode: LightingMode;
   evening: boolean;
   onSelectView: (mode: ViewMode) => void;
-  onToggleEvening: () => void;
+  onCycleLighting: () => void;
   onResetView: () => void;
 }
 
 export function Hud({
   viewMode,
+  lightingMode,
   evening,
   onSelectView,
-  onToggleEvening,
+  onCycleLighting,
   onResetView,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
+
+  const lightLabel =
+    lightingMode === 'auto'
+      ? evening
+        ? '🕒 Auto · Evening'
+        : '🕒 Auto · Day'
+      : lightingMode === 'day'
+        ? '☀️ Afternoon'
+        : '🌙 Evening';
 
   return (
     <>
@@ -30,18 +43,17 @@ export function Hud({
             type="button"
             className="hud-btn"
             onClick={onResetView}
-            title="Replay exterior-to-interior view"
+            title="Switch between Exterior and Living Room"
           >
             {isExterior ? 'Enter House' : 'Step Outside'}
           </button>
           <button
             type="button"
             className="hud-btn hud-btn--toggle"
-            onClick={onToggleEvening}
-            aria-pressed={evening}
-            title="Switch between Golden Afternoon and Cozy Evening lighting"
+            onClick={onCycleLighting}
+            title="Cycle lighting: Auto (local time) → Afternoon → Evening"
           >
-            {evening ? '☀️ Afternoon' : '🌙 Evening'}
+            {lightLabel}
           </button>
         </div>
       </header>
@@ -79,7 +91,7 @@ export function Hud({
         </p>
       ) : viewMode === 'overview' ? (
         <p className="hud-hint" aria-live="polite">
-          Drag to orbit · Scroll to zoom · Click any station in the room to explore
+          Drag to orbit · Scroll to zoom · Click stations, cat, lamp, d20, or garden props
         </p>
       ) : null}
     </>

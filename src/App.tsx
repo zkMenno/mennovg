@@ -1,14 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DetailDrawer } from './components/DetailDrawer';
-import { Hud } from './components/Hud';
+import { Hud, LightingMode } from './components/Hud';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
 
+function isLocalEvening(): boolean {
+  const hour = new Date().getHours();
+  if (hour >= 19 || hour < 7) return true;
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    return hour >= 17 || hour < 8;
+  }
+  return false;
+}
+
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('exterior');
-  const [evening, setEvening] = useState(false);
+  const [lightingMode, setLightingMode] = useState<LightingMode>('auto');
+  const [autoEvening, setAutoEvening] = useState<boolean>(() => isLocalEvening());
   const [resetNonce, setResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [hoverVerb, setHoverVerb] = useState<string | null>(null);
@@ -16,6 +26,25 @@ export function App() {
 
   const userInteractedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+
+  // Keep Auto mode synced with the visitor's local clock
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setAutoEvening(isLocalEvening());
+    }, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const evening = useMemo(() => {
+    if (lightingMode === 'auto') return autoEvening;
+    return lightingMode === 'evening';
+  }, [lightingMode, autoEvening]);
+
+  const cycleLighting = useCallback(() => {
+    setLightingMode((prev) =>
+      prev === 'auto' ? (autoEvening ? 'day' : 'evening') : prev === 'day' ? 'evening' : 'auto',
+    );
+  }, [autoEvening]);
 
   const selectView = useCallback((mode: ViewMode) => {
     userInteractedRef.current = true;
@@ -91,9 +120,10 @@ export function App() {
 
       <Hud
         viewMode={viewMode}
+        lightingMode={lightingMode}
         evening={evening}
         onSelectView={selectView}
-        onToggleEvening={() => setEvening((prev) => !prev)}
+        onCycleLighting={cycleLighting}
         onResetView={() => selectView(viewMode === 'exterior' ? 'overview' : 'exterior')}
       />
 
