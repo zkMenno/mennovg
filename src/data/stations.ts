@@ -1,3 +1,6 @@
+import gardenLogoLight from '../assets/logos/GardenLayer_logo_light-mode.png';
+import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.png';
+
 export type StationId = 'me' | 'garden' | 'dnd' | 'ev';
 export type ViewMode = 'exterior' | 'overview' | StationId;
 
@@ -21,6 +24,11 @@ export interface StationData {
   title: string;
   subtitle: string;
   status: string;
+  logo?: {
+    light: string;
+    dark: string;
+    alt: string;
+  };
   description: string;
   stats: StationStat[];
   highlights: string[];
@@ -48,28 +56,28 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'me',
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
-    tag: 'The Host · Lounge Corner',
+    tag: 'The Host · Desk Corner',
     title: 'Menno',
     subtitle: 'Second-brain & agentic knowledge architect · Indie builder',
     status: 'Open to consulting & collaborations',
     description:
-      'Welcome to my living room! I help organizations design second brains and agentic knowledge bases—turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can actually reason over. Outside of work, I build calm, practical web apps for permaculture, D&D, and used EVs.',
+      'Welcome to my living room! I help organizations design second brains and agentic knowledge bases—turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can actually reason over, connected via agentic MCP workflows across tools like Figma, Google Workspace, and GitHub.',
     stats: [
-      { label: 'Specialty', value: 'Agentic KBs' },
+      { label: 'Specialty', value: 'Agentic KBs & MCP' },
       { label: 'Indie Builds', value: '3 Web Apps' },
       { label: 'Hosting', value: 'Self-hosted EU' },
     ],
     highlights: [
       'Designs second-brain systems & agentic knowledge bases for organizations (structured memory, retrieval, and AI-assisted workflows)',
-      'Ships end-to-end web products with disciplined AI-assisted engineering workflows',
+      'Experienced with agentic MCP integrations across Figma, Google Workspace, GitHub, and custom tools',
+      'Co-creates full brand identities and UI systems with Claude across Claude Design and Figma',
       'Self-hosts everything on a lean Hetzner Arm VPS stack (AppInfra + Caddy + Postgres)',
-      'Away from the screen: permaculture food forests, tabletop RPGs, vanlife, and good coffee',
     ],
     stack: [
       'Second Brains',
       'Agentic Knowledge Bases',
-      'Product & Systems',
-      'AI Workflows',
+      'MCP (Figma · Google Suite)',
+      'Claude Design + Figma',
       'Self-Hosting',
     ],
     links: [
@@ -100,20 +108,25 @@ export const STATIONS: Record<StationId, StationData> = {
     title: 'GardenLayer',
     subtitle: 'Multi-user garden & permaculture site planner',
     status: 'Live in Production',
+    logo: {
+      light: gardenLogoLight,
+      dark: gardenLogoDark,
+      alt: 'GardenLayer',
+    },
     description:
-      'A collaborative map-first planner for gardens, smallholdings, and permaculture sites. Draw nested sectors, water systems, access paths, and plant guilds directly over high-resolution aerial imagery and terrain layers.',
+      'A collaborative map-first planner for gardens, smallholdings, and permaculture sites. Draw nested sectors, water systems, access paths, and plant guilds directly over high-resolution aerial imagery and terrain layers. Its branding and UI design were completely co-created with Claude in Claude Design and Figma.',
     stats: [
       { label: 'Map Engine', value: 'MapLibre + IGN' },
       { label: 'Geometry', value: 'PostGIS 3.5' },
-      { label: 'Collaboration', value: 'Multi-user RBAC' },
+      { label: 'Design', value: 'Claude + Figma' },
     ],
     highlights: [
       'Interactive Design Mode with undo/redo for plants, nested sectors, water, and access paths',
       'Shade maps, French cadastre parcel imports, terrain builds, and drone photo overlays',
       'Seasonal guides for harvest, pruning, and planting tips tailored to each site',
-      'Built-in AI gardening assistant with project-scoped context',
+      'Brand identity & UI system co-created end-to-end with Claude in Claude Design and Figma',
     ],
-    stack: ['SvelteKit', 'Svelte 5', 'TypeScript', 'PostgreSQL + PostGIS', 'Drizzle', 'MapLibre GL'],
+    stack: ['SvelteKit', 'Svelte 5', 'TypeScript', 'PostgreSQL + PostGIS', 'MapLibre GL', 'Figma + Claude Design'],
     links: [
       { label: 'Open GardenLayer', href: 'https://app.gardenlayer.com', primary: true, external: true },
       { label: 'View on GitHub', href: 'https://github.com/zkMenno/GardenLayer', external: true },
@@ -133,19 +146,19 @@ export const STATIONS: Record<StationId, StationData> = {
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
     status: 'Live in Production',
     description:
-      'Built for real game nights around a table. Syncs character sheets from D&D Beyond, rolls 3D dice with automatic damage riders, shares live party state with the DM screen, and keeps working even when the basement Wi-Fi drops.',
+      'Built for real game nights around a table. Syncs character sheets from D&D Beyond, rolls 3D dice with automatic damage riders, shares live party state with the DM screen, and keeps working even when the basement Wi-Fi drops. Its branding and UI design were completely co-created with Claude in Claude Design and Figma.',
     stats: [
       { label: 'Rulesets', value: '5e (2014 & 2024)' },
       { label: 'Offline', value: 'Full PWA Cache' },
-      { label: 'Backend', value: 'PocketBase + Go' },
+      { label: 'Design', value: 'Claude + Figma' },
     ],
     highlights: [
       'One-tap dice rolls with built-in 3D dice, re-rolls, and class/species feature trackers',
       'Live party table & DM screen with SRD 5.1 / 5.2 monster book and encounter tools',
       'Selectable visual themes ("looks") with custom typography, textures, and dice styles',
-      'Zero third-party bloat: self-hosted fonts, strict CSP, and fast mobile performance',
+      'Brand identity & UI system co-created end-to-end with Claude in Claude Design and Figma',
     ],
-    stack: ['Vanilla JS Engine', 'Three.js Dice', 'PocketBase', 'Go', 'PWA Offline', 'Playwright'],
+    stack: ['Vanilla JS Engine', 'Three.js Dice', 'PocketBase', 'Go', 'PWA Offline', 'Figma + Claude Design'],
     links: [
       { label: 'Visit DungeonTracker', href: 'https://dungeontracker.com', primary: true, external: true },
       { label: 'View on GitHub', href: 'https://github.com/zkMenno/DungeonTracker', external: true },

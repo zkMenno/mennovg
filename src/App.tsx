@@ -136,6 +136,7 @@ export function App() {
 
       <DetailDrawer
         stationId={activeStation}
+        evening={evening}
         onClose={() => selectView('overview')}
       />
     </main>
