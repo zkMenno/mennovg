@@ -28,4 +28,4 @@ docker build -t mennovg .
 docker run -p 8080:80 mennovg
 ```
 
-Because the site is 100% static HTML/JS/CSS, you can either run the included Caddy container behind your AppInfra reverse proxy or serve `dist/` directly from Caddy on your VPS.
+Because the site is 100% static HTML/JS/CSS, it is served directly by Caddy on `menno.vg` via `zkMenno/AppInfra` (`caddy/mennovg/`). See [AGENTS.md](AGENTS.md) for standing project and deploy rules.
