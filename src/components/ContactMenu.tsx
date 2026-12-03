@@ -3,8 +3,10 @@ import { CONTACT_LINKS, ContactLink } from '../data/contact';
 
 /**
  * "Get in touch" dropdown in the top-right HUD. Closes on outside click and Esc.
+ * `variant="fab"` (phones): floating bottom-right button, popup opens upward with a title row and close button.
  */
-export function ContactMenu() {
+export function ContactMenu({ variant = 'header' }: { variant?: 'header' | 'fab' }) {
+  const fab = variant === 'fab';
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -29,7 +31,7 @@ export function ContactMenu() {
   }, [open]);
 
   return (
-    <div className="contact-menu" ref={rootRef}>
+    <div className={`contact-menu${fab ? ' contact-menu--fab' : ''}`} ref={rootRef}>
       <button
         type="button"
         className={`hud-btn hud-btn--accent hud-btn--cta ${open ? 'is-open' : ''}`}
@@ -44,6 +46,24 @@ export function ContactMenu() {
 
       {open && (
         <div className="contact-menu__panel" role="menu" aria-label="Contact options">
+          {fab && (
+            <div className="contact-menu__head">
+              <span className="contact-menu__title">
+                <span className="contact-menu__name">Menno van Ginkel</span>
+                <span className="contact-menu__sub">Pick whatever channel suits you</span>
+              </span>
+              <button
+                type="button"
+                className="contact-menu__close"
+                aria-label="Close contact options"
+                onClick={() => setOpen(false)}
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+                </svg>
+              </button>
+            </div>
+          )}
           {CONTACT_LINKS.map((link) => (
             <a
               key={link.label}

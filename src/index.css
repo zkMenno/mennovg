@@ -440,8 +440,144 @@ body,
   white-space: nowrap;
 }
 
+/* === Phone HUD (T-022b): hamburger top-right, Get in touch bottom-right === */
+.hud-actions--compact {
+  margin-left: auto;
+}
+
+.hud-actions--compact .hud-btn--icon {
+  width: 44px;
+  height: 44px;
+}
+
+.hud-menu__extras {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hud-menu__item--toggle {
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-actions--compact .hud-menu__panel {
+  min-width: min(260px, calc(100vw - 24px));
+}
+
+.hud-actions--compact .hud-menu__item {
+  min-height: 44px;
+}
+
+.hud-actions--compact .hud-menu__group:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.hud-actions--compact .hud-seg__btn {
+  min-height: 36px;
+}
+
+.contact-menu--fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+}
+
+.contact-menu--fab .hud-btn--cta {
+  min-height: 48px;
+  padding: 11px 20px 11px 16px;
+}
+
+.contact-menu--fab .contact-menu__panel {
+  top: auto;
+  bottom: calc(100% + 10px);
+  width: min(320px, calc(100vw - 28px));
+  min-width: 0;
+  transform-origin: bottom right;
+  animation-name: contact-pop-up;
+}
+
+.contact-menu--fab .contact-menu__item {
+  min-height: 48px;
+}
+
+.contact-menu__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 4px 8px 10px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.contact-menu__title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contact-menu__name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.contact-menu__sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.contact-menu__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -6px -2px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.contact-menu__close:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.contact-menu__close:focus-visible {
+  outline: 2px solid var(--tablet-accent);
+  outline-offset: -4px;
+}
+
+@keyframes contact-pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Keep the bottom-centred toast clear of the floating Get in touch button. */
+@media (max-width: 768px) {
+  .action-toast--centered {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .contact-menu__panel {
+  .contact-menu__panel,
+  .contact-menu--fab .contact-menu__panel {
     animation: none;
   }
 }
@@ -767,10 +903,122 @@ body,
   border-color: rgba(255, 236, 179, 0.45);
 }
 
+/* Scene prop toasts (T-022): stay open until X or Esc, one at a time. */
+.action-toast--message {
+  /* The toast is dark in both themes, so the ring uses the light tablet accent (evening --tablet-accent). */
+  --toast-focus: #8ab6e8;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 44px 11px 14px;
+  text-align: left;
+  pointer-events: auto;
+  /* `translate` (not transform) so the slide does not fight the inline positioning transform. */
+  animation: prop-toast-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.action-toast--message.action-toast--closing {
+  pointer-events: none;
+  animation: prop-toast-out 0.15s ease-in both;
+}
+
+/* Reserved slot for a 20 to 24 px icon at the start of the toast (rendered in a later task). */
+.action-toast__icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.action-toast__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.action-toast__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.82;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-toast__close:hover {
+  opacity: 1;
+  background: rgba(255, 248, 232, 0.12);
+}
+
+.action-toast__close:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--toast-focus);
+  outline-offset: -4px;
+}
+
+@keyframes prop-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes prop-toast-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes prop-toast-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes prop-toast-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cursor-tooltip,
   .action-toast {
     animation: none;
+  }
+
+  .action-toast--message {
+    animation: prop-toast-fade-in 0.2s ease-out both;
+  }
+
+  .action-toast--message.action-toast--closing {
+    animation: prop-toast-fade-out 0.15s ease-in both;
   }
 }
 
