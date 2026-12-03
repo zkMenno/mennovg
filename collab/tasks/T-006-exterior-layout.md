@@ -15,11 +15,12 @@ Refine four exterior props on the Solarpunk property: align the EV + carport in 
 - [ ] **Square IBC water tank (1 m3):** Replace the round rainwater harvesting barrel with a recognizable square 1 m3 IBC tote (translucent white/cream plastic cube tank, galvanized metal grid cage, pallet base, top cap, and bottom tap/valve) in the paper-craft style.
 - [ ] **Barrel sauna closer:** Move the barrel sauna slightly closer to the Studio on the right side, still sitting cleanly on the grass with no z-fighting or clipping into the wall/eaves.
 - [ ] **Fix "View Exterior" doorstep glitch/clipping:** Fix the front doorstep mesh (`SolarpunkProperty.tsx` ~line 1926) which currently z-fights/clips on its right vertical face and base against the cobblestone walkway / Studio floor edge. Ensure `>= 4 mm` clearance or clean non-overlapping geometry so the doorstep renders crisply from both interior and exterior angles.
+- [ ] **Drop "Easter Egg found" / "Secret" copy everywhere:** Never say "Easter Egg", "Easter Egg found!", or "Secret" in any hover label or inspect toast (`SolarpunkProperty.tsx` ~lines 1624, 1676, 1681). Update the gnome message to dry humor, e.g. `"🧙‍♂️ The garden gnome is building something. Nobody knows what, and nobody dares to ask."` (hover label: `"Check on Garden Gnome"`), and make the doghouse inspect message natural without "secret".
 - [ ] No coplanar faces / z-fighting (`>= 4 mm` spacing or `polygonOffset`); no middle dot characters (`AGENTS.md` §7).
 - [ ] `npm run build` passes cleanly.
 
 ## Context & Constraints
-- All five items live in `src/scene/SolarpunkProperty.tsx` (carport, `greenwall`, rainwater barrel around line 1510, barrel sauna around line 265 / 802 / 1490, front doorstep around line 1926).
+- All six items live in `src/scene/SolarpunkProperty.tsx` (carport, `greenwall`, rainwater barrel around line 1510, barrel sauna around line 265 / 802 / 1490, backyard gnome/doghouse copy around lines 1624/1676/1681, front doorstep around line 1926).
 - Remember `AGENTS.md` §3: keep the geodesic dome + pond clear of the path/house, no fence, no herb spiral.
 - Check `WalkingMenno.tsx` or tree placement exclusion zones in `SolarpunkProperty.tsx` (around line 202) so no trees or bushes clip into the moved carport or sauna!
 
