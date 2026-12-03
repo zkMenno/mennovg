@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, Outlines, useGLTF } from '@react-three/drei';
+import { RobotMower } from './props/RobotMower';
 import * as THREE from 'three';
 import evModelUrl from '../assets/models/ev.glb';
 import { GhibliWaterMaterial } from './GhibliWater';
@@ -201,6 +202,8 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
       if (Math.abs(x + 0.6) < 1.3 && z > 4.2 && z < 13.5) continue;
       if (Math.abs(z - roadZ(x)) < 2.6) continue;
       if (Math.hypot(x - 7.8, z - 4.4) < 2.3) continue;
+      if (Math.hypot(x - DOME_POS[0], z - DOME_POS[1]) < 2.8) continue;
+      if (Math.hypot(x - SAUNA_POS[0], z - SAUNA_POS[1]) < 2.2) continue;
       if (Math.hypot(x + 8.8, z - 8.2) < 2.8) continue;
       out.push({
         x,
@@ -253,6 +256,11 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
 }
 
 /** Gentle S-curve across the front of the plot (x → z). */
+/** Front yard, right of the entrance as seen from the road; the pond (7.8, 4.4) sits behind it. */
+const DOME_POS: [number, number] = [6.0, 8.9];
+/** Barrel sauna on the right-hand side of the studio. */
+const SAUNA_POS: [number, number] = [10.2, -0.6];
+
 function roadZ(x: number): number {
   return 14.2 + 1.7 * Math.sin(x * 0.16 + 0.6) + 0.6 * Math.sin(x * 0.07);
 }
@@ -785,6 +793,89 @@ function RaisedBed({
   );
 }
 
+/**
+ * Paper-craft barrel sauna: a horizontal cedar barrel on two cradles, steel hoops, a door with a
+ * small window on the end that faces the garden (window glows warm in the evening) and a stovepipe.
+ * Axis runs front-to-back (local z), door end at +z. Stacked layers keep ≥ 4 mm apart.
+ */
+function BarrelSauna({ wood, trim, evening }: { wood: THREE.Texture; trim: THREE.Texture; evening: boolean }) {
+  const R = 0.95;
+  const L = 2.5;
+  const cy = R + 0.18;
+  return (
+    <group>
+      {/* Gravel paper pad */}
+      <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[1.75, 28]} />
+        <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.95} />
+      </mesh>
+      {/* Cradles */}
+      {[-L * 0.32, L * 0.32].map((z) => (
+        <mesh key={z} position={[0, 0.2, z]} castShadow receiveShadow>
+          <boxGeometry args={[R * 1.7, 0.36, 0.22]} />
+          <meshStandardMaterial map={trim} roughness={0.92} />
+          <Outlines thickness={0.012} color={INK_OUTLINE} />
+        </mesh>
+      ))}
+      {/* Barrel body */}
+      <mesh position={[0, cy, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[R, R, L, 18, 1, true]} />
+        <meshStandardMaterial map={wood} roughness={0.9} side={THREE.DoubleSide} />
+        <Outlines thickness={0.016} color={INK_OUTLINE} />
+      </mesh>
+      {/* Steel hoops */}
+      {[-L * 0.38, L * 0.38].map((z) => (
+        <mesh key={`hoop-${z}`} position={[0, cy, z]}>
+          <torusGeometry args={[R + 0.012, 0.03, 6, 24]} />
+          <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.6} metalness={0.2} />
+        </mesh>
+      ))}
+      {/* End walls (recessed slightly into the barrel) */}
+      {[-1, 1].map((side) => (
+        <mesh key={`end-${side}`} position={[0, cy, side * (L / 2 - 0.06)]} rotation={[0, side > 0 ? 0 : Math.PI, 0]} receiveShadow>
+          <circleGeometry args={[R - 0.01, 18]} />
+          <meshStandardMaterial map={trim} roughness={0.92} />
+        </mesh>
+      ))}
+      {/* Door with a small glass window on the garden end */}
+      <mesh position={[0, cy - 0.12, L / 2 - 0.05]} castShadow>
+        <boxGeometry args={[0.62, 1.2, 0.04]} />
+        <meshStandardMaterial map={wood} roughness={0.9} />
+        <Outlines thickness={0.012} color={INK_OUTLINE} />
+      </mesh>
+      <mesh position={[0, cy + 0.18, L / 2 - 0.025]}>
+        <planeGeometry args={[0.34, 0.3]} />
+        <meshStandardMaterial
+          color={evening ? '#ffc56e' : PAPER_PALETTE.lakeLight}
+          emissive={evening ? '#ff9e45' : '#000000'}
+          emissiveIntensity={evening ? 1.4 : 0}
+          roughness={0.4}
+        />
+      </mesh>
+      <mesh position={[0.22, cy - 0.2, L / 2 - 0.02]}>
+        <boxGeometry args={[0.05, 0.16, 0.03]} />
+        <meshStandardMaterial color={PAPER_PALETTE.ink} />
+      </mesh>
+      {/* Stovepipe at the back */}
+      <mesh position={[0.32, cy + R + 0.3, -L * 0.3]} castShadow>
+        <cylinderGeometry args={[0.08, 0.08, 0.75, 10]} />
+        <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.55} metalness={0.3} />
+        <Outlines thickness={0.01} color={INK_OUTLINE} />
+      </mesh>
+      <mesh position={[0.32, cy + R + 0.7, -L * 0.3]}>
+        <coneGeometry args={[0.15, 0.12, 10]} />
+        <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.55} />
+      </mesh>
+      {/* Little step */}
+      <mesh position={[0, 0.12, L / 2 + 0.28]} castShadow receiveShadow>
+        <boxGeometry args={[0.7, 0.2, 0.36]} />
+        <meshStandardMaterial map={trim} roughness={0.92} />
+        <Outlines thickness={0.01} color={INK_OUTLINE} />
+      </mesh>
+    </group>
+  );
+}
+
 const EV_SOLAR_COL = new THREE.Color('#57c995');
 const EV_V2H_COL = new THREE.Color('#f5ad42');
 
@@ -946,7 +1037,7 @@ export function SolarpunkProperty({
   const shellLift = useRef(isExterior ? 0 : 1);
 
   const [hoveredProp, setHoveredProp] = useState<
-    'house' | 'door' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | null
+    'house' | 'door' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | 'sauna' | null
   >(null);
 
   useFrame(({ clock }, delta) => {
@@ -1093,7 +1184,7 @@ export function SolarpunkProperty({
           />
           <pointLight
             ref={greenhouseLightRef}
-            position={[10.4, 1.35, -0.8]}
+            position={[DOME_POS[0], 1.35, DOME_POS[1]]}
             color="#ffd285"
             intensity={0}
             distance={8}
@@ -1118,9 +1209,9 @@ export function SolarpunkProperty({
         ))}
       </group>
 
-      {/* === Clickable Geodesic Tracing-Paper Greenhouse Dome === */}
+      {/* === Clickable Geodesic Tracing-Paper Greenhouse Dome (front yard, right of the entrance, pond behind) === */}
       <group
-        position={[10.4, -0.28, -0.8]}
+        position={[DOME_POS[0], -0.28, DOME_POS[1]]}
         onClick={(e) => {
           e.stopPropagation();
           onInspectProp?.('🌱 Geodesic Greenhouse — Heirloom tomatoes, figs & spring seedlings thriving at 24°C.');
@@ -1282,7 +1373,6 @@ export function SolarpunkProperty({
       {/* === Permaculture Cut-Paper Raised Beds === */}
       <RaisedBed position={[-4.2, -0.28, 6.9]} size={[3.1, 0.44, 1.9]} evening={evening} crop="greens" />
       <RaisedBed position={[-4.2, -0.28, 9.6]} size={[3.1, 0.44, 1.8]} evening={evening} crop="tomatoes" />
-      <RaisedBed position={[4.4, -0.28, 8.6]} rotation={[0, -0.15, 0]} size={[2.9, 0.44, 1.8]} evening={evening} crop="herbs" />
 
       {/* Layered cut-paper lavender & marigold border tufts along walkway */}
       {(
@@ -1316,54 +1406,6 @@ export function SolarpunkProperty({
           </mesh>
         </group>
       ))}
-
-      {/* === Permaculture Cut-Paper Herb Spiral === */}
-      <group position={[1.8, -0.26, 6.8]}>
-        {/* Cream linen paper base mat */}
-        <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[1.44, 24]} />
-          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
-        </mesh>
-        {/* Stacked paper-stone spiral tiers */}
-        <mesh position={[0, 0.09, 0]} receiveShadow castShadow>
-          <cylinderGeometry args={[1.24, 1.32, 0.18, 18]} />
-          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
-          <Outlines thickness={0.014} color={INK_OUTLINE} />
-        </mesh>
-        <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.88, 0.96, 0.18, 16]} />
-          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
-          <Outlines thickness={0.013} color={INK_OUTLINE} />
-        </mesh>
-        <mesh position={[0, 0.4, 0]} castShadow>
-          <cylinderGeometry args={[0.5, 0.58, 0.18, 14]} />
-          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
-          <Outlines thickness={0.012} color={INK_OUTLINE} />
-        </mesh>
-        {/* Cut-paper herb & flower tufts rising up the spiral */}
-        {(
-          [
-            [-0.78, 0.44, 0.42, 'sage', 0.72],
-            [0.74, 0.44, 0.36, 'lavender', 0.68],
-            [-0.58, 0.44, -0.58, 'marigold', 0.68],
-            [0.54, 0.44, -0.54, 'sage', 0.66],
-            [-0.28, 0.62, 0.26, 'marigold', 0.62],
-            [0.26, 0.62, -0.22, 'lavender', 0.62],
-            [0, 0.78, 0, 'sage', 0.64],
-          ] as const
-        ).map(([hx, hy, hz, kind, s], i) => (
-          <mesh key={i} position={[hx, hy, hz]} rotation={[0, 0.78 + (i % 3 - 1) * 0.3, 0]} castShadow>
-            <planeGeometry args={[s, s]} />
-            <meshStandardMaterial
-              map={bushTex[kind]}
-              color={evening ? '#8496A4' : '#ffffff'}
-              alphaTest={0.45}
-              roughness={0.92}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-        ))}
-      </group>
 
       {/* === Sparkling Cut-Paper Garden Pond (shore rim, paper rocks, cattails & lily pads) === */}
       <group position={[7.8, -0.26, 4.4]}>
@@ -1437,6 +1479,32 @@ export function SolarpunkProperty({
           />
         </mesh>
       </group>
+
+      {/* === Clickable Paper-Craft Barrel Sauna (right side of the studio) === */}
+      <group
+        position={[SAUNA_POS[0], -0.28, SAUNA_POS[1]]}
+        rotation={[0, -0.35, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onInspectProp?.('🧖 Barrel Sauna — Wood-fired cedar barrel for cold evenings after a dip in the lake.');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredProp('sauna');
+          onHoverChange?.(true, 'Inspect Barrel Sauna');
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHoveredProp(null);
+          onHoverChange?.(false);
+        }}
+      >
+        <HoverGlow active={hoveredProp === 'sauna'} radius={2.0} y={0.05} lightY={1.4} lightDistance={5} />
+        <BarrelSauna wood={paperWoodHoney} trim={paperWoodWalnut} evening={evening} />
+      </group>
+
+      {/* Robot mower working the back lawn toward the lake */}
+      <RobotMower />
 
       {/* === Brand Lake-Blue Paper-Craft Rainwater Harvesting Barrel === */}
       <group position={[6.25, -0.28, -2.1]}>

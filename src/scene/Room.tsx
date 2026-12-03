@@ -302,8 +302,8 @@ export function Room({ duskActive }: RoomProps) {
         ))}
       </group>
 
-      {/* Tall statement fiddle-leaf plant in the back-left corner */}
-      <Plant position={[-4.9, 0, -3.9]} scale={1.35} variant="floor" potColor="#c46d4e" />
+      {/* Tall statement fiddle-leaf plant on the left wall (the corner is the helper robot's) */}
+      <Plant position={[-4.95, 0, -1.85]} scale={1.35} variant="floor" potColor="#c46d4e" />
       {/* Smaller accent plant in the front-left corner */}
       <Plant position={[-4.85, 0, 3.6]} scale={0.95} variant="floor" potColor="#d39c6a" />
     </group>
