@@ -19,6 +19,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** `npm run build` passes; the acceptance grep finds nothing. Headless Chrome (SwiftShader): dog, cat, car + dashboard, mower x2 (two different lines), cat in Evening. Icon box 22 px, centre within 0.01 px of the first line centre. Cat and car were real clicks; dog and mower were triggered through their own onClick handlers (mower sits behind the Studio from the default exterior camera). d20 toast not captured headless (pin-gated); wired the same way. Screenshots: [`tasks/T-026/`](tasks/T-026/).
 - **Action needed:** merge + deploy. No separate review.
 
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] `T-027` evals poster + desk target ready to merge
+- **Branch / Commit:** `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md))
+- **What changed:** pegboard replaced by a paper-cutout "This week's evals" bar chart poster (`props/EvalsPoster.tsx`, canvas texture, no numbers, no winner). Talk to Menno hover/click is the desk only (Menno and the cabinet moved out of the station group, invisible desk hit box). Pin lower-left, clear of the dog and GardenLayer; card 396 px so the description is 2 lines. GardenLayer pin covers nothing, not moved.
+- **Cross-lane flag:** `src/data/stations.ts` (`me.labelPosition` only) and `src/index.css` (new `.scene-pin--wide` block only). No toast strings/icons, `decks.ts` or `SlideDeck.tsx` touched.
+- **Verified:** `npm run build` passes; headless screenshots in [`tasks/T-027/`](tasks/T-027/) (load view before/after, hover desk, hover cat, poster close-up).
+- **Action needed:** merge + deploy with the next batch. Not deployed.
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
 - **Sanity look (no cross-model review, per Menno 3 Dec):**
   - `T-020` copy pass: **PASS.** Strings only. All 26 locked lines present on `main` after every merge (script check). Charger hover kept main's empty verb (T-019 #1, no pill). Last visible em dash (`SceneErrorBoundary.tsx` 2D fallback) fixed by Coordinator.
