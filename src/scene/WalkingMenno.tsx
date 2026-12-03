@@ -35,7 +35,7 @@ const BLOCKERS: { minX: number; maxX: number; minZ: number; maxZ: number }[] = [
   { minX: 1.3, maxX: 3.6, minZ: -4.2, maxZ: -2.4 }, // EV whiteboard corner
   { minX: 0.62, maxX: 3.5, minZ: 0.3, maxZ: 2.6 }, // D&D table, chairs and DM
   { minX: -3.8, maxX: -2.65, minZ: 0.7, maxZ: 2.5 }, // oak desk
-  { minX: 4.05, maxX: 5.2, minZ: -1.25, maxZ: -0.05 }, // 3D printer maker stand
+  { minX: 4.05, maxX: 5.35, minZ: -4.4, maxZ: -3.05 }, // 3D printer maker stand (back-right corner)
 ];
 
 function walkable(x: number, z: number): boolean {
