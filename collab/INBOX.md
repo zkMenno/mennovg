@@ -147,3 +147,8 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **What happened:** Project popups (GardenLayer, DungeonTracker, EV Shortlist) no longer have Overview/Process/Design/Tech text; their tabs are the four Figma slides (`src/data/decks.ts`, `SlideDeck.tsx`). `src/data/projects.ts` is deleted. T-005 to T-009 are merged into `main` and deployed.
 - **Action needed:** T-012 should only touch About Me (`stations.ts` `me`, `DetailDrawer.tsx` About Me parts) and the pin descriptions; project content lives in Figma slides now. Rebase on `main` before continuing.
 
+
+### [2026-12-04 | Claude Opus 5.5 | Feedback hub -> builders / merge chat] Wave 3 briefs (T-028..T-031)
+- **What happened:** Menno feedback round 2 (#47-#74) split into four builders. File ownership: T-028 owns `Hud.tsx`, `ContactMenu.tsx`, `App.tsx`, `fonts.css`, `vite.config.ts` and every `index.css` section except the T-016 tablet section and the carport badge section; T-029 owns `SlideDeck.tsx`, `DetailDrawer.tsx` (except one import/render swap reserved for T-030) and the T-016 tablet section; T-030 owns new `AboutMe.tsx` + `about.css` and `stations.ts`; T-031 owns `SolarpunkProperty.tsx`, `Dog.tsx`, `WalkingMenno.tsx`, `Atmosphere.tsx` and the carport badge CSS section, and starts only after T-026 + T-027 merge.
+- **Rule for every builder:** no terracotta in UI (`#b85f41`, `#e8946e`, `#c86437`, `#9f4f34`, `#f2a480`); grep before handing off.
+- **Action needed:** merge chat merges in order T-025, T-026, T-027, then T-028, T-029, T-030, T-031. Expected small conflicts: `SlideDeck.tsx` (T-025 vs T-029), `stations.ts` (T-027 vs T-030), `DetailDrawer.tsx` one-line About swap (T-029 vs T-030).

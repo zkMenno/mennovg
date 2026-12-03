@@ -20,6 +20,10 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
+| T-028 | HUD + settings popup + sunflower accent + fonts + toast polish (feedback #47-#53, #55, #58, #71) | `ui` | High (wave 3) | Brief in feedback hub chat (4 Dec) |
+| T-029 | Tablet shell round 2: no caption, bigger slide, arrows outside, drag/swipe, "?" moves with slide, no full screen, phone sheet (#62-#64, #66-#68) | `ui` | High (wave 3, rebase on T-025) | Brief in feedback hub chat (4 Dec) |
+| T-030 | About Me rebuild: tabs, intro, 3 focus cards, past experience, slim sidebar, pin framing (#72-#74) | `content` / `ui` | High (wave 3, rebase on T-027) | Brief in feedback hub chat (4 Dec) |
+| T-031 | Scene props: dashboard X, carport opens dashboard, car + cat line rotation, instant dog toast (#54, #56, #57, #60, #61) | `scene` | High (starts after T-026 + T-027 merge) | Brief in feedback hub chat (4 Dec) |
 | T-011 | Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
