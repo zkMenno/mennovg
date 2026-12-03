@@ -318,21 +318,19 @@ function Overview({
 
       {station.timeline && station.timeline.length > 0 && (
         <section className="drawer__section">
-          <h3>AI Timeline</h3>
+          <h3>My AI timeline</h3>
+          {station.timelineIntro && <p className="ai-timeline__intro">{station.timelineIntro}</p>}
           <ol className="ai-timeline">
             {station.timeline.map((entry, idx) => (
               <li
                 key={entry.date}
                 className={`ai-timeline__item ${idx === station.timeline!.length - 1 ? 'ai-timeline__item--current' : ''}`}
               >
-                <span className="ai-timeline__dot" aria-hidden="true" />
-                <div className="ai-timeline__content">
-                  <div className="ai-timeline__head">
-                    <span className="ai-timeline__date">{entry.date}</span>
-                    <strong className="ai-timeline__title">{entry.title}</strong>
-                  </div>
-                  <p className="ai-timeline__detail">{entry.detail}</p>
-                </div>
+                <span className="ai-timeline__date">{entry.date}</span>
+                <span className="ai-timeline__rail" aria-hidden="true">
+                  <span className="ai-timeline__dot" />
+                </span>
+                <span className="ai-timeline__text">{entry.text}</span>
               </li>
             ))}
           </ol>
