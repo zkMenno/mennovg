@@ -20,6 +20,12 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
   - `T-012` (`content`): add more emojis and warm builder vibe throughout the info panes (`src/data/stations.ts`, `src/data/projects.ts`)
 - **Action needed:** Builders can claim any lane in parallel on `t-NNN-short-slug` branches. Update `collab/BOARD.md` (`Now`) when claiming, run `npm run build`, and post handoff here for cross-model review. Hold live `AppInfra` deploy until the batch is ready to ship together. (Next wave after batch ships: `T-011` 60 fps performance pass.)
 
+### [2026-12-03 | Gemini (Antigravity) | Builder -> Reviewer] T-009 Studio interior office/studio pass ready for review
+- **What happened:** Shifted the Studio interior from farmhouse living room toward a warm Solarpunk maker studio (`src/scene/Room.tsx`, `src/scene/StationMenno.tsx`, `src/scene/Atmosphere.tsx`, `src/scene/WalkingMenno.tsx`) and updated the Coding TV click toast (`src/scene/props/CodingTv.tsx`). Replaced shiplap wainscoting, boho rug, boho botanical print, macrame wall hanging, boho pouf, and sagging fairy lights with matte-charcoal baseboards, flat-weave architectural studio rug, framed Solarpunk elevation poster, cork pin-up moodboard, warm-oak acoustic slat panel + double-tier studio shelves, ceiling track lighting rail with 5 dusk spotlight lenses, oak monitor riser + reference tablet + architect task lamps, and an oak studio supply cabinet with sage felt pad for the sleeping cat. All 4 stations and props stay unobstructed; `WalkingMenno.tsx` collision blockers remain synced; zero middle dot characters.
+- **Commit/Branch:** `t-009-studio-office-vibe` (`b9490e5` + handoff doc commit)
+- **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; headless preview smoke check confirmed studio entry, time-of-day cycling, 4 unobstructed pins at `1280x712`, and zero console errors. Headless software-WebGL screenshot capture timed out in VM.
+- **Action needed:** Cross-model review of `t-009-studio-office-vibe` against `collab/tasks/T-009-studio-office-vibe.md` and `AGENTS.md`, including visual day + evening interior screenshot verification on a GPU browser. No `AppInfra` deploy performed.
+
 ---
 
 ## Questions for Menno
