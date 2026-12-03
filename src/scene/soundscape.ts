@@ -6,12 +6,12 @@ export type SfxKind = 'click' | 'lamp' | 'dog' | 'dice';
  * Lightweight, zero-dependency Web Audio API ambient nature soundscape + point-and-click SFX.
  * - Strictly CSP-safe (no external audio URLs or files).
  * - Starts muted by default; only creates an AudioContext when the user enables sound.
- * - Smoothly crossfades daytime breeze + birdsong into nighttime crickets via `timeState.hours`.
+ * - Birdsong by day, crickets and the odd owl at night, driven by `timeState.hours`.
+ *   No noise bed: Menno found the filtered-noise breeze sounded like hiss (3 Dec 2026).
  */
 class SoundscapeEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private breezeGain: GainNode | null = null;
   private enabled = false;
   private schedulerId: number | null = null;
 
@@ -44,37 +44,6 @@ class SoundscapeEngine {
       this.masterGain.gain.value = 0.0001;
       this.masterGain.connect(this.ctx.destination);
 
-      // Gentle filtered pink-ish breeze bed (always running softly while sound is on)
-      const bufSize = this.ctx.sampleRate * 3;
-      const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      let b0 = 0;
-      let b1 = 0;
-      let b2 = 0;
-      for (let i = 0; i < bufSize; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.95 * b2 + white * 0.048;
-        data[i] = (b0 + b1 + b2) * 0.35;
-      }
-
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = noiseBuf;
-      noise.loop = true;
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 420;
-      filter.Q.value = 0.65;
-
-      this.breezeGain = this.ctx.createGain();
-      this.breezeGain.gain.value = 0.045;
-
-      noise.connect(filter);
-      filter.connect(this.breezeGain);
-      this.breezeGain.connect(this.masterGain);
-      noise.start();
     }
     return this.ctx;
   }
@@ -112,12 +81,6 @@ class SoundscapeEngine {
     if (!this.enabled || !this.ctx || !this.masterGain || document.hidden) return;
     const night = nightFactor(timeState.hours);
 
-    // Soften breeze slightly at night
-    if (this.breezeGain) {
-      const targetBreeze = 0.055 * (1 - night * 0.45);
-      this.breezeGain.gain.setTargetAtTime(targetBreeze, this.ctx.currentTime, 0.6);
-    }
-
     if (night < 0.58) {
       // Daytime: occasional gentle orchard bird chirp
       if (Math.random() < 0.48) {
@@ -127,6 +90,10 @@ class SoundscapeEngine {
       // Nighttime: warm cricket pulse
       if (Math.random() < 0.68) {
         this.playCricket((night - 0.5) * 2);
+      }
+      // A tawny owl now and then (~every 25 s).
+      if (night > 0.85 && Math.random() < 0.06) {
+        this.playOwl();
       }
     }
   }
@@ -177,6 +144,33 @@ class SoundscapeEngine {
       gain.connect(this.masterGain);
       osc.start(t0);
       osc.stop(t0 + 0.05);
+    }
+  }
+
+  /** Soft two-part "hoo … hoo-hoo" with a slight pitch fall, like a distant tawny owl. */
+  private playOwl() {
+    if (!this.ctx || !this.masterGain) return;
+    const start = this.ctx.currentTime + 0.2;
+    const hoots: [number, number, number][] = [
+      [0, 0.42, 410],
+      [0.85, 0.22, 395],
+      [1.12, 0.5, 385],
+    ];
+    for (const [offset, dur, freq] of hoots) {
+      const t0 = start + offset;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.frequency.linearRampToValueAtTime(freq * 0.9, t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.03, t0 + 0.06);
+      gain.gain.setValueAtTime(0.03, t0 + dur * 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
     }
   }
 
