@@ -99,6 +99,15 @@ export function StationWrapper({
     }
   });
 
+  // Let the hover highlighter outline this station when only its pin is hovered.
+  useEffect(() => {
+    const g = groupRef.current;
+    if (g) sceneBus.stationGroups[id] = g;
+    return () => {
+      if (sceneBus.stationGroups[id] === g) delete sceneBus.stationGroups[id];
+    };
+  }, [id]);
+
   // Report hover changes once per real transition, not on every pointer event.
   const isHovering = hovered && showPin;
   useEffect(() => {
@@ -126,8 +135,8 @@ export function StationWrapper({
     [],
   );
 
-  // The D&D table pin sits below its prop, so its stem points up.
-  const arrowTop = id === 'dnd';
+  // The D&D table and desk pins sit below/in front of their prop, so their stems point up.
+  const arrowTop = id === 'dnd' || id === 'me';
 
   return (
     <group
@@ -150,7 +159,7 @@ export function StationWrapper({
       {children}
 
       {showPin && (
-        <Html position={station.labelPosition} zIndexRange={[10, 0]}>
+        <Html position={station.labelPosition} zIndexRange={isHovering ? [40, 30] : [10, 0]}>
           {/* Anchored at the stem tip (not centred), so the pin grows away from its prop
               when the description opens instead of sliding over it. */}
           <div

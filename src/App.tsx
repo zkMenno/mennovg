@@ -3,14 +3,14 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { Canvas } from '@react-three/fiber';
 import { Hud } from './components/Hud';
 import { AdminOverlay } from './admin/AdminOverlay';
-import { LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfDay';
+import { CYCLE_SECONDS, LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
 import { GLIDE_DURATION } from './scene/CameraRig';
 import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
 import { soundscape } from './scene/soundscape';
-import { soundEffects } from './scene/soundEffects';
+import { SoundMode, readSoundMode, soundEffects, writeSoundMode } from './scene/soundEffects';
 import { sceneBus } from './scene/sceneBus';
 import { nearestInteractable } from './scene/WalkingMenno';
 
@@ -33,7 +33,12 @@ export function App() {
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
   const [duskActive, setDuskActive] = useState<boolean>(() => isDuskOrNight(timeState.hours));
   const [qualityTier, setQualityTier] = useState<QualityTier>(() => detectInitialTier());
-  const [soundOn, setSoundOn] = useState<boolean>(() => !soundEffects.isMuted());
+  const [soundMode, setSoundModeState] = useState<SoundMode>(() => readSoundMode());
+  // Auto mode: ambience plays for one full day cycle after audio unlocks, then goes quiet.
+  const [autoSoundDone, setAutoSoundDone] = useState(false);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
+  // Day cycle runs once, then follows the local clock unless the visitor picks a mode (T-019 #9).
+  const autoAfterFirstCycleRef = useRef(true);
   const [hasMoved, setHasMoved] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
   const [cameraResetNonce, setCameraResetNonce] = useState(0);
@@ -108,6 +113,11 @@ export function App() {
     };
   }, [positionCursorTip]);
 
+  // Lets the 3D hover outline show only while something is actually hoverable (T-019 #5).
+  useEffect(() => {
+    sceneBus.hoverActive = hoverVerb !== null;
+  }, [hoverVerb]);
+
   useEffect(() => {
     if (hoverVerb && pointerRef.current.hasMoved) {
       positionCursorTip(pointerRef.current.x, pointerRef.current.y);
@@ -175,6 +185,14 @@ export function App() {
   // The live HUD clock updates inside its own tiny isolated component.
   useEffect(() => {
     const interval = window.setInterval(() => {
+      if (
+        autoAfterFirstCycleRef.current &&
+        timeState.mode === 'cycle' &&
+        timeState.cycleElapsed >= 24
+      ) {
+        autoAfterFirstCycleRef.current = false;
+        setLightingMode('auto');
+      }
       const nextEvening = isNight(timeState.hours);
       const nextDusk = isDuskOrNight(timeState.hours);
       setEvening((prev) => (prev === nextEvening ? prev : nextEvening));
@@ -184,16 +202,49 @@ export function App() {
   }, []);
 
   const cycleLighting = useCallback(() => {
+    // A manual pick always wins: no automatic switch to Auto later on.
+    autoAfterFirstCycleRef.current = false;
     setLightingMode((prev) =>
       prev === 'cycle' ? 'auto' : prev === 'auto' ? 'day' : prev === 'day' ? 'evening' : 'cycle',
     );
   }, []);
 
-  const toggleSound = useCallback(() => {
-    const nextMuted = soundEffects.toggleMuted();
-    soundscape.setEnabled(!nextMuted);
-    setSoundOn(!nextMuted);
+  const setSoundMode = useCallback((mode: SoundMode) => {
+    writeSoundMode(mode);
+    setSoundModeState(mode);
+    if (mode === 'auto') setAutoSoundDone(false);
   }, []);
+
+  // SFX follow On/Auto; ambience follows On, or Auto until one day cycle has played.
+  const ambienceOn = soundMode === 'on' || (soundMode === 'auto' && !autoSoundDone);
+  const ambienceOnRef = useRef(ambienceOn);
+  ambienceOnRef.current = ambienceOn;
+  // Browsers only allow audio after a user gesture: unlock on the first click, tap or key.
+  useEffect(() => {
+    if (audioUnlocked) return;
+    const unlock = () => {
+      // Start inside the gesture itself (Safari only resumes audio there), then sync state.
+      if (ambienceOnRef.current) soundscape.setEnabled(true);
+      setAudioUnlocked(true);
+    };
+    window.addEventListener('pointerdown', unlock, { once: true, capture: true });
+    window.addEventListener('keydown', unlock, { once: true, capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock, { capture: true });
+      window.removeEventListener('keydown', unlock, { capture: true });
+    };
+  }, [audioUnlocked]);
+
+  useEffect(() => {
+    soundEffects.setMuted(soundMode === 'off');
+    soundscape.setEnabled(audioUnlocked && ambienceOn);
+  }, [soundMode, ambienceOn, audioUnlocked]);
+
+  useEffect(() => {
+    if (soundMode !== 'auto' || autoSoundDone || !audioUnlocked) return;
+    const t = window.setTimeout(() => setAutoSoundDone(true), CYCLE_SECONDS * 1000);
+    return () => window.clearTimeout(t);
+  }, [soundMode, autoSoundDone, audioUnlocked]);
 
   const handleDragChange = useCallback((dragging: boolean) => {
     setIsDragging(dragging);
@@ -414,7 +465,7 @@ export function App() {
     ? 'cursor-grabbing'
     : panHeld
       ? 'cursor-grab'
-      : hoverVerb
+      : hoverVerb !== null
       ? 'cursor-pointer'
       : 'cursor-grab';
 
@@ -465,10 +516,11 @@ export function App() {
       <Hud
         viewMode={viewMode}
         lightingMode={lightingMode}
-        soundOn={soundOn}
+        soundMode={soundMode}
+        soundPlaying={audioUnlocked && ambienceOn}
         showHint={!hasMoved}
         onCycleLighting={cycleLighting}
-        onToggleSound={toggleSound}
+        onSetSoundMode={setSoundMode}
         showShortcuts={showShortcuts}
         onToggleShortcuts={() => setShowShortcuts((v) => !v)}
         onResetCamera={resetCamera}

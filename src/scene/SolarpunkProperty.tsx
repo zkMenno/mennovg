@@ -330,7 +330,8 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
       if (Math.hypot(x - POND_POS[0], z - POND_POS[1]) < 2.6) continue;
       if (Math.hypot(x - DOME_POS[0], z - DOME_POS[1]) < 2.8) continue;
       if (Math.hypot(x - SAUNA_POS[0], z - SAUNA_POS[1]) < 2.2) continue;
-      if (Math.hypot(x - IBC_POS[0], z - IBC_POS[1]) < 1.1) continue;
+      if (x > IBC_ROW[0][0] - 1.0 && x < IBC_ROW[IBC_ROW.length - 1][0] + 1.0 && Math.abs(z - IBC_ROW[0][1]) < 1.0) continue;
+      if (Math.hypot(x - DOGHOUSE_POS[0], z - DOGHOUSE_POS[1]) < 1.3) continue;
       if (
         x > CARPORT_POS[0] - 2.3 &&
         x < CARPORT_POS[0] + 2.6 &&
@@ -398,8 +399,14 @@ const DOME_POS: [number, number] = [4.4, 10.4];
 const SAUNA_POS: [number, number] = [8.7, -0.5];
 /** Solar EV carport directly in front of the covered terrace, aligned straight with the road. */
 const CARPORT_POS: [number, number] = [-8.15, 7.85];
-/** 1 m3 rainwater IBC tote outside the right Studio wall under the eave. */
-const IBC_POS: [number, number] = [6.58, -2.35];
+/** Three 1 m3 rainwater IBC totes in a row along the back Studio wall (where the doghouse used to be). */
+const IBC_ROW: [number, number][] = [
+  [1.45, -5.42],
+  [2.6, -5.42],
+  [3.75, -5.42],
+];
+/** Doghouse on the right-hand side of the Studio, under the eave, door facing out into the garden. */
+const DOGHOUSE_POS: [number, number] = [6.95, -2.45];
 
 function roadZ(x: number): number {
   return 14.2 + 1.7 * Math.sin(x * 0.16 + 0.6) + 0.6 * Math.sin(x * 0.07);
@@ -1168,8 +1175,62 @@ function EvChargeBadge() {
             <strong>{value}</strong>
           </div>
         ))}
+        <EvDayChart hours={timeState.hours} />
       </div>
     </Html>
+  );
+}
+
+/** 24 h energy profile, sampled every 30 min (static: the curve itself never changes). */
+const EV_DAY_SAMPLES = Array.from({ length: 48 }, (_, i) => evEnergyState(i / 2));
+
+/**
+ * Compact 24 h chart inside the carport dashboard: solar charging bars above the axis (green),
+ * V2H draw to the Studio below it (amber), the battery curve on top and a "now" marker.
+ */
+function EvDayChart({ hours }: { hours: number }) {
+  const W = 196;
+  const H = 58;
+  const mid = 34; // zero line: more room for solar above than V2H below
+  const kwScale = 26 / 7.4;
+  const barW = W / EV_DAY_SAMPLES.length;
+  const socY = (pct: number) => 4 + (1 - (pct - 50) / 50) * (H - 10);
+  const socPath = EV_DAY_SAMPLES.map(
+    (s, i) => `${i === 0 ? 'M' : 'L'}${(i * barW + barW / 2).toFixed(1)},${socY(s.socPct).toFixed(1)}`,
+  ).join(' ');
+  const nowX = ((((hours % 24) + 24) % 24) / 24) * W;
+
+  return (
+    <figure className="ev-chart" aria-label="Solar charging and Studio battery over 24 hours">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+        {EV_DAY_SAMPLES.map((s, i) => {
+          const h = Math.max(1, Math.abs(s.kw) * kwScale);
+          const solar = s.mode === 'solar';
+          return (
+            <rect
+              key={i}
+              x={i * barW + 0.6}
+              y={solar ? mid - h : mid}
+              width={barW - 1.2}
+              height={h}
+              rx={1}
+              className={solar ? 'ev-chart__bar--solar' : 'ev-chart__bar--v2h'}
+            />
+          );
+        })}
+        <line x1={0} x2={W} y1={mid} y2={mid} className="ev-chart__axis" />
+        <path d={socPath} className="ev-chart__soc" />
+        <line x1={nowX} x2={nowX} y1={1} y2={H - 1} className="ev-chart__now" />
+        <circle cx={nowX} cy={1.5} r={2.4} className="ev-chart__now-dot" />
+      </svg>
+      <figcaption className="ev-chart__legend">
+        <span>00</span>
+        <span>☀️ solar</span>
+        <span>🔋 battery</span>
+        <span>🏠 V2H</span>
+        <span>24</span>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -1638,8 +1699,8 @@ export function SolarpunkProperty({
           onPointerOver={(e) => {
             e.stopPropagation();
             setHoveredProp('ev');
-            const ev = evEnergyState(timeState.hours);
-            onHoverChange?.(true, ev.mode === 'solar' ? 'Check Solar EV Charger' : 'Check Studio Battery');
+            // Empty verb: pointer cursor + hover glow, but no floating verb pill (Menno, 3 Dec 2026).
+            onHoverChange?.(true, '');
           }}
           onPointerOut={(e) => {
             e.stopPropagation();
@@ -1805,15 +1866,17 @@ export function SolarpunkProperty({
       {/* Robot mower working the back lawn toward the lake */}
       <RobotMower onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
 
-      {/* === Paper-Craft 1 m3 Square IBC Rainwater Tank === */}
-      <group position={[IBC_POS[0], -0.28, IBC_POS[1]]}>
-        <IbcWaterTank
-          ibcTex={paperIbcTex}
-          wood={paperWoodHoney}
-          trim={paperWoodWalnut}
-          evening={evening}
-        />
-      </group>
+      {/* === Three Paper-Craft 1 m3 Square IBC Rainwater Tanks along the back wall (taps face out) === */}
+      {IBC_ROW.map(([x, z]) => (
+        <group key={`ibc-${x}`} position={[x, -0.28, z]} rotation={[0, Math.PI / 2, 0]}>
+          <IbcWaterTank
+            ibcTex={paperIbcTex}
+            wood={paperWoodHoney}
+            trim={paperWoodWalnut}
+            evening={evening}
+          />
+        </group>
+      ))}
 
       {/* === Clickable Paper-Craft Wooden Beehive === */}
       <group
@@ -1859,10 +1922,10 @@ export function SolarpunkProperty({
 
       {/* === BACKYARD EASTER EGGS (orbit behind the house to discover!) === */}
 
-      {/* 1. Cozy Wooden Dog House behind the Studio */}
+      {/* 1. Cozy Wooden Dog House on the right side of the Studio (door faces the garden) */}
       <group
-        position={[2.55, -0.28, -5.6]}
-        rotation={[0, Math.PI, 0]}
+        position={[DOGHOUSE_POS[0], -0.28, DOGHOUSE_POS[1]]}
+        rotation={[0, Math.PI / 2, 0]}
         onClick={(e) => {
           e.stopPropagation();
           onInspectProp?.('🐶 Over-engineered cedar doghouse. Still loses to the studio floor.');
@@ -2129,6 +2192,25 @@ export function SolarpunkProperty({
                     <meshStandardMaterial map={house.roofFront} roughness={0.92} />
                     <Outlines {...outline} />
                   </mesh>
+                  {/* Rooftop solar array (2 x 5 panels) on aluminium rails, upper part of the slope.
+                      Rails sit 4 mm+ above the tiles and panels above the rails: no coplanar faces. */}
+                  {[-1.95, -0.85].map((rz) => (
+                    <group key={`pv-row-${rz}`}>
+                      {[-0.32, 0.32].map((dz) => (
+                        <mesh key={`rail-${dz}`} position={[0, 0.13, rz + dz]}>
+                          <boxGeometry args={[8.95, 0.05, 0.06]} />
+                          <meshStandardMaterial color="#b9bec4" roughness={0.5} metalness={0.4} />
+                        </mesh>
+                      ))}
+                      {[-3.56, -1.78, 0, 1.78, 3.56].map((px) => (
+                        <mesh key={`pv-${px}`} position={[px, 0.185, rz]} castShadow receiveShadow>
+                          <boxGeometry args={[1.7, 0.05, 1.02]} />
+                          <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
+                          <Outlines thickness={0.01} color={INK_OUTLINE} />
+                        </mesh>
+                      ))}
+                    </group>
+                  ))}
                   {/* Cream linen cut-paper fascia board along the eave */}
                   <mesh position={[0, -0.06, 3.56]}>
                     <boxGeometry args={[12.56, 0.24, 0.08]} />

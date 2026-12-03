@@ -28,7 +28,7 @@ interface DetailDrawerProps {
  * About Me uses a focused single-column card with a profile sidebar.
  */
 export function DetailDrawer({ stationId, evening, onClose, open = true, origin = null }: DetailDrawerProps) {
-  const { stations, updateStation } = useContent();
+  const { stations } = useContent();
   const station = stationId ? stations[stationId] : null;
   const deck = stationId ? DECKS[stationId] : undefined;
   const [slide, setSlide] = useState(0);
@@ -73,20 +73,8 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
         onClick={(e) => e.stopPropagation()}
       >
         <div className="tablet-bezel__bar">
+          {/* No title in the bezel: a real tablet has no screen there (Menno, 3 Dec 2026). */}
           <span className="tablet-bezel__cam" aria-hidden="true" />
-          <span className="tablet-bezel__label">
-            {station ? (
-              <InlineEditable
-                value={station.tag}
-                label="Edit station tag"
-                onSave={(v) => updateStation(station.id, { tag: v })}
-              >
-                {station.tag}
-              </InlineEditable>
-            ) : (
-              ''
-            )}
-          </span>
           <button type="button" className="drawer__close" onClick={onClose} aria-label="Close tablet">
             ✕
           </button>
