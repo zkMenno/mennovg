@@ -57,14 +57,14 @@ export interface ProjectDetails {
 
 export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
   dnd: {
-    builtWith: 'Claude Code (lead) · Gemini & Codex via AGENTS.md',
+    builtWith: 'Claude Code (lead) · Figma Designer Hub (MCP) · Gemini & Codex via AGENTS.md',
     process: {
       intro:
-        'I don’t hand-write the code: I direct AI agents and act as the quality gate. A small set of Markdown files is the operating system for every agent session, so each new chat starts with the same rules and nothing depends on one chat’s memory.',
+        'I don’t hand-write the code: I run multiple specialized agent hubs and act as the quality gate—handing engineering jobs to coding hubs and visual jobs to a dedicated Figma Designer Hub (via Figma MCP). A small set of Markdown files is the operating system for every session, so nothing depends on one chat’s memory.',
       steps: [
         {
-          title: 'Design in Figma',
-          detail: 'New screens start in the Figma file, from its components, colour variables and text styles.',
+          title: 'Figma Designer Hub (MCP)',
+          detail: 'A dedicated designer hub connected via Figma MCP handles visual jobs—UI components, UX flow mockups, designed screens, slide decks and technical documentation decks—before code is written.',
           file: 'DESIGN.md',
         },
         {
@@ -104,7 +104,7 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
     design: {
       intro:
         'The brand and every new screen live in the Figma file “Dungeon Tracker”: logo set, colour variables for Day and Night, text styles, components and 190 icons.',
-      figmaUrl: 'https://www.figma.com/design/YW7SgtMdRKfDmxVHpqp2jM/Dungeon-Tracker',
+      figmaUrl: 'https://www.figma.com/design/YW7SgtMdRKfDmxVHpqp2jM/Dungeon-Tracker?node-id=0-1&p=f&t=7bbikOB0KLOwFEwL-0',
       boards: [
         { src: dtInUse, alt: 'Dungeon Tracker brand in use: landing hero and character sheet, light and night', caption: 'In use: landing hero and the character sheet, light and “night at sea”' },
         { src: dtColours, alt: 'Dungeon Tracker colour palette, light and dark', caption: 'An adventurer’s chart: every text pairing passes WCAG AA' },
@@ -119,17 +119,21 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
       { label: 'App', items: ['Vanilla JS engine', 'Three.js 3D dice', 'Offline-first PWA'] },
       { label: 'Server & data', items: ['PocketBase (Go)', 'Server hooks', 'D&D Beyond character sync', 'SRD 5.1 / 5.2'] },
       { label: 'Hosting', items: ['Self-hosted EU', 'Hetzner Arm', 'Caddy', 'AppInfra deploys'] },
-      { label: 'Design', items: ['Figma', 'Claude Design (archived)'] },
+      { label: 'Design', items: ['Figma Designer Hub (MCP)', 'Claude Design (archived)'] },
       { label: 'Agents', items: ['Claude Code', 'Gemini', 'Codex', 'Antigravity'] },
     ],
   },
 
   garden: {
-    builtWith: 'Claude Code (lead) with spec, build and review subagents',
+    builtWith: 'Claude Code (lead) · Figma Designer Hub (MCP) · spec, build & review subagents',
     process: {
       intro:
-        'GardenLayer stores people’s gardens, accounts and money, so risky work gets a written spec and a separate reviewer. Three purpose-built subagents (spec, build, review) each have their own Markdown brief.',
+        'GardenLayer stores people’s gardens, accounts and money, so work runs across multiple specialized hubs: a Figma Designer Hub (via Figma MCP) for UI elements, UX flows, slide decks and technical documentation decks, and a coding hub with three purpose-built subagents (spec, build, review).',
       steps: [
+        {
+          title: 'Figma Designer Hub (MCP)',
+          detail: 'Hand out UI design elements, UX flow mockups, designed screens, slide decks and technical documentation decks to a dedicated designer hub connected via Figma MCP.',
+        },
         {
           title: 'Spec risky work first',
           detail: 'Anything touching sign-in, permissions, stored data or money gets a two-page spec: decisions table, data model, build order. Hard-to-undo choices are left for me.',
@@ -166,7 +170,8 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
     },
     design: {
       intro:
-        'A layered-soil seedling mark in forest green, leaf, sun and clay. The light and dark logos switch with the site’s lighting.',
+        'A layered-soil seedling mark in forest green, leaf, sun and clay. The full brand board, UI components and UX flows live in Figma, and the light and dark logos switch with the site’s lighting.',
+      figmaUrl: 'https://www.figma.com/design/X7HUDVXLlvu6c02vat1cOI/GardenLayer-board?node-id=0-1&p=f&t=iCRqBUtBPVIapgov-0',
       boards: [
         { src: gardenLogoLight, alt: 'GardenLayer logo, light mode', caption: 'Logo · light' },
         { src: gardenLogoDark, alt: 'GardenLayer logo, dark mode', caption: 'Logo · dark', dark: true },
@@ -183,15 +188,16 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
       { label: 'Maps', items: ['MapLibre GL', 'IGN aerial imagery', 'French cadastre', 'Drone photo stitching'] },
       { label: 'Data', items: ['PostgreSQL + PostGIS', 'Drizzle ORM', 'Background worker'] },
       { label: 'Hosting', items: ['Self-hosted EU', 'Hetzner Arm', 'Caddy', 'AppInfra deploys'] },
+      { label: 'Design', items: ['Figma Designer Hub (MCP)', 'Claude Design (archived)'] },
       { label: 'Agents', items: ['Claude Code', 'Subagents: spec · build · review'] },
     ],
   },
 
   ev: {
-    builtWith: 'Gemini in Google Antigravity',
+    builtWith: 'Gemini in Google Antigravity · Figma Designer Hub (MCP)',
     process: {
       intro:
-        'I’m building EV Shortlist with Gemini in Google Antigravity. One coordinator conversation owns the board; short-lived batch conversations do the work. Markdown files and slash-command workflows keep every conversation on the same rules.',
+        'I’m building EV Shortlist across specialized hubs: Gemini in Google Antigravity runs engineering (one coordinator owns the board while batch chats ship code), paired with a Figma Designer Hub (via Figma MCP) for UI elements, UX flows, slide decks and technical documentation decks.',
       steps: [
         {
           title: 'Decide & log',
@@ -199,8 +205,8 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
           file: 'DECISIONS.md',
         },
         {
-          title: 'Coordinator plans',
-          detail: 'A single coordinator conversation keeps the board and writes task files for each batch.',
+          title: 'Coordinator & Designer Hub',
+          detail: 'A coordinator conversation owns the board and task files, while the Figma Designer Hub (via MCP) handles UI components, UX flow mockups and documentation decks.',
           file: 'BOARD.md',
         },
         {
@@ -255,6 +261,7 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
       { label: 'Data pipeline', items: ['Python jobs', 'pg-boss scheduling', '7 open data sources', 'JSON Schema types'] },
       { label: 'Data', items: ['Postgres 17 + PostGIS', 'Versioned data releases'] },
       { label: 'Hosting', items: ['Self-hosted EU', 'Hetzner Arm', 'Caddy', 'CI → Arm image → SSH deploy'] },
+      { label: 'Design', items: ['Figma Designer Hub (MCP)'] },
       { label: 'Agents', items: ['Gemini', 'Google Antigravity', 'Slash-command workflows'] },
     ],
   },
