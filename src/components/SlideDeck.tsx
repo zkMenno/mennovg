@@ -42,8 +42,10 @@ export function SlideDeck({
   const controlled = controlledIndex !== undefined;
   const index = controlled ? controlledIndex : ownIndex;
   const setIndex = (i: number) => (controlled ? onIndexChange?.(i) : setOwnIndex(i));
-  // Theme follows the scene when the deck opens, then stays put: the scene's day cycle is 96 s.
-  const [night, setNight] = useState(evening);
+  // A deck with its own defaultTheme opens in that theme whatever the site shows (DT dark, GL
+  // light); otherwise the theme follows the scene when the deck opens. Either way it then stays
+  // put (the scene's day cycle is 96 s) and the Light/Dark switch flips it for this deck only.
+  const [night, setNight] = useState(deck.defaultTheme ? deck.defaultTheme === 'dark' : evening);
   return (
     <DeckBody
       deck={deck}

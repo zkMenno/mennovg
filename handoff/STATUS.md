@@ -9,11 +9,13 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Live:** loads again since `AppInfra` #232 (`6672519`): the static fallback answers 200 while the `mennovg` admin container is down (`T-015`). Known issue: two tablet button fonts (Fraunces, Bitter) are inlined by Vite as `data:` fonts, which the CSP (`font-src 'self'`) blocks, so those branded buttons fall back to the body font.
 - **Speed:** follow-up PR (4 Dec) adds compression + caching to that fallback (JS ~1.4 MB to ~0.4 MB per visit, repeat visits from cache) and a CSS-only "Reload the page" link on the loader after 15 s. The `mennovg:3000` admin container is still not running (`T-015`).
 - **On `main` and deployed:** `T-016` tablet shell, `T-017` studio camera, `T-018` exterior hover, `T-019` (`ebfc927`) Menno feedback #1-#9, `T-020` copy pass, `T-021` faces + layout, `T-022` toast close + phone HUD + loading screen, `T-023` scene icons (dev-only `?icons` sheet; toast wiring still to do), hovered pins below the tablet.
+- **On branch `t-025-project-slides` (ready to merge, not on `main`):** `T-025` DT + GL decks rebuilt in Figma with the locked copy (5 slides: Overview, Timeline, Build process, Design, Tech stack), re-exported, hotspots re-read; DT opens dark, GL light (`defaultTheme` in `decks.ts`). EV deck untouched.
 - **Review rule:** no cross-model reviews on mennovg (Menno, 3 Dec); ship after a self-check (build + screenshots).
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
 - **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; wire `SceneIcon` into prop toasts (replaces the emoji, `.action-toast__icon` slot is ready); `T-002`, `T-003` housekeeping.
+- **T-025 follow-ups:** the deck hint still says "Numbers as of <date>" on DT/GL, which no longer show numbers; on phones the 5th tab (Tech stack) sits behind a horizontal scroll; DT build slide tooltips disagree on builder chats ("at most three" vs "up to six"), copied as is from Figma.
 - **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`); `LivingRoomScene.tsx` still writes "Loading projects" into the now hidden `#boot-status`; EV open-app button points at GitHub until a live URL is set.
 
 ## Open questions (Menno / Claude)
