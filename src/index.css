@@ -2211,3 +2211,336 @@ body,
     animation: none;
   }
 }
+
+/* === Utility === */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* === About Me: Get in touch call to action === */
+.about-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--accent-text);
+  text-decoration: none;
+  box-shadow: 0 10px 22px rgba(46, 34, 22, 0.22);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.about-cta:hover,
+.about-cta:focus-visible {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.about-cta:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.about-cta__label {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.about-cta__detail {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* === Project slide deck (Slides tab) === */
+.tablet-modal--wide.tablet-modal--deck {
+  width: min(1400px, 96vw);
+  height: min(94vh, 980px);
+}
+
+.tablet-body--deck {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tablet-body--deck .tablet-scroll {
+  padding-bottom: 16px;
+}
+
+.tablet-body--deck .tablet-panel {
+  flex: 1;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+}
+
+.deck {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  outline: none;
+}
+
+.deck__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.deck__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--text);
+}
+
+.deck__count {
+  margin-right: 10px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.deck__tools {
+  display: flex;
+  gap: 8px;
+}
+
+.deck__tool,
+.deck__arrow {
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.deck__tool:hover,
+.deck__arrow:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.deck__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.deck__viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+
+.deck__viewport--phone {
+  align-items: stretch;
+}
+
+.deck--phone,
+.deck--phone .deck__viewport {
+  flex: none;
+}
+
+.tablet-body--deck .tablet-panel:has(.deck--phone) {
+  min-height: 0;
+}
+
+.deck__slide {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(20, 14, 8, 0.28);
+  flex: none;
+}
+
+.deck__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  animation: deck-fade 0.28s ease;
+}
+
+@keyframes deck-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.deck__spot {
+  position: absolute;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  cursor: help;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+/* Briefly outline every card with a tooltip when a slide appears. */
+.deck__spot {
+  animation: deck-reveal 1.6s ease 0.3s 1 both;
+}
+
+@keyframes deck-reveal {
+  0%,
+  100% {
+    border-color: transparent;
+  }
+  30%,
+  60% {
+    border-color: rgba(184, 95, 65, 0.65);
+  }
+}
+
+.deck__spot:hover,
+.deck__spot.is-active,
+.deck__spot:focus-visible {
+  border-color: var(--accent);
+  background: rgba(184, 95, 65, 0.08);
+  outline: none;
+}
+
+.deck__tip {
+  position: absolute;
+  z-index: 2;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #2a221c;
+  color: #fbf7f0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.theme-evening .deck__tip {
+  background: #f6f1e9;
+  color: #1b1612;
+}
+
+.deck__nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.deck__dots {
+  display: flex;
+  gap: 8px;
+}
+
+.deck__dot {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.deck__dot.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.deck__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.deck__phone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.deck__phone-img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.deck__phone-lead {
+  margin: 0;
+  color: var(--text);
+}
+
+.deck__phone-list {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.deck__phone-list div {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.deck__phone-list dt {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.deck__phone-list dd {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.deck-placeholder {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+.deck-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  padding: 20px 24px 16px;
+  background: var(--surface-strong);
+  backdrop-filter: blur(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck__img,
+  .deck__spot {
+    animation: none;
+  }
+  .about-cta {
+    transition: none;
+  }
+}

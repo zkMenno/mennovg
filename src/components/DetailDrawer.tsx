@@ -2,6 +2,10 @@ import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
 import { STATIONS, StationData, StationId } from '../data/stations';
 import { GalleryItem, PROJECTS, ProjectDetails } from '../data/projects';
 import { DemoVideo } from './DemoVideo';
+import { SlideDeck } from './SlideDeck';
+import { DECKS } from '../data/decks';
+
+const CONTACT_EMAIL = 'mennovginkel@gmail.com';
 
 interface DetailDrawerProps {
   stationId: StationId | null;
@@ -9,7 +13,7 @@ interface DetailDrawerProps {
   onClose: () => void;
 }
 
-type TabId = 'overview' | 'process' | 'design' | 'tech';
+type TabId = 'overview' | 'slides' | 'process' | 'design' | 'tech';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -34,6 +38,9 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
     setPreviewPick(null);
   }, [stationId]);
 
+  const deck = stationId ? DECKS[stationId] : undefined;
+  const tabs = deck ? [TABS[0], { id: 'slides' as const, label: 'Slides' }, ...TABS.slice(1)] : TABS;
+  const showDeck = Boolean(deck && tab === 'slides');
   const hasMediaSidebar = Boolean(project?.gallery && project.gallery.items.length > 0);
 
   return (
@@ -43,7 +50,7 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
       onClick={onClose}
     >
       <aside
-        className={`tablet-modal tablet-modal--wide ${station ? 'tablet-modal--open' : ''}`}
+        className={`tablet-modal tablet-modal--wide ${showDeck ? 'tablet-modal--deck' : ''} ${station ? 'tablet-modal--open' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={station ? `${station.title} details` : 'Station details'}
@@ -59,13 +66,13 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
 
         {station && (
           <div className="tablet-screen">
-            <div className="tablet-body tablet-body--split">
+            <div className={`tablet-body ${showDeck ? 'tablet-body--deck' : 'tablet-body--split'}`}>
               <div className="tablet-scroll">
-                <Header station={station} evening={evening} hidePhoto={!hasMediaSidebar} />
+                {!showDeck && <Header station={station} evening={evening} hidePhoto={!hasMediaSidebar} />}
 
                 {project && (
                   <div className="tablet-tabs" role="tablist" aria-label={`${station.title} sections`}>
-                    {TABS.map((t) => (
+                    {tabs.map((t) => (
                       <button
                         key={t.id}
                         type="button"
@@ -98,13 +105,14 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
                       onPickPreview={setPreviewPick}
                     />
                   )}
+                  {deck && tab === 'slides' && <SlideDeck deck={deck} evening={evening} />}
                   {project && tab === 'process' && <Process project={project} />}
                   {project && tab === 'design' && <Design project={project} />}
                   {project && tab === 'tech' && <Tech project={project} />}
                 </div>
               </div>
 
-              {hasMediaSidebar && project?.gallery ? (
+              {showDeck ? null : hasMediaSidebar && project?.gallery ? (
                 <MediaSidebar
                   key={station.id}
                   title={station.title}
@@ -257,6 +265,11 @@ function AboutSidebar({ station }: { station: StationData }) {
           <span className="tablet-status">{station.status}</span>
         </div>
       )}
+
+      <a className="about-cta" href={`mailto:${CONTACT_EMAIL}`}>
+        <span className="about-cta__label">Get in touch</span>
+        <span className="about-cta__detail">{CONTACT_EMAIL}</span>
+      </a>
 
       <dl className="drawer__stats drawer__stats--sidebar">
         {station.stats.map((stat) => (
