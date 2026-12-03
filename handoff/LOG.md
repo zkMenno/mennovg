@@ -3,6 +3,11 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-020` Copy pass (`t-020-copy-pass` @ `88daa0c`, in review)
+- Menno's locked pin titles, tags, descriptions, robot/cat/doghouse toasts and 15 dog lines applied exactly.
+- Other visible strings cleaned: em dashes out, filler adverbs out, hover verbs in sentence case.
+- Files touched: `src/data/stations.ts`, `src/scene/{Dog,Atmosphere,WalkingMenno,SolarpunkProperty,StationDnD,StationMenno}.tsx`, `src/scene/props/{Robot,Printer3D,CodingTv}.tsx`, `src/scene/textures.ts`, `src/admin/AdminOverlay.tsx` (2 strings), `collab/*`.
+- Deviations: `SceneErrorBoundary.tsx` still has one em dash (components off limits); `index.html` and `public/llms.txt` not in scope.
 ## 2026-12-03 - `T-016` Tablet shell polish (`t-016-tablet-shell` @ `fc27f4e`, in review)
 - Title row with project + slide name and branded open-app buttons (own mark, colours, font; Beta on DT and GL); tabs moved above the slide; arrows in the side margins; paper mat frame; blue tablet accent (`--tablet-accent`).
 - Light/Dark switch, full-screen expand/collapse icons, "?" badges on every hotspot, wider paper tooltips, 4:3 slide with tappable hotspots on phones.

@@ -10,6 +10,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer (Gemini)] T-020 copy pass ready for review
+- **Commit / Branch:** `88daa0c` on `t-020-copy-pass`.
+- **What changed:** string literals only in `src/data/stations.ts` and `src/scene/**` (pins, toasts, hover verbs, tablet tags, About Me description, 4 canvas texture labels), plus the 2 SEO default strings in `src/admin/AdminOverlay.tsx`. All locked lines used exactly. Before/after table: `collab/tasks/T-020-copy-pass.md`.
+- **Verified:** `npm run build` passes; 27 locked strings checked by script; em dash grep leaves only comments and one line in `src/components/SceneErrorBoundary.tsx` (off limits for this task, rewrite proposed in the task file).
+- **Action needed:** review against the brief; eyeball pin description wrapping in a browser. Menno: see the follow-ups in the task file (`index.html`, `public/llms.txt`, `SceneErrorBoundary`).
+
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer / Coordinator] `T-017` Studio load view + reset camera ready for review
 - **Branch / Commit:** `t-017-studio-camera` @ `2515cf1`
 - **What changed:** DM moved to the far end of the D&D table facing the default camera; DT logo on the battlemat enlarged and clear in the load view; map-mode tablet on the table (runtime crop of the existing DT overview slide, no new asset); TV toast `📺 Day N: the agent swarm is still building. No sandbox escape so far.` (day 1 = 8 Nov 2026, local); reset camera via HUD "↺ Reset view" (top-left) and R, 0.6 s ease-out glide, 0.22 s with reduced motion. Details in [`T-017-studio-camera.md`](tasks/T-017-studio-camera.md).
