@@ -3,6 +3,13 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-017` Studio load view + reset camera (`2515cf1`, in review)
+- DM to the far end of the D&D table facing the default camera; DT logo on the battlemat enlarged; map-mode tablet on the table (crop of the existing DT slide).
+- Coding TV toast counts days since 8 Nov 2026 (day 1), local time.
+- Reset camera: HUD "↺ Reset view" button + R key, 0.6 s glide (0.22 s reduced motion).
+- Files touched: `src/scene/StationDnD.tsx`, `src/scene/props/TableTablet.tsx` (new), `src/scene/textures.ts`, `src/scene/WalkingMenno.tsx`, `src/scene/props/CodingTv.tsx`, `src/scene/CameraRig.tsx`, `src/scene/LivingRoomScene.tsx`, `src/App.tsx`, `src/components/Hud.tsx`.
+- Deviation: R not added to the shortcuts panel (Hud scope limited to the reset button); flagged for `ui`.
+
 ## 2026-12-03 - `T-015` Self-hosted `/admin` (TOTP login, inline text editing, favicon/OG resizer, SEO server)
 - Built zero-dependency Node 22 server (`server/index.mjs`, `server/totp.mjs`, `server/totp-setup.mjs`) with RFC 6238 6-digit TOTP login, IP rate limiting, signed `HttpOnly` session cookies, atomic JSON content persistence, PNG upload validation, and live server-injected SEO/OG/favicon/JSON-LD + dynamic `/llms.txt`.
 - Built frontend `/admin` login modal, Admin Bar, `InlineEditable` edit buttons across About Me, and SEO/Favicon/OG image Canvas resizer (`1200x630` OG, `32x32` + `180x180` favicons).
