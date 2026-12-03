@@ -127,9 +127,17 @@ function Header({ station, evening }: { station: StationData; evening: boolean }
 }
 
 function Overview({ station, project }: { station: StationData; project?: ProjectDetails }) {
+  const isPhoneHero = project?.video?.variant === 'phone';
   return (
     <>
-      {project?.video && (
+      {project?.video && isPhoneHero ? (
+        <HeroCarousel
+          video={project.video}
+          boards={project.design.boards ?? []}
+          title={station.title}
+          subtitle={station.subtitle}
+        />
+      ) : project?.video ? (
         <DemoVideo
           src={project.video.src}
           poster={project.video.poster}
@@ -138,7 +146,7 @@ function Overview({ station, project }: { station: StationData; project?: Projec
           ariaLabel={project.video.ariaLabel}
           variant={project.video.variant}
         />
-      )}
+      ) : null}
 
       <p className="drawer__desc">{station.description}</p>
 
@@ -168,6 +176,88 @@ function Overview({ station, project }: { station: StationData; project?: Projec
         </section>
       )}
     </>
+  );
+}
+
+function HeroCarousel({
+  video,
+  boards,
+  title,
+  subtitle,
+}: {
+  video: NonNullable<ProjectDetails['video']>;
+  boards: NonNullable<ProjectDetails['design']['boards']>;
+  title: string;
+  subtitle: string;
+}) {
+  const total = 1 + boards.length;
+  const [index, setIndex] = useState(0);
+  const go = (delta: number) => setIndex((prev) => (prev + delta + total) % total);
+
+  return (
+    <div className="hero-carousel" aria-roledescription="carousel" aria-label={`${title} media gallery`}>
+      <div className="hero-carousel__stage">
+        {index === 0 ? (
+          <div className="hero-carousel__phone-slide">
+            <DemoVideo
+              src={video.src}
+              poster={video.poster}
+              width={video.width}
+              height={video.height}
+              ariaLabel={video.ariaLabel}
+              variant="phone"
+            />
+            <div className="hero-carousel__phone-copy">
+              <span className="hero-carousel__pill">Mobile-first · Live demo</span>
+              <strong>{title} on phone</strong>
+              <p>{subtitle}. Tap the arrows to browse the brand &amp; UI boards.</p>
+            </div>
+          </div>
+        ) : (
+          <figure className="hero-carousel__img-slide">
+            <img src={boards[index - 1].src} alt={boards[index - 1].alt} />
+            <figcaption>{boards[index - 1].caption}</figcaption>
+          </figure>
+        )}
+
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              className="hero-carousel__nav hero-carousel__nav--prev"
+              onClick={() => go(-1)}
+              aria-label="Previous slide"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="hero-carousel__nav hero-carousel__nav--next"
+              onClick={() => go(1)}
+              aria-label="Next slide"
+            >
+              ›
+            </button>
+          </>
+        )}
+      </div>
+
+      {total > 1 && (
+        <div className="hero-carousel__dots" role="tablist" aria-label="Choose slide">
+          {Array.from({ length: total }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={i === 0 ? 'Mobile demo video' : boards[i - 1].caption}
+              className={`hero-carousel__dot ${i === index ? 'is-active' : ''}`}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
