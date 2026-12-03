@@ -5,6 +5,8 @@ import glDesktopMap from '../assets/design/gardenlayer-desktop-map.webp';
 import glMobileMap from '../assets/design/gardenlayer-mobile-map.webp';
 import gardenLogoLight from '../assets/logos/GardenLayer_logo_light-mode.png';
 import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.png';
+import dtAttack from '../assets/screenshots/dungeontracker-attack.webp';
+import dtDm from '../assets/screenshots/dungeontracker-dm.webp';
 import dtVideo from '../assets/videos/dungeontracker.mp4';
 import dtPoster from '../assets/videos/dungeontracker.webp';
 import glVideo from '../assets/videos/gardenlayer.mp4';
@@ -112,6 +114,26 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
           width: 544,
           height: 912,
           alt: 'Looping phone demo of Dungeon Tracker',
+        },
+        {
+          kind: 'image',
+          device: 'mobile',
+          label: 'Combat Roll',
+          caption: 'Guided attack roll (d20 + modifier vs AC) with physical dice entry and advantage',
+          src: dtAttack,
+          width: 600,
+          height: 1169,
+          alt: 'Dungeon Tracker combat roll sheet showing a Dagger attack roll of 23 to hit vs AC',
+        },
+        {
+          kind: 'image',
+          device: 'mobile',
+          label: 'DM Screen',
+          caption: 'Live DM screen with party hit points, initiative order, and combat tabs',
+          src: dtDm,
+          width: 600,
+          height: 1169,
+          alt: 'Dungeon Tracker DM screen for Saltreach Crossing showing party hit points and initiative',
         },
         {
           kind: 'image',
