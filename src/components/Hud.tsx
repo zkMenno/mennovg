@@ -117,6 +117,7 @@ export function Hud({
             <li><kbd>Space</kbd> + drag <span>Pan the view</span></li>
             <li><kbd>F</kbd> <span>Toggle studio / exterior view</span></li>
             <li><kbd>N</kbd> <span>Cycle time of day</span></li>
+            <li><kbd>R</kbd> <span>Reset view</span></li>
             <li><kbd>Esc</kbd> <span>Close / back to studio</span></li>
           </ul>
         </aside>

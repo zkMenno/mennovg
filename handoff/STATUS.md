@@ -20,6 +20,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 
 ## In progress / queued
 - **In review:** `T-017` (`t-017-studio-camera`): DM faces the load camera, bigger DT logo on the mat, map-mode tablet, TV day counter toast, reset camera button + R. Not deployed.
+- **In review:** `T-022` (`ui`) toast close via X / Esc, one toast at a time, R in shortcuts, new loading screen mark on `t-022-toast-close`.
 - **In review:** `T-018` (`scene`) exterior hover line of sight + garden props on `t-018-exterior-hover` (needs cross-model review).
 - **Next up on [collab/BOARD.md](../collab/BOARD.md):**
   - `T-015` (`admin`) — self-hosted `/admin` (TOTP 6-digit authenticator login, in-place text edit buttons, favicon & OG image resizing, SEO editor + tiny `AppInfra` container).
