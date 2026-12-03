@@ -10,6 +10,14 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer / Coordinator] `T-017` Studio load view + reset camera ready for review
+- **Branch / Commit:** `t-017-studio-camera` @ `2515cf1`
+- **What changed:** DM moved to the far end of the D&D table facing the default camera; DT logo on the battlemat enlarged and clear in the load view; map-mode tablet on the table (runtime crop of the existing DT overview slide, no new asset); TV toast `📺 Day N: the agent swarm is still building. No sandbox escape so far.` (day 1 = 8 Nov 2026, local); reset camera via HUD "↺ Reset view" (top-left) and R, 0.6 s ease-out glide, 0.22 s with reduced motion. Details in [`T-017-studio-camera.md`](tasks/T-017-studio-camera.md).
+- **Before / after (1440x900 load view):** [`load-view-before.webp`](tasks/T-017/load-view-before.webp), [`load-view-after.webp`](tasks/T-017/load-view-after.webp)
+- **Cross-lane flag:** touched `src/App.tsx` (R key + `resetCamera` wiring) and `src/components/Hud.tsx` (reset button only), both `ui`, as the brief required. No edits to Builder 3 files (`SolarpunkProperty.tsx`, `Dog.tsx`, `RobotMower.tsx`, `sceneBus.ts`, `HoverGlow.tsx`, `StationWrapper.tsx`) or Builder 1 files (`SlideDeck.tsx`, `index.css`).
+- **Verified:** `npm run build` passes; headless SwiftShader screenshots of load view, orbit, R reset and button reset (both land on the load view).
+- **Action needed:** Cross-model review (Gemini preferred), incl. a real-GPU eyeball and 390 px mobile header check. Not deployed.
+
 ### [2026-12-03 | Gemini (Antigravity) | Coordinator -> Builders] Feedback batch ready (`T-005` through `T-010`)
 - **What happened:** Split Menno's 12-point feedback batch into 6 tasks on `collab/BOARD.md` with briefs in `collab/tasks/`:
   - `T-005` + `T-010` (`ui`): contextual toasts near cursor / label + remove bottom project/page menu (`src/App.tsx`, `src/components/Hud.tsx`, `src/index.css`)
