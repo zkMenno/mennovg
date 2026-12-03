@@ -15,6 +15,7 @@ export interface PaperCharacterLook {
   hatColor?: string;
   earrings?: boolean;
   flannel?: boolean;
+  patagonia?: boolean;
   buttonUp?: boolean;
 }
 
@@ -241,13 +242,20 @@ function drawCharacterArt(
     ctx.fill();
     ctx.stroke();
 
-    // Plaid accent on sleeve if flannel
+    // Plaid or Patagonia blue stripe accent on sleeve
     if (look.flannel) {
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(-20, -3, 40, 132, 20);
       ctx.clip();
       drawPlaidLines(ctx, -24, -6, 48, 140, shirt);
+      ctx.restore();
+    } else if (look.patagonia) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-20, -3, 40, 132, 20);
+      ctx.clip();
+      drawPatagoniaStripes(ctx, -24, 18, 48);
       ctx.restore();
     }
 
@@ -279,10 +287,14 @@ function drawCharacterArt(
   ctx.closePath();
   ctx.fill();
 
-  // Clip interior shirt details (plaid / knit ribs / collar / buttons)
+  // Clip interior shirt details (Patagonia stripes / plaid / knit ribs / collar / buttons)
   ctx.save();
   ctx.clip();
-  if (look.flannel) {
+  if (look.patagonia) {
+    // Classic Patagonia sand-color shirt with slate-blue & coastal-sky horizontal bands
+    drawPatagoniaStripes(ctx, cx - torsoW, torsoTop + 50, torsoW * 2);
+    drawPatagoniaStripes(ctx, cx - torsoW, torsoTop + 146, torsoW * 2);
+  } else if (look.flannel) {
     drawPlaidLines(ctx, cx - torsoW, torsoTop - 10, torsoW * 2, torsoH + 20, shirt);
   } else {
     // Cozy storybook knit sweater ribbing & soft shading folds
@@ -309,6 +321,19 @@ function drawCharacterArt(
 
   // Re-stroke crisp outer shirt contour
   ctx.stroke();
+
+  // Patagonia little slate-blue accented chest pocket
+  if (look.patagonia) {
+    ctx.fillStyle = '#4e7699';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(cx + 18, torsoTop + 66, 30, 32, [4, 4, 8, 8]);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#8cb4cf';
+    ctx.fillRect(cx + 20, torsoTop + 68, 26, 7);
+  }
 
   // Collar / button placket for flannel or button-up
   if (look.flannel || look.buttonUp) {
@@ -553,6 +578,18 @@ function drawPlaidLines(
   ctx.fillStyle = 'rgba(248, 224, 186, 0.22)';
   for (let px = x + 14; px < x + w; px += 28) ctx.fillRect(px, y, 3, h);
   for (let py = y + 14; py < y + h; py += 28) ctx.fillRect(x, py, w, 3);
+}
+
+/** Classic Patagonia-style slate-blue & coastal-sky horizontal stripe band on a sand shirt. */
+function drawPatagoniaStripes(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
+  ctx.fillStyle = '#385573';
+  ctx.fillRect(x, y, w, 6);
+  ctx.fillStyle = '#5a84ab';
+  ctx.fillRect(x, y + 6, w, 18);
+  ctx.fillStyle = '#92bdd8';
+  ctx.fillRect(x, y + 24, w, 10);
+  ctx.fillStyle = '#385573';
+  ctx.fillRect(x, y + 34, w, 5);
 }
 
 function drawBackHair(

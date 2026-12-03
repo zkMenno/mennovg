@@ -4,6 +4,7 @@ import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { HoverGlow } from './props/HoverGlow';
 import { getPaperDogTexture } from './props/paperSprites';
+import { sceneBus } from './sceneBus';
 import { soundscape } from './soundscape';
 
 interface DogProps {
@@ -115,10 +116,14 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
-        petUntil.current = performance.now() + 2400;
-        soundscape.playSfx('dog');
-        const list = evening ? NIGHT_RESPONSES : DAY_RESPONSES;
-        onInspectProp?.(list[petCount.current++ % list.length]);
+        // Menno walks over first, then kneels & pets the dog (BotW/TotK style) — dog reacts on arrival!
+        sceneBus.petDogCallback = () => {
+          petUntil.current = performance.now() + 2600;
+          soundscape.playSfx('dog');
+          const list = evening ? NIGHT_RESPONSES : DAY_RESPONSES;
+          onInspectProp?.(list[petCount.current++ % list.length]);
+        };
+        sceneBus.petDogNonce += 1;
       }}
       onPointerOver={(e) => {
         if (!interactive) return;
