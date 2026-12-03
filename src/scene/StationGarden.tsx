@@ -79,8 +79,8 @@ export function StationGarden({
           <Outlines thickness={0.01} color={INK_OUTLINE} />
         </mesh>
 
-        {/* Brass drafting ruler */}
-        <mesh position={[0.42, 1.066, 0.44]} rotation={[0, -0.22, 0]} castShadow>
+        {/* Brass drafting ruler (tucked neatly along the bottom-left edge, clear of the logo) */}
+        <mesh position={[-0.58, 1.066, 0.56]} rotation={[0, 0.08, 0]} castShadow>
           <boxGeometry args={[0.62, 0.012, 0.055]} />
           <meshStandardMaterial color="#d1a256" metalness={0.7} roughness={0.32} />
         </mesh>
