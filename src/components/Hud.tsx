@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { ViewMode } from '../data/stations';
 import { ContactMenu } from './ContactMenu';
 import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
@@ -18,13 +18,36 @@ interface HudProps {
   onResetCamera: () => void;
 }
 
+/** Phone layout (T-022b): header shows only the hamburger; Get in touch floats bottom-right. */
+const COMPACT_QUERY = '(max-width: 768px)';
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(query).matches
+      : false,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
+
 /** Isolated clock button so ticking time never re-renders App or the 3D Canvas. */
 function LightingToggle({
   lightingMode,
   onCycleLighting,
+  asMenuItem = false,
 }: {
   lightingMode: LightingMode;
   onCycleLighting: () => void;
+  /** Render as a row inside the hamburger panel (phone layout). */
+  asMenuItem?: boolean;
 }) {
   const [clock, setClock] = useState(() => formatHours(timeState.hours));
 
@@ -50,7 +73,8 @@ function LightingToggle({
   return (
     <button
       type="button"
-      className="hud-btn hud-btn--toggle"
+      className={asMenuItem ? 'hud-menu__item hud-menu__item--toggle' : 'hud-btn hud-btn--toggle'}
+      role={asMenuItem ? 'menuitem' : undefined}
       onClick={onCycleLighting}
       title="Plays one day cycle, then follows your local time. Click to switch: Day cycle → Auto (your local time) → Afternoon → Evening"
     >
@@ -75,7 +99,14 @@ function HudMenu({
   onSetSoundMode,
   showShortcuts,
   onToggleShortcuts,
-}: Pick<HudProps, 'soundMode' | 'soundPlaying' | 'onSetSoundMode' | 'showShortcuts' | 'onToggleShortcuts'>) {
+  compact = false,
+  renderExtras,
+}: Pick<HudProps, 'soundMode' | 'soundPlaying' | 'onSetSoundMode' | 'showShortcuts' | 'onToggleShortcuts'> & {
+  /** Phone layout: no Shortkeys row (no keyboard), extra rows on top. */
+  compact?: boolean;
+  /** Extra rows shown at the top of the panel; `close` shuts the menu. */
+  renderExtras?: (close: () => void) => ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -105,8 +136,8 @@ function HudMenu({
         className={`hud-btn hud-btn--icon ${open ? 'is-open' : ''}`}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Menu: sound and shortkeys"
-        title="Sound & shortkeys"
+        aria-label={compact ? 'Menu: view, time of day and sound' : 'Menu: sound and shortkeys'}
+        title={compact ? 'Menu' : 'Sound & shortkeys'}
         onClick={() => setOpen((v) => !v)}
       >
         <span className="hud-icon hud-icon--burger" aria-hidden="true">
@@ -118,6 +149,7 @@ function HudMenu({
 
       {open && (
         <div className="hud-menu__panel" role="menu" aria-label="Settings">
+          {renderExtras && <div className="hud-menu__extras">{renderExtras(() => setOpen(false))}</div>}
           <div className="hud-menu__group" role="group" aria-label="Sound">
             <span className="hud-menu__label">
               <span className="hud-icon" aria-hidden="true">{soundPlaying ? '🔊' : '🔈'}</span>
@@ -139,6 +171,7 @@ function HudMenu({
               ))}
             </div>
           </div>
+          {!compact && (
           <button
             type="button"
             role="menuitemcheckbox"
@@ -153,6 +186,7 @@ function HudMenu({
             Shortkeys
             <kbd className="hud-menu__kbd">?</kbd>
           </button>
+          )}
         </div>
       )}
     </div>
@@ -172,35 +206,72 @@ export function Hud({
   onResetCamera,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
+  const compact = useMediaQuery(COMPACT_QUERY);
 
   return (
     <>
       <header className="hud-header">
         {/* The visible brand badge was removed (Menno, 3 Dec 2026); the page keeps its heading. */}
         <h1 className="sr-only">menno. Solarpunk Maker Studio</h1>
-        {/* Always-visible reset camera button (T-017), top-left corner, clear of the scene pins. */}
-        <button
-          type="button"
-          className="hud-btn"
-          style={{ pointerEvents: 'auto' }}
-          onClick={onResetCamera}
-          title="Reset the camera to the default view (R)"
-        >
-          ↺ Reset view
-        </button>
+        {compact ? (
+          // Phone: everything except Get in touch lives in the hamburger (T-022b).
+          <div className="hud-actions hud-actions--compact">
+            <HudMenu
+              compact
+              soundMode={soundMode}
+              soundPlaying={soundPlaying}
+              onSetSoundMode={onSetSoundMode}
+              showShortcuts={showShortcuts}
+              onToggleShortcuts={onToggleShortcuts}
+              renderExtras={(close) => (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="hud-menu__item"
+                    onClick={() => {
+                      onResetCamera();
+                      close();
+                    }}
+                  >
+                    <span className="hud-icon" aria-hidden="true">↺</span>
+                    Reset view
+                  </button>
+                  <LightingToggle asMenuItem lightingMode={lightingMode} onCycleLighting={onCycleLighting} />
+                </>
+              )}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Always-visible reset camera button (T-017), top-left corner, clear of the scene pins. */}
+            <button
+              type="button"
+              className="hud-btn"
+              style={{ pointerEvents: 'auto' }}
+              onClick={onResetCamera}
+              title="Reset the camera to the default view (R)"
+            >
+              ↺ Reset view
+            </button>
 
-        <div className="hud-actions">
-          <LightingToggle lightingMode={lightingMode} onCycleLighting={onCycleLighting} />
-          <ContactMenu />
-          <HudMenu
-            soundMode={soundMode}
-            soundPlaying={soundPlaying}
-            onSetSoundMode={onSetSoundMode}
-            showShortcuts={showShortcuts}
-            onToggleShortcuts={onToggleShortcuts}
-          />
-        </div>
+            <div className="hud-actions">
+              <LightingToggle lightingMode={lightingMode} onCycleLighting={onCycleLighting} />
+              <ContactMenu />
+              <HudMenu
+                soundMode={soundMode}
+                soundPlaying={soundPlaying}
+                onSetSoundMode={onSetSoundMode}
+                showShortcuts={showShortcuts}
+                onToggleShortcuts={onToggleShortcuts}
+              />
+            </div>
+          </>
+        )}
       </header>
+
+      {/* Phone: Get in touch floats bottom-right for thumb reach, opens a details popup. */}
+      {compact && <ContactMenu variant="fab" />}
 
       {showShortcuts && (
         <aside className="hud-shortcuts" aria-label="Shortkeys">
