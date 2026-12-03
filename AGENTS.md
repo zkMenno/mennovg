@@ -48,3 +48,14 @@ Single source of truth for agents working on Menno's personal website (`zkMenno/
 - Keep `src/data/stations.ts` as the single source of truth for station metadata, camera presets, and links.
 - **No coplanar faces:** stacked flat layers need ≥ 4 mm spacing or `polygonOffset`, and walls butt at corners rather than overlap (overlaps z-fight at overview distance). Camera `near` is 0.5 for depth precision; do not switch on `logarithmicDepthBuffer` (drei `Outlines` does not support it).
 - Run `npm run build` before committing; update `README.md` whenever structure or deploy steps change.
+
+## 6. Multi-Agent & Multi-Model Collaboration
+All agents (Claude, Gemini/Antigravity, Codex, etc.) coordinate via Markdown files in `collab/`:
+- [`collab/WORKFLOW.md`](collab/WORKFLOW.md) — roles (Coordinator, Builder, Reviewer), lanes (`scene`, `ui`, `content`, `collab`), branch/handoff steps, and cross-model review rule.
+- [`collab/CONTEXT.md`](collab/CONTEXT.md) — live state (`menno.vg` vs `main`), recent decisions, and technical gotchas.
+- [`collab/BOARD.md`](collab/BOARD.md) — active task board (`Now`, `In Review`, `Next`, `Blocked`, `Done`).
+- [`collab/INBOX.md`](collab/INBOX.md) — async message bus for handoffs, review requests, and questions for Menno.
+- [`collab/tasks/TEMPLATE.md`](collab/tasks/TEMPLATE.md) — task brief template for multi-file, UI, or 3D tasks.
+
+At the start of every session: `git pull --rebase origin main`, then read `AGENTS.md` → `collab/CONTEXT.md` → `collab/BOARD.md` → `collab/INBOX.md`.
+
