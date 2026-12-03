@@ -15,6 +15,13 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Files touched: `src/App.tsx`, `src/index.css`, toast strings + prop types in `src/scene/**`, `collab/*`, `handoff/*`.
 - Deviations: lamp uses `solar-charger`, wood burner uses `sauna` (no own icon); charger dashboard emoji left (not toasts).
 
+## 2026-12-04 - `T-027` Evals poster + Talk to Menno desk target (`t-027-poster-menno-desk` @ `ef8ffd4`, ready to merge)
+- Pegboard replaced by a paper-cutout "This week's evals" bar chart poster (8 plain-type bars, no numbers, no winner).
+- Talk to Menno: desk-only hover/click target; Menno and cabinet out of the station group; pin lower-left; 396 px card, 2-line description.
+- GardenLayer pin covers nothing in the default view; not moved.
+- Files touched: `src/scene/props/EvalsPoster.tsx` (new), `src/scene/{Room,StationMenno,StationWrapper}.tsx`, `src/data/stations.ts`, `src/index.css`, `collab/*`, `handoff/*`.
+- Deviations: 2 small cross-lane edits (flagged in INBOX).
+
 ## 2026-12-03 - Coordinator: wave 2 merge + waves 1+2 deploy (Claude)
 - Merged `T-020`, `T-021`, `T-022`, `T-023` (icons, renumbered from branch `t-019-scene-icons`) to `main` with `--no-ff`; build green after each. Docs conflicts kept both sides; charger hover kept main's empty verb.
 - Fixes: last visible em dash (`SceneErrorBoundary.tsx`), hovered pins drew over the tablet (`zIndexRange [29, 21]`).

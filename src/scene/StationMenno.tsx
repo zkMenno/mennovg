@@ -79,11 +79,15 @@ export function StationMenno({
         onHoverChange={onHoverChange}
       >
         <group position={[-2.2, 0, 1.75]}>
-          {/* Menno: walks to the station you point at, waves when you point at him */}
-          <WalkingMenno origin={[-2.2, 0, 1.75]} />
-
           {/* === Modern Oak & Black-Steel Studio Desk === */}
           <group position={[-1.05, 0, -0.15]} rotation={[0, Math.PI / 2, 0]}>
+            {/* Hover/click target = the desk outline only (T-027): an invisible box around the
+                desk, monitor and chair, so the Talk to Menno zone no longer swallows Menno himself
+                (he walks to other stations), the cabinet, the dog or the cat. */}
+            <mesh position={[0, 0.82, 0.12]} userData={{ noHighlight: true, noOcclude: true }}>
+              <boxGeometry args={[2.3, 1.64, 1.34]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+            </mesh>
             {/* Desk top with hand-planed oak grain */}
             <mesh position={[0, 0.8, 0]} castShadow receiveShadow>
               <boxGeometry args={[2.25, 0.08, 1.02]} />
@@ -288,6 +292,14 @@ export function StationMenno({
             </group>
           </group>
 
+        </group>
+      </StationWrapper>
+
+      {/* Not part of the Talk to Menno target: Menno (who walks around the Studio) and the cabinet */}
+      <group position={[-2.2, 0, 1.75]}>
+          {/* Menno: walks to the station you point at, waves when you point at him */}
+          <WalkingMenno origin={[-2.2, 0, 1.75]} />
+
           {/* Compact oak & steel studio supply cabinet with sage felt top pad (cat naps here!) */}
           <group position={[0.35, 0, 0.85]} rotation={[0, 0.22, 0]}>
             {/* Matte-black caster feet */}
@@ -327,8 +339,7 @@ export function StationMenno({
               <meshToonMaterial color="#708771" gradientMap={grad} />
             </mesh>
           </group>
-        </group>
-      </StationWrapper>
+      </group>
 
       {/* === Interactive Matte-Black & Brass Studio Architect Floor Lamp === */}
       <group
