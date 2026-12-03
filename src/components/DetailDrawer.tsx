@@ -27,8 +27,12 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
   const station = stationId ? STATIONS[stationId] : null;
   const project = stationId ? PROJECTS[stationId] : undefined;
   const [tab, setTab] = useState<TabId>('overview');
+  const [previewPick, setPreviewPick] = useState<GalleryItem | null>(null);
 
-  useEffect(() => setTab('overview'), [stationId]);
+  useEffect(() => {
+    setTab('overview');
+    setPreviewPick(null);
+  }, [stationId]);
 
   const hasMediaSidebar = Boolean(project?.gallery && project.gallery.items.length > 0);
 
@@ -86,7 +90,13 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
                   key={`${station.id}-${tab}`}
                 >
                   {(!project || tab === 'overview') && (
-                    <Overview station={station} project={project} compact={!hasMediaSidebar} />
+                    <Overview
+                      station={station}
+                      project={project}
+                      compact={!hasMediaSidebar}
+                      selectedPreview={previewPick}
+                      onPickPreview={setPreviewPick}
+                    />
                   )}
                   {project && tab === 'process' && <Process project={project} />}
                   {project && tab === 'design' && <Design project={project} />}
@@ -100,6 +110,8 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
                   title={station.title}
                   defaultDevice={project.gallery.defaultDevice}
                   items={project.gallery.items}
+                  externalItem={previewPick}
+                  onSelectItem={setPreviewPick}
                 />
               ) : (
                 <AboutSidebar station={station} />
@@ -122,16 +134,28 @@ function MediaSidebar({
   title,
   defaultDevice,
   items,
+  externalItem,
+  onSelectItem,
 }: {
   title: string;
   defaultDevice: 'mobile' | 'desktop';
   items: GalleryItem[];
+  externalItem?: GalleryItem | null;
+  onSelectItem?: (item: GalleryItem) => void;
 }) {
   const [device, setDevice] = useState<'mobile' | 'desktop'>(defaultDevice);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const hasMobile = useMemo(() => items.some((i) => i.device === 'mobile'), [items]);
   const hasDesktop = useMemo(() => items.some((i) => i.device === 'desktop'), [items]);
+
+  useEffect(() => {
+    if (!externalItem) return;
+    setDevice(externalItem.device);
+    const sameDevice = items.filter((i) => i.device === externalItem.device);
+    const idx = sameDevice.findIndex((i) => i.src === externalItem.src && i.label === externalItem.label);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [externalItem, items]);
 
   const filtered = useMemo(() => {
     const exact = items.filter((i) => i.device === device);
@@ -143,6 +167,8 @@ function MediaSidebar({
   const switchDevice = (next: 'mobile' | 'desktop') => {
     setDevice(next);
     setSelectedIndex(0);
+    const nextList = items.filter((i) => i.device === next);
+    if (nextList[0]) onSelectItem?.(nextList[0]);
   };
 
   return (
@@ -287,14 +313,59 @@ function Overview({
   station,
   project,
   compact = false,
+  selectedPreview,
+  onPickPreview,
 }: {
   station: StationData;
   project?: ProjectDetails;
   compact?: boolean;
+  selectedPreview?: GalleryItem | null;
+  onPickPreview?: (item: GalleryItem) => void;
 }) {
+  const previewCards = useMemo(() => {
+    if (!project?.gallery?.items.length) return [];
+    // Show up to 3 visual frames (prioritizing postered video + screenshots)
+    return project.gallery.items
+      .filter((item) => item.kind === 'image' || Boolean(item.poster))
+      .slice(0, 3);
+  }, [project]);
+
   return (
     <>
       <p className="drawer__desc">{station.description}</p>
+
+      {project && previewCards.length > 0 && (
+        <div className="overview-gallery" aria-label={`${station.title} visual snapshots`}>
+          {previewCards.map((item, idx) => {
+            const thumbSrc = item.kind === 'video' ? item.poster : item.src;
+            const isSelected =
+              selectedPreview
+                ? selectedPreview.src === item.src && selectedPreview.label === item.label
+                : idx === 0;
+            return (
+              <button
+                key={`${item.device}-${item.label}-${idx}`}
+                type="button"
+                className={`overview-shot ${isSelected ? 'is-active' : ''}`}
+                onClick={() => onPickPreview?.(item)}
+              >
+                {thumbSrc && (
+                  <img
+                    src={thumbSrc}
+                    alt={item.alt ?? item.caption}
+                    className="overview-shot__img"
+                    loading="lazy"
+                  />
+                )}
+                <span className="overview-shot__label">
+                  {item.kind === 'video' ? '▶ ' : ''}
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {!compact && (
         <dl className="drawer__stats">
@@ -307,14 +378,25 @@ function Overview({
         </dl>
       )}
 
-      <section className="drawer__section">
-        <h3>Highlights</h3>
-        <ul className="drawer__list">
+      {project ? (
+        <ul className="overview-pills" aria-label="Key capabilities">
           {station.highlights.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item} className="overview-pill">
+              <span className="overview-pill__dot" aria-hidden="true" />
+              {item}
+            </li>
           ))}
         </ul>
-      </section>
+      ) : (
+        <section className="drawer__section">
+          <h3>Highlights</h3>
+          <ul className="drawer__list">
+            {station.highlights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {station.timeline && station.timeline.length > 0 && (
         <section className="drawer__section">

@@ -157,17 +157,16 @@ export const STATIONS: Record<StationId, StationData> = {
       alt: 'GardenLayer',
     },
     description:
-      'A collaborative map-first planner for gardens, smallholdings, and permaculture sites. Draw nested sectors, water systems, access paths, and plant guilds directly over high-resolution aerial imagery and terrain layers. Its branding and UI design were completely co-created with Claude in Claude Design and Figma.',
+      'Map-first permaculture planner — draw guilds, water systems, and shade layers directly over aerial imagery.',
     stats: [
       { label: 'Map Engine', value: 'MapLibre + IGN' },
       { label: 'Geometry', value: 'PostGIS 3.5' },
       { label: 'Design', value: 'Claude + Figma' },
     ],
     highlights: [
-      'Interactive Design Mode with undo/redo for plants, nested sectors, water, and access paths',
-      'Shade maps, French cadastre parcel imports, terrain builds, and drone photo overlays',
-      'Seasonal guides for harvest, pruning, and planting tips tailored to each site',
-      'Brand identity & UI system co-created end-to-end with Claude in Claude Design and Figma',
+      'Aerial, terrain & cadastre layers',
+      'Nested guilds, water & shade maps',
+      'Live seasonal planting guides',
     ],
     stack: ['SvelteKit', 'Svelte 5', 'TypeScript', 'PostgreSQL + PostGIS', 'MapLibre GL', 'Figma + Claude Design'],
     links: [
@@ -196,17 +195,16 @@ export const STATIONS: Record<StationId, StationData> = {
       alt: 'DungeonTracker',
     },
     description:
-      'Built for real game nights around a table. Syncs character sheets from D&D Beyond, rolls 3D dice with automatic damage riders, shares live party state with the DM screen, and keeps working even when the basement Wi-Fi drops. Its branding and UI design were completely co-created with Claude in Claude Design and Figma.',
+      'Offline-first D&D 5e sheets, 3D dice, and live DM screen — built for real tabletop game nights.',
     stats: [
       { label: 'Rulesets', value: '5e (2014 & 2024)' },
       { label: 'Offline', value: 'Full PWA Cache' },
       { label: 'Design', value: 'Claude + Figma' },
     ],
     highlights: [
-      'One-tap dice rolls with built-in 3D dice, re-rolls, and class/species feature trackers',
-      'Live party table & DM screen with SRD 5.1 / 5.2 monster book and encounter tools',
-      'Selectable visual themes ("looks") with custom typography, textures, and dice styles',
-      'Brand identity & UI system co-created end-to-end with Claude in Claude Design and Figma',
+      'One-tap 3D dice & damage riders',
+      'Live party table & DM screen',
+      'Selectable themes, works offline',
     ],
     stack: ['Vanilla JS Engine', 'Three.js Dice', 'PocketBase', 'Go', 'PWA Offline', 'Figma + Claude Design'],
     links: [
@@ -230,18 +228,16 @@ export const STATIONS: Record<StationId, StationData> = {
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',
     description:
-      'A free, independent catalogue of electric cars for second-hand buyers across Europe. Every range and charging figure is traceable to its source, with side-by-side comparisons and direct links out to local marketplaces. I’m building it with Gemini in Google Antigravity.',
+      'Independent European used-EV finder with real-world range, charging speeds, and traceable sources.',
     stats: [
       { label: 'Seed Catalogue', value: '40 Models' },
       { label: 'Open Sources', value: '7 Pipelines' },
       { label: 'Launch Markets', value: 'NL·DE·FR·BE·UK' },
     ],
     highlights: [
-      'Canonical Model → Generation → Variant catalogue with versioned atomic data releases',
-      'Real-world range (mild, winter, motorway) & km added per 10 minutes of fast charging',
-      'Every number carries source, retrieval date, licence, and confidence rating',
-      'Instant URL-persisted Explore table & 4-car compare tray with no sign-up required',
-      'Built with Gemini in Google Antigravity: a coordinator conversation plus short-lived batch agents',
+      'Real-world range & 10-min charge',
+      'Every stat traced to its source',
+      'Instant URL-shared compare tray',
     ],
     stack: ['Next.js', 'TypeScript', 'Python Pipeline', 'JSON Schema', 'Postgres + PostGIS'],
     links: [
