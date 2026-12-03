@@ -19,11 +19,15 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
   - Interactive props: clickable dog (day bark / night sleepy SFX, belly rub + heart), floor lamp toggle, lucky d20, helper robot (waves on hover), robot mower, flickering wood burner, seated D&D players, beehive (SFX), 3D printer (SFX + Menno walks over), analog wall clock, AI coding TV, opt-in Web Audio soundscape (`Hud.tsx`), instant `#boot-loader`.
 
 ## In progress / queued
-- No branches currently in flight on GitHub.
-- Next on [collab/BOARD.md](../collab/BOARD.md): `T-002` (clean up legacy "timber cottage" / "Living Room" doc strings), `T-003` (retire duplicate `collab/CONTEXT.md`), `T-004` (capture any unpicked-up feedback from Menno's other chats).
+- **Next batch ready for parallel Builders on [collab/BOARD.md](../collab/BOARD.md)** (hold `AppInfra` deploy until batch completes):
+  - `T-005` (`ui`): contextual prop toasts next to cursor / interactive label
+  - `T-006` (`scene` exterior): EV + carport in front of terrace aligned with road, remove secret wall plants, square 1 m3 IBC water tank, barrel sauna slightly closer
+  - `T-007` (`scene` audio): robot bliep-bloop SFX + gentle 3D printer buzzing
+  - `T-008` (`scene` dog): sleep animation & sleep SFX only when still and lying down + remove dog status label
+  - `T-009` (`scene` interior): make the Studio interior more office / studio and less homey
+- Low-priority housekeeping: `T-002` (clean up legacy "timber cottage" / "Living Room" doc strings), `T-003` (retire duplicate `collab/CONTEXT.md`).
 
 ## Open questions (Menno / Claude)
-- Which feedback items from recent chats still need to be picked up? (`T-004`)
 - OK to retire `collab/CONTEXT.md` and keep `handoff/STATUS.md` as the sole live snapshot? (`T-003`)
 - When Menno declares V1 done, switch `AppInfra` deploys back from Pre-V1 fast lane to standard Tier 1 merge approval.
 

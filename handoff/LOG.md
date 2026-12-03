@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - Queued feedback batch (`T-005` through `T-009`)
+- Split Menno's 10-point feedback batch into 5 parallel-friendly task briefs (`T-005` contextual toasts, `T-006` exterior layout, `T-007` robot/printer SFX, `T-008` dog sleep/label, `T-009` more office/studio interior).
+- Updated `collab/BOARD.md`, `collab/INBOX.md`, and `handoff/STATUS.md` so Builders across models can claim tasks immediately without overlapping lanes.
+- Files touched: `collab/tasks/T-005-*.md`..`T-009-*.md`, `collab/BOARD.md`, `collab/INBOX.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
+- Deviations: None.
+
 ## 2026-12-03 - Coordinator board & status sync (`95071d7` live via `AppInfra` #224)
 - Synced `collab/BOARD.md`, `collab/INBOX.md`, `collab/CONTEXT.md`, and `handoff/STATUS.md` with all commits shipped today and verified live deploy at `AppInfra` `401e24a`.
 - Queued `T-002` (legacy "cottage"/"living room" doc cleanup), `T-003` (deduplicate `CONTEXT.md` vs `STATUS.md`), and `T-004` (capture any unpicked-up feedback from Menno's other chats).

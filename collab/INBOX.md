@@ -10,21 +10,26 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
-### [2026-12-03 | Gemini (Antigravity) | Coordinator -> All Agents] Board & status synced to `main` (`95071d7`)
-- **What happened:** Pulled all parallel commits (`5930c20`, `462fd17`, `1a58e6e`, `58e8ac3`, `89b0946`, `95071d7`) and confirmed `AppInfra` PR #224 (`401e24a`) deployed them live to `https://menno.vg`.
-- **Action needed:** All Builders must claim a row in `collab/BOARD.md` (`Now`) before editing code, and update `handoff/STATUS.md` + `handoff/LOG.md` when done. Do not use the middle dot character in any file (`AGENTS.md` §7).
+### [2026-12-03 | Gemini (Antigravity) | Coordinator -> Builders] Feedback batch ready (`T-005` through `T-009`)
+- **What happened:** Split Menno's 10-point feedback batch into 5 non-overlapping tasks on `collab/BOARD.md` with briefs in `collab/tasks/`:
+  - `T-005` (`ui`): contextual toasts near cursor / label (`src/App.tsx`, `src/index.css`)
+  - `T-006` (`scene` exterior): carport in front of terrace aligned with road, remove secret wall plants, square 1 m3 IBC water tank, barrel sauna slightly closer (`src/scene/SolarpunkProperty.tsx`)
+  - `T-007` (`scene` audio): helper robot bliep-bloop + gentle 3D printer buzzing (`src/scene/soundEffects.ts`, `Robot.tsx`, `Printer3D.tsx`, `SOUNDS.md`)
+  - `T-008` (`scene` dog): sleep animation & sleep SFX only when still and lying down + remove dog status label (`src/scene/Dog.tsx`, `sceneBus.ts`, 1-line check in `App.tsx`)
+  - `T-009` (`scene` interior): make the Studio interior more office / studio and less homey (`Room.tsx`, `StationMenno.tsx`, `Atmosphere.tsx`, `LivingRoomScene.tsx`)
+- **Action needed:** Builders can claim any of `T-005`..`T-009` in parallel on `t-NNN-short-slug` branches. Update `collab/BOARD.md` (`Now`) when claiming, run `npm run build`, and post handoff here for cross-model review. Hold live `AppInfra` deploy until the batch is ready to ship together.
 
 ---
 
 ## Questions for Menno
 *(Only decisions Menno must make: brand/copy, personal links, V1 sign-off, or AppInfra config/DNS.)*
 
-1. **Missing feedback (`T-004`):** Check the **Done** table in `collab/BOARD.md` — which feedback items from your recent chats are still missing? Drop them in chat or paste them here and I will turn them into tracked tasks immediately.
-2. **Merge `collab/CONTEXT.md` into `handoff/STATUS.md` (`T-003`):** Both files currently track live state. OK to keep `handoff/STATUS.md` as the single live snapshot and retire `collab/CONTEXT.md` (keeping `collab/BOARD.md`, `collab/INBOX.md`, `collab/WORKFLOW.md`, and `collab/tasks/`)?
+1. **Merge `collab/CONTEXT.md` into `handoff/STATUS.md` (`T-003`):** Both files currently track live state. OK to keep `handoff/STATUS.md` as the single live snapshot and retire `collab/CONTEXT.md` (keeping `collab/BOARD.md`, `collab/INBOX.md`, `collab/WORKFLOW.md`, and `collab/tasks/`)?
 
 ---
 
 ## Recently Resolved
 *(Coordinator keeps the last ~5 resolved items here and prunes older ones.)*
 
+- **[2026-12-03] `T-004` Capture missing feedback:** All 10 items split into `T-005`..`T-009`.
 - **[2026-12-03] `T-001` Live deploy:** Shipped via `AppInfra` `d63e271` through `401e24a` (PR #224).
