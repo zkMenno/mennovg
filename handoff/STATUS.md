@@ -5,31 +5,15 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
-- **Live (`https://menno.vg`):** Deployed via `AppInfra` PR #226 (`mennovg` `main` @ `1295a76`, 2026-12-03). `main` and live are in sync.
-- **Shipped in latest batch (2026-12-03):**
-  - `T-005` + `T-010`: contextual cursor-anchored prop toasts (clamped to viewport) + bottom `.hud-nav` menu removed.
-  - `T-006`: EV carport aligned in front of terrace (`[-8.15, 7.85]`), secret backyard `greenwall` removed, 1 m3 square paper-craft `IbcWaterTank` replacing rain barrel, barrel sauna moved closer (`[8.7, -0.5]`), "View Exterior" doorstep z-fighting/clipping fixed.
-  - `T-007`: CSP-safe Web Audio API `'robot'` bliep-bloop SFX + gentle low-passed `'printer3d'` buzzing SFX (`SOUNDS.md` updated).
-  - `T-008`: dog sleep sprite and `dog-sleepy` SFX gated strictly on `sceneBus.dogSleeping` (still and resting at bed); dog status label removed.
-  - `T-009`: Studio interior shifted toward maker office / design studio aesthetic + Coding TV toast (`"The swarm of agents is still building — haven't escaped their sandbox yet."`).
-  - `6cd4398` / `0c262d1`: 4-slide Figma decks (DT, GL, EV), plain black tablet, live-app CTA, pin descriptions, seated NPC backs, clockwise wall clock, top-left badge removed.
-  - `1295a76`: dry builder-humor prop toasts (`"The 3D printer goes brrr"`, gnome, doghouse; zero "Easter Egg" / "Secret" copy).
-  - `T-012` (`1e527ae`, `AppInfra` PR #227): expressive emojis and warm builder vibe throughout the About Me info pane.
-  - `T-006b` + `T-014`: sleeker sculpted blue fastback EV car (replaces boxy GLB, saves 156 KB) + bot & AI-agent indexing (`/llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD, OG/Twitter tags, semantic HTML fallback).
-- **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama, ACES tone mapping, soft 4096 shadows, self-hosted Aladin headings and Mate body fonts. Full details in [AGENTS.md](../AGENTS.md).
-
-- **`T-019` on `main`, not deployed (2026-12-03):** Menno's feedback #1-#9 (see `handoff/LOG.md`). Needs `AppInfra` deploy + cross-model visual review.
+- **Live (`https://menno.vg`):** files from `mennovg` `main` @ `1a377dc` deployed via `AppInfra` PR #231 (`c86f9c8`, 2026-12-03 23:45). Waves 1 and 2 are in.
+- **Live problem:** since `AppInfra` #229 menno.vg proxies to the `mennovg:3000` admin container, which is not running. Caddy's fallback serves the static files with status 502 and browsers refuse module scripts with a 502, so the site hangs on its loading screen. Fix: `AppInfra` PR #232 (fallback answers 200), waiting on Menno's merge. Longer term: set the admin secrets and start the container (`T-015`).
+- **On `main` and deployed:** `T-016` tablet shell, `T-017` studio camera, `T-018` exterior hover, `T-019` (`ebfc927`) Menno feedback #1-#9, `T-020` copy pass, `T-021` faces + layout, `T-022` toast close + phone HUD + loading screen, `T-023` scene icons (dev-only `?icons` sheet; toast wiring still to do), hovered pins below the tablet.
+- **Review rule:** no cross-model reviews on mennovg (Menno, 3 Dec); ship after a self-check (build + screenshots).
+- **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
-- **In review:** `T-020` (`t-020-copy-pass` @ `88daa0c`): copy pass, locked pin and toast lines, no em dashes in visible strings. Not deployed.
-- **In review:** `T-021` (`scene`, `t-021-characters-layout` @ `b241e98`): cleaner faces (Menno shadow + mustache, DM full beard, blonde player), cat under the printer, robot + tall plant in the back-left corner of the load view. Not deployed.
-- **In review:** `T-017` (`t-017-studio-camera`): DM faces the load camera, bigger DT logo on the mat, map-mode tablet, TV day counter toast, reset camera button + R. Not deployed.
-- **In review:** `T-022` (`ui`) toast close via X / Esc, one toast at a time, R in shortcuts, new loading screen mark on `t-022-toast-close`.
-- **In review:** `T-018` (`scene`) exterior hover line of sight + garden props on `t-018-exterior-hover` (needs cross-model review).
-- **Next up on [collab/BOARD.md](../collab/BOARD.md):**
-  - `T-015` (`admin`) — self-hosted `/admin` (TOTP 6-digit authenticator login, in-place text edit buttons, favicon & OG image resizing, SEO editor + tiny `AppInfra` container).
-  - `T-011` (`scene` perf) — profile and optimize for buttery-smooth 60 fps on desktop.
-- Low-priority housekeeping: `T-002` (clean up legacy "timber cottage" / "Living Room" doc strings), `T-003` (retire duplicate `collab/CONTEXT.md`).
+- **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; wire `SceneIcon` into prop toasts (replaces the emoji, `.action-toast__icon` slot is ready); `T-002`, `T-003` housekeeping.
+- **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`); `LivingRoomScene.tsx` still writes "Loading projects" into the now hidden `#boot-status`; EV open-app button points at GitHub until a live URL is set.
 
 ## Open questions (Menno / Claude)
 - OK to retire `collab/CONTEXT.md` and keep `handoff/STATUS.md` as the sole live snapshot? (`T-003`)

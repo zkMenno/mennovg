@@ -10,6 +10,18 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
+- **Sanity look (no cross-model review, per Menno 3 Dec):**
+  - `T-020` copy pass: **PASS.** Strings only. All 26 locked lines present on `main` after every merge (script check). Charger hover kept main's empty verb (T-019 #1, no pill). Last visible em dash (`SceneErrorBoundary.tsx` 2D fallback) fixed by Coordinator.
+  - `T-021` faces + layout: **PASS.** Scene lane only; cushion and plant geometry not coplanar; T-020 cat line kept with T-021's new cat position.
+  - `T-022` toast close + phone HUD + loader: **PASS.** No inline script, no external URLs. Phone HUD (T-022b) went beyond the first brief but was asked for mid-task.
+  - `T-023` scene icons (branch `t-019-scene-icons`, renumbered from T-019): **PASS.** New files plus a dev-only `?icons` hook in `main.tsx`; no preview code in `dist`. The `?icons` sheet only works on `npm run dev`, so its screenshot is from dev. Code comment in `main.tsx` still says T-019 (left as is, no code changes for the renumber).
+  - Wave 1 (`T-016`..`T-018`): sanity pass on the merged build. No external URLs (only OFL licence links in font licence files), no middle dots, build green. Found and fixed one bug: a hovered scene pin (z 30 to 40) drew on top of the open tablet (z 30) when the cursor stayed on the pin after clicking. Hovered pins now use `zIndexRange [29, 21]` (`StationWrapper.tsx`).
+- **Merged to `main` (`--no-ff`):** `T-020`, `T-021`, `T-022`, `T-023`, then fixes; `main` @ `1a377dc`, build green after every merge.
+- **Screenshots:** [`collab/reviews/wave-2/`](reviews/wave-2/) (default load 1440 + 390, D&D close-up, prop toast with X, tablet DT Overview 1440 + 390, loading screen 1440 + 390, `?icons` sheet). Headless SwiftShader.
+- **Deploy:** `AppInfra` PR #231 merged (`c86f9c8`), `Deploy infra` green. menno.vg now serves `main` @ `1a377dc` files.
+- **Live problem (not caused by this deploy):** since `AppInfra` #229 (20:25) menno.vg proxies to the `mennovg:3000` admin container, which is not running (secrets not set). Caddy's fallback serves the right files but with status 502, and browsers refuse module scripts with a 502, so the site hangs on the loading screen. Fix ready: `AppInfra` PR #232 (`file_server { status 200 }` in the fallback). Needs Menno's merge (Caddy reload).
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer (Gemini)] T-020 copy pass ready for review
 - **Commit / Branch:** `88daa0c` on `t-020-copy-pass`.
 - **What changed:** string literals only in `src/data/stations.ts` and `src/scene/**` (pins, toasts, hover verbs, tablet tags, About Me description, 4 canvas texture labels), plus the 2 SEO default strings in `src/admin/AdminOverlay.tsx`. All locked lines used exactly. Before/after table: `collab/tasks/T-020-copy-pass.md`.
@@ -121,6 +133,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ## Questions for Menno
 *(Only decisions Menno must make: brand/copy, personal links, V1 sign-off, or AppInfra config/DNS.)*
 
+0. **menno.vg hangs on the loader (since 20:25):** merge `AppInfra` PR #232 so the static fallback answers 200, or set the admin secrets and start the `mennovg` container (README). Either one brings the site back.
 1. **Merge `collab/CONTEXT.md` into `handoff/STATUS.md` (`T-003`):** Both files currently track live state. OK to keep `handoff/STATUS.md` as the single live snapshot and retire `collab/CONTEXT.md` (keeping `collab/BOARD.md`, `collab/INBOX.md`, `collab/WORKFLOW.md`, and `collab/tasks/`)?
 
 ---
