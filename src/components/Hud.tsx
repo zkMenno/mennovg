@@ -131,9 +131,9 @@ export function Hud({
       {showShortcuts && (
         <aside className="hud-shortcuts" aria-label="Keyboard shortcuts">
           <ul>
-            <li><kbd>Space</kbd> + drag <span>Pan the view</span></li>
             <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Walk around the studio</span></li>
-            <li><kbd>E</kbd> <span>Open the nearest workbench</span></li>
+            <li><kbd>Space</kbd> / <kbd>E</kbd> <span>Interact with nearby workbench or prop</span></li>
+            <li><kbd>Space</kbd> + drag <span>Pan the view</span></li>
             <li><kbd>F</kbd> <span>Toggle studio / exterior view</span></li>
             <li><kbd>N</kbd> <span>Cycle time of day</span></li>
             <li><kbd>Esc</kbd> <span>Close / back to studio</span></li>
@@ -145,7 +145,7 @@ export function Hud({
         <p className="hud-hint" aria-live="polite">
           {isExterior
             ? 'Click the studio to explore Menno’s workspace & projects'
-            : 'Click a workbench to open a project · WASD to walk the studio · ? for shortcuts'}
+            : 'WASD to walk · Space to interact · ? for shortcuts'}
         </p>
       )}
     </>

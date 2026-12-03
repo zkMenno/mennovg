@@ -9,7 +9,7 @@ import { LivingRoomScene } from './scene/LivingRoomScene';
 import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
 import { soundscape } from './scene/soundscape';
 import { sceneBus } from './scene/sceneBus';
-import { nearestStation } from './scene/WalkingMenno';
+import { nearestInteractable } from './scene/WalkingMenno';
 
 const DetailDrawer = lazy(() =>
   import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
@@ -180,16 +180,39 @@ export function App() {
   const [panHeld, setPanHeld] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
 
-  // Keyboard shortcuts: Space = pan, WASD/arrows = walk Menno, E = use station,
-  // F = front door (in/out), N = cycle time of day, ? = show this list, Esc = back.
+  // Keyboard shortcuts: Space tap / E = interact with nearby workbench or prop,
+  // Space + drag = pan, WASD/arrows = walk Menno, F = front door, N = time of day, ? = shortcuts, Esc = back.
   useEffect(() => {
     const MOVE: Record<string, string> = {
       w: 'w', a: 'a', s: 's', d: 'd',
       arrowup: 'w', arrowleft: 'a', arrowdown: 's', arrowright: 'd',
     };
+    let spaceDownAt = 0;
+    let spaceDragged = false;
+
+    const triggerNearbyInteraction = () => {
+      const target = nearestInteractable(sceneBus.mennoPos.x, sceneBus.mennoPos.z);
+      if (!target) return;
+      if (target.kind === 'station') {
+        selectView(target.id);
+      } else if (target.kind === 'dog') {
+        sceneBus.petDogNonce += 1;
+      } else if (target.kind === 'door') {
+        selectView('exterior');
+      } else if (target.kind === 'prop') {
+        soundscape.playSfx(target.sfx);
+        handleInspectProp(target.message);
+      }
+    };
+
     const typing = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    };
+    const onPointerMovePanCheck = (e: PointerEvent) => {
+      if (sceneBus.panMode && e.buttons !== 0) {
+        spaceDragged = true;
+      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -206,6 +229,8 @@ export function App() {
       if (e.key === ' ') {
         e.preventDefault();
         if (!e.repeat) {
+          spaceDownAt = performance.now();
+          spaceDragged = false;
           sceneBus.panMode = true;
           setPanHeld(true);
         }
@@ -219,8 +244,7 @@ export function App() {
       }
       if (e.repeat) return;
       if (key === 'e' && inside && !drawerOpen) {
-        const id = nearestStation(sceneBus.mennoPos.x, sceneBus.mennoPos.z);
-        if (id) selectView(id);
+        triggerNearbyInteraction();
       } else if (key === 'f') {
         selectView(inside ? 'exterior' : 'overview');
       } else if (key === 'n') {
@@ -232,8 +256,13 @@ export function App() {
     const onKeyUp = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
       if (e.key === ' ') {
+        const wasTap = !spaceDragged && performance.now() - spaceDownAt < 350;
         sceneBus.panMode = false;
         setPanHeld(false);
+        const mode = viewModeRef.current;
+        if (wasTap && mode === 'overview') {
+          triggerNearbyInteraction();
+        }
       }
       if (MOVE[key]) sceneBus.moveKeys.delete(MOVE[key]);
     };
@@ -242,15 +271,17 @@ export function App() {
       sceneBus.panMode = false;
       setPanHeld(false);
     };
+    window.addEventListener('pointermove', onPointerMovePanCheck, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
     return () => {
+      window.removeEventListener('pointermove', onPointerMovePanCheck);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [selectView, cycleLighting]);
+  }, [selectView, cycleLighting, handleInspectProp]);
 
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
