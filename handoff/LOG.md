@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-021` Character faces + studio layout (`t-021-characters-layout` @ `5d673bd`, in review)
+- Menno: flat jaw shadow + mustache; DM: solid hair-colour full beard + mustache; stubble dots gone on both (`beardStyle`).
+- Green-shirt player: warm blonde, messy swept-up fringe with an off-centre part (`swept-fringe`).
+- Cat on a floor cushion under the 3D printer; robot to the back-left corner of the load view with the statement plant (new `tall` variant) and accent plant; GardenLayer pin now covers nothing.
+- Files touched: `src/scene/props/{paperSprites.ts,Character.tsx,Plant.tsx}`, `src/scene/{paperCraft.ts,WalkingMenno.tsx,StationDnD.tsx,Atmosphere.tsx,LivingRoomScene.tsx,Room.tsx}`, `collab/*`.
+- Deviations: none in strings; cat toast copy still says "felt cabinet pad" (flagged for T-020).
 ## 2026-12-03 - `T-016` Tablet shell polish (`t-016-tablet-shell` @ `fc27f4e`, in review)
 - Title row with project + slide name and branded open-app buttons (own mark, colours, font; Beta on DT and GL); tabs moved above the slide; arrows in the side margins; paper mat frame; blue tablet accent (`--tablet-accent`).
 - Light/Dark switch, full-screen expand/collapse icons, "?" badges on every hotspot, wider paper tooltips, 4:3 slide with tappable hotspots on phones.

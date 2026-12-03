@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-021 | Cleaner character faces (Menno, DM, blonde player), cat under printer, robot + tall plant corner | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-03 | Gemini | `t-021-characters-layout` @ `5d673bd` ([brief](tasks/T-021-characters-layout.md)) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
