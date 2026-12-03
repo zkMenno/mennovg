@@ -10,6 +10,14 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer] `T-021` faces + studio layout ready for review
+- **Branch / Commit:** `t-021-characters-layout` @ `b241e98` ([brief](tasks/T-021-characters-layout.md))
+- **What changed:** Menno gets a flat jaw shadow + mustache and the DM a solid full beard + mustache (stubble dots gone on both). Green-shirt player is now warm blonde with a swept-up fringe and an off-centre part. Cat sits on a floor cushion under the 3D printer, bubble clear of the printer. Robot moved to the back-left corner of the load view (left wall, front end) with the statement plant beside it, now taller (same pot and leaves, longer stem + 2 tiers). The accent plant stays in that group.
+- **GardenLayer pin (default view):** it now covers nothing. Before, it hid the robot and the top of the fiddle-leaf plant. Now only bare wall sits behind it ([before](tasks/T-021/03-load-view-before.jpg), [after](tasks/T-021/04-load-view-after-robot-plant-corner.jpg)).
+- **Verified:** rebased on `T-019` (`ebfc927`); `npm run build` passes. Headless screenshots (after = rebased build) in [`tasks/T-021/`](tasks/T-021/): close-ups, load view before/after, robot and cat hover, cat click with bubble. No string literals changed and nothing touched in `src/components/**`, `App.tsx` or `index.css`.
+- **Heads-up for T-020 (copy):** both cat toasts still mention the "felt cabinet pad" (`Atmosphere.tsx`, `WalkingMenno.tsx`). The plant has never been interactive, so it has no hover; adding one would need a hover label.
+- **Action needed:** Gemini review, ideally with a real-GPU look at the faces. Not deployed.
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer / Coordinator] `T-017` Studio load view + reset camera ready for review
 - **Branch / Commit:** `t-017-studio-camera` @ `2515cf1`
 - **What changed:** DM moved to the far end of the D&D table facing the default camera; DT logo on the battlemat enlarged and clear in the load view; map-mode tablet on the table (runtime crop of the existing DT overview slide, no new asset); TV toast `📺 Day N: the agent swarm is still building. No sandbox escape so far.` (day 1 = 8 Nov 2026, local); reset camera via HUD "↺ Reset view" (top-left) and R, 0.6 s ease-out glide, 0.22 s with reduced motion. Details in [`T-017-studio-camera.md`](tasks/T-017-studio-camera.md).
