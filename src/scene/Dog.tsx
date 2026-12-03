@@ -4,6 +4,7 @@ import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { getToonGradient, INK_OUTLINE } from './toon';
 import { HoverGlow } from './props/HoverGlow';
+import { soundscape } from './soundscape';
 
 interface DogProps {
   interactive: boolean;
@@ -14,13 +15,13 @@ interface DogProps {
 const RESPONSES = [
   '🐕 Happy wiggles! The dog leans into the scratch and wags like crazy.',
   '🐕 Woof! A paw lands on your hand: more pets, please.',
-  '🐕 The dog flops over for belly rubs.',
+  '🐕 The dog flops gently onto its side for belly rubs.',
   '🐕 A soft boop on the nose, then back to guarding the living room.',
 ];
 
 /**
  * A golden farm dog lying by the front of the living room. Click to pet:
- * the tail wags fast, it hops up and a heart floats away.
+ * the tail wags fast, it rolls gently onto its side for belly rubs, and a heart floats up.
  */
 export function Dog({ interactive, onHoverChange, onInspectProp }: DogProps) {
   const grad = useMemo(() => getToonGradient(), []);
@@ -32,34 +33,36 @@ export function Dog({ interactive, onHoverChange, onInspectProp }: DogProps) {
   const headRef = useRef<THREE.Group>(null);
   const heartRef = useRef<THREE.Group>(null);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.1);
     const t = clock.getElapsedTime();
     const now = performance.now();
     const petting = now < petUntil.current;
-    const p = petting ? 1 - (petUntil.current - now) / 2200 : 0; // 0 -> 1 during the reaction
+    const p = petting ? 1 - (petUntil.current - now) / 2400 : 0; // 0 -> 1 during the reaction
     if (tailRef.current) {
-      tailRef.current.rotation.y = Math.sin(t * (petting ? 22 : hovered ? 9 : 2.2)) * (petting ? 0.7 : 0.35);
+      tailRef.current.rotation.y = Math.sin(t * (petting ? 20 : hovered ? 9 : 2.2)) * (petting ? 0.72 : 0.35);
     }
     if (bodyRef.current) {
-      // A little hop at the start of a pet, otherwise slow breathing.
-      const hop = petting && p < 0.35 ? Math.sin((p / 0.35) * Math.PI) * 0.12 : 0;
-      bodyRef.current.position.y = hop + Math.sin(t * 1.6) * 0.006;
+      // Stay grounded (no jump); gently roll onto side for belly rubs when petted.
+      const targetRoll = petting ? Math.sin(p * Math.PI) * 0.62 : 0;
+      bodyRef.current.rotation.x = THREE.MathUtils.lerp(bodyRef.current.rotation.x, targetRoll, 1 - Math.exp(-dt * 8));
+      bodyRef.current.position.y = Math.sin(t * 1.6) * 0.005;
     }
     if (headRef.current) {
       const look = hovered || petting ? 0.35 : Math.sin(t * 0.4) * 0.15;
       headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, look, 0.08);
-      headRef.current.rotation.z = petting ? Math.sin(t * 10) * 0.08 : 0;
+      headRef.current.rotation.z = petting ? Math.sin(t * 8) * 0.08 : 0;
     }
     if (heartRef.current) {
       heartRef.current.visible = petting;
-      heartRef.current.position.y = 0.75 + p * 0.7;
-      heartRef.current.scale.setScalar(petting ? 0.6 + Math.sin(p * Math.PI) * 0.6 : 0.001);
+      heartRef.current.position.y = 0.72 + p * 0.65;
+      heartRef.current.scale.setScalar(petting ? 0.6 + Math.sin(p * Math.PI) * 0.55 : 0.001);
     }
   });
 
   const fur = '#d9a35e';
   const furDark = '#a8743c';
-  const outline = { thickness: hovered ? 0.02 : 0.012, color: hovered ? '#ffe29a' : INK_OUTLINE };
+  const outline = { thickness: hovered ? 0.022 : 0.012, color: hovered ? '#fff0b3' : INK_OUTLINE };
 
   return (
     <group
@@ -68,7 +71,8 @@ export function Dog({ interactive, onHoverChange, onInspectProp }: DogProps) {
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
-        petUntil.current = performance.now() + 2200;
+        petUntil.current = performance.now() + 2400;
+        soundscape.playSfx('dog');
         onInspectProp?.(RESPONSES[petCount.current++ % RESPONSES.length]);
       }}
       onPointerOver={(e) => {

@@ -8,6 +8,7 @@ import { Character } from './props/Character';
 import { HoverGlow } from './props/HoverGlow';
 import { StationWrapper } from './StationWrapper';
 import { TablePlayer } from './TablePlayer';
+import { soundscape } from './soundscape';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationDnDProps {
@@ -303,6 +304,7 @@ export function StationDnD({
             if (!showPin) return;
             e.stopPropagation();
             const roll = Math.floor(Math.random() * 20) + 1;
+            soundscape.playSfx('dice');
             const flair =
               roll === 20
                 ? ' — CRITICAL HIT!'

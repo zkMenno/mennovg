@@ -7,8 +7,10 @@ interface HudProps {
   viewMode: ViewMode;
   lightingMode: LightingMode;
   clockHours: number;
+  soundOn: boolean;
   onSelectView: (mode: ViewMode) => void;
   onCycleLighting: () => void;
+  onToggleSound: () => void;
   onResetView: () => void;
 }
 
@@ -16,8 +18,10 @@ export function Hud({
   viewMode,
   lightingMode,
   clockHours,
+  soundOn,
   onSelectView,
   onCycleLighting,
+  onToggleSound,
   onResetView,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
@@ -56,6 +60,15 @@ export function Hud({
             title="Cycle lighting: Day cycle (24 h in 90 s) → Auto (your local time) → Afternoon → Evening"
           >
             {lightLabel}
+          </button>
+          <button
+            type="button"
+            className="hud-btn"
+            onClick={onToggleSound}
+            aria-pressed={soundOn}
+            title={soundOn ? 'Turn ambient nature sounds & effects off' : 'Turn ambient nature sounds & effects on'}
+          >
+            {soundOn ? '🔊 Sound' : '🔇 Sound'}
           </button>
           <ContactMenu />
         </div>
