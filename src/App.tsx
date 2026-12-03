@@ -21,8 +21,42 @@ export function App() {
   const [hoverVerb, setHoverVerb] = useState<string | null>(null);
   const [propToast, setPropToast] = useState<string | null>(null);
 
+  const [sceneReady, setSceneReady] = useState(false);
+
   const userInteractedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+
+  const handleSceneReady = useCallback(() => {
+    setSceneReady(true);
+  }, []);
+
+  // Safety net: never leave the loading screen up if WebGL or an asset stalls
+  useEffect(() => {
+    const fallback = window.setTimeout(() => setSceneReady(true), 6000);
+    return () => window.clearTimeout(fallback);
+  }, []);
+
+  // Fade out and remove the instant HTML boot splash once the first 3D frames render
+  useEffect(() => {
+    if (!sceneReady) return;
+    const loader = document.getElementById('boot-loader');
+    if (!loader) return;
+    const bar = document.getElementById('boot-bar');
+    if (bar) {
+      bar.classList.add('has-progress');
+      bar.style.width = '100%';
+    }
+    const hideTimer = window.setTimeout(() => {
+      loader.classList.add('is-hidden');
+    }, 120);
+    const removeTimer = window.setTimeout(() => {
+      loader.remove();
+    }, 750);
+    return () => {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, [sceneReady]);
 
   // The 3D scene advances the simulated clock; mirror it into React a few times a
   // second for night-dependent materials and the HUD clock.
@@ -79,15 +113,16 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => setPropToast(null), 3800);
   }, []);
 
-  // On first load, show the sunlit rural Solarpunk property, then glide smoothly inside
+  // Once the 3D scene is ready, show the sunlit Solarpunk property, then glide inside
   useEffect(() => {
+    if (!sceneReady) return;
     const timer = window.setTimeout(() => {
       if (!userInteractedRef.current) {
         setViewMode('overview');
       }
     }, 2400);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [sceneReady]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -111,7 +146,7 @@ export function App() {
   return (
     <main className={`app-shell ${evening ? 'theme-evening' : 'theme-day'}`}>
       <div className={`canvas-stage ${cursorClass}`} onWheel={() => setHasMoved(true)}>
-        <SceneErrorBoundary>
+        <SceneErrorBoundary onError={handleSceneReady}>
           <Canvas
             shadows="soft"
             dpr={[1, 2]}
@@ -131,6 +166,7 @@ export function App() {
               onHoverChange={handleHoverChange}
               onDragChange={handleDragChange}
               onInspectProp={handleInspectProp}
+              onSceneReady={handleSceneReady}
             />
           </Canvas>
         </SceneErrorBoundary>

@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer, useProgress } from '@react-three/drei';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { StationId, ViewMode } from '../data/stations';
@@ -27,6 +27,7 @@ interface LivingRoomSceneProps {
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onDragChange?: (dragging: boolean) => void;
   onInspectProp?: (message: string) => void;
+  onSceneReady?: () => void;
 }
 
 const DAY_SKY = new THREE.Color('#c8e4f2');
@@ -190,6 +191,37 @@ function DayNightLighting({ evening: _evening }: { evening: boolean }) {
   );
 }
 
+/** Drives the HTML boot-loader progress bar and fires once 3D assets & first frames are ready. */
+function SceneReadyWatcher({ onReady }: { onReady?: () => void }) {
+  const { active, progress } = useProgress();
+  const firedRef = useRef(false);
+  const readyFramesRef = useRef(0);
+
+  useEffect(() => {
+    const bar = document.getElementById('boot-bar');
+    const status = document.getElementById('boot-status');
+    if (bar) {
+      bar.classList.add('has-progress');
+      const pct = Math.min(96, Math.round(45 + progress * 0.51));
+      bar.style.width = `${pct}%`;
+    }
+    if (status && progress > 10) {
+      status.textContent = 'Warming up the room…';
+    }
+  }, [progress]);
+
+  useFrame(() => {
+    if (firedRef.current || active) return;
+    readyFramesRef.current += 1;
+    if (readyFramesRef.current >= 2) {
+      firedRef.current = true;
+      onReady?.();
+    }
+  });
+
+  return null;
+}
+
 export function LivingRoomScene({
   viewMode,
   evening,
@@ -198,6 +230,7 @@ export function LivingRoomScene({
   onHoverChange,
   onDragChange,
   onInspectProp,
+  onSceneReady,
 }: LivingRoomSceneProps) {
   const isExterior = viewMode === 'exterior';
   const activeStation: StationId | null =
@@ -206,6 +239,7 @@ export function LivingRoomScene({
 
   return (
     <>
+      <SceneReadyWatcher onReady={onSceneReady} />
       <TimeDriver />
       <SkyDome />
       <DayNightLighting evening={evening} />
