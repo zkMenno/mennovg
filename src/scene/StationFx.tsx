@@ -76,22 +76,31 @@ function KnowledgeGraph() {
   );
 }
 
-/** GardenLayer: seedlings sprout across the permaculture plan on the kitchen island. */
+/** GardenLayer: miniature orchard trees pop up right on every green canopy circle of the blueprint. */
 function SproutBurst() {
   const grad = useMemo(() => getToonGradient(), []);
   const focus = useFocusAmount('garden');
   const refs = useRef<(THREE.Group | null)[]>([]);
-  const sprouts = useMemo(
+  // Exact [cx, cy, radius, canopyColor] from createPermacultureTexture() (1024x720 mapped onto 2.05 x 1.32 plane)
+  const trees = useMemo(
     () =>
-      [
-        [-0.7, -0.35],
-        [-0.25, 0.3],
-        [0.2, -0.2],
-        [0.6, 0.25],
-        [-0.5, 0.1],
-        [0.35, -0.45],
-        [0.8, -0.1],
-      ].map(([x, z], i) => ({ x, z, delay: i * 0.09 })),
+      (
+        [
+          [220, 210, 68, '#5f944b'],
+          [355, 175, 58, '#74a858'],
+          [475, 165, 52, '#528243'],
+          [290, 320, 54, '#6ea354'],
+          [470, 470, 62, '#5c8f49'],
+          [835, 290, 60, '#6aa050'],
+          [875, 485, 55, '#588946'],
+        ] as const
+      ).map(([cx, cy, r, color], i) => ({
+        x: (cx / 1024 - 0.5) * 2.05,
+        z: (cy / 720 - 0.5) * 1.32,
+        scale: r / 58,
+        color,
+        delay: i * 0.07,
+      })),
     [],
   );
 
@@ -100,30 +109,39 @@ function SproutBurst() {
     const t = clock.getElapsedTime();
     refs.current.forEach((g, i) => {
       if (!g) return;
-      const s = sprouts[i];
-      // Staggered pop with a little overshoot
-      const k = THREE.MathUtils.clamp((f - s.delay) / 0.4, 0, 1);
-      const pop = k === 0 ? 0 : 1 + Math.sin(k * Math.PI) * 0.25;
-      g.scale.setScalar(Math.max(0.0001, k * pop));
-      g.rotation.z = Math.sin(t * 2 + i) * 0.12 * k;
+      const tr = trees[i];
+      // Staggered pop with a gentle elastic overshoot
+      const k = THREE.MathUtils.clamp((f - tr.delay) / 0.38, 0, 1);
+      const pop = k === 0 ? 0 : 1 + Math.sin(k * Math.PI) * 0.22;
+      g.scale.setScalar(Math.max(0.0001, k * pop * tr.scale));
+      g.rotation.z = Math.sin(t * 1.8 + i) * 0.06 * k;
       g.visible = k > 0;
     });
   });
 
+  // Matches the blueprint plane's world transform: island [-2.05, 0, -1.75] + plane [-0.12, 1.058, 0.02], rotY 0.03
   return (
-    <group position={[-2.05, 1.08, -1.75]}>
-      {sprouts.map((s, i) => (
-        <group key={i} ref={(el) => (refs.current[i] = el)} position={[s.x, 0, s.z]} visible={false}>
-          <mesh position={[0, 0.07, 0]}>
-            <cylinderGeometry args={[0.008, 0.01, 0.14, 6]} />
-            <meshToonMaterial color="#5e8f3e" gradientMap={grad} />
+    <group position={[-2.17, 1.06, -1.73]} rotation={[0, 0.03, 0]}>
+      {trees.map((tr, i) => (
+        <group key={i} ref={(el) => (refs.current[i] = el)} position={[tr.x, 0, tr.z]} visible={false}>
+          {/* Slender warm trunk */}
+          <mesh position={[0, 0.09, 0]} castShadow>
+            <cylinderGeometry args={[0.012, 0.018, 0.18, 8]} />
+            <meshToonMaterial color="#7a5334" gradientMap={grad} />
           </mesh>
-          {[-1, 1].map((side) => (
-            <mesh key={side} position={[side * 0.04, 0.14, 0]} rotation={[0, 0, side * -0.7]} scale={[1, 0.45, 0.7]}>
-              <sphereGeometry args={[0.05, 10, 8]} />
-              <meshToonMaterial color={side < 0 ? '#7bc35a' : '#5faa45'} gradientMap={grad} />
-            </mesh>
-          ))}
+          {/* Fluffy multi-lobe orchard canopy */}
+          <mesh position={[0, 0.21, 0]} castShadow>
+            <dodecahedronGeometry args={[0.078, 1]} />
+            <meshToonMaterial color={tr.color} gradientMap={grad} />
+          </mesh>
+          <mesh position={[-0.045, 0.185, 0.03]} castShadow>
+            <dodecahedronGeometry args={[0.055, 1]} />
+            <meshToonMaterial color="#7bb658" gradientMap={grad} />
+          </mesh>
+          <mesh position={[0.045, 0.19, -0.025]} castShadow>
+            <dodecahedronGeometry args={[0.052, 1]} />
+            <meshToonMaterial color="#578b44" gradientMap={grad} />
+          </mesh>
         </group>
       ))}
     </group>

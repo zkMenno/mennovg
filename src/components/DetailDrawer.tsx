@@ -1,6 +1,6 @@
-import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
 import { STATIONS, StationData, StationId } from '../data/stations';
-import { PROJECTS, ProjectDetails } from '../data/projects';
+import { GalleryItem, PROJECTS, ProjectDetails } from '../data/projects';
 import { DemoVideo } from './DemoVideo';
 
 interface DetailDrawerProps {
@@ -20,15 +20,17 @@ const TABS: { id: TabId; label: string }[] = [
 
 /**
  * Tactile wooden field-tablet popup (centered modal, click-outside / Esc to close).
- * Project stations get four tabs; the About Me station keeps a single page.
+ * Project stations use a 2-column split (readable text + interactive screenshot/demo sidebar)
+ * with a sticky bottom action bar. About Me uses a focused single-column card.
  */
 export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps) {
   const station = stationId ? STATIONS[stationId] : null;
   const project = stationId ? PROJECTS[stationId] : undefined;
   const [tab, setTab] = useState<TabId>('overview');
 
-  // Every station opens on Overview.
   useEffect(() => setTab('overview'), [stationId]);
+
+  const hasSidebar = Boolean(project?.gallery && project.gallery.items.length > 0);
 
   return (
     <div
@@ -37,7 +39,9 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
       onClick={onClose}
     >
       <aside
-        className={`tablet-modal tablet-modal--wide ${station ? 'tablet-modal--open' : ''}`}
+        className={`tablet-modal ${hasSidebar ? 'tablet-modal--wide' : 'tablet-modal--focused'} ${
+          station ? 'tablet-modal--open' : ''
+        }`}
         role="dialog"
         aria-modal="true"
         aria-label={station ? `${station.title} details` : 'Station details'}
@@ -53,40 +57,51 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
 
         {station && (
           <div className="tablet-screen">
-            <div className="tablet-scroll">
-              <Header station={station} evening={evening} />
+            <div className={`tablet-body ${hasSidebar ? 'tablet-body--split' : ''}`}>
+              <div className="tablet-scroll">
+                <Header station={station} evening={evening} />
 
-              {project && (
-                <div className="tablet-tabs" role="tablist" aria-label={`${station.title} sections`}>
-                  {TABS.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="tab"
-                      id={`tab-${t.id}`}
-                      aria-selected={tab === t.id}
-                      aria-controls={`panel-${t.id}`}
-                      className={`tablet-tab ${tab === t.id ? 'is-active' : ''}`}
-                      onClick={() => setTab(t.id)}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
+                {project && (
+                  <div className="tablet-tabs" role="tablist" aria-label={`${station.title} sections`}>
+                    {TABS.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="tab"
+                        id={`tab-${t.id}`}
+                        aria-selected={tab === t.id}
+                        aria-controls={`panel-${t.id}`}
+                        className={`tablet-tab ${tab === t.id ? 'is-active' : ''}`}
+                        onClick={() => setTab(t.id)}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div
+                  className="tablet-panel"
+                  role={project ? 'tabpanel' : undefined}
+                  id={project ? `panel-${tab}` : undefined}
+                  aria-labelledby={project ? `tab-${tab}` : undefined}
+                  key={`${station.id}-${tab}`}
+                >
+                  {(!project || tab === 'overview') && <Overview station={station} project={project} />}
+                  {project && tab === 'process' && <Process project={project} />}
+                  {project && tab === 'design' && <Design project={project} />}
+                  {project && tab === 'tech' && <Tech project={project} />}
                 </div>
-              )}
-
-              <div
-                className="tablet-panel"
-                role={project ? 'tabpanel' : undefined}
-                id={project ? `panel-${tab}` : undefined}
-                aria-labelledby={project ? `tab-${tab}` : undefined}
-                key={`${station.id}-${tab}`}
-              >
-                {(!project || tab === 'overview') && <Overview station={station} project={project} />}
-                {project && tab === 'process' && <Process project={project} />}
-                {project && tab === 'design' && <Design project={project} />}
-                {project && tab === 'tech' && <Tech project={project} />}
               </div>
+
+              {hasSidebar && project?.gallery && (
+                <MediaSidebar
+                  key={station.id}
+                  title={station.title}
+                  defaultDevice={project.gallery.defaultDevice}
+                  items={project.gallery.items}
+                />
+              )}
             </div>
 
             {station.links.length > 0 && (
@@ -98,6 +113,104 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
         )}
       </aside>
     </div>
+  );
+}
+
+function MediaSidebar({
+  title,
+  defaultDevice,
+  items,
+}: {
+  title: string;
+  defaultDevice: 'mobile' | 'desktop';
+  items: GalleryItem[];
+}) {
+  const [device, setDevice] = useState<'mobile' | 'desktop'>(defaultDevice);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const hasMobile = useMemo(() => items.some((i) => i.device === 'mobile'), [items]);
+  const hasDesktop = useMemo(() => items.some((i) => i.device === 'desktop'), [items]);
+
+  const filtered = useMemo(() => {
+    const exact = items.filter((i) => i.device === device);
+    return exact.length > 0 ? exact : items;
+  }, [items, device]);
+
+  const activeItem = filtered[selectedIndex] ?? filtered[0];
+
+  const switchDevice = (next: 'mobile' | 'desktop') => {
+    setDevice(next);
+    setSelectedIndex(0);
+  };
+
+  return (
+    <aside className="tablet-sidebar" aria-label={`${title} screenshots and demo`}>
+      <div className="sidebar-top">
+        <span className="sidebar-top__title">Preview</span>
+        {hasMobile && hasDesktop && (
+          <div className="device-toggle" role="group" aria-label="Choose mobile or desktop preview">
+            <button
+              type="button"
+              className={`device-toggle__btn ${device === 'mobile' ? 'is-active' : ''}`}
+              aria-pressed={device === 'mobile'}
+              onClick={() => switchDevice('mobile')}
+            >
+              📱 Mobile
+            </button>
+            <button
+              type="button"
+              className={`device-toggle__btn ${device === 'desktop' ? 'is-active' : ''}`}
+              aria-pressed={device === 'desktop'}
+              onClick={() => switchDevice('desktop')}
+            >
+              🖥️ Desktop
+            </button>
+          </div>
+        )}
+      </div>
+
+      {activeItem && (
+        <div className={`sidebar-stage sidebar-stage--${activeItem.device}`}>
+          {activeItem.kind === 'video' ? (
+            <DemoVideo
+              key={activeItem.src}
+              src={activeItem.src}
+              poster={activeItem.poster ?? ''}
+              width={activeItem.width ?? 1280}
+              height={activeItem.height ?? 800}
+              ariaLabel={activeItem.alt ?? activeItem.caption}
+              variant={activeItem.device === 'mobile' ? 'phone' : 'desktop'}
+            />
+          ) : (
+            <img
+              src={activeItem.src}
+              alt={activeItem.alt ?? activeItem.caption}
+              className={`sidebar-stage__img sidebar-stage__img--${activeItem.device}`}
+            />
+          )}
+        </div>
+      )}
+
+      {activeItem && <p className="sidebar-caption">{activeItem.caption}</p>}
+
+      {filtered.length > 1 && (
+        <div className="sidebar-thumbs" role="tablist" aria-label="Choose screenshot">
+          {filtered.map((item, idx) => (
+            <button
+              key={`${item.device}-${item.label}-${idx}`}
+              type="button"
+              role="tab"
+              aria-selected={idx === selectedIndex}
+              className={`sidebar-thumb ${idx === selectedIndex ? 'is-active' : ''}`}
+              onClick={() => setSelectedIndex(idx)}
+            >
+              {item.kind === 'video' ? '▶ ' : ''}
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </aside>
   );
 }
 
@@ -127,27 +240,8 @@ function Header({ station, evening }: { station: StationData; evening: boolean }
 }
 
 function Overview({ station, project }: { station: StationData; project?: ProjectDetails }) {
-  const isPhoneHero = project?.video?.variant === 'phone';
   return (
     <>
-      {project?.video && isPhoneHero ? (
-        <HeroCarousel
-          video={project.video}
-          boards={project.design.boards ?? []}
-          title={station.title}
-          subtitle={station.subtitle}
-        />
-      ) : project?.video ? (
-        <DemoVideo
-          src={project.video.src}
-          poster={project.video.poster}
-          width={project.video.width}
-          height={project.video.height}
-          ariaLabel={project.video.ariaLabel}
-          variant={project.video.variant}
-        />
-      ) : null}
-
       <p className="drawer__desc">{station.description}</p>
 
       <dl className="drawer__stats">
@@ -176,88 +270,6 @@ function Overview({ station, project }: { station: StationData; project?: Projec
         </section>
       )}
     </>
-  );
-}
-
-function HeroCarousel({
-  video,
-  boards,
-  title,
-  subtitle,
-}: {
-  video: NonNullable<ProjectDetails['video']>;
-  boards: NonNullable<ProjectDetails['design']['boards']>;
-  title: string;
-  subtitle: string;
-}) {
-  const total = 1 + boards.length;
-  const [index, setIndex] = useState(0);
-  const go = (delta: number) => setIndex((prev) => (prev + delta + total) % total);
-
-  return (
-    <div className="hero-carousel" aria-roledescription="carousel" aria-label={`${title} media gallery`}>
-      <div className="hero-carousel__stage">
-        {index === 0 ? (
-          <div className="hero-carousel__phone-slide">
-            <DemoVideo
-              src={video.src}
-              poster={video.poster}
-              width={video.width}
-              height={video.height}
-              ariaLabel={video.ariaLabel}
-              variant="phone"
-            />
-            <div className="hero-carousel__phone-copy">
-              <span className="hero-carousel__pill">Mobile-first · Live demo</span>
-              <strong>{title} on phone</strong>
-              <p>{subtitle}. Tap the arrows to browse the brand &amp; UI boards.</p>
-            </div>
-          </div>
-        ) : (
-          <figure className="hero-carousel__img-slide">
-            <img src={boards[index - 1].src} alt={boards[index - 1].alt} />
-            <figcaption>{boards[index - 1].caption}</figcaption>
-          </figure>
-        )}
-
-        {total > 1 && (
-          <>
-            <button
-              type="button"
-              className="hero-carousel__nav hero-carousel__nav--prev"
-              onClick={() => go(-1)}
-              aria-label="Previous slide"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="hero-carousel__nav hero-carousel__nav--next"
-              onClick={() => go(1)}
-              aria-label="Next slide"
-            >
-              ›
-            </button>
-          </>
-        )}
-      </div>
-
-      {total > 1 && (
-        <div className="hero-carousel__dots" role="tablist" aria-label="Choose slide">
-          {Array.from({ length: total }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              aria-label={i === 0 ? 'Mobile demo video' : boards[i - 1].caption}
-              className={`hero-carousel__dot ${i === index ? 'is-active' : ''}`}
-              onClick={() => setIndex(i)}
-            />
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 

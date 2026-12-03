@@ -120,7 +120,7 @@ export function StationWrapper({
             type="button"
             className={`scene-pin ${active ? 'scene-pin--active' : ''} ${
               isHovering ? 'scene-pin--hover' : ''
-            }`}
+            } ${id === 'dnd' ? 'scene-pin--arrow-top' : ''}`}
             aria-label={`${station.hoverVerb} (${station.navLabel})`}
             onClick={(e) => {
               e.stopPropagation();

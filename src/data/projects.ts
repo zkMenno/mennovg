@@ -1,5 +1,8 @@
 import dtColours from '../assets/design/dungeontracker-colours.jpg';
 import dtInUse from '../assets/design/dungeontracker-inuse.jpg';
+import glDesktopHero from '../assets/design/gardenlayer-desktop-hero.webp';
+import glDesktopMap from '../assets/design/gardenlayer-desktop-map.webp';
+import glMobileMap from '../assets/design/gardenlayer-mobile-map.webp';
 import gardenLogoLight from '../assets/logos/GardenLayer_logo_light-mode.png';
 import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.png';
 import dtVideo from '../assets/videos/dungeontracker.mp4';
@@ -48,10 +51,26 @@ export interface ProjectVideo {
   variant: 'phone' | 'desktop';
 }
 
+export interface GalleryItem {
+  kind: 'video' | 'image';
+  device: 'mobile' | 'desktop';
+  label: string;
+  caption: string;
+  src: string;
+  poster?: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+}
+
 export interface ProjectDetails {
   /** Who builds it, shown as a badge on the Process tab. */
   builtWith: string;
   video?: ProjectVideo;
+  gallery?: {
+    defaultDevice: 'mobile' | 'desktop';
+    items: GalleryItem[];
+  };
   process: {
     intro: string;
     steps: ProcessStep[];
@@ -79,6 +98,46 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
       ariaLabel:
         'Looping phone demo of Dungeon Tracker browsing Corwin Tidewell’s Combat, Spells, and Stats tabs and adjusting Hit Points.',
       variant: 'phone',
+    },
+    gallery: {
+      defaultDevice: 'mobile',
+      items: [
+        {
+          kind: 'video',
+          device: 'mobile',
+          label: 'Live Demo',
+          caption: 'Character sheet in action: Combat, Spells, Stats & Hit Points on phone',
+          src: dtVideo,
+          poster: dtPoster,
+          width: 544,
+          height: 912,
+          alt: 'Looping phone demo of Dungeon Tracker',
+        },
+        {
+          kind: 'image',
+          device: 'mobile',
+          label: 'Light & Night',
+          caption: 'Day parchment & “night at sea” dark mode on mobile',
+          src: dtInUse,
+          alt: 'Dungeon Tracker brand in use: landing hero and character sheet, light and night',
+        },
+        {
+          kind: 'image',
+          device: 'desktop',
+          label: 'Brand & UI',
+          caption: 'Landing hero & character sheet across light and dark themes',
+          src: dtInUse,
+          alt: 'Dungeon Tracker landing hero and character sheet',
+        },
+        {
+          kind: 'image',
+          device: 'desktop',
+          label: 'Colour System',
+          caption: 'Adventurer’s chart colour palette (all pairings pass WCAG AA)',
+          src: dtColours,
+          alt: 'Dungeon Tracker colour palette',
+        },
+      ],
     },
     process: {
       intro:
@@ -157,6 +216,46 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
         'Looping desktop demo of GardenLayer showing the Les Trois Chênes permaculture site map, plant list, harvest calendar, and pruning calendar.',
       variant: 'desktop',
     },
+    gallery: {
+      defaultDevice: 'desktop',
+      items: [
+        {
+          kind: 'video',
+          device: 'desktop',
+          label: 'Live Demo',
+          caption: 'Permaculture site map, plant list, harvest & pruning calendars',
+          src: glVideo,
+          poster: glPoster,
+          width: 1280,
+          height: 800,
+          alt: 'Looping desktop demo of GardenLayer',
+        },
+        {
+          kind: 'image',
+          device: 'desktop',
+          label: 'Site Map',
+          caption: 'Interactive layered garden map over aerial imagery',
+          src: glDesktopMap,
+          alt: 'GardenLayer desktop map view',
+        },
+        {
+          kind: 'image',
+          device: 'desktop',
+          label: 'Landing',
+          caption: 'GardenLayer public landing page & value proposition',
+          src: glDesktopHero,
+          alt: 'GardenLayer landing hero',
+        },
+        {
+          kind: 'image',
+          device: 'mobile',
+          label: 'Field Map',
+          caption: 'Mobile map & plant lookup designed for walking the land',
+          src: glMobileMap,
+          alt: 'GardenLayer mobile map view',
+        },
+      ],
+    },
     process: {
       intro:
         'GardenLayer stores people’s gardens, accounts and money, so work runs across multiple specialized hubs: a Figma Designer Hub (via Figma MCP) for UI elements, UX flows, slide decks and technical documentation decks, and a coding hub with three purpose-built subagents (spec, build, review).',
@@ -234,6 +333,30 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
       ariaLabel:
         'Looping desktop demo of EV Shortlist filtering used electric cars by budget and 800V fast-charging architecture and adding a car to the compare tray.',
       variant: 'desktop',
+    },
+    gallery: {
+      defaultDevice: 'desktop',
+      items: [
+        {
+          kind: 'video',
+          device: 'desktop',
+          label: 'Live Demo',
+          caption: 'Filtering used EVs by budget & 800V charging and comparing side by side',
+          src: evVideo,
+          poster: evPoster,
+          width: 1280,
+          height: 800,
+          alt: 'Looping desktop demo of EV Shortlist',
+        },
+        {
+          kind: 'image',
+          device: 'desktop',
+          label: 'Explore Table',
+          caption: 'Instant filterable used-EV shortlist with real-world range & charge speed',
+          src: evPoster,
+          alt: 'EV Shortlist Explore table screenshot',
+        },
+      ],
     },
     process: {
       intro:
