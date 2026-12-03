@@ -1,7 +1,13 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Html } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import { STATIONS, StationId, StationPinIcon } from '../data/stations';
 import { sceneBus } from './sceneBus';
+import { canSeePoint } from './lineOfSight';
+
+/** How often (s) a pin re-checks whether the camera can still see it. */
+const PIN_SIGHT_INTERVAL = 0.2;
 
 interface StationWrapperProps {
   id: StationId;
@@ -38,6 +44,13 @@ export function StationWrapper({
   const sources = useRef({ mesh: false, pin: false });
   const leaveTimer = useRef<number | null>(null);
   const station = STATIONS[id];
+  const groupRef = useRef<THREE.Group>(null);
+  // Pin is hidden when a wall is between the camera and it (line of sight), or
+  // faded while another target owns the hover, so only one label is ever on screen.
+  const [pinSeen, setPinSeen] = useState(true);
+  const [pinMuted, setPinMuted] = useState(false);
+  const sightTimer = useRef(0);
+  const anchor = useRef(new THREE.Vector3());
 
   const sync = useCallback(() => {
     const isOver = sources.current.mesh || sources.current.pin;
@@ -63,6 +76,28 @@ export function StationWrapper({
     },
     [sync],
   );
+
+  useFrame(({ camera, scene }, delta) => {
+    if (!showPin) return;
+    const muted =
+      !sources.current.pin && !sources.current.mesh && (sceneBus.pointerOnTarget || sceneBus.hovered !== null) &&
+      sceneBus.hovered !== id;
+    if (muted !== pinMuted) setPinMuted(muted);
+
+    sightTimer.current -= delta;
+    if (sightTimer.current > 0) return;
+    sightTimer.current = PIN_SIGHT_INTERVAL;
+    const g = groupRef.current;
+    if (!g) return;
+    const [lx, ly, lz] = station.labelPosition;
+    anchor.current.set(lx, ly, lz);
+    g.localToWorld(anchor.current);
+    const seen = canSeePoint(camera, scene, anchor.current, g);
+    if (seen !== pinSeen) {
+      setPinSeen(seen);
+      if (!seen) setSource('pin', false);
+    }
+  });
 
   // Report hover changes once per real transition, not on every pointer event.
   const isHovering = hovered && showPin;
@@ -96,6 +131,7 @@ export function StationWrapper({
 
   return (
     <group
+      ref={groupRef}
       onClick={(e) => {
         if (!showPin) return;
         e.stopPropagation();
@@ -117,7 +153,16 @@ export function StationWrapper({
         <Html position={station.labelPosition} zIndexRange={[10, 0]}>
           {/* Anchored at the stem tip (not centred), so the pin grows away from its prop
               when the description opens instead of sliding over it. */}
-          <div className={`scene-pin-anchor ${arrowTop ? 'scene-pin-anchor--top' : ''}`}>
+          <div
+            className={`scene-pin-anchor ${arrowTop ? 'scene-pin-anchor--top' : ''}`}
+            style={{
+              opacity: pinSeen && !pinMuted ? 1 : 0,
+              pointerEvents: pinSeen && !pinMuted ? undefined : 'none',
+              visibility: pinSeen ? undefined : 'hidden',
+              transition: 'opacity 140ms ease',
+            }}
+            aria-hidden={pinSeen ? undefined : true}
+          >
             <button
               type="button"
               className={`scene-pin ${active ? 'scene-pin--active' : ''} ${
