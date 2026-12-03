@@ -10,7 +10,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-020 | Copy pass: locked pin/toast lines, zero em dashes in visible strings, string literals only | `content` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code), 2026-12-03 | `t-020-copy-pass` | [`T-020-copy-pass.md`](tasks/T-020-copy-pass.md) |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
