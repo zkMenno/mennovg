@@ -440,15 +440,18 @@ function InstancedPaperLayer({
   );
 }
 
-/** Rows of 2-layer cut-paper sunflowers (stem/leaves back plane + golden crown front plane), all instanced. */
+const _sfDummy = new THREE.Object3D();
+
+/** Rows of cut-paper sunflowers that smoothly turn around Y to face the camera as you orbit (2 instanced draw calls). */
 function SunflowerField({ position, evening }: { position: [number, number, number]; evening: boolean }) {
   const grad = useMemo(() => getToonGradient(), []);
   const sfTex = useMemo(() => createPaperSunflowerTextures(), []);
   const backRef = useRef<THREE.InstancedMesh>(null);
   const frontRef = useRef<THREE.InstancedMesh>(null);
+  const lastCamYaw = useRef(Number.NaN);
 
   const plants = useMemo(() => {
-    const out: { x: number; z: number; h: number; yaw: number }[] = [];
+    const out: { x: number; z: number; h: number; jitter: number }[] = [];
     let i = 0;
     for (let row = 0; row < 9; row++) {
       for (let col = 0; col < 12; col++) {
@@ -456,44 +459,54 @@ function SunflowerField({ position, evening }: { position: [number, number, numb
         const x = (row - 4) * 0.95 + (rand(i) - 0.5) * 0.25;
         const z = (col - 5.5) * 0.85 + (rand(i + 50) - 0.5) * 0.25;
         const h = 0.85 + rand(i + 99) * 0.35;
-        const yaw = Math.PI * 0.25 + (rand(i + 7) - 0.5) * 0.45;
-        out.push({ x, z, h, yaw });
+        const jitter = (rand(i + 7) - 0.5) * 0.24;
+        out.push({ x, z, h, jitter });
       }
     }
     return out;
   }, []);
 
-  useLayoutEffect(() => {
-    const dummy = new THREE.Object3D();
-    plants.forEach((p, i) => {
-      const sinY = Math.sin(p.yaw);
-      const cosY = Math.cos(p.yaw);
+  const updateInstances = (camYaw: number) => {
+    const back = backRef.current;
+    const front = frontRef.current;
+    if (!back || !front) return;
+    for (let i = 0; i < plants.length; i++) {
+      const p = plants[i];
+      const yaw = camYaw + p.jitter;
+      const sinY = Math.sin(yaw);
+      const cosY = Math.cos(yaw);
       const ph = 2.05 * p.h;
       const pw = 1.32 * p.h;
-      if (backRef.current) {
-        dummy.position.set(p.x, ph * 0.48, p.z);
-        dummy.rotation.set(0, p.yaw, 0);
-        dummy.scale.set(pw, ph, 1);
-        dummy.updateMatrix();
-        backRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      if (frontRef.current) {
-        dummy.position.set(p.x + sinY * 0.11 * p.h, ph * 0.48, p.z + cosY * 0.11 * p.h);
-        dummy.rotation.set(0, p.yaw + 0.08, 0);
-        dummy.scale.set(pw, ph, 1);
-        dummy.updateMatrix();
-        frontRef.current.setMatrixAt(i, dummy.matrix);
-      }
-    });
-    if (backRef.current) {
-      backRef.current.instanceMatrix.needsUpdate = true;
-      backRef.current.computeBoundingSphere();
+
+      _sfDummy.position.set(p.x, ph * 0.48, p.z);
+      _sfDummy.rotation.set(0, yaw, 0);
+      _sfDummy.scale.set(pw, ph, 1);
+      _sfDummy.updateMatrix();
+      back.setMatrixAt(i, _sfDummy.matrix);
+
+      _sfDummy.position.set(p.x + sinY * 0.08 * p.h, ph * 0.48, p.z + cosY * 0.08 * p.h);
+      _sfDummy.rotation.set(0, yaw, 0);
+      _sfDummy.scale.set(pw, ph, 1);
+      _sfDummy.updateMatrix();
+      front.setMatrixAt(i, _sfDummy.matrix);
     }
-    if (frontRef.current) {
-      frontRef.current.instanceMatrix.needsUpdate = true;
-      frontRef.current.computeBoundingSphere();
-    }
+    back.instanceMatrix.needsUpdate = true;
+    front.instanceMatrix.needsUpdate = true;
+  };
+
+  useLayoutEffect(() => {
+    updateInstances(Math.PI * 0.25);
+    backRef.current?.computeBoundingSphere();
+    frontRef.current?.computeBoundingSphere();
+    lastCamYaw.current = Number.NaN;
   }, [plants]);
+
+  useFrame(({ camera }) => {
+    const camYaw = Math.atan2(camera.position.x - position[0], camera.position.z - position[2]);
+    if (!Number.isNaN(lastCamYaw.current) && Math.abs(camYaw - lastCamYaw.current) < 0.004) return;
+    lastCamYaw.current = camYaw;
+    updateInstances(camYaw);
+  });
 
   const tint = evening ? '#8496a4' : '#ffffff';
 
