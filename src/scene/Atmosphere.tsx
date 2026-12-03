@@ -25,7 +25,7 @@ const VINE_ANCHORS: [number, number, number, number][] = [
 
 /**
  * Dreamy Ghibli + Stray atmosphere + Rural Wind Turbine + Clickable Cat:
- * - Sleek 3-blade wind turbine turning peacefully in the rural background
+ * - Three 3-blade wind turbines turning slowly on the far horizon hills
  * - Feathered golden sunbeam shafts slanting through the left window (fade out at dusk)
  * - Blinking fireflies in the garden (emerge gently after twilight, 1 instanced draw call)
  * - Draped hanging vines across the exposed oak beams
@@ -49,7 +49,6 @@ export function Atmosphere({
   const sunbeamMat0 = useRef<THREE.MeshBasicMaterial>(null);
   const sunbeamMat1 = useRef<THREE.MeshBasicMaterial>(null);
   const sunbeamGroupRef = useRef<THREE.Group>(null);
-  const turbineBladesRef = useRef<THREE.Group>(null);
   const catRef = useRef<THREE.Group>(null);
 
   const [catHovered, setCatHovered] = useState(false);
@@ -97,9 +96,6 @@ export function Atmosphere({
     const t = clock.getElapsedTime();
     const hours = timeState.hours;
 
-    if (turbineBladesRef.current && !reducedMotion) {
-      turbineBladesRef.current.rotation.z = -t * 0.95;
-    }
 
     // Smoothly fade sunbeams out as sunset deepens
     const sunbeamVis = 1 - duskFade(hours, 0.15, 0.5);
@@ -147,31 +143,10 @@ export function Atmosphere({
 
   return (
     <group>
-      {/* === Modern 3-Blade Wind Turbine in the Rural Background === */}
-      <group position={[15.5, 0.1, -21.5]} rotation={[0, -0.45, 0]}>
-        <mesh position={[0, 5.2, 0]}>
-          <cylinderGeometry args={[0.16, 0.38, 10.4, 10]} />
-          <meshToonMaterial color={evening ? '#8c97a8' : '#f5f4f0'} gradientMap={grad} />
-        </mesh>
-        <mesh position={[0, 10.45, 0.15]}>
-          <boxGeometry args={[0.52, 0.46, 1.15]} />
-          <meshToonMaterial color={evening ? '#848fa0' : '#efeee9'} gradientMap={grad} />
-        </mesh>
-        <group ref={turbineBladesRef} position={[0, 10.45, 0.78]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <coneGeometry args={[0.24, 0.5, 8]} />
-            <meshToonMaterial color={evening ? '#919cad' : '#ffffff'} gradientMap={grad} />
-          </mesh>
-          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle, i) => (
-            <group key={i} rotation={[0, 0, angle]}>
-              <mesh position={[0, 2.25, 0]}>
-                <boxGeometry args={[0.24, 4.4, 0.06]} />
-                <meshToonMaterial color={evening ? '#95a0b0' : '#fbfaf6'} gradientMap={grad} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      </group>
+      {/* === Three wind turbines dotted along the far horizon, between the first and second paper hill bands === */}
+      {TURBINES.map((t) => (
+        <WindTurbine key={t.x} {...t} evening={evening} grad={grad} reducedMotion={reducedMotion} />
+      ))}
 
       {/* === Feathered Golden Sunbeam Shafts Slanting Through the Left Window (fade out smoothly at dusk) === */}
       <group ref={sunbeamGroupRef} position={[-2.85, 1.4, 0.6]} rotation={[0, 0, -0.58]}>
@@ -296,6 +271,57 @@ export function Atmosphere({
             <div className="prop-bubble">Purr~ ♡</div>
           </Html>
         )}
+      </group>
+    </group>
+  );
+}
+
+/** Horizon turbines at r ≈ 60 m (behind the first hill band at 54 m, so their bases sit "on" the hills). */
+const TURBINES = [
+  { x: 27, z: -54, scale: 1.45, speed: 0.95, phase: 0 },
+  { x: -35, z: -49, scale: 1.6, speed: 0.8, phase: 1.3 },
+  { x: -57, z: 18, scale: 1.35, speed: 1.05, phase: 2.6 },
+];
+
+function WindTurbine({
+  x,
+  z,
+  scale,
+  speed,
+  phase,
+  evening,
+  grad,
+  reducedMotion,
+}: (typeof TURBINES)[number] & { evening: boolean; grad: THREE.Texture; reducedMotion: boolean }) {
+  const blades = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (blades.current && !reducedMotion) blades.current.rotation.z = -(clock.getElapsedTime() * speed + phase);
+  });
+  // Rotor (local +z) faces back toward the cottage.
+  const yaw = Math.atan2(-x, -z);
+  return (
+    <group position={[x, 0, z]} rotation={[0, yaw, 0]} scale={scale}>
+      <mesh position={[0, 5.2, 0]}>
+        <cylinderGeometry args={[0.16, 0.38, 10.4, 10]} />
+        <meshToonMaterial color={evening ? '#8c97a8' : '#f5f4f0'} gradientMap={grad} />
+      </mesh>
+      <mesh position={[0, 10.45, 0.15]}>
+        <boxGeometry args={[0.52, 0.46, 1.15]} />
+        <meshToonMaterial color={evening ? '#848fa0' : '#efeee9'} gradientMap={grad} />
+      </mesh>
+      <group ref={blades} position={[0, 10.45, 0.78]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <coneGeometry args={[0.24, 0.5, 8]} />
+          <meshToonMaterial color={evening ? '#919cad' : '#ffffff'} gradientMap={grad} />
+        </mesh>
+        {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle, i) => (
+          <group key={i} rotation={[0, 0, angle]}>
+            <mesh position={[0, 2.25, 0]}>
+              <boxGeometry args={[0.24, 4.4, 0.06]} />
+              <meshToonMaterial color={evening ? '#95a0b0' : '#fbfaf6'} gradientMap={grad} />
+            </mesh>
+          </group>
+        ))}
       </group>
     </group>
   );

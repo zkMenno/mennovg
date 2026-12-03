@@ -1,5 +1,4 @@
 import { CSSProperties, KeyboardEvent, PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Deck, Ratio, slideUrl } from '../data/decks';
 
 const SIZE: Record<Ratio, [number, number]> = { '169': [1200, 675], '43': [1024, 768] };
@@ -10,6 +9,7 @@ const TIP_WIDTH = 280;
 /**
  * Interactive slide deck for a project popup: one Figma-exported SVG per slide, with focusable
  * hotspots over the cards that show their tooltip on hover, keyboard focus and tap.
+ * Full screen fills the tablet's screen, not the page.
  * Picks the 4:3 layout when the stage is narrower than 1.5 : 1, the 16:9 layout otherwise.
  */
 export function SlideDeck({ deck, evening }: { deck: Deck; evening: boolean }) {
@@ -28,19 +28,7 @@ export function SlideDeck({ deck, evening }: { deck: Deck; evening: boolean }) {
       setNight={setNight}
     />
   );
-  if (!full) return body;
-  const host = document.querySelector('.app-shell') ?? document.body;
-  return (
-    <>
-      <div className="deck-placeholder">Showing full screen. Press Esc to return.</div>
-      {createPortal(
-        <div className="deck-fullscreen" role="dialog" aria-modal="true" aria-label={`${deck.name} slides`}>
-          {body}
-        </div>,
-        host,
-      )}
-    </>
-  );
+  return body;
 }
 
 function DeckBody({
