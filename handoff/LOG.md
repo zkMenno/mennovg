@@ -3,6 +3,13 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-018` Exterior hover: line of sight, one label, garden props (`t-018-exterior-hover`, in review)
+- Central line-of-sight + nearest-target-only R3F event filter (`src/scene/lineOfSight.ts`). Hovers no longer pass through walls ("Check Doghouse" over the 3D printer is gone).
+- Pins hide when occluded and fade while another target is hovered. The cursor tooltip is hidden while a station's pin card is open (1 line in `App.tsx`, flagged).
+- Dog roams the walkway centre and naps on the lawn from 14:00, clear of all path lights. Robot mower and car are clickable with new toasts. Charger sits beside the car and opens a 4-row mini dashboard on click. No panel on the car roof.
+- Files touched: `src/scene/lineOfSight.ts` (new), `sceneBus.ts`, `LivingRoomScene.tsx`, `StationWrapper.tsx`, `Dog.tsx`, `SolarpunkProperty.tsx`, `props/RobotMower.tsx`, `src/App.tsx`, `collab/*`.
+- Deviations: one line in `App.tsx` (ui lane). Gnome/doghouse from behind not verified headless.
+
 ## 2026-12-03 - `T-015` Self-hosted `/admin` (TOTP login, inline text editing, favicon/OG resizer, SEO server)
 - Built zero-dependency Node 22 server (`server/index.mjs`, `server/totp.mjs`, `server/totp-setup.mjs`) with RFC 6238 6-digit TOTP login, IP rate limiting, signed `HttpOnly` session cookies, atomic JSON content persistence, PNG upload validation, and live server-injected SEO/OG/favicon/JSON-LD + dynamic `/llms.txt`.
 - Built frontend `/admin` login modal, Admin Bar, `InlineEditable` edit buttons across About Me, and SEO/Favicon/OG image Canvas resizer (`1200x630` OG, `32x32` + `180x180` favicons).

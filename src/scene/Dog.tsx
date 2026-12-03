@@ -21,12 +21,21 @@ const INDOOR_SPOT: [number, number] = [-0.35, 3.35];
 const DOOR_INSIDE: [number, number] = [-0.6, 4.15];
 const DOOR_STEP: [number, number] = [-0.6, 5.15];
 const DOOR_OUTSIDE: [number, number] = [-0.6, 5.85];
-/** Open sunlit lawn spots well clear of the front wall (z = 4.75), doorstep (z <= 5.50), and raised bed (x <= -2.65). */
+/**
+ * Outdoor roaming spots on the flagstone walkway between the two rows of solar path bollards
+ * (bollards at x = -1.85 / 0.65, z = 5.8 / 6.2 / 9.4 / 9.6). Every spot and every straight leg
+ * between them keeps >= 0.85 m from a bollard post, so the 1 m wide standee never clips one.
+ */
 const OUTDOOR_SPOTS: [number, number][] = [
-  [-1.85, 6.15],
-  [-0.5, 6.5],
-  [0.65, 6.2],
+  [-0.6, 7.0],
+  [-0.3, 7.9],
+  [-0.9, 8.4],
 ];
+/** Walkway hub straight out from the door: every trip to or from the lawn passes through here. */
+const WALK_HUB: [number, number] = [-0.6, 6.9];
+/** Afternoon nap spot (14:00 - 16:00) on open lawn right of the walkway, clear of bollards, dome and pond. */
+const AFTERNOON_REST: [number, number] = [2.0, 7.4];
+const AFTERNOON_FROM = 14.0;
 
 const DOG_TROT_SPEED = 1.65;
 const SLEEP_SETTLE_SEC = 0.2;
@@ -76,7 +85,8 @@ function groundYForZ(z: number): number {
 /**
  * Paper Mario 2.5D illustrated golden farm dog with a full 24-hour routine:
  * - Morning (06:30–10:30): awake & perky indoors by Menno's rug.
- * - Midday / Afternoon (10:30–16:00): trots out strictly through the front door onto the sunny front lawn!
+ * - Midday (10:30–14:00): trots out through the front door and roams the walkway between the path lights.
+ * - Afternoon (14:00–16:00): naps on the open lawn right of the walkway, clear of every light fixture.
  * - Late afternoon / Evening (16:00–20:00): trots back inside through the front door.
  * - Night (20:00–06:30): curls up on its cozy cushion indoors with soft breathing & floating "z Z".
  */
@@ -93,7 +103,11 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
 
   const initOutdoor = isOutdoorHour(timeState.hours) && !evening;
-  const initSpot = initOutdoor ? OUTDOOR_SPOTS[0] : INDOOR_SPOT;
+  const initSpot = initOutdoor
+    ? timeState.hours >= AFTERNOON_FROM
+      ? AFTERNOON_REST
+      : OUTDOOR_SPOTS[0]
+    : INDOOR_SPOT;
   const initSleeping = evening && !initOutdoor;
   const [sleepingUi, setSleepingUi] = useState(initSleeping);
   const sleepingRef = useRef(initSleeping);
@@ -138,16 +152,19 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     if (shouldBeOut !== wantOutdoors.current && !sceneBus.dogWaitingForPet) {
       wantOutdoors.current = shouldBeOut;
       if (shouldBeOut) {
-        const dest = OUTDOOR_SPOTS[outdoorIdx.current % OUTDOOR_SPOTS.length];
+        const dest =
+          timeState.hours >= AFTERNOON_FROM ? AFTERNOON_REST : OUTDOOR_SPOTS[outdoorIdx.current % OUTDOOR_SPOTS.length];
         path.current = [
           new THREE.Vector3(DOOR_INSIDE[0], 0, DOOR_INSIDE[1]),
           new THREE.Vector3(DOOR_STEP[0], 0, DOOR_STEP[1]),
           new THREE.Vector3(DOOR_OUTSIDE[0], 0, DOOR_OUTSIDE[1]),
+          new THREE.Vector3(WALK_HUB[0], 0, WALK_HUB[1]),
           new THREE.Vector3(dest[0], 0, dest[1]),
         ];
         nextRoamAt.current = t + 7;
       } else {
         path.current = [
+          new THREE.Vector3(WALK_HUB[0], 0, WALK_HUB[1]),
           new THREE.Vector3(DOOR_OUTSIDE[0], 0, DOOR_OUTSIDE[1]),
           new THREE.Vector3(DOOR_STEP[0], 0, DOOR_STEP[1]),
           new THREE.Vector3(DOOR_INSIDE[0], 0, DOOR_INSIDE[1]),
@@ -170,11 +187,19 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     }
 
     // While outside (and not waiting for Menno to pet him), happily trot between sunny garden spots
+    // From 14:00 it settles at its afternoon nap spot on the lawn instead.
     if (wantOutdoors.current && !sceneBus.dogWaitingForPet && path.current.length === 0 && t >= nextRoamAt.current) {
-      outdoorIdx.current = (outdoorIdx.current + 1) % OUTDOOR_SPOTS.length;
-      const dest = OUTDOOR_SPOTS[outdoorIdx.current];
-      path.current = [new THREE.Vector3(dest[0], 0, dest[1])];
-      nextRoamAt.current = t + 5.5 + (outdoorIdx.current % 2) * 2.0;
+      if (timeState.hours >= AFTERNOON_FROM) {
+        if (Math.hypot(pos.x - AFTERNOON_REST[0], pos.z - AFTERNOON_REST[1]) > 0.05) {
+          path.current = [new THREE.Vector3(AFTERNOON_REST[0], 0, AFTERNOON_REST[1])];
+        }
+        nextRoamAt.current = t + 3;
+      } else {
+        outdoorIdx.current = (outdoorIdx.current + 1) % OUTDOOR_SPOTS.length;
+        const dest = OUTDOOR_SPOTS[outdoorIdx.current];
+        path.current = [new THREE.Vector3(dest[0], 0, dest[1])];
+        nextRoamAt.current = t + 5.5 + (outdoorIdx.current % 2) * 2.0;
+      }
     }
 
     let moving = false;

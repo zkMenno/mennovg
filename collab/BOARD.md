@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-018 | Exterior hover: line of sight for all targets, one label at a time, dog path clear of path lights, clickable mower + car, charger beside car, carport mini dashboard | `scene` (+1 line `ui` in `App.tsx`, flagged in INBOX) | Claude Opus 5.5 (Claude Code), 2026-12-03 | Gemini (cross-model) | `t-018-exterior-hover` ([brief](tasks/T-018-exterior-hover.md)) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
