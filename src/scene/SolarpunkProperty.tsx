@@ -44,20 +44,20 @@ function createCladdingTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
   const boards = 4;
   const bw = w / boards;
-  const tones = ['#b97a48', '#ad7041', '#c2834f', '#a96c3e'];
+  const tones = ['#754c2e', '#6b4428', '#7e5333', '#643f25'];
   for (let i = 0; i < boards; i++) {
     ctx.fillStyle = tones[i % tones.length];
     ctx.fillRect(i * bw, 0, bw, h);
     // Soft vertical grain streaks
     for (let g = 0; g < 7; g++) {
-      ctx.fillStyle = `rgba(90, 52, 26, ${0.05 + ((g * 37 + i * 11) % 7) * 0.012})`;
+      ctx.fillStyle = `rgba(42, 22, 10, ${0.07 + ((g * 37 + i * 11) % 7) * 0.014})`;
       const gx = i * bw + 6 + ((g * 23 + i * 7) % (bw - 12));
       ctx.fillRect(gx, 0, 1.5, h);
     }
     // Batten / groove between boards
-    ctx.fillStyle = 'rgba(62, 36, 18, 0.55)';
+    ctx.fillStyle = 'rgba(36, 19, 9, 0.62)';
     ctx.fillRect(i * bw, 0, 3, h);
-    ctx.fillStyle = 'rgba(255, 228, 190, 0.18)';
+    ctx.fillStyle = 'rgba(215, 178, 140, 0.14)';
     ctx.fillRect(i * bw + 3, 0, 2, h);
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -743,8 +743,6 @@ export function SolarpunkProperty({
   }, []);
   const meadowTex = useMemo(() => createMeadowTexture(), []);
 
-  const shellRef = useRef<THREE.Group>(null);
-  const progressRef = useRef(isExterior ? 1 : 0);
   const gardenLight1Ref = useRef<THREE.PointLight>(null);
   const gardenLight2Ref = useRef<THREE.PointLight>(null);
   const greenhouseLightRef = useRef<THREE.PointLight>(null);
@@ -755,20 +753,6 @@ export function SolarpunkProperty({
   >(null);
 
   useFrame((_, delta) => {
-    const target = isExterior ? 1 : 0;
-    progressRef.current = THREE.MathUtils.lerp(
-      progressRef.current,
-      target,
-      1 - Math.exp(-delta * 4.2),
-    );
-    const p = progressRef.current;
-
-    if (shellRef.current) {
-      shellRef.current.position.y = (1 - p) * 6.5;
-      shellRef.current.scale.setScalar(0.001 + p * 0.999);
-      shellRef.current.visible = p > 0.03;
-    }
-
     // Smooth gradual fade-in of solar garden lights during dusk
     nightGlowRef.current = THREE.MathUtils.lerp(
       nightGlowRef.current,
@@ -1333,9 +1317,8 @@ export function SolarpunkProperty({
       <Forest evening={evening} />
       <SunflowerField position={[16, -0.28, 3.6]} />
 
-      {/* === Timber cottage shell (lifts away when entering the living room) === */}
+      {/* === Timber cottage (cutaway hides roof + front/right walls when inside) === */}
       <group
-        ref={shellRef}
         onClick={(e) => {
           if (!isExterior) return;
           e.stopPropagation();
@@ -1348,6 +1331,7 @@ export function SolarpunkProperty({
           onHoverChange?.(true, 'Enter Living Room');
         }}
         onPointerOut={(e) => {
+          if (!isExterior) return;
           e.stopPropagation();
           setHoveredProp(null);
           onHoverChange?.(false);
@@ -1356,9 +1340,10 @@ export function SolarpunkProperty({
         {/* Timber cottage: vertical board cladding, terracotta tile roof with a deep
             front overhang, and a covered terrace on the left. Wall tops sit at y=4.375. */}
         {(() => {
+          const isHouseHovered = isExterior && hoveredProp === 'house';
           const outline = {
-            thickness: hoveredProp === 'house' ? 0.032 : 0.02,
-            color: hoveredProp === 'house' ? '#ffe29a' : INK_OUTLINE,
+            thickness: isHouseHovered ? 0.032 : 0.02,
+            color: isHouseHovered ? '#ffe29a' : INK_OUTLINE,
           };
           const glass = evening ? '#ffda88' : '#9ecae0';
           const frame = '#f3ead8';
@@ -1426,57 +1411,116 @@ export function SolarpunkProperty({
 
           return (
             <>
-              {/* Front wall (real openings so you can peek inside) */}
-              <group position={[0, 2.15, 4.3]}>
-                <mesh geometry={walls.front} castShadow receiveShadow>
-                  <meshToonMaterial map={house.gable} gradientMap={grad} />
-                  <Outlines {...outline} />
+              {/* Cutaway shell: front wall, right wall, gables & roof cleanly hide when inside */}
+              <group visible={isExterior}>
+                {/* Front wall (real openings so you can peek inside) */}
+                <group position={[0, 2.15, 4.3]}>
+                  <mesh geometry={walls.front} castShadow receiveShadow>
+                    <meshToonMaterial map={house.gable} gradientMap={grad} />
+                    <Outlines {...outline} />
+                  </mesh>
+                  <mesh position={[0, -1.95, 0.05]}>
+                    <boxGeometry args={[10.66, 0.56, 0.3]} />
+                    <meshToonMaterial color="#9f988c" gradientMap={grad} />
+                  </mesh>
+                  {/* Door with handle */}
+                  <mesh position={[-0.6, -0.92, 0.02]} castShadow>
+                    <boxGeometry args={[1.32, 2.42, 0.08]} />
+                    <meshToonMaterial color="#5e7457" gradientMap={grad} />
+                    <Outlines thickness={0.018} color={INK_OUTLINE} />
+                  </mesh>
+                  <mesh position={[-0.12, -0.95, 0.09]}>
+                    <sphereGeometry args={[0.06, 10, 8]} />
+                    <meshToonMaterial color="#e6c26a" gradientMap={grad} />
+                  </mesh>
+                  <Window position={[-3.3, -0.1, 0]} size={[2.0, 1.35]} />
+                  <Window position={[2.7, -0.1, 0]} size={[2.2, 1.35]} />
+                  <Window position={[4.35, -0.1, 0]} size={[0.7, 1.35]} mullions={false} />
+                </group>
+
+                {/* Right wall with a big sliding glass door */}
+                <group position={[5.18, 2.15, 0]} rotation={[0, Math.PI / 2, 0]}>
+                  <mesh geometry={walls.right} castShadow receiveShadow>
+                    <meshToonMaterial map={house.gable} gradientMap={grad} />
+                    <Outlines {...outline} />
+                  </mesh>
+                  <mesh position={[0, -1.95, 0.05]}>
+                    <boxGeometry args={[8.9, 0.56, 0.3]} />
+                    <meshToonMaterial color="#9f988c" gradientMap={grad} />
+                  </mesh>
+                  {/* Sliding bay door: two glass leaves, one slid half open */}
+                  <Window position={[-0.6, -0.55, 0]} size={[3.4, 2.4]} mullions={false} />
+                  <mesh position={[-0.6, -0.55, 0.03]}>
+                    <boxGeometry args={[0.07, 2.4, 0.05]} />
+                    <meshToonMaterial color={frame} gradientMap={grad} />
+                  </mesh>
+                  <mesh position={[-0.6, -1.86, 0.32]} receiveShadow>
+                    <boxGeometry args={[3.8, 0.12, 0.7]} />
+                    <meshToonMaterial color="#876342" gradientMap={grad} />
+                  </mesh>
+                  <Window position={[2.85, -0.1, 0]} size={[1.4, 1.35]} />
+                </group>
+
+                {/* Gable ends (timber triangles, ridge along x) */}
+                {[-5.42, 5.06].map((x) => (
+                  <mesh
+                    key={x}
+                    geometry={gableGeom}
+                    position={[x, 4.375, 0]}
+                    rotation={[0, Math.PI / 2, 0]}
+                    castShadow
+                  >
+                    <meshToonMaterial map={house.gable} gradientMap={grad} />
+                    <Outlines {...outline} />
+                  </mesh>
+                ))}
+
+                {/* Front roof slope: ridge (z=0) to a deep front overhang (z≈5.7) */}
+                <group position={[0, RIDGE_Y - 2.85 * 0.6, 2.85]} rotation={[PITCH, 0, 0]}>
+                  <mesh castShadow receiveShadow>
+                    <boxGeometry args={[11.3, 0.2, 6.65]} />
+                    <meshToonMaterial map={house.roofFront} gradientMap={grad} />
+                    <Outlines {...outline} />
+                  </mesh>
+                  {/* Fascia board along the eave */}
+                  <mesh position={[0, -0.06, 3.33]}>
+                    <boxGeometry args={[11.34, 0.26, 0.08]} />
+                    <meshToonMaterial color="#5e3b22" gradientMap={grad} />
+                  </mesh>
+                </group>
+
+                {/* Back roof slope */}
+                <group position={[0, RIDGE_Y - 2.45 * 0.6, -2.45]} rotation={[-PITCH, 0, 0]}>
+                  <mesh castShadow receiveShadow>
+                    <boxGeometry args={[11.3, 0.2, 5.71]} />
+                    <meshToonMaterial map={house.roofBack} gradientMap={grad} />
+                    <Outlines {...outline} />
+                  </mesh>
+                </group>
+
+                {/* Ridge cap */}
+                <mesh position={[0, RIDGE_Y + 0.1, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+                  <cylinderGeometry args={[0.13, 0.13, 11.36, 10]} />
+                  <meshToonMaterial color="#b85a32" gradientMap={grad} />
                 </mesh>
-                <mesh position={[0, -1.95, 0.05]}>
-                  <boxGeometry args={[10.66, 0.56, 0.3]} />
-                  <meshToonMaterial color="#9f988c" gradientMap={grad} />
+
+                {/* Brick chimney */}
+                <mesh position={[2.4, 7.2, -1.2]} castShadow>
+                  <boxGeometry args={[0.8, 1.9, 0.8]} />
+                  <meshToonMaterial color="#a65a43" gradientMap={grad} />
+                  <Outlines thickness={0.02} color={INK_OUTLINE} />
                 </mesh>
-                {/* Door with frame and step */}
-                <mesh position={[-0.6, -0.92, 0.02]} castShadow>
-                  <boxGeometry args={[1.32, 2.42, 0.08]} />
-                  <meshToonMaterial color="#5e7457" gradientMap={grad} />
-                  <Outlines thickness={0.018} color={INK_OUTLINE} />
+                <mesh position={[2.4, 8.2, -1.2]}>
+                  <boxGeometry args={[0.96, 0.14, 0.96]} />
+                  <meshToonMaterial color="#7f4434" gradientMap={grad} />
                 </mesh>
-                <mesh position={[-0.12, -0.95, 0.09]}>
-                  <sphereGeometry args={[0.06, 10, 8]} />
-                  <meshToonMaterial color="#e6c26a" gradientMap={grad} />
-                </mesh>
-                <mesh position={[-0.6, -2.14, 0.45]} receiveShadow>
-                  <boxGeometry args={[1.9, 0.18, 0.7]} />
-                  <meshToonMaterial color="#b8b0a2" gradientMap={grad} />
-                </mesh>
-                <Window position={[-3.3, -0.1, 0]} size={[2.0, 1.35]} />
-                <Window position={[2.7, -0.1, 0]} size={[2.2, 1.35]} />
-                <Window position={[4.35, -0.1, 0]} size={[0.7, 1.35]} mullions={false} />
               </group>
 
-              {/* Right wall with a big sliding glass door */}
-              <group position={[5.18, 2.15, 0]} rotation={[0, Math.PI / 2, 0]}>
-                <mesh geometry={walls.right} castShadow receiveShadow>
-                  <meshToonMaterial map={house.gable} gradientMap={grad} />
-                  <Outlines {...outline} />
-                </mesh>
-                <mesh position={[0, -1.95, 0.05]}>
-                  <boxGeometry args={[8.9, 0.56, 0.3]} />
-                  <meshToonMaterial color="#9f988c" gradientMap={grad} />
-                </mesh>
-                {/* Sliding bay door: two glass leaves, one slid half open */}
-                <Window position={[-0.6, -0.55, 0]} size={[3.4, 2.4]} mullions={false} />
-                <mesh position={[-0.6, -0.55, 0.03]}>
-                  <boxGeometry args={[0.07, 2.4, 0.05]} />
-                  <meshToonMaterial color={frame} gradientMap={grad} />
-                </mesh>
-                <mesh position={[-0.6, -1.86, 0.32]} receiveShadow>
-                  <boxGeometry args={[3.8, 0.12, 0.7]} />
-                  <meshToonMaterial color="#9b7a55" gradientMap={grad} />
-                </mesh>
-                <Window position={[2.85, -0.1, 0]} size={[1.4, 1.35]} />
-              </group>
+              {/* Permanent exterior structure: front doorstep, left & back walls, and covered terrace */}
+              <mesh position={[-0.6, -0.14, 4.75]} receiveShadow>
+                <boxGeometry args={[1.9, 0.28, 0.7]} />
+                <meshToonMaterial color="#b8b0a2" gradientMap={grad} />
+              </mesh>
 
               {/* Left wall (behind the terrace) */}
               <group position={[-5.3, 2.15, 0]}>
@@ -1501,60 +1545,6 @@ export function SolarpunkProperty({
                 <Outlines {...outline} />
               </mesh>
 
-              {/* Gable ends (timber triangles, ridge along x) */}
-              {[-5.42, 5.06].map((x) => (
-                <mesh
-                  key={x}
-                  geometry={gableGeom}
-                  position={[x, 4.375, 0]}
-                  rotation={[0, Math.PI / 2, 0]}
-                  castShadow
-                >
-                  <meshToonMaterial map={house.gable} gradientMap={grad} />
-                  <Outlines {...outline} />
-                </mesh>
-              ))}
-
-              {/* Front roof slope: ridge (z=0) to a deep front overhang (z≈5.7) */}
-              <group position={[0, RIDGE_Y - 2.85 * 0.6, 2.85]} rotation={[PITCH, 0, 0]}>
-                <mesh castShadow receiveShadow>
-                  <boxGeometry args={[11.3, 0.2, 6.65]} />
-                  <meshToonMaterial map={house.roofFront} gradientMap={grad} />
-                  <Outlines {...outline} />
-                </mesh>
-                {/* Fascia board along the eave */}
-                <mesh position={[0, -0.06, 3.33]}>
-                  <boxGeometry args={[11.34, 0.26, 0.08]} />
-                  <meshToonMaterial color="#8a5a34" gradientMap={grad} />
-                </mesh>
-              </group>
-
-              {/* Back roof slope */}
-              <group position={[0, RIDGE_Y - 2.45 * 0.6, -2.45]} rotation={[-PITCH, 0, 0]}>
-                <mesh castShadow receiveShadow>
-                  <boxGeometry args={[11.3, 0.2, 5.71]} />
-                  <meshToonMaterial map={house.roofBack} gradientMap={grad} />
-                  <Outlines {...outline} />
-                </mesh>
-              </group>
-
-              {/* Ridge cap */}
-              <mesh position={[0, RIDGE_Y + 0.1, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-                <cylinderGeometry args={[0.13, 0.13, 11.36, 10]} />
-                <meshToonMaterial color="#b85a32" gradientMap={grad} />
-              </mesh>
-
-              {/* Brick chimney */}
-              <mesh position={[2.4, 7.2, -1.2]} castShadow>
-                <boxGeometry args={[0.8, 1.9, 0.8]} />
-                <meshToonMaterial color="#a65a43" gradientMap={grad} />
-                <Outlines thickness={0.02} color={INK_OUTLINE} />
-              </mesh>
-              <mesh position={[2.4, 8.2, -1.2]}>
-                <boxGeometry args={[0.96, 0.14, 0.96]} />
-                <meshToonMaterial color="#7f4434" gradientMap={grad} />
-              </mesh>
-
               {/* === Covered terrace on the left === */}
               <group position={[-7.15, 0, 0.7]}>
                 {/* Plank deck */}
@@ -1573,13 +1563,13 @@ export function SolarpunkProperty({
                 {[-3.75, 0, 3.75].map((z) => (
                   <mesh key={z} position={[-1.65, 1.5, z]} castShadow>
                     <boxGeometry args={[0.2, 3.1, 0.2]} />
-                    <meshToonMaterial color="#8a5a34" gradientMap={grad} />
+                    <meshToonMaterial color="#633e24" gradientMap={grad} />
                     <Outlines thickness={0.014} color={INK_OUTLINE} />
                   </mesh>
                 ))}
                 <mesh position={[-1.65, 3.1, 0]} castShadow>
                   <boxGeometry args={[0.24, 0.24, 8.1]} />
-                  <meshToonMaterial color="#8a5a34" gradientMap={grad} />
+                  <meshToonMaterial color="#633e24" gradientMap={grad} />
                 </mesh>
                 {/* Lean-to tile roof, sloping down away from the house */}
                 <group position={[0.1, 3.62, 0]} rotation={[0, 0, Math.atan(0.24)]}>
