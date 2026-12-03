@@ -74,7 +74,7 @@ export function Hud({
       <header className="hud-header">
         <div className="hud-brand">
           <h1 className="hud-brand__title">menno.</h1>
-          <span className="hud-brand__sub">Solarpunk Living Room</span>
+          <span className="hud-brand__sub">Builder · Portfolio &amp; Projects</span>
         </div>
 
         <div className="hud-actions">
@@ -101,20 +101,20 @@ export function Hud({
         </div>
       </header>
 
-      <nav className="hud-nav" aria-label="Living room stations">
+      <nav className="hud-nav" aria-label="Portfolio navigation">
         <button
           type="button"
           className={`hud-nav__item ${viewMode === 'exterior' ? 'is-active' : ''}`}
           onClick={() => onSelectView('exterior')}
         >
-          Property
+          Overview
         </button>
         <button
           type="button"
           className={`hud-nav__item ${viewMode === 'overview' ? 'is-active' : ''}`}
           onClick={() => onSelectView('overview')}
         >
-          Living Room
+          Studio
         </button>
         {STATION_ORDER.map((id) => (
           <button
@@ -132,11 +132,11 @@ export function Hud({
         <aside className="hud-shortcuts" aria-label="Keyboard shortcuts">
           <ul>
             <li><kbd>Space</kbd> + drag <span>Pan the view</span></li>
-            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Walk Menno around the room</span></li>
-            <li><kbd>E</kbd> <span>Use the station Menno stands at</span></li>
-            <li><kbd>F</kbd> <span>Front door: step in / out</span></li>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Move around the studio</span></li>
+            <li><kbd>E</kbd> <span>Open the nearest project</span></li>
+            <li><kbd>F</kbd> <span>Toggle studio / exterior view</span></li>
             <li><kbd>N</kbd> <span>Cycle time of day</span></li>
-            <li><kbd>Esc</kbd> <span>Close / back to the room</span></li>
+            <li><kbd>Esc</kbd> <span>Close / back to studio</span></li>
           </ul>
         </aside>
       )}
@@ -144,8 +144,8 @@ export function Hud({
       {showHint && (isExterior || viewMode === 'overview') && (
         <p className="hud-hint" aria-live="polite">
           {isExterior
-            ? 'Welcome to the property · Click the front door to step inside'
-            : 'Drag to orbit · WASD to walk · Press ? for shortcuts'}
+            ? 'Click the studio to explore Menno’s projects'
+            : 'Click a station to open a project · WASD to move · ? for shortcuts'}
         </p>
       )}
     </>

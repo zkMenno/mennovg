@@ -15,12 +15,12 @@ interface AtmosphereProps {
 }
 
 const VINE_ANCHORS: [number, number, number, number][] = [
-  [-3.6, 4.02, -3.88, 1.15],
-  [-1.1, 4.02, -3.88, 0.85],
-  [1.4, 4.02, -3.88, 1.05],
-  [3.8, 4.02, -3.88, 1.25],
-  [-4.72, 4.02, -1.6, 0.95],
-  [-4.72, 4.02, 2.5, 1.1],
+  [-4.1, 4.02, -4.28, 1.15],
+  [-1.3, 4.02, -4.28, 0.85],
+  [1.5, 4.02, -4.28, 1.05],
+  [4.2, 4.02, -4.28, 1.25],
+  [-5.32, 4.02, -1.7, 0.95],
+  [-5.32, 4.02, 2.7, 1.1],
 ];
 
 /**
@@ -28,7 +28,7 @@ const VINE_ANCHORS: [number, number, number, number][] = [
  * - Sleek 3-blade wind turbine turning peacefully in the rural background
  * - Feathered golden sunbeam shafts slanting through the left window (fade out at dusk)
  * - Blinking fireflies in the garden (emerge gently after twilight, 1 instanced draw call)
- * - Draped hanging vines across the exposed oak beams (1 instanced draw call)
+ * - Draped hanging vines across the exposed oak beams
  * - Warm Edison string lights along the back oak beam (smooth dusk fade-in, 1 instanced draw call)
  * - Interactive sleeping orange cat on the boho pouf (click to pet!)
  */
@@ -61,7 +61,7 @@ export function Atmosphere({
     for (let i = 0; out.length < 30 && i < 400; i++) {
       const x = ((i * 4.37) % 24) - 12;
       const z = ((i * 3.91) % 22) - 9;
-      if (x > -9.4 && x < 6 && z > -5.2 && z < 5.2) continue;
+      if (x > -10.0 && x < 6.6 && z > -5.6 && z < 5.6) continue;
       out.push({
         x,
         z,
@@ -81,9 +81,9 @@ export function Atmosphere({
     const mesh = bulbsRef.current;
     if (!mesh) return;
     for (let i = 0; i < 11; i++) {
-      const x = -4.2 + i * 0.84;
+      const x = -4.8 + i * 0.96;
       const sag = -Math.sin((i / 10) * Math.PI) * 0.24;
-      dummy.position.set(x, 3.96 + sag, -3.82);
+      dummy.position.set(x, 3.96 + sag, -4.22);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();

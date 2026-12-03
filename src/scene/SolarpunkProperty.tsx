@@ -273,7 +273,7 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
       // Keep clear of house interior, terrace, road, walkway, pond, and carport
-      if (x > -9.2 && x < 5.6 && z > -4.8 && z < 4.7) continue;
+      if (x > -9.9 && x < 6.3 && z > -5.3 && z < 5.2) continue;
       if (Math.abs(x + 0.6) < 1.3 && z > 4.2 && z < 13.5) continue;
       if (Math.abs(z - roadZ(x)) < 2.6) continue;
       if (Math.hypot(x - 7.8, z - 4.4) < 2.3) continue;
@@ -916,12 +916,12 @@ export function SolarpunkProperty({
     const clad = createPaperCladdingTexture();
     const tile = createPaperTerracottaRoofTexture();
     return {
-      front: tiled(clad, 10.6, 1),
-      side: tiled(clad, 8.9, 1),
+      front: tiled(clad, 11.8, 1),
+      side: tiled(clad, 9.7, 1),
       gable: tiled(clad, 1, 1),
-      roofFront: tiled(tile, 11.3 / 2.2, 6.65 / 2.2),
-      roofBack: tiled(tile, 11.3 / 2.2, 5.71 / 2.2),
-      roofTerrace: tiled(tile, 8.4 / 2.2, 4.1 / 2.2),
+      roofFront: tiled(tile, 12.5 / 2.2, 7.12 / 2.2),
+      roofBack: tiled(tile, 12.5 / 2.2, 6.18 / 2.2),
+      roofTerrace: tiled(tile, 9.2 / 2.2, 4.1 / 2.2),
     };
   }, []);
   const evCableGeom = useMemo(
@@ -965,24 +965,24 @@ export function SolarpunkProperty({
     };
     return {
       // [centre x, centre y, width, height] relative to the wall centre (y = 2.15)
-      front: wallWithHoles(10.6, 4.45, [
+      front: wallWithHoles(11.8, 4.45, [
         [-0.6, -0.92, 1.32, 2.42],
-        [-3.3, -0.1, 2.0, 1.35],
-        [2.7, -0.1, 2.2, 1.35],
-        [4.35, -0.1, 0.7, 1.35],
+        [-3.5, -0.1, 2.0, 1.35],
+        [2.9, -0.1, 2.2, 1.35],
+        [4.75, -0.1, 0.7, 1.35],
       ]),
-      right: wallWithHoles(8.84, 4.45, [
+      right: wallWithHoles(9.64, 4.45, [
         [-0.6, -0.55, 3.4, 2.4],
-        [2.85, -0.1, 1.4, 1.35],
+        [3.05, -0.1, 1.4, 1.35],
       ], 0.24),
     };
   }, []);
   const gableGeom = useMemo(() => {
-    // Triangle in the (z, y) plane: eaves at ±4.42, ridge 2.65 above the wall top.
+    // Triangle in the (z, y) plane: eaves at ±4.82, ridge 2.89 above the wall top (pitch = atan(0.6)).
     const shape = new THREE.Shape();
-    shape.moveTo(-4.42, 0);
-    shape.lineTo(4.42, 0);
-    shape.lineTo(0, 2.65);
+    shape.moveTo(-4.82, 0);
+    shape.lineTo(4.82, 0);
+    shape.lineTo(0, 2.89);
     shape.closePath();
     return new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false });
   }, []);
@@ -1050,12 +1050,12 @@ export function SolarpunkProperty({
 
       {/* Layered cut-paper flagstone garden walkway with cream deckled border mat */}
       {/* Ends at the road verge (z ≈ 12.9) instead of overlapping the lane. */}
-      <mesh position={[-0.6, -0.276, 8.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[2.24, 9.04]} />
+      <mesh position={[-0.6, -0.276, 8.7]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[2.24, 8.54]} />
         <meshStandardMaterial color={evening ? '#626C73' : PAPER_PALETTE.linen} roughness={0.96} />
       </mesh>
-      <mesh position={[-0.6, -0.27, 8.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[2.1, 8.9]} />
+      <mesh position={[-0.6, -0.27, 8.7]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[2.1, 8.4]} />
         <meshStandardMaterial map={flagstoneTex} color={evening ? '#7D8A92' : '#ffffff'} roughness={0.94} />
       </mesh>
       {/* Cut-paper stepping stones branching to the herb spiral & pond */}
@@ -1142,7 +1142,7 @@ export function SolarpunkProperty({
       )}
 
       {/* Cozy craft-paper wooden garden bench outside the right wall */}
-      <group position={[6.1, -0.28, 1.3]} rotation={[0, Math.PI / 2, 0]}>
+      <group position={[6.7, -0.28, 1.3]} rotation={[0, Math.PI / 2, 0]}>
         <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.45, 0.1, 0.48]} />
           <meshStandardMaterial map={paperWoodHoney} roughness={0.9} />
@@ -1478,7 +1478,7 @@ export function SolarpunkProperty({
       </group>
 
       {/* === Brand Lake-Blue Paper-Craft Rainwater Harvesting Barrel === */}
-      <group position={[5.65, -0.28, -2.1]}>
+      <group position={[6.25, -0.28, -2.1]}>
         <mesh position={[0, 0.65, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.52, 0.52, 1.3, 14]} />
           <meshStandardMaterial map={paperBarrelTex} roughness={0.9} />
@@ -1536,7 +1536,7 @@ export function SolarpunkProperty({
 
       {/* 1. Lush Cut-Paper Vertical Living Wall on the exterior back of the farmhouse */}
       <group
-        position={[-0.6, 1.95, -4.48]}
+        position={[-0.6, 1.95, -4.88]}
         onClick={(e) => {
           e.stopPropagation();
           onInspectProp?.('🌿 Easter Egg! Vertical Living Wall — 24 herbs & ferns thriving on the shaded north wall.');
@@ -1586,7 +1586,7 @@ export function SolarpunkProperty({
 
       {/* 2. Cozy Wooden Dog House behind the house */}
       <group
-        position={[2.55, -0.28, -5.2]}
+        position={[2.55, -0.28, -5.6]}
         rotation={[0, Math.PI, 0]}
         onClick={(e) => {
           e.stopPropagation();
@@ -1638,7 +1638,7 @@ export function SolarpunkProperty({
 
       {/* 3. Hidden Garden Gnome building a birdhouse */}
       <group
-        position={[-3.4, -0.28, -5.2]}
+        position={[-3.4, -0.28, -5.6]}
         rotation={[0, Math.PI + 0.3, 0]}
         onClick={(e) => {
           e.stopPropagation();
@@ -1681,7 +1681,7 @@ export function SolarpunkProperty({
           if (!isExterior) return;
           e.stopPropagation();
           setHoveredProp('house');
-          onHoverChange?.(true, 'Enter Living Room');
+          onHoverChange?.(true, 'Open Studio');
         }}
         onPointerOut={(e) => {
           if (!isExterior) return;
@@ -1690,7 +1690,7 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
-        {/* Timber cottage: vertical board cladding, terracotta tile roof with a deep
+        {/* Timber studio: vertical board cladding, terracotta tile roof with a deep
             front overhang, and a covered terrace on the left. Wall tops sit at y=4.375. */}
         {(() => {
           const isHouseHovered = isExterior && hoveredProp === 'house';
@@ -1701,7 +1701,7 @@ export function SolarpunkProperty({
           const glass = evening ? '#F0C869' : PAPER_PALETTE.lakeLight;
           const frame = PAPER_PALETTE.linen;
           const PITCH = Math.atan(0.6); // ~31°
-          const RIDGE_Y = 7.15;
+          const RIDGE_Y = 7.36;
           // Window set into a real opening: four linen cardstock frame bars, see-through glass, mullions, sill.
           const Window = ({
             position,
@@ -1767,23 +1767,23 @@ export function SolarpunkProperty({
               {/* Cutaway shell: front wall, right wall, gables & roof cleanly hide when inside */}
               <group visible={isExterior}>
                 {/* Front wall (real openings so you can peek inside) */}
-                <group position={[0, 2.15, 4.3]}>
+                <group position={[0, 2.15, 4.7]}>
                   <mesh geometry={walls.front} castShadow receiveShadow>
                     <meshStandardMaterial map={house.gable} roughness={0.92} />
                     <Outlines {...outline} />
                   </mesh>
                   {/* Stacked paper-stone foundation plinth + cream linen trim band */}
                   <mesh position={[0, -1.95, 0.05]} receiveShadow>
-                    <boxGeometry args={[10.66, 0.56, 0.3]} />
+                    <boxGeometry args={[11.86, 0.56, 0.3]} />
                     <meshStandardMaterial map={paperStoneTex} roughness={0.95} />
                     <Outlines thickness={0.012} color={INK_OUTLINE} />
                   </mesh>
                   <mesh position={[0, -1.65, 0.06]}>
-                    <boxGeometry args={[10.72, 0.06, 0.33]} />
+                    <boxGeometry args={[11.92, 0.06, 0.33]} />
                     <meshStandardMaterial color={frame} roughness={0.94} />
                   </mesh>
                   {/* Vertical linen folded-paper corner trim boards */}
-                  {[-5.26, 5.26].map((cx) => (
+                  {[-5.86, 5.86].map((cx) => (
                     <mesh key={cx} position={[cx, 0.28, 0.08]}>
                       <boxGeometry args={[0.14, 3.88, 0.28]} />
                       <meshStandardMaterial color={frame} roughness={0.92} />
@@ -1799,24 +1799,24 @@ export function SolarpunkProperty({
                     <sphereGeometry args={[0.06, 10, 8]} />
                     <meshStandardMaterial color={PAPER_PALETTE.sunLight} roughness={0.45} metalness={0.2} />
                   </mesh>
-                  <Window position={[-3.3, -0.1, 0]} size={[2.0, 1.35]} />
-                  <Window position={[2.7, -0.1, 0]} size={[2.2, 1.35]} />
-                  <Window position={[4.35, -0.1, 0]} size={[0.7, 1.35]} mullions={false} />
+                  <Window position={[-3.5, -0.1, 0]} size={[2.0, 1.35]} />
+                  <Window position={[2.9, -0.1, 0]} size={[2.2, 1.35]} />
+                  <Window position={[4.75, -0.1, 0]} size={[0.7, 1.35]} mullions={false} />
                 </group>
 
                 {/* Right wall with a big sliding glass door */}
-                <group position={[5.18, 2.15, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <group position={[5.78, 2.15, 0]} rotation={[0, Math.PI / 2, 0]}>
                   <mesh geometry={walls.right} castShadow receiveShadow>
                     <meshStandardMaterial map={house.gable} roughness={0.92} />
                     <Outlines {...outline} />
                   </mesh>
                   <mesh position={[0.225, -1.95, 0.05]} receiveShadow>
-                    <boxGeometry args={[8.65, 0.56, 0.3]} />
+                    <boxGeometry args={[9.45, 0.56, 0.3]} />
                     <meshStandardMaterial map={paperStoneTex} roughness={0.95} />
                     <Outlines thickness={0.012} color={INK_OUTLINE} />
                   </mesh>
                   <mesh position={[0.225, -1.65, 0.06]}>
-                    <boxGeometry args={[8.7, 0.06, 0.33]} />
+                    <boxGeometry args={[9.5, 0.06, 0.33]} />
                     <meshStandardMaterial color={frame} roughness={0.94} />
                   </mesh>
                   {/* Sliding bay door: two glass leaves, one slid half open */}
@@ -1830,11 +1830,11 @@ export function SolarpunkProperty({
                     <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
                     <Outlines thickness={0.012} color={INK_OUTLINE} />
                   </mesh>
-                  <Window position={[2.85, -0.1, 0]} size={[1.4, 1.35]} />
+                  <Window position={[3.05, -0.1, 0]} size={[1.4, 1.35]} />
                 </group>
 
                 {/* Gable ends (craft-paper timber triangles, ridge along x) */}
-                {[-5.42, 5.06].map((x) => (
+                {[-6.02, 5.66].map((x) => (
                   <mesh
                     key={x}
                     geometry={gableGeom}
@@ -1848,24 +1848,24 @@ export function SolarpunkProperty({
                 ))}
 
                 {/* Front roof slope: scalloped cut-paper terracotta shingles + cream eave trim */}
-                <group position={[0, RIDGE_Y - 2.85 * 0.6, 2.85]} rotation={[PITCH, 0, 0]}>
+                <group position={[0, RIDGE_Y - 3.05 * 0.6, 3.05]} rotation={[PITCH, 0, 0]}>
                   <mesh castShadow receiveShadow>
-                    <boxGeometry args={[11.3, 0.2, 6.65]} />
+                    <boxGeometry args={[12.5, 0.2, 7.12]} />
                     <meshStandardMaterial map={house.roofFront} roughness={0.92} />
                     <Outlines {...outline} />
                   </mesh>
                   {/* Cream linen cut-paper fascia board along the eave */}
-                  <mesh position={[0, -0.06, 3.33]}>
-                    <boxGeometry args={[11.36, 0.24, 0.08]} />
+                  <mesh position={[0, -0.06, 3.56]}>
+                    <boxGeometry args={[12.56, 0.24, 0.08]} />
                     <meshStandardMaterial color={frame} roughness={0.92} />
                     <Outlines thickness={0.012} color={INK_OUTLINE} />
                   </mesh>
                 </group>
 
                 {/* Back roof slope */}
-                <group position={[0, RIDGE_Y - 2.45 * 0.6, -2.45]} rotation={[-PITCH, 0, 0]}>
+                <group position={[0, RIDGE_Y - 2.65 * 0.6, -2.65]} rotation={[-PITCH, 0, 0]}>
                   <mesh castShadow receiveShadow>
-                    <boxGeometry args={[11.3, 0.2, 5.71]} />
+                    <boxGeometry args={[12.5, 0.2, 6.18]} />
                     <meshStandardMaterial map={house.roofBack} roughness={0.92} />
                     <Outlines {...outline} />
                   </mesh>
@@ -1873,18 +1873,18 @@ export function SolarpunkProperty({
 
                 {/* Brand terracotta ridge cap */}
                 <mesh position={[0, RIDGE_Y + 0.1, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-                  <cylinderGeometry args={[0.13, 0.13, 11.36, 10]} />
+                  <cylinderGeometry args={[0.13, 0.13, 12.56, 10]} />
                   <meshStandardMaterial color={PAPER_PALETTE.terracottaDeep} roughness={0.9} />
                   <Outlines thickness={0.014} color={INK_OUTLINE} />
                 </mesh>
 
                 {/* Brand terracotta & linen craft-paper brick chimney */}
-                <mesh position={[2.4, 7.2, -1.2]} castShadow>
+                <mesh position={[2.4, 7.4, -1.2]} castShadow>
                   <boxGeometry args={[0.8, 1.9, 0.8]} />
                   <meshStandardMaterial map={brickTex} roughness={0.92} />
                   <Outlines thickness={0.02} color={INK_OUTLINE} />
                 </mesh>
-                <mesh position={[2.4, 8.2, -1.2]}>
+                <mesh position={[2.4, 8.4, -1.2]}>
                   <boxGeometry args={[0.98, 0.14, 0.98]} />
                   <meshStandardMaterial color={frame} roughness={0.92} />
                   <Outlines thickness={0.014} color={INK_OUTLINE} />
@@ -1892,8 +1892,8 @@ export function SolarpunkProperty({
               </group>
 
               {/* Permanent exterior structure: front doorstep, left & back walls, and covered terrace */}
-              {/* Front doorstep: click to switch between outside and the living room */}
-              <group position={[-0.6, -0.14, 4.75]}>
+              {/* Front doorstep: click to switch between exterior and studio */}
+              <group position={[-0.6, -0.14, 5.15]}>
                 <mesh position={[0, -0.13, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
                   <planeGeometry args={[2.06, 0.86]} />
                   <meshStandardMaterial color={evening ? '#626D76' : frame} roughness={0.96} />
@@ -1910,7 +1910,7 @@ export function SolarpunkProperty({
                   onPointerOver={(e) => {
                     e.stopPropagation();
                     setHoveredProp('door');
-                    onHoverChange?.(true, isExterior ? 'Enter Living Room' : 'Step Outside');
+                    onHoverChange?.(true, isExterior ? 'Open Studio' : 'View Exterior');
                   }}
                   onPointerOut={(e) => {
                     e.stopPropagation();
@@ -1932,9 +1932,9 @@ export function SolarpunkProperty({
               </group>
 
               {/* Left wall (behind the terrace) */}
-              <group position={[-5.3, 2.15, 0]}>
+              <group position={[-5.9, 2.15, 0]}>
                 <mesh position={[0, 0, -0.12]} castShadow receiveShadow>
-                  <boxGeometry args={[0.24, 4.45, 8.6]} />
+                  <boxGeometry args={[0.24, 4.45, 9.4]} />
                   <meshStandardMaterial map={house.side} roughness={0.92} />
                   <Outlines {...outline} />
                 </mesh>
@@ -1948,33 +1948,33 @@ export function SolarpunkProperty({
               </group>
 
               {/* Back wall */}
-              <mesh position={[-0.01, 2.15, -4.46]} castShadow receiveShadow>
-                <boxGeometry args={[10.58, 4.45, 0.24]} />
+              <mesh position={[-0.01, 2.15, -4.86]} castShadow receiveShadow>
+                <boxGeometry args={[11.78, 4.45, 0.24]} />
                 <meshStandardMaterial map={house.front} roughness={0.92} />
                 <Outlines {...outline} />
               </mesh>
 
               {/* === Covered craft-paper terrace on the left === */}
-              <group position={[-7.15, 0, 0.7]}>
+              <group position={[-7.75, 0, 0.7]}>
                 {/* Cream linen ground mat under deck */}
                 <mesh position={[0, -0.275, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-                  <planeGeometry args={[3.9, 8.2]} />
+                  <planeGeometry args={[3.9, 9.0]} />
                   <meshStandardMaterial color={evening ? '#626D76' : frame} roughness={0.96} />
                 </mesh>
                 {/* Plank deck */}
                 <mesh position={[0, -0.16, 0]} receiveShadow castShadow>
-                  <boxGeometry args={[3.7, 0.24, 8.0]} />
+                  <boxGeometry args={[3.7, 0.24, 8.8]} />
                   <meshStandardMaterial map={paperWoodHoney} roughness={0.9} />
                   <Outlines thickness={0.016} color={INK_OUTLINE} />
                 </mesh>
                 {Array.from({ length: 9 }).map((_, i) => (
                   <mesh key={i} position={[-1.62 + i * 0.405, -0.035, 0]}>
-                    <boxGeometry args={[0.025, 0.01, 7.96]} />
+                    <boxGeometry args={[0.025, 0.01, 8.76]} />
                     <meshStandardMaterial color={PAPER_PALETTE.walnutDeep} roughness={0.92} />
                   </mesh>
                 ))}
                 {/* Posts + beam */}
-                {[-3.75, 0, 3.75].map((z) => (
+                {[-4.15, 0, 4.15].map((z) => (
                   <mesh key={z} position={[-1.65, 1.5, z]} castShadow>
                     <boxGeometry args={[0.2, 3.1, 0.2]} />
                     <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
@@ -1982,14 +1982,14 @@ export function SolarpunkProperty({
                   </mesh>
                 ))}
                 <mesh position={[-1.65, 3.1, 0]} castShadow>
-                  <boxGeometry args={[0.24, 0.24, 8.1]} />
+                  <boxGeometry args={[0.24, 0.24, 8.9]} />
                   <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
                   <Outlines thickness={0.012} color={INK_OUTLINE} />
                 </mesh>
                 {/* Lean-to cut-paper terracotta roof, sloping down away from the house */}
                 <group position={[0.1, 3.62, 0]} rotation={[0, 0, Math.atan(0.24)]}>
                   <mesh castShadow receiveShadow>
-                    <boxGeometry args={[4.1, 0.16, 8.4]} />
+                    <boxGeometry args={[4.1, 0.16, 9.2]} />
                     <meshStandardMaterial map={house.roofTerrace} roughness={0.92} />
                     <Outlines {...outline} />
                   </mesh>
@@ -2016,12 +2016,12 @@ export function SolarpunkProperty({
                     </mesh>
                   </group>
                 ))}
-                <mesh position={[-1.2, 0.25, -3.1]} castShadow>
+                <mesh position={[-1.2, 0.25, -3.5]} castShadow>
                   <cylinderGeometry args={[0.32, 0.26, 0.5, 10]} />
                   <meshStandardMaterial color={PAPER_PALETTE.terracotta} roughness={0.9} />
                   <Outlines thickness={0.012} color={INK_OUTLINE} />
                 </mesh>
-                <group position={[-1.2, 0.78, -3.1]} rotation={[0, 0.75, 0]}>
+                <group position={[-1.2, 0.78, -3.5]} rotation={[0, 0.75, 0]}>
                   <mesh position={[0, 0, -0.05]} castShadow>
                     <planeGeometry args={[0.88, 0.88]} />
                     <meshStandardMaterial
