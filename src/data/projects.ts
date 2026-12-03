@@ -1,8 +1,8 @@
 import dtColours from '../assets/design/dungeontracker-colours.jpg';
 import dtInUse from '../assets/design/dungeontracker-inuse.jpg';
-import glDesktopHero from '../assets/design/gardenlayer-desktop-hero.webp';
-import glDesktopMap from '../assets/design/gardenlayer-desktop-map.webp';
-import glMobileMap from '../assets/design/gardenlayer-mobile-map.webp';
+import glMap from '../assets/screenshots/gardenlayer-map.webp';
+import glPlants from '../assets/screenshots/gardenlayer-plants.webp';
+import glHarvest from '../assets/screenshots/gardenlayer-harvest.webp';
 import gardenLogoLight from '../assets/logos/GardenLayer_logo_light-mode.png';
 import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.png';
 import dtAttack from '../assets/screenshots/dungeontracker-attack.webp';
@@ -242,39 +242,28 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
       defaultDevice: 'desktop',
       items: [
         {
-          kind: 'video',
+          kind: 'image',
           device: 'desktop',
-          label: 'Live Demo',
-          caption: 'Permaculture site map, plant list, harvest & pruning calendars',
-          src: glVideo,
-          poster: glPoster,
-          width: 1280,
-          height: 800,
-          alt: 'Looping desktop demo of GardenLayer',
+          label: 'Map',
+          caption: 'Design mode on the real map: beds, trees and water over IGN aerial imagery',
+          src: glMap,
+          alt: 'GardenLayer map editor showing the Les Trois Chênes demo garden over aerial imagery',
         },
         {
           kind: 'image',
           device: 'desktop',
-          label: 'Site Map',
-          caption: 'Interactive layered garden map over aerial imagery',
-          src: glDesktopMap,
-          alt: 'GardenLayer desktop map view',
+          label: 'Plants',
+          caption: 'Every plant in one list, searchable by name, French or Latin name, or use',
+          src: glPlants,
+          alt: 'GardenLayer plant list with search and filters',
         },
         {
           kind: 'image',
           device: 'desktop',
-          label: 'Landing',
-          caption: 'GardenLayer public landing page & value proposition',
-          src: glDesktopHero,
-          alt: 'GardenLayer landing hero',
-        },
-        {
-          kind: 'image',
-          device: 'mobile',
-          label: 'Field Map',
-          caption: 'Mobile map & plant lookup designed for walking the land',
-          src: glMobileMap,
-          alt: 'GardenLayer mobile map view',
+          label: 'Harvest',
+          caption: 'Harvest calendar: what to pick this month and what keeps in store',
+          src: glHarvest,
+          alt: 'GardenLayer harvest calendar for November',
         },
       ],
     },
