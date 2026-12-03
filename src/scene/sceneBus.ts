@@ -28,6 +28,8 @@ export const sceneBus: {
   dogPos: [number, number];
   /** True while the dog is currently outdoors on its daily garden time. */
   dogOutdoors: boolean;
+  /** True only when the dog is still and lying asleep in its indoor bed. */
+  dogSleeping: boolean;
 } = {
   hovered: null,
   selected: null,
@@ -41,6 +43,7 @@ export const sceneBus: {
   mennoPos: { x: -1.75, z: 2.0 },
   dogPos: [-0.35, 3.35],
   dogOutdoors: false,
+  dogSleeping: false,
 };
 
 /** The station currently "in focus": hovered first, then the open one. */

@@ -201,7 +201,7 @@ export function App() {
       if (target.kind === 'station') {
         selectView(target.id);
       } else if (target.kind === 'dog') {
-        soundEffects.play(isNight(timeState.hours) ? 'dog-sleepy' : 'dog-bark');
+        soundEffects.play(sceneBus.dogSleeping ? 'dog-sleepy' : 'dog-bark');
         sceneBus.petDogNonce += 1;
       } else if (target.kind === 'door') {
         selectView('exterior');
