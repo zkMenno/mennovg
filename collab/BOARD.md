@@ -10,7 +10,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| T-012 | Add more emojis and warm builder vibe throughout the info panes (`About Me`, `GardenLayer`, `DungeonTracker`, `EV Shortlist`) | `content` | Claude (2026-12-03) | `t-012-info-panes-emoji-vibe` | [`T-012-info-panes-emoji-vibe.md`](tasks/T-012-info-panes-emoji-vibe.md) |
+| — | *(none)* | — | — | — | — |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
@@ -21,7 +21,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
 | T-006b | Rework the EV car under the carport to a sleeker blue body (less boxy) | `scene` (exterior) | High | [`T-006-exterior-layout.md`](tasks/T-006-exterior-layout.md) (remaining unticked item) |
-| T-011 | **After `T-006b` and `T-012` ship:** Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) — wait until batch is live |
+| T-011 | **After `T-006b` ships:** Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) — wait until `T-006b` is live |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
 
@@ -33,6 +33,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Done (Today, 2026-12-03 — All Live on `menno.vg`)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
+| T-012 | Add expressive emojis and warm builder vibe throughout the About Me info pane (`src/data/stations.ts`) | `content` | 2026-12-03 | `main` + `AppInfra` deploy |
 | T-005, T-010, T-006 (layout + toasts), T-007, T-008, T-009 | Gemini builder lanes reviewed (build + headless screenshots) and merged by Claude, plus dry-humor prop toasts (3D printer, gnome, doghouse; zero Easter Egg/Secret copy) | `ui` / `scene` | 2026-12-03 | `1295a76` / `AppInfra` PR #226 |
 | — | Project popups = 4 interactive slides (DT, GL, new EV deck), black tablet, live-app button, About Me socials + resume + paper icons, pin labels with descriptions, seated NPC back sides, tablet waits for camera glide, clock always forward, top-left badge removed | `ui` / `scene` / `content` | 2026-12-03 | `6cd4398`, `0c262d1` / `AppInfra` PR #226 |
 | T-004 | Capture Menno's new feedback batch and split into parallel lane briefs (`T-005`..`T-009`) | `collab` | 2026-12-03 | — |
