@@ -50,13 +50,13 @@ export function Robot({ position, rotation = [0, 0.7, 0], interactive = true, on
         if (!interactive) return;
         e.stopPropagation();
         soundEffects.play('robot');
-        onInspectProp?.('🤖 Studio helper robot — Waters the seedlings and fetches the plans. Mostly it just watches the dog.');
+        onInspectProp?.("🤖 They don't know I'm three proofs into FrontierMath right now.");
       }}
       onPointerOver={(e) => {
         if (!interactive) return;
         e.stopPropagation();
         setHovered(true);
-        onHoverChange?.(true, 'Wave at the Robot');
+        onHoverChange?.(true, 'Wave at the robot');
       }}
       onPointerOut={(e) => {
         if (!interactive) return;
