@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-021` Character faces + studio layout (`t-021-characters-layout` @ `b241e98`, in review)
+- Menno: flat jaw shadow + mustache; DM: solid hair-colour full beard + mustache; stubble dots gone on both (`beardStyle`).
+- Green-shirt player: warm blonde, messy swept-up fringe with an off-centre part (`swept-fringe`).
+- Cat on a floor cushion under the 3D printer; robot to the back-left corner of the load view with the statement plant (new `tall` variant) and accent plant; GardenLayer pin now covers nothing.
+- Files touched: `src/scene/props/{paperSprites.ts,Character.tsx,Plant.tsx}`, `src/scene/{paperCraft.ts,WalkingMenno.tsx,StationDnD.tsx,Atmosphere.tsx,LivingRoomScene.tsx,Room.tsx}`, `collab/*`.
+- Deviations: none in strings; cat toast copy still says "felt cabinet pad" (flagged for T-020).
 ## 2026-12-03 - `T-019` Menno feedback batch #1-#9 (Claude, direct on `main`; Gemini out of agent time)
 - #1 Charger: no hover pill, only the dashboard card, now with a 24 h mini chart (solar bars, V2H bars, battery line, now marker).
 - #2 Doghouse moved to the right side (old IBC spot); 3 IBC tanks along the back wall. #4 2 x 5 solar panels on the front roof slope (lift with the shell).
@@ -10,7 +16,6 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - #6 Talk to Menno pin in front of the desk with upward stem; short-pin overflow fixed (`.scene-pin__more` real width); hovered pin on top. #8 Bezel title removed.
 - #7 HUD: 👋 Get in touch CTA, hamburger with Sound Auto/On/Off + Shortkeys. #9 Day cycle plays once, then Auto. Also fixed a pre-existing `LineSegments2` raycast crash in `lineOfSight.ts`.
 - Verified: `npm run build` + headless Chrome screenshots (pin, menu, exterior roof, charger chart). Not deployed to `AppInfra` (no access this session).
-
 ## 2026-12-03 - `T-016` Tablet shell polish (`t-016-tablet-shell` @ `fc27f4e`, in review)
 - Title row with project + slide name and branded open-app buttons (own mark, colours, font; Beta on DT and GL); tabs moved above the slide; arrows in the side margins; paper mat frame; blue tablet accent (`--tablet-accent`).
 - Light/Dark switch, full-screen expand/collapse icons, "?" badges on every hotspot, wider paper tooltips, 4:3 slide with tappable hotspots on phones.
