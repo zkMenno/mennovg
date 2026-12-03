@@ -11,6 +11,7 @@ import { Plant } from './props/Plant';
 import { WoodBurner } from './props/WoodBurner';
 import { WallClock } from './props/WallClock';
 import { CodingTv } from './props/CodingTv';
+import { EvalsPoster } from './props/EvalsPoster';
 import { nightFactor, timeState } from './timeOfDay';
 import { INK_OUTLINE } from './toon';
 
@@ -484,60 +485,8 @@ export function Room({ evening, duskActive, interactive = true, onHoverChange, o
         onInspectProp={onInspectProp}
       />
 
-      {/* Wall-mounted birch maker pegboard above the 3D printer corner */}
-      <group position={[4.58, 2.38, -4.56]}>
-        {/* Pegboard backing panel */}
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[1.38, 1.04, 0.04]} />
-          <meshStandardMaterial color="#e6cfa8" roughness={0.86} />
-          <Outlines thickness={0.012} color={INK_OUTLINE} />
-        </mesh>
-        {/* Subtle peg hole grid */}
-        {[-0.48, -0.24, 0, 0.24, 0.48].map((px) =>
-          [-0.32, -0.1, 0.12, 0.34].map((py) => (
-            <mesh key={`${px}-${py}`} position={[px, py, 0.022]}>
-              <circleGeometry args={[0.014, 6]} />
-              <meshBasicMaterial color="#9c7a52" />
-            </mesh>
-          )),
-        )}
-        {/* Mini floating studio shelf on pegboard with caliper / filament & sketch tins */}
-        <mesh position={[-0.24, -0.28, 0.09]} castShadow>
-          <boxGeometry args={[0.66, 0.04, 0.15]} />
-          <meshStandardMaterial color="#a87c52" roughness={0.82} />
-        </mesh>
-        <mesh position={[-0.42, -0.18, 0.09]} castShadow>
-          <cylinderGeometry args={[0.05, 0.045, 0.16, 10]} />
-          <meshStandardMaterial color="#5e7f63" roughness={0.78} />
-        </mesh>
-        <mesh position={[-0.22, -0.19, 0.09]} castShadow>
-          <boxGeometry args={[0.16, 0.14, 0.1]} />
-          <meshStandardMaterial color="#c96b4b" roughness={0.82} />
-        </mesh>
-        {/* Hanging steel T-square / ruler & workshop pliers */}
-        <mesh position={[0.26, 0.02, 0.04]} rotation={[0, 0, 0.06]} castShadow>
-          <boxGeometry args={[0.05, 0.52, 0.018]} />
-          <meshStandardMaterial color="#58636d" roughness={0.45} metalness={0.5} />
-        </mesh>
-        <mesh position={[0.26, 0.26, 0.04]} rotation={[0, 0, 0.06]} castShadow>
-          <boxGeometry args={[0.22, 0.055, 0.02]} />
-          <meshStandardMaterial color="#3c444c" roughness={0.5} metalness={0.4} />
-        </mesh>
-        {/* Coiled prototyping cable / filament loop */}
-        <mesh position={[0.48, -0.08, 0.045]} castShadow>
-          <torusGeometry args={[0.1, 0.022, 8, 16]} />
-          <meshStandardMaterial color="#3b7cb8" roughness={0.65} />
-        </mesh>
-        {/* Pinned studio sketches & sticky notes */}
-        <mesh position={[-0.36, 0.22, 0.026]} rotation={[0, 0, -0.06]}>
-          <planeGeometry args={[0.26, 0.3]} />
-          <meshStandardMaterial color="#fbf6ea" roughness={0.94} />
-        </mesh>
-        <mesh position={[-0.04, 0.26, 0.026]} rotation={[0, 0, 0.08]}>
-          <planeGeometry args={[0.18, 0.18]} />
-          <meshStandardMaterial color="#f5d57a" roughness={0.94} />
-        </mesh>
-      </group>
+      {/* Paper-cutout "This week's evals" bar chart poster above the 3D printer corner (T-027) */}
+      <EvalsPoster position={[4.58, 2.38, -4.6]} />
 
       {/* Studio architectural blueprint & rolled-plan stand beside the shelves */}
       <group position={[-3.85, 0, -4.12]}>

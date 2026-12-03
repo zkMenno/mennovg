@@ -752,6 +752,26 @@ body,
   opacity: 1;
 }
 
+/* Wider description card (Talk to Menno, T-027): the sentence fits on 2 lines. */
+.scene-pin--wide .scene-pin__desc {
+  width: 396px;
+}
+
+.scene-pin--wide.scene-pin--hover .scene-pin__more,
+.scene-pin--wide:focus-visible .scene-pin__more {
+  width: 396px;
+  max-width: 396px;
+}
+
+@media (max-width: 640px) {
+  .scene-pin--wide .scene-pin__desc,
+  .scene-pin--wide.scene-pin--hover .scene-pin__more,
+  .scene-pin--wide:focus-visible .scene-pin__more {
+    width: 264px;
+    max-width: 264px;
+  }
+}
+
 .scene-pin--hover {
   transform: translateY(-2px);
   box-shadow:

@@ -137,6 +137,8 @@ export function StationWrapper({
 
   // The D&D table and desk pins sit below/in front of their prop, so their stems point up.
   const arrowTop = id === 'dnd' || id === 'me';
+  // "Talk to Menno" has a short label but a long description: a wider card keeps it to 2 lines.
+  const wide = id === 'me';
 
   return (
     <group
@@ -178,7 +180,7 @@ export function StationWrapper({
                 isHovering ? 'scene-pin--hover' : ''
               } ${station.pinBadge?.featured ? 'scene-pin--featured' : ''} ${
                 arrowTop ? 'scene-pin--arrow-top' : ''
-              }`}
+              } ${wide ? 'scene-pin--wide' : ''}`}
               aria-label={`${station.hoverVerb}: ${station.pinDescription}`}
               onClick={(e) => {
                 e.stopPropagation();
