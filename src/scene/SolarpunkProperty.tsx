@@ -15,7 +15,6 @@ import { soundEffects } from './soundEffects';
 import { HoverGlow } from './props/HoverGlow';
 import { Gnome } from './props/Gnome';
 import {
-  createPaperBarrelTexture,
   createPaperBrickTexture,
   createPaperBroadleafTreeTexture,
   createPaperBushTexture,
@@ -25,6 +24,7 @@ import {
   createPaperFlagstoneTexture,
   createPaperHillBandTexture,
   createPaperHiveTexture,
+  createPaperIbcTexture,
   createPaperLilyPadTexture,
   createPaperMeadowTexture,
   createPaperOrchardTreeTexture,
@@ -206,7 +206,15 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
       if (Math.hypot(x - POND_POS[0], z - POND_POS[1]) < 2.6) continue;
       if (Math.hypot(x - DOME_POS[0], z - DOME_POS[1]) < 2.8) continue;
       if (Math.hypot(x - SAUNA_POS[0], z - SAUNA_POS[1]) < 2.2) continue;
-      if (Math.hypot(x + 8.8, z - 8.2) < 2.8) continue;
+      if (Math.hypot(x - IBC_POS[0], z - IBC_POS[1]) < 1.1) continue;
+      if (
+        x > CARPORT_POS[0] - 2.3 &&
+        x < CARPORT_POS[0] + 2.6 &&
+        z > CARPORT_POS[1] - 2.8 &&
+        z < CARPORT_POS[1] + 2.8
+      ) {
+        continue;
+      }
       out.push({
         x,
         z,
@@ -262,8 +270,12 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
 /** Garden pond, kept well clear of the house corner (5.6, 4.7). */
 const POND_POS: [number, number] = [8.6, 7.4];
 const DOME_POS: [number, number] = [4.4, 10.4];
-/** Barrel sauna on the right-hand side of the studio. */
-const SAUNA_POS: [number, number] = [10.2, -0.6];
+/** Barrel sauna on the right-hand side of the studio (brought closer, still clear of eaves, bench & IBC tank). */
+const SAUNA_POS: [number, number] = [8.7, -0.5];
+/** Solar EV carport directly in front of the covered terrace, aligned straight with the road. */
+const CARPORT_POS: [number, number] = [-8.15, 7.85];
+/** 1 m3 rainwater IBC tote outside the right Studio wall under the eave. */
+const IBC_POS: [number, number] = [6.58, -2.35];
 
 function roadZ(x: number): number {
   return 14.2 + 1.7 * Math.sin(x * 0.16 + 0.6) + 0.6 * Math.sin(x * 0.07);
@@ -877,6 +889,119 @@ function BarrelSauna({ wood, trim, evening }: { wood: THREE.Texture; trim: THREE
   );
 }
 
+/**
+ * Paper-craft 1 m3 square IBC rainwater tote: wooden pallet base, translucent cream HDPE cube tank
+ * with rainwater level, galvanized steel grid cage, top screw cap, and bottom butterfly tap valve.
+ * All stacked and parallel layers keep >= 4 mm separation to prevent z-fighting.
+ */
+function IbcWaterTank({
+  ibcTex,
+  wood,
+  trim,
+  evening,
+}: {
+  ibcTex: THREE.Texture;
+  wood: THREE.Texture;
+  trim: THREE.Texture;
+  evening: boolean;
+}) {
+  const cageColor = evening ? '#6E7780' : '#9CA4AA';
+  const cagePosts: [number, number][] = [
+    [-0.495, -0.495],
+    [0.495, -0.495],
+    [-0.495, 0.495],
+    [0.495, 0.495],
+    [0, -0.495],
+    [0, 0.495],
+    [-0.495, 0],
+    [0.495, 0],
+  ];
+  const ringYs = [0.22, 0.626, 1.03];
+
+  return (
+    <group>
+      {/* Wooden pallet base: 3 skids + top deck (4 mm vertical clearance) */}
+      {[-0.44, 0, 0.44].map((x) => (
+        <mesh key={`skid-${x}`} position={[x, 0.05, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.12, 0.1, 1.04]} />
+          <meshStandardMaterial map={trim} roughness={0.92} />
+          <Outlines thickness={0.01} color={INK_OUTLINE} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.122, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.04, 0.036, 1.04]} />
+        <meshStandardMaterial map={wood} roughness={0.9} />
+        <Outlines thickness={0.012} color={INK_OUTLINE} />
+      </mesh>
+
+      {/* Translucent cream/white 1 m3 HDPE cube tank (6 mm above pallet deck) */}
+      <mesh position={[0, 0.626, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.94, 0.96, 0.94]} />
+        <meshStandardMaterial
+          map={ibcTex}
+          color={evening ? '#B4C4CC' : '#ffffff'}
+          roughness={0.52}
+          metalness={0.02}
+        />
+        <Outlines thickness={0.014} color={INK_OUTLINE} />
+      </mesh>
+
+      {/* Galvanized steel grid cage (25 mm outside tank faces, bars butt cleanly at posts) */}
+      {cagePosts.map(([x, z], i) => (
+        <mesh key={`post-${i}`} position={[x, 0.626, z]} castShadow>
+          <boxGeometry args={[0.024, 0.96, 0.024]} />
+          <meshStandardMaterial color={cageColor} roughness={0.42} metalness={0.55} />
+        </mesh>
+      ))}
+      {ringYs.map((ry, ri) => (
+        <group key={`ring-${ri}`} position={[0, ry, 0]}>
+          {[-0.495, 0.495].map((z) => (
+            <mesh key={`z-${z}`} position={[0, 0, z]}>
+              <boxGeometry args={[0.966, 0.02, 0.02]} />
+              <meshStandardMaterial color={cageColor} roughness={0.42} metalness={0.55} />
+            </mesh>
+          ))}
+          {[-0.495, 0.495].map((x) => (
+            <mesh key={`x-${x}`} position={[x, 0, 0]}>
+              <boxGeometry args={[0.02, 0.02, 0.966]} />
+              <meshStandardMaterial color={cageColor} roughness={0.42} metalness={0.55} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Stamped galvanized ID plate on front (+X) side of cage (5 mm proud of cage) */}
+      <mesh position={[0.516, 0.72, 0]} castShadow>
+        <boxGeometry args={[0.012, 0.24, 0.34]} />
+        <meshStandardMaterial color={evening ? '#9299A0' : '#D6D3CB'} roughness={0.62} metalness={0.3} />
+        <Outlines thickness={0.008} color={INK_OUTLINE} />
+      </mesh>
+
+      {/* Top screw fill cap (4 mm above tank top) */}
+      <mesh position={[0, 1.14, 0]} castShadow>
+        <cylinderGeometry args={[0.13, 0.13, 0.06, 12]} />
+        <meshStandardMaterial color={PAPER_PALETTE.terracotta} roughness={0.82} />
+        <Outlines thickness={0.012} color={INK_OUTLINE} />
+      </mesh>
+
+      {/* Bottom tap / butterfly valve on front (+X) face */}
+      <mesh position={[0.535, 0.24, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.042, 0.042, 0.12, 10]} />
+        <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.6} />
+      </mesh>
+      <mesh position={[0.59, 0.205, 0]} castShadow>
+        <cylinderGeometry args={[0.028, 0.024, 0.075, 8]} />
+        <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.6} />
+      </mesh>
+      <mesh position={[0.54, 0.305, 0]} castShadow>
+        <boxGeometry args={[0.03, 0.025, 0.14]} />
+        <meshStandardMaterial color={PAPER_PALETTE.terracotta} roughness={0.75} />
+        <Outlines thickness={0.008} color={INK_OUTLINE} />
+      </mesh>
+    </group>
+  );
+}
+
 const EV_SOLAR_COL = new THREE.Color('#57c995');
 const EV_V2H_COL = new THREE.Color('#f5ad42');
 
@@ -942,7 +1067,7 @@ export function SolarpunkProperty({
   const paperStoneTex = useMemo(() => createPaperStoneWallTexture(), []);
   const paperSolarTex = useMemo(() => createPaperSolarPanelTexture(), []);
   const paperHiveTex = useMemo(() => createPaperHiveTexture(), []);
-  const paperBarrelTex = useMemo(() => createPaperBarrelTexture(), []);
+  const paperIbcTex = useMemo(() => createPaperIbcTexture(), []);
   const paperTomatoTex = useMemo(() => createPaperVeggieRowTexture('tomatoes'), []);
   const bushTex = useMemo(
     () => ({
@@ -1038,7 +1163,7 @@ export function SolarpunkProperty({
   const shellLift = useRef(isExterior ? 0 : 1);
 
   const [hoveredProp, setHoveredProp] = useState<
-    'house' | 'door' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | 'sauna' | null
+    'house' | 'door' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'gnome' | 'sauna' | null
   >(null);
 
   useFrame(({ clock }, delta) => {
@@ -1102,13 +1227,13 @@ export function SolarpunkProperty({
       <CountryRoad evening={evening} />
 
       {/* Layered cut-paper flagstone garden walkway with cream deckled border mat */}
-      {/* Ends at the road verge (z ≈ 12.9) instead of overlapping the lane. */}
-      <mesh position={[-0.6, -0.276, 8.7]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[2.24, 8.54]} />
+      {/* Starts cleanly in front of the doorstep (z = 5.54) and ends at the road verge (z ≈ 12.97). */}
+      <mesh position={[-0.6, -0.276, 9.255]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[2.24, 7.43]} />
         <meshStandardMaterial color={evening ? '#626C73' : PAPER_PALETTE.linen} roughness={0.96} />
       </mesh>
-      <mesh position={[-0.6, -0.27, 8.7]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[2.1, 8.4]} />
+      <mesh position={[-0.6, -0.27, 9.25]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[2.1, 7.3]} />
         <meshStandardMaterial map={flagstoneTex} color={evening ? '#7D8A92' : '#ffffff'} roughness={0.94} />
       </mesh>
       {/* Cut-paper stepping stones branching to the herb spiral & pond */}
@@ -1283,8 +1408,8 @@ export function SolarpunkProperty({
 
       {/* === Clickable Stylized EV Parked under Paper-Craft Solar Carport (Solar / V2H) === */}
       <group
-        position={[-8.8, -0.28, 8.2]}
-        rotation={[0, 0.42, 0]}
+        position={[CARPORT_POS[0], -0.28, CARPORT_POS[1]]}
+        rotation={[0, 0, 0]}
         onClick={(e) => {
           e.stopPropagation();
           const ev = evEnergyState(timeState.hours);
@@ -1507,18 +1632,14 @@ export function SolarpunkProperty({
       {/* Robot mower working the back lawn toward the lake */}
       <RobotMower />
 
-      {/* === Brand Lake-Blue Paper-Craft Rainwater Harvesting Barrel === */}
-      <group position={[6.25, -0.28, -2.1]}>
-        <mesh position={[0, 0.65, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.52, 0.52, 1.3, 14]} />
-          <meshStandardMaterial map={paperBarrelTex} roughness={0.9} />
-          <Outlines thickness={0.016} color={INK_OUTLINE} />
-        </mesh>
-        <mesh position={[0, 1.32, 0]}>
-          <cylinderGeometry args={[0.54, 0.54, 0.06, 14]} />
-          <meshStandardMaterial color={PAPER_PALETTE.lake} roughness={0.9} />
-          <Outlines thickness={0.012} color={INK_OUTLINE} />
-        </mesh>
+      {/* === Paper-Craft 1 m3 Square IBC Rainwater Tank === */}
+      <group position={[IBC_POS[0], -0.28, IBC_POS[1]]}>
+        <IbcWaterTank
+          ibcTex={paperIbcTex}
+          wood={paperWoodHoney}
+          trim={paperWoodWalnut}
+          evening={evening}
+        />
       </group>
 
       {/* === Clickable Paper-Craft Wooden Beehive === */}
@@ -1565,57 +1686,7 @@ export function SolarpunkProperty({
 
       {/* === BACKYARD EASTER EGGS (orbit behind the house to discover!) === */}
 
-      {/* 1. Lush Cut-Paper Vertical Living Wall on the exterior back of the farmhouse */}
-      <group
-        position={[-0.6, 1.95, -4.88]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onInspectProp?.('🌿 Easter Egg! Vertical Living Wall — 24 herbs & ferns thriving on the shaded north wall.');
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredProp('greenwall');
-          onHoverChange?.(true, 'Inspect Secret Living Wall');
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredProp(null);
-          onHoverChange?.(false);
-        }}
-      >
-        <HoverGlow active={hoveredProp === 'greenwall'} radius={1.9} y={-2.18} lightY={0.1} lightDistance={4.8} offset={[0, -0.6]} />
-        {/* Cedar craft-paper trellis backing */}
-        <mesh castShadow>
-          <boxGeometry args={[4.4, 2.35, 0.08]} />
-          <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
-          <Outlines
-            thickness={hoveredProp === 'greenwall' ? 0.036 : 0.014}
-            color={hoveredProp === 'greenwall' ? '#fff0b3' : INK_OUTLINE}
-          />
-        </mesh>
-        {/* Grid of cut-paper herb & flower planter pockets */}
-        {Array.from({ length: 18 }).map((_, i) => {
-          const col = i % 6;
-          const row = Math.floor(i / 6);
-          const px = -1.75 + col * 0.7;
-          const py = -0.72 + row * 0.72;
-          const kind = i % 4 === 0 ? 'marigold' : i % 3 === 0 ? 'lavender' : 'sage';
-          return (
-            <mesh key={i} position={[px, py, -0.1 - (i % 2) * 0.04]} rotation={[0, Math.PI, 0]}>
-              <planeGeometry args={[0.72, 0.72]} />
-              <meshStandardMaterial
-                map={bushTex[kind]}
-                color={evening ? '#8496A4' : '#ffffff'}
-                alphaTest={0.45}
-                roughness={0.92}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
-          );
-        })}
-      </group>
-
-      {/* 2. Cozy Wooden Dog House behind the house */}
+      {/* 1. Cozy Wooden Dog House behind the Studio */}
       <group
         position={[2.55, -0.28, -5.6]}
         rotation={[0, Math.PI, 0]}
@@ -1923,13 +1994,16 @@ export function SolarpunkProperty({
               </group>
 
               {/* Permanent exterior structure: front doorstep, left & back walls, and covered terrace */}
-              {/* Front doorstep: click to switch between exterior and studio */}
-              <group position={[-0.6, -0.14, 5.15]}>
-                <mesh position={[0, -0.13, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-                  <planeGeometry args={[2.06, 0.86]} />
+              {/* Front doorstep: click to switch between exterior and studio.
+                  Box spans y = -0.28..-0.10 (6 mm above cream mat, 20 mm below wall plinth)
+                  and z = 4.78..5.52 (80 mm clear of Studio floor slab, 20 mm clear of walkway). */}
+              <group position={[-0.6, -0.19, 5.15]}>
+                <mesh position={[0, -0.096, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+                  <planeGeometry args={[2.06, 0.82]} />
                   <meshStandardMaterial color={evening ? '#626D76' : frame} roughness={0.96} />
                 </mesh>
                 <mesh
+                  castShadow
                   receiveShadow
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1949,7 +2023,7 @@ export function SolarpunkProperty({
                     onHoverChange?.(false);
                   }}
                 >
-                  <boxGeometry args={[1.9, 0.28, 0.7]} />
+                  <boxGeometry args={[1.9, 0.18, 0.74]} />
                   <meshStandardMaterial
                     map={paperStoneTex}
                     color={hoveredProp === 'door' ? '#F8F3EA' : '#EDE4D4'}
