@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:single": "SINGLEFILE=1 vite build --outDir dist-single",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "node server/index.mjs",
+    "admin:totp-init": "node server/totp-setup.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",

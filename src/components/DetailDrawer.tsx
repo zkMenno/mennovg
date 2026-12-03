@@ -1,5 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { STATIONS, StationData, StationId } from '../data/stations';
+import { StationData, StationId } from '../data/stations';
+import { useContent } from '../data/contentStore';
+import { InlineEditable } from '../admin/InlineEditable';
 import { SlideDeck } from './SlideDeck';
 import { DECKS } from '../data/decks';
 import { PaperIcon, PaperIconName } from './PaperIcon';
@@ -19,7 +21,8 @@ interface DetailDrawerProps {
  * About Me uses a focused single-column card with a profile sidebar.
  */
 export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps) {
-  const station = stationId ? STATIONS[stationId] : null;
+  const { stations, updateStation } = useContent();
+  const station = stationId ? stations[stationId] : null;
   const deck = stationId ? DECKS[stationId] : undefined;
   const [slide, setSlide] = useState(0);
 
@@ -42,7 +45,19 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
       >
         <div className="tablet-bezel__bar">
           <span className="tablet-bezel__cam" aria-hidden="true" />
-          <span className="tablet-bezel__label">{station ? station.tag : ''}</span>
+          <span className="tablet-bezel__label">
+            {station ? (
+              <InlineEditable
+                value={station.tag}
+                label="Edit station tag"
+                onSave={(v) => updateStation(station.id, { tag: v })}
+              >
+                {station.tag}
+              </InlineEditable>
+            ) : (
+              ''
+            )}
+          </span>
           <button type="button" className="drawer__close" onClick={onClose} aria-label="Close tablet">
             ✕
           </button>
@@ -103,6 +118,7 @@ const SOCIAL_ICONS: Record<string, PaperIconName> = { LinkedIn: 'linkedin', GitH
 
 /** About Me side panel: photo, contact, resume, quick facts, socials and stack. */
 function AboutSidebar({ station }: { station: StationData }) {
+  const { updateStation } = useContent();
   const resume = station.links.find((l) => l.label === 'Resume');
   const socials = station.links.filter((l) => l.label !== 'Resume');
   return (
@@ -116,7 +132,15 @@ function AboutSidebar({ station }: { station: StationData }) {
             width={116}
             height={116}
           />
-          <span className="tablet-status">{station.status}</span>
+          <span className="tablet-status">
+            <InlineEditable
+              value={station.status}
+              label="Edit status"
+              onSave={(v) => updateStation(station.id, { status: v })}
+            >
+              {station.status}
+            </InlineEditable>
+          </span>
         </div>
       )}
 
@@ -170,7 +194,14 @@ function AboutSidebar({ station }: { station: StationData }) {
 
       <section className="drawer__section">
         <SectionTitle icon="toolbox">Focus &amp; Stack</SectionTitle>
-        <Chips items={station.stack} />
+        <Chips
+          items={station.stack}
+          onEditItem={(idx, nextVal) => {
+            const copy = [...station.stack];
+            copy[idx] = nextVal;
+            return updateStation(station.id, { stack: copy });
+          }}
+        />
       </section>
     </aside>
   );
@@ -216,6 +247,7 @@ function Header({
   evening: boolean;
   hidePhoto?: boolean;
 }) {
+  const { updateStation } = useContent();
   const showPhoto = Boolean(station.photo && !hidePhoto);
   return (
     <div className="tablet-header">
@@ -231,9 +263,25 @@ function Header({
               className="tablet-logo"
             />
           ) : (
-            <h2 className="drawer__title">{station.title}</h2>
+            <h2 className="drawer__title">
+              <InlineEditable
+                value={station.title}
+                label="Edit title"
+                onSave={(v) => updateStation(station.id, { title: v })}
+              >
+                {station.title}
+              </InlineEditable>
+            </h2>
           )}
-          <p className="drawer__subtitle">{station.subtitle}</p>
+          <p className="drawer__subtitle">
+            <InlineEditable
+              value={station.subtitle}
+              label="Edit subtitle"
+              onSave={(v) => updateStation(station.id, { subtitle: v })}
+            >
+              {station.subtitle}
+            </InlineEditable>
+          </p>
         </div>
       </div>
       {!hidePhoto && <span className="tablet-status">{station.status}</span>}
@@ -243,15 +291,38 @@ function Header({
 
 /** About Me body: description, highlights and the AI timeline. */
 function Overview({ station }: { station: StationData }) {
+  const { updateStation } = useContent();
   return (
     <>
-      <p className="drawer__desc">{station.description}</p>
+      <p className="drawer__desc">
+        <InlineEditable
+          value={station.description}
+          multiline
+          label="Edit bio"
+          onSave={(v) => updateStation(station.id, { description: v })}
+        >
+          {station.description}
+        </InlineEditable>
+      </p>
 
       <section className="drawer__section">
         <SectionTitle icon="spark">Highlights</SectionTitle>
         <ul className="drawer__list">
-          {station.highlights.map((item) => (
-            <li key={item}>{item}</li>
+          {station.highlights.map((item, idx) => (
+            <li key={`${idx}-${item.slice(0, 16)}`}>
+              <InlineEditable
+                value={item}
+                multiline
+                label={`Edit highlight ${idx + 1}`}
+                onSave={(v) => {
+                  const copy = [...station.highlights];
+                  copy[idx] = v;
+                  return updateStation(station.id, { highlights: copy });
+                }}
+              >
+                {item}
+              </InlineEditable>
+            </li>
           ))}
         </ul>
       </section>
@@ -259,7 +330,18 @@ function Overview({ station }: { station: StationData }) {
       {station.timeline && station.timeline.length > 0 && (
         <section className="drawer__section">
           <SectionTitle icon="path">My AI timeline</SectionTitle>
-          {station.timelineIntro && <p className="ai-timeline__intro">{station.timelineIntro}</p>}
+          {station.timelineIntro && (
+            <p className="ai-timeline__intro">
+              <InlineEditable
+                value={station.timelineIntro}
+                multiline
+                label="Edit timeline intro"
+                onSave={(v) => updateStation(station.id, { timelineIntro: v })}
+              >
+                {station.timelineIntro}
+              </InlineEditable>
+            </p>
+          )}
           <ol className="ai-timeline">
             {station.timeline.map((entry, idx) => (
               <li
@@ -270,7 +352,19 @@ function Overview({ station }: { station: StationData }) {
                 <span className="ai-timeline__rail" aria-hidden="true">
                   <span className="ai-timeline__dot" />
                 </span>
-                <span className="ai-timeline__text">{entry.text}</span>
+                <span className="ai-timeline__text">
+                  <InlineEditable
+                    value={entry.text}
+                    multiline
+                    label={`Edit timeline ${entry.date}`}
+                    onSave={(v) => {
+                      const copy = station.timeline!.map((t, i) => (i === idx ? { ...t, text: v } : t));
+                      return updateStation(station.id, { timeline: copy });
+                    }}
+                  >
+                    {entry.text}
+                  </InlineEditable>
+                </span>
               </li>
             ))}
           </ol>
@@ -280,12 +374,24 @@ function Overview({ station }: { station: StationData }) {
   );
 }
 
-function Chips({ items }: { items: string[] }) {
+function Chips({
+  items,
+  onEditItem,
+}: {
+  items: string[];
+  onEditItem?: (idx: number, nextVal: string) => void | Promise<void>;
+}) {
   return (
     <div className="drawer__tags">
-      {items.map((tech) => (
-        <span key={tech} className="drawer__chip">
-          {tech}
+      {items.map((tech, idx) => (
+        <span key={`${idx}-${tech.slice(0, 12)}`} className="drawer__chip">
+          {onEditItem ? (
+            <InlineEditable value={tech} label={`Edit chip ${idx + 1}`} onSave={(v) => onEditItem(idx, v)}>
+              {tech}
+            </InlineEditable>
+          ) : (
+            tech
+          )}
         </span>
       ))}
     </div>
