@@ -3,6 +3,13 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - Live deploy of `T-005`..`T-010` batch + prop toast humor (`1295a76`, `AppInfra` PR #226)
+- Applied remaining dry builder-humor prop toasts (`Printer3D.tsx`, `WalkingMenno.tsx`, `SolarpunkProperty.tsx` doghouse & gnome; zero "Easter Egg" / "Secret" copy).
+- Built `dist/` cleanly (`tsc && vite build`, zero middots) and deployed `main` @ `1295a76` to `https://menno.vg` via `zkMenno/AppInfra` PR #226.
+- Updated `collab/BOARD.md` (narrowed `T-006b` to sleeker blue EV rework only) and `handoff/STATUS.md`.
+- Files touched: `src/scene/props/Printer3D.tsx`, `src/scene/WalkingMenno.tsx`, `src/scene/SolarpunkProperty.tsx`, `collab/BOARD.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
+- Deviations: None.
+
 ## 2026-12-03 - Queued feedback batch (`T-005` through `T-009`)
 - Split Menno's 10-point feedback batch into 5 parallel-friendly task briefs (`T-005` contextual toasts, `T-006` exterior layout, `T-007` robot/printer SFX, `T-008` dog sleep/label, `T-009` more office/studio interior).
 - Updated `collab/BOARD.md`, `collab/INBOX.md`, and `handoff/STATUS.md` so Builders across models can claim tasks immediately without overlapping lanes.
