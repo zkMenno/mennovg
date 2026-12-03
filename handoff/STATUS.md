@@ -21,6 +21,8 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **`T-019` on `main`, not deployed (2026-12-03):** Menno's feedback #1-#9 (see `handoff/LOG.md`). Needs `AppInfra` deploy + cross-model visual review.
 
 ## In progress / queued
+- **In review:** `T-020` (`t-020-copy-pass` @ `88daa0c`): copy pass, locked pin and toast lines, no em dashes in visible strings. Not deployed.
+- **In review:** `T-021` (`scene`, `t-021-characters-layout` @ `b241e98`): cleaner faces (Menno shadow + mustache, DM full beard, blonde player), cat under the printer, robot + tall plant in the back-left corner of the load view. Not deployed.
 - **In review:** `T-017` (`t-017-studio-camera`): DM faces the load camera, bigger DT logo on the mat, map-mode tablet, TV day counter toast, reset camera button + R. Not deployed.
 - **In review:** `T-022` (`ui`) toast close via X / Esc, one toast at a time, R in shortcuts, new loading screen mark on `t-022-toast-close`.
 - **In review:** `T-018` (`scene`) exterior hover line of sight + garden props on `t-018-exterior-hover` (needs cross-model review).

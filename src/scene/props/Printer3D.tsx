@@ -72,7 +72,7 @@ export function Printer3D({
         if (!interactive) return;
         e.stopPropagation();
         setHovered(true);
-        onHoverChange?.(true, 'Inspect 3D Printer');
+        onHoverChange?.(true, 'Inspect the 3D printer');
       }}
       onPointerOut={(e) => {
         if (!interactive) return;

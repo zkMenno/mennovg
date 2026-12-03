@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-021` Character faces + studio layout (`t-021-characters-layout` @ `b241e98`, in review)
+- Menno: flat jaw shadow + mustache; DM: solid hair-colour full beard + mustache; stubble dots gone on both (`beardStyle`).
+- Green-shirt player: warm blonde, messy swept-up fringe with an off-centre part (`swept-fringe`).
+- Cat on a floor cushion under the 3D printer; robot to the back-left corner of the load view with the statement plant (new `tall` variant) and accent plant; GardenLayer pin now covers nothing.
+- Files touched: `src/scene/props/{paperSprites.ts,Character.tsx,Plant.tsx}`, `src/scene/{paperCraft.ts,WalkingMenno.tsx,StationDnD.tsx,Atmosphere.tsx,LivingRoomScene.tsx,Room.tsx}`, `collab/*`.
+- Deviations: none in strings; cat toast copy still says "felt cabinet pad" (flagged for T-020).
 ## 2026-12-03 - `T-022` Toast close + loading screen (`t-022-toast-close`, in review)
 - Prop toasts: no auto-close, X (44 px) or Esc closes, one at a time, slide + fade (reduced motion: fade), optional `icon` in toast state.
 - R "Reset view" added to the shortcuts panel (the T-017 flag).
@@ -17,6 +23,11 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - #7 HUD: 👋 Get in touch CTA, hamburger with Sound Auto/On/Off + Shortkeys. #9 Day cycle plays once, then Auto. Also fixed a pre-existing `LineSegments2` raycast crash in `lineOfSight.ts`.
 - Verified: `npm run build` + headless Chrome screenshots (pin, menu, exterior roof, charger chart). Not deployed to `AppInfra` (no access this session).
 
+## 2026-12-03 - `T-020` Copy pass (`t-020-copy-pass` @ `88daa0c`, in review)
+- Menno's locked pin titles, tags, descriptions, robot/cat/doghouse toasts and 15 dog lines applied exactly.
+- Other visible strings cleaned: em dashes out, filler adverbs out, hover verbs in sentence case.
+- Files touched: `src/data/stations.ts`, `src/scene/{Dog,Atmosphere,WalkingMenno,SolarpunkProperty,StationDnD,StationMenno}.tsx`, `src/scene/props/{Robot,Printer3D,CodingTv}.tsx`, `src/scene/textures.ts`, `src/admin/AdminOverlay.tsx` (2 strings), `collab/*`.
+- Deviations: `SceneErrorBoundary.tsx` still has one em dash (components off limits); `index.html` and `public/llms.txt` not in scope.
 ## 2026-12-03 - `T-016` Tablet shell polish (`t-016-tablet-shell` @ `fc27f4e`, in review)
 - Title row with project + slide name and branded open-app buttons (own mark, colours, font; Beta on DT and GL); tabs moved above the slide; arrows in the side margins; paper mat frame; blue tablet accent (`--tablet-accent`).
 - Light/Dark switch, full-screen expand/collapse icons, "?" badges on every hotspot, wider paper tooltips, 4:3 slide with tappable hotspots on phones.
@@ -35,6 +46,11 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Dog roams the walkway centre and naps on the lawn from 14:00, clear of all path lights. Robot mower and car are clickable with new toasts. Charger sits beside the car and opens a 4-row mini dashboard on click. No panel on the car roof.
 - Files touched: `src/scene/lineOfSight.ts` (new), `sceneBus.ts`, `LivingRoomScene.tsx`, `StationWrapper.tsx`, `Dog.tsx`, `SolarpunkProperty.tsx`, `props/RobotMower.tsx`, `src/App.tsx`, `collab/*`.
 - Deviations: one line in `App.tsx` (ui lane). Gnome/doghouse from behind not verified headless.
+## 2026-12-03 - `T-023` (branch t-019-scene-icons) Paper-cutout scene icons for talking props (`5edd251`, in review)
+- Added `SceneIcon` (14 icons, 32 grid, PaperIcon palette, edge and shadow) for future toast speakers; drawing only, no wiring.
+- Added dev-only `/?icons` sheet (3 sizes, light and dark toast backgrounds, PaperIcon comparison); stripped from production builds.
+- Deviation: 1 small block in `src/main.tsx` for the preview mount (flagged in `collab/INBOX.md`).
+- Files touched: `src/components/SceneIcon.tsx`, `src/components/SceneIconPreview.tsx`, `src/main.tsx`, `collab/*`.
 
 ## 2026-12-03 - `T-015` Self-hosted `/admin` (TOTP login, inline text editing, favicon/OG resizer, SEO server)
 - Built zero-dependency Node 22 server (`server/index.mjs`, `server/totp.mjs`, `server/totp-setup.mjs`) with RFC 6238 6-digit TOTP login, IP rate limiting, signed `HttpOnly` session cookies, atomic JSON content persistence, PNG upload validation, and live server-injected SEO/OG/favicon/JSON-LD + dynamic `/llms.txt`.

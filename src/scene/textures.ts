@@ -360,7 +360,7 @@ export function createPermacultureTexture(): THREE.CanvasTexture {
     }
     ctx.fillStyle = '#5f6f58';
     ctx.font = '15px sans-serif';
-    ctx.fillText('PERMACULTURE SITE PLAN — 1:200', 680, 658);
+    ctx.fillText('PERMACULTURE SITE PLAN, 1:200', 680, 658);
   };
 
   drawTitleBlock();
@@ -537,7 +537,7 @@ export function createEVMonitorTexture(): THREE.CanvasTexture {
   ctx.strokeRect(710, 17, 282, 34);
   ctx.fillStyle = '#7ce2b3';
   ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('PHASE 0 — 40 MODELS, 7 SOURCES', 724, 39);
+  ctx.fillText('PHASE 0: 40 MODELS, 7 SOURCES', 724, 39);
 
   // Summary metric cards
   const metrics = [
@@ -677,7 +677,7 @@ export function createSecondBrainMonitorTexture(): THREE.CanvasTexture {
   ctx.fill();
   ctx.fillStyle = '#f2ede4';
   ctx.font = 'bold 21px sans-serif';
-  ctx.fillText('Second Brain — Agentic Knowledge Base', 62, 37);
+  ctx.fillText('Second Brain: Agentic Knowledge Base', 62, 37);
 
   // Left sidebar notes list
   ctx.fillStyle = '#1c222b';
@@ -762,7 +762,7 @@ export function createEVWhiteboardTexture(): THREE.CanvasTexture {
   // Hand-written marker header
   ctx.fillStyle = '#1f2933';
   ctx.font = 'bold 42px Georgia, serif';
-  ctx.fillText('EV Shortlist — Prototyping', 44, 78);
+  ctx.fillText('EV Shortlist: Prototyping', 44, 78);
   ctx.strokeStyle = '#3b9b72';
   ctx.lineWidth = 5;
   ctx.beginPath();

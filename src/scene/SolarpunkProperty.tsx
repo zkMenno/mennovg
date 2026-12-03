@@ -1557,12 +1557,12 @@ export function SolarpunkProperty({
         position={[DOME_POS[0], -0.28, DOME_POS[1]]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🌱 Geodesic Greenhouse — Heirloom tomatoes, figs & spring seedlings thriving at 24°C.');
+          onInspectProp?.('🌱 Geodesic greenhouse. Heirloom tomatoes, figs and spring seedlings at a steady 24°C.');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('greenhouse');
-          onHoverChange?.(true, 'Inspect Greenhouse');
+          onHoverChange?.(true, 'Inspect the greenhouse');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -1846,12 +1846,12 @@ export function SolarpunkProperty({
         rotation={[0, -0.35, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🧖 Barrel Sauna — Wood-fired cedar barrel for cold evenings after a dip in the lake.');
+          onInspectProp?.('🧖 Wood-fired cedar barrel sauna, for cold evenings after a dip in the lake.');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('sauna');
-          onHoverChange?.(true, 'Inspect Barrel Sauna');
+          onHoverChange?.(true, 'Inspect the sauna');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -1884,12 +1884,12 @@ export function SolarpunkProperty({
         onClick={(e) => {
           e.stopPropagation();
           soundEffects.play('beehive');
-          onInspectProp?.('🐝 Backyard Beehive — Pollinating the apple & pear guilds all summer long.');
+          onInspectProp?.('🐝 Backyard beehive. Pollinates the apple and pear guilds all summer.');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('hive');
-          onHoverChange?.(true, 'Inspect Beehive');
+          onHoverChange?.(true, 'Inspect the beehive');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -1933,7 +1933,7 @@ export function SolarpunkProperty({
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('doghouse');
-          onHoverChange?.(true, 'Check Doghouse');
+          onHoverChange?.(true, 'Check the doghouse');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -1985,7 +1985,7 @@ export function SolarpunkProperty({
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('gnome');
-          onHoverChange?.(true, 'Check on Garden Gnome');
+          onHoverChange?.(true, 'Check on the gnome');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -2019,7 +2019,7 @@ export function SolarpunkProperty({
           if (!isExterior) return;
           e.stopPropagation();
           setHoveredProp('house');
-          onHoverChange?.(true, 'Open Studio');
+          onHoverChange?.(true, 'Enter the Studio');
         }}
         onPointerOut={(e) => {
           if (!isExterior) return;
@@ -2270,7 +2270,7 @@ export function SolarpunkProperty({
                   onPointerOver={(e) => {
                     e.stopPropagation();
                     setHoveredProp('door');
-                    onHoverChange?.(true, isExterior ? 'Open Studio' : 'View Exterior');
+                    onHoverChange?.(true, isExterior ? 'Enter the Studio' : 'Step outside');
                   }}
                   onPointerOut={(e) => {
                     e.stopPropagation();

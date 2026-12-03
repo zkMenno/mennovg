@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
-import { createPaperHouseplantTexture, PAPER_PALETTE } from '../paperCraft';
+import { createPaperHouseplantTexture, PAPER_PALETTE, TALL_FIDDLE_EXTRA_PX } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
 
 interface PlantProps {
@@ -9,7 +9,16 @@ interface PlantProps {
   scale?: number;
   variant?: 'floor' | 'table' | 'trailing';
   potColor?: string;
+  /**
+   * Floor plant only: taller, not bigger. Same pot and leaf size; the cut-paper card is
+   * extended upward (longer stem + 2 extra leaf tiers) at the same pixels-per-metre.
+   */
+  tall?: boolean;
 }
+
+/** Fiddle card heights in metres per canvas pixel (front: 1.18 m / 320 px, back: 1.04 m / 320 px). */
+const FRONT_M_PER_PX = 1.18 / 320;
+const BACK_M_PER_PX = 1.04 / 320;
 
 /**
  * Handcrafted 2D cut-paper potted houseplant (fiddle-leaf fig or tabletop fern)
@@ -20,11 +29,15 @@ export function Plant({
   scale = 1,
   variant = 'floor',
   potColor = PAPER_PALETTE.terracotta,
+  tall = false,
 }: PlantProps) {
   const tex = useMemo(
-    () => createPaperHouseplantTexture(variant === 'table' ? 'table' : 'fiddle'),
-    [variant],
+    () => createPaperHouseplantTexture(variant === 'table' ? 'table' : tall ? 'fiddle-tall' : 'fiddle'),
+    [variant, tall],
   );
+  // Extra card height; both cards keep their bottom edge so the stem still starts in the pot.
+  const extraFront = tall ? TALL_FIDDLE_EXTRA_PX * FRONT_M_PER_PX : 0;
+  const extraBack = tall ? TALL_FIDDLE_EXTRA_PX * BACK_M_PER_PX : 0;
 
   if (variant === 'table') {
     return (
@@ -67,12 +80,12 @@ export function Plant({
         <meshStandardMaterial color={PAPER_PALETTE.walnutDeep} roughness={0.95} />
       </mesh>
       {/* Two layered cut-paper fiddle-leaf fig planes */}
-      <mesh position={[0, 0.92, -0.03]} rotation={[0, 0.76, 0]} castShadow receiveShadow>
-        <planeGeometry args={[0.96, 1.18]} />
+      <mesh position={[0, 0.92 + extraFront / 2, -0.03]} rotation={[0, 0.76, 0]} castShadow receiveShadow>
+        <planeGeometry args={[0.96, 1.18 + extraFront]} />
         <meshStandardMaterial map={tex} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
       </mesh>
-      <mesh position={[0.04, 0.96, 0.05]} rotation={[0, 0.32, 0]} castShadow receiveShadow>
-        <planeGeometry args={[0.84, 1.04]} />
+      <mesh position={[0.04, 0.96 + extraBack / 2, 0.05]} rotation={[0, 0.32, 0]} castShadow receiveShadow>
+        <planeGeometry args={[0.84, 1.04 + extraBack]} />
         <meshStandardMaterial map={tex} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
       </mesh>
     </group>

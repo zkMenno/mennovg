@@ -11,7 +11,13 @@ export interface PaperCharacterLook {
   glassesStyle?: 'round' | 'rect';
   hasBeard?: boolean;
   beardColor?: string;
-  hairStyle?: 'short' | 'side-sweep' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
+  /**
+   * 'stubble' = soft jaw tint + stippled stubble (default);
+   * 'shadow' = one flat low-opacity jaw shadow + clean mustache (Menno);
+   * 'full' = one solid hair-colour beard + mustache (Dungeon Master).
+   */
+  beardStyle?: 'stubble' | 'shadow' | 'full';
+  hairStyle?: 'short' | 'side-sweep' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz' | 'swept-fringe';
   figure?: 'masc' | 'fem';
   hat?: 'cap' | 'beanie';
   hatColor?: string;
@@ -464,8 +470,24 @@ function drawCharacterArt(
     ctx.fill();
   }
 
+  const beardStyle = look.hasBeard ? look.beardStyle ?? 'stubble' : null;
+
+  // Flat jaw shadow: one soft shape along jaw and chin, a slightly darker skin tone, no speckles.
+  if (beardStyle === 'shadow') {
+    ctx.fillStyle = rgba(shade(skin, -40), 0.26);
+    ctx.beginPath();
+    ctx.moveTo(cx - headRx - 4, headY + 6);
+    ctx.quadraticCurveTo(cx - headRx + 26, headY + 36, cx - 30, headY + 34);
+    ctx.quadraticCurveTo(cx, headY + 30, cx + 30, headY + 34);
+    ctx.quadraticCurveTo(cx + headRx - 26, headY + 36, cx + headRx + 4, headY + 6);
+    ctx.lineTo(cx + headRx + 4, headY + headRy + 4);
+    ctx.lineTo(cx - headRx - 4, headY + headRy + 4);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   // PAINTED STUBBLE DIRECTLY ON THE JAW & CHIN (zero floating beard!)
-  if (look.hasBeard) {
+  if (beardStyle === 'stubble') {
     // Soft shaded stubble tint along the lower jaw
     const jawGrad = ctx.createLinearGradient(cx, headY + 16, cx, headY + headRy + 4);
     jawGrad.addColorStop(0, rgba(beardCol, 0.0));
@@ -540,13 +562,75 @@ function drawCharacterArt(
   ctx.quadraticCurveTo(cx + 9, headY + 18, cx, headY + 21);
   ctx.stroke();
 
-  // Warm friendly smile
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 5.5;
-  ctx.beginPath();
-  ctx.moveTo(cx - 19, headY + 38);
-  ctx.quadraticCurveTo(cx, headY + 51, cx + 21, headY + 37);
-  ctx.stroke();
+  // Full beard: one solid hair-colour shape over jaw and chin (no speckles), drawn over the jaw outline.
+  if (beardStyle === 'full') {
+    const g = ctx.createLinearGradient(cx, headY + 10, cx, headY + headRy + 18);
+    g.addColorStop(0, shade(hair, 22));
+    g.addColorStop(1, hair);
+    ctx.fillStyle = g;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    // Sideburns down the outside of the jaw to a rounded chin
+    ctx.moveTo(cx - headRx + 1, headY - 10);
+    ctx.quadraticCurveTo(cx - headRx - 4, headY + 60, cx - 30, headY + headRy + 8);
+    ctx.quadraticCurveTo(cx, headY + headRy + 18, cx + 30, headY + headRy + 8);
+    ctx.quadraticCurveTo(cx + headRx + 4, headY + 60, cx + headRx - 1, headY - 10);
+    // Inner edge tucks under the cheeks and wraps the mouth
+    ctx.quadraticCurveTo(cx + headRx - 14, headY + 22, cx + 44, headY + 24);
+    ctx.quadraticCurveTo(cx, headY + 20, cx - 44, headY + 24);
+    ctx.quadraticCurveTo(cx - headRx + 14, headY + 22, cx - headRx + 1, headY - 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Two soft flow lines so it reads as hair, not a mask
+    ctx.strokeStyle = rgba(shade(hair, 70), 0.45);
+    ctx.lineWidth = 3;
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * 50, headY + 40);
+      ctx.quadraticCurveTo(cx + dir * 46, headY + 70, cx + dir * 20, headY + headRy + 2);
+      ctx.stroke();
+    }
+  }
+
+  // Warm friendly smile (a lip-coloured mouth when it sits on a full beard)
+  if (beardStyle === 'full') {
+    ctx.fillStyle = '#9c4a40';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 17, headY + 37);
+    ctx.quadraticCurveTo(cx, headY + 41, cx + 18, headY + 36);
+    ctx.quadraticCurveTo(cx, headY + 54, cx - 17, headY + 37);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 19, headY + 38);
+    ctx.quadraticCurveTo(cx, headY + 51, cx + 21, headY + 37);
+    ctx.stroke();
+  }
+
+  // Clean mustache shape in the hair colour (shadow + full beards)
+  if (beardStyle === 'shadow' || beardStyle === 'full') {
+    const stache = beardStyle === 'full' ? shade(hair, 40) : hair;
+    ctx.fillStyle = stache;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, headY + 25);
+    ctx.quadraticCurveTo(cx - 14, headY + 22, cx - 27, headY + 33);
+    ctx.quadraticCurveTo(cx - 14, headY + 32, cx, headY + 30);
+    ctx.quadraticCurveTo(cx + 14, headY + 32, cx + 27, headY + 33);
+    ctx.quadraticCurveTo(cx + 14, headY + 22, cx, headY + 25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
 
   // Rectangular black frames (anyone who isn't Menno)
   if (look.hasGlasses && look.glassesStyle === 'rect') {
@@ -885,6 +969,67 @@ function drawFrontHair(
     ctx.quadraticCurveTo(cx, headY - 46, cx - rx + 1, headY - 24);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+  } else if (style === 'swept-fringe') {
+    // Messy swept-up fringe with an off-centre part (left of centre); tufts flick up off the crown.
+    const partX = cx - 24;
+    const g = ctx.createLinearGradient(cx - rx, headY - ry - 30, cx + rx, headY - 20);
+    g.addColorStop(0, hairLight);
+    g.addColorStop(0.5, hair);
+    g.addColorStop(1, hairDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx - 2, headY - 12);
+    // Short left side, then the smaller section left of the part sweeps down-left
+    ctx.quadraticCurveTo(cx - rx - 8, headY - ry + 6, cx - rx + 8, headY - ry - 4);
+    ctx.quadraticCurveTo(cx - 60, headY - ry - 8, cx - 58, headY - ry - 18);
+    ctx.quadraticCurveTo(cx - 44, headY - ry - 8, partX, headY - ry - 8);
+    // Bigger section right of the part sweeps up and over in soft, messy tufts leaning right
+    ctx.quadraticCurveTo(cx - 14, headY - ry - 16, cx - 8, headY - ry - 26);
+    ctx.quadraticCurveTo(cx + 2, headY - ry - 12, cx + 10, headY - ry - 12);
+    ctx.quadraticCurveTo(cx + 20, headY - ry - 20, cx + 30, headY - ry - 30);
+    ctx.quadraticCurveTo(cx + 36, headY - ry - 12, cx + 46, headY - ry - 10);
+    ctx.quadraticCurveTo(cx + 58, headY - ry - 14, cx + 66, headY - ry - 22);
+    ctx.quadraticCurveTo(cx + 68, headY - ry - 2, cx + rx + 10, headY - ry + 8);
+    ctx.quadraticCurveTo(cx + rx + 8, headY - 34, cx + rx + 2, headY - 12);
+    // Hairline: high, swept up off the forehead, a couple of loose ends
+    ctx.quadraticCurveTo(cx + rx - 10, headY - 40, cx + 50, headY - 50);
+    ctx.lineTo(cx + 36, headY - 42);
+    ctx.quadraticCurveTo(cx + 10, headY - 58, partX, headY - 62);
+    ctx.quadraticCurveTo(cx - 42, headY - 54, cx - 52, headY - 40);
+    ctx.lineTo(cx - 60, headY - 46);
+    ctx.quadraticCurveTo(cx - rx + 4, headY - 36, cx - rx - 2, headY - 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Darker strands: the part line and the upward sweep
+    ctx.strokeStyle = hairDark;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(partX, headY - 60);
+    ctx.quadraticCurveTo(partX - 2, headY - ry + 6, partX + 2, headY - ry - 8);
+    ctx.stroke();
+    for (const [x0, x1, x2] of [
+      [cx - 8, cx + 0, cx - 6],
+      [cx + 14, cx + 22, cx + 26],
+      [cx + 40, cx + 48, cx + 60],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(x0, headY - 54);
+      ctx.quadraticCurveTo(x1 - 10, headY - ry + 4, x2, headY - ry - 14);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(partX - 6, headY - 58);
+    ctx.quadraticCurveTo(cx - 50, headY - ry + 8, cx - 54, headY - ry - 8);
+    ctx.stroke();
+    // A light catch along the swept top
+    ctx.strokeStyle = hairLight;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + 2, headY - ry + 2);
+    ctx.quadraticCurveTo(cx + 30, headY - ry - 6, cx + 62, headY - ry + 10);
     ctx.stroke();
   } else if (style === 'ponytail' || style === 'bob' || style === 'long') {
     const g = ctx.createLinearGradient(cx - rx, headY - ry, cx + rx, headY - 10);

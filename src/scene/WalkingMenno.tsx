@@ -50,10 +50,12 @@ const CIRCLE_BLOCKERS: { x: number; z: number; r: number }[] = [
   { x: 3.23, z: -2.23, r: 0.3 }, // EV drafting stool
   { x: 1.0, z: -2.6, r: 0.4 }, // EV prototyping side stand
   { x: -2.37, z: 1.68, r: 0.34 }, // cognac leather desk chair
-  { x: -1.85, z: 2.6, r: 0.36 }, // oak studio supply cabinet (with sleeping cat)
+  { x: -1.85, z: 2.6, r: 0.36 }, // oak studio supply cabinet
+  { x: 4.82, z: -2.6, r: 0.32 }, // studio cat on its floor cushion (in front of the 3D printer stand)
   { x: -4.25, z: 2.75, r: 0.3 }, // studio architect floor lamp
-  { x: -4.9, z: -3.9, r: 0.45 }, // back-left fiddle-leaf plant pot
-  { x: -4.85, z: 3.6, r: 0.38 }, // front-left accent plant pot
+  { x: -4.95, z: 3.2, r: 0.42 }, // helper robot (front-left corner group)
+  { x: -5.12, z: 4.05, r: 0.42 }, // tall fiddle-leaf plant pot (front-left corner)
+  { x: -4.4, z: 4.18, r: 0.3 }, // accent plant pot (front-left corner)
   { x: -3.85, z: -4.12, r: 0.28 }, // architectural blueprint tube stand
 ];
 
@@ -98,9 +100,9 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   }
 
   consider(Math.hypot(sceneBus.dogPos[0] - x, sceneBus.dogPos[1] - z), 1.45, { kind: 'dog' });
-  consider(Math.hypot(-1.85 - x, 2.6 - z), 1.25, {
+  consider(Math.hypot(4.82 - x, -2.6 - z), 1.25, {
     kind: 'prop',
-    message: '🐱 Purrrr… the studio cat stretches happily on the felt cabinet pad.',
+    message: '😼 The only mouse I ever caught was charging upside down. *purr*',
     sfx: 'dog',
   });
   consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {
@@ -110,7 +112,7 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   });
   consider(Math.hypot(0.12 - x, -4.22 - z), 1.55, {
     kind: 'prop',
-    message: '🔥 Cast-iron wood burner — crackling oak logs keeping the studio cozy.',
+    message: '🔥 Cast-iron wood burner, crackling away on oak logs.',
     sfx: 'click',
   });
   consider(Math.hypot(-0.6 - x, 4.05 - z), 1.15, { kind: 'door' });
@@ -379,6 +381,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         beardColor="#5b3e2b"
         hasGlasses
         hasBeard
+        beardStyle="shadow"
         buttonUp
         hairStyle="side-sweep"
         scale={1.12}
