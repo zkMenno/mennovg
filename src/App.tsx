@@ -14,6 +14,9 @@ import { soundEffects } from './scene/soundEffects';
 import { sceneBus } from './scene/sceneBus';
 import { nearestInteractable } from './scene/WalkingMenno';
 
+/** Must match the close transition on .tablet-backdrop--closing in index.css. */
+const TABLET_CLOSE_MS = 180;
+
 const DetailDrawer = lazy(() =>
   import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
 );
@@ -369,15 +372,31 @@ export function App() {
 
   // The camera zooms to the station first; the tablet only opens once it has landed.
   const [drawerStation, setDrawerStation] = useState<StationId | null>(null);
+  // Where the last click/tap in the scene landed, so the tablet can grow from that pin.
+  const lastScenePointer = useRef<{ x: number; y: number; t: number } | null>(null);
+  const [drawerOrigin, setDrawerOrigin] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
     if (!activeStation) {
       setDrawerStation(null);
       return;
     }
+    const p = lastScenePointer.current;
+    setDrawerOrigin(p && performance.now() - p.t < 1500 ? { x: p.x, y: p.y } : null);
     setDrawerStation(null);
     const t = window.setTimeout(() => setDrawerStation(activeStation), GLIDE_DURATION * 1000 + 60);
     return () => window.clearTimeout(t);
   }, [activeStation]);
+
+  // Keep the tablet mounted for its close animation (~180 ms), then unmount it.
+  const [mountedStation, setMountedStation] = useState<StationId | null>(null);
+  useEffect(() => {
+    if (drawerStation) {
+      setMountedStation(drawerStation);
+      return;
+    }
+    const t = window.setTimeout(() => setMountedStation(null), TABLET_CLOSE_MS + 60);
+    return () => window.clearTimeout(t);
+  }, [drawerStation]);
 
   const cursorClass = isDragging
     ? 'cursor-grabbing'
@@ -389,7 +408,13 @@ export function App() {
 
   return (
     <main className={`app-shell ${evening ? 'theme-evening' : 'theme-day'}`}>
-      <div className={`canvas-stage ${cursorClass}`} onWheel={() => setHasMoved(true)}>
+      <div
+        className={`canvas-stage ${cursorClass}`}
+        onWheel={() => setHasMoved(true)}
+        onPointerDownCapture={(e) => {
+          lastScenePointer.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+        }}
+      >
         <SceneErrorBoundary onError={handleSceneReady}>
           <Canvas
             shadows="soft"
@@ -452,10 +477,12 @@ export function App() {
         </div>
       )}
 
-      {drawerStation && (
+      {mountedStation && (
         <Suspense fallback={null}>
           <DetailDrawer
-            stationId={drawerStation}
+            stationId={mountedStation}
+            open={drawerStation !== null}
+            origin={drawerOrigin}
             evening={evening}
             onClose={() => selectView('overview')}
           />
