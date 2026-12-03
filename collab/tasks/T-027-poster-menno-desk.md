@@ -16,7 +16,7 @@ A relevant wall piece in the studio and a "Talk to Menno" target that behaves.
 - [x] `npm run build` passes; no external assets; no em dashes in strings
 
 ## Handoff Notes (Builder)
-- **Commit SHA:** `ef185fc`
+- **Commit SHA:** `ef8ffd4`
 - **What ebfc927 already did:** pin moved in front of the desk with an upward stem. Still missing (done here): desk-only target, pin clear of the dog, wider card.
 - **Files:** `src/scene/props/EvalsPoster.tsx` (new), `src/scene/Room.tsx`, `src/scene/StationMenno.tsx`, `src/scene/StationWrapper.tsx` (`scene-pin--wide` class for `me`), `src/data/stations.ts` (`me.labelPosition` only), `src/index.css` (`.scene-pin--wide` block only).
 - **Verified how:** headless Chrome (SwiftShader) at 1440 x 900: default load, hover desk, hover cat. Screenshots in [`T-027/`](T-027/).

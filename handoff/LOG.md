@@ -4,7 +4,7 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
-## 2026-12-04 - `T-027` Evals poster + Talk to Menno desk target (`t-027-poster-menno-desk` @ `ef185fc`, ready to merge)
+## 2026-12-04 - `T-027` Evals poster + Talk to Menno desk target (`t-027-poster-menno-desk` @ `ef8ffd4`, ready to merge)
 - Pegboard replaced by a paper-cutout "This week's evals" bar chart poster (8 plain-type bars, no numbers, no winner).
 - Talk to Menno: desk-only hover/click target; Menno and cabinet out of the station group; pin lower-left; 396 px card, 2-line description.
 - GardenLayer pin covers nothing in the default view; not moved.
