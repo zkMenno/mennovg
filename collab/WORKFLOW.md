@@ -16,7 +16,7 @@ A lightweight, Markdown-first workflow for coordinating multiple agents and mode
 |---|---|---|
 | **Coordinator** | Breaks requests into tasks, assigns lanes, keeps `BOARD.md` & `CONTEXT.md` fresh, merges PRs/branches, and runs `AppInfra` deploys | `collab/BOARD.md`, `collab/CONTEXT.md`, `collab/tasks/`, merges & deploys |
 | **Builder** | Claims **one** task, builds on a branch (`t-NNN-short-slug`), verifies (`npm run build` + visual check if UI/3D), posts handoff in `collab/INBOX.md` | Code in its lane + task handoff notes |
-| **Reviewer** | Fresh agent — **ideally a different model family than the Builder** (e.g. Claude builds → Gemini reviews, or vice versa). Checks diff against acceptance criteria, `AGENTS.md` rules, and `npm run build` | Review verdict in task file / `collab/INBOX.md` |
+| **Reviewer** | Optional. Only when Menno asks for one. Any model is fine | Review verdict in task file / `collab/INBOX.md` |
 
 ## 3. Lanes (Preventing Merge Conflicts)
 Each Builder owns **one lane** per task. If a task must touch a second lane, flag it in `collab/INBOX.md` before or during the PR.
@@ -29,7 +29,7 @@ Each Builder owns **one lane** per task. If a task must touch a second lane, fla
 ## 4. Task Lifecycle
 
 ```
-Next  →  Now (claimed)  →  In Review  →  Done (merged & deployed)
+Next  →  Now (claimed)  →  Done (merged & deployed)
 ```
 
 1. **Claiming:** Before editing code, update the task row in `collab/BOARD.md` to `Now` with your tag (`Model (Host), YYYY-MM-DD`) and branch name (`t-NNN-short-slug`). Push that claim or include it in your branch immediately if working solo.
@@ -41,10 +41,7 @@ Next  →  Now (claimed)  →  In Review  →  Done (merged & deployed)
    - Check CSP compliance (no external fonts, CDNs, scripts, or asset URLs).
    - For 3D or UI changes, visually verify in a browser (`npm run dev` / `npm run preview`) or note explicitly if headless/not visually verified so the Reviewer checks it.
 4. **Handoff:** Push your branch (`t-NNN-short-slug`), open a PR (or leave the branch pushed), and append a short entry to `collab/INBOX.md` addressed to `Reviewer` or `Coordinator` with: branch/commit SHA, what changed, how it was verified, and any caveats.
-5. **Cross-model review:**
-   - **Fast-track** (no separate review needed): 1-file copy/data/doc fixes where `npm run build` passes.
-   - **Review required**: any 3D scene change, UI/layout change, asset pipeline change, or multi-file edit. Prefer a different model family than the Builder.
-   - Reviewer checks: acceptance criteria, `AGENTS.md` visual/CSP/coplanar rules, `npm run build`, and no unintended edits outside the lane. Posts `PASS` or `CHANGES REQUESTED` in `collab/INBOX.md` (and the task file if one exists).
+5. **Review (Menno, 3 Dec 2026):** this is a personal website, so no separate or cross-model review. The Builder self-checks (`npm run build`, a visual check for UI/3D, acceptance criteria) and the Coordinator does a quick sanity look while merging, then ships. A separate review only when Menno asks for one. Exception: `AppInfra` / Caddy config changes still follow the reviewer checklist in `AGENTS.md`.
 6. **Merge & Deploy (Coordinator):**
    - Merge to `main`, mark task `Done` in `collab/BOARD.md`, and update `collab/CONTEXT.md` if a lasting decision or live state changed.
    - While **Pre-V1 Fast Lane** is active (`AGENTS.md` §1), Coordinator may batch or immediately deploy `dist/*` to `zkMenno/AppInfra/caddy/mennovg/` via PR.
@@ -57,6 +54,5 @@ Next  →  Now (claimed)  →  In Review  →  Done (merged & deployed)
 
 ## 6. Model Strengths (Suggested Routing)
 When Menno or the Coordinator routes tasks across models:
-- **3D scene / Three.js geometry & shaders**: any frontier coding model; always pair with a different model for visual/code review.
+- **3D scene / Three.js geometry & shaders**: any frontier coding model.
 - **UI polish, CSS, accessibility, slide/asset wiring**: great for parallel lane work alongside a `scene` builder.
-- **Reviews & audits**: always prefer the *other* model family from the Builder so blind spots don't repeat.
