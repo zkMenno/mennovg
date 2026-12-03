@@ -116,16 +116,34 @@ export function Hud({
         >
           Studio
         </button>
-        {STATION_ORDER.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={`hud-nav__item ${viewMode === id ? 'is-active' : ''}`}
-            onClick={() => onSelectView(id)}
-          >
-            {STATIONS[id].navLabel}
-          </button>
-        ))}
+        <button
+          type="button"
+          className={`hud-nav__item ${viewMode === 'me' ? 'is-active' : ''}`}
+          onClick={() => onSelectView('me')}
+        >
+          {STATIONS.me.navLabel}
+        </button>
+
+        <span className="hud-nav__sep" aria-hidden="true" />
+        <span className="hud-nav__group-label" aria-hidden="true">Recent Builds</span>
+
+        {STATION_ORDER.filter((id) => id !== 'me').map((id) => {
+          const st = STATIONS[id];
+          const featured = Boolean(st.pinBadge?.featured);
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`hud-nav__item ${featured ? 'hud-nav__item--featured' : ''} ${
+                viewMode === id ? 'is-active' : ''
+              }`}
+              onClick={() => onSelectView(id)}
+            >
+              {featured && <span className="hud-nav__dot" aria-hidden="true" />}
+              {st.navLabel}
+            </button>
+          );
+        })}
       </nav>
 
       {showShortcuts && (

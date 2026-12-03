@@ -37,6 +37,8 @@ export interface StationData {
   navLabel: string;
   hoverVerb: string;
   pinIcon: StationPinIcon;
+  /** Optional pill shown on the 3D scene pin & bottom nav to highlight recent flagship builds. */
+  pinBadge?: { label: string; featured?: boolean };
   /** Optional portrait shown next to the title in the tablet popup. */
   photo?: { src: string; alt: string };
   tag: string;
@@ -144,7 +146,8 @@ export const STATIONS: Record<StationId, StationData> = {
     navLabel: 'GardenLayer',
     hoverVerb: 'Inspect Permaculture Plan',
     pinIcon: { kind: 'image', src: gardenMark },
-    tag: 'Kitchen Island · Permaculture',
+    pinBadge: { label: 'Recent Build', featured: true },
+    tag: 'Recent Build · Live Web App',
     title: 'GardenLayer',
     subtitle: 'Multi-user garden & permaculture site planner',
     status: 'Live in Production',
@@ -182,7 +185,8 @@ export const STATIONS: Record<StationId, StationData> = {
     navLabel: 'DungeonTracker',
     hoverVerb: 'Join the D&D Table',
     pinIcon: { kind: 'image', src: dtMark },
-    tag: 'Dining Table · Tabletop RPG',
+    pinBadge: { label: 'Recent Build', featured: true },
+    tag: 'Recent Build · Live Web App',
     title: 'DungeonTracker',
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
     status: 'Live in Production',
@@ -220,7 +224,8 @@ export const STATIONS: Record<StationId, StationData> = {
     navLabel: 'EV Shortlist',
     hoverVerb: 'Inspect Whiteboard',
     pinIcon: { kind: 'ev' },
-    tag: 'Whiteboard Corner · Prototyping',
+    pinBadge: { label: 'Prototype', featured: false },
+    tag: 'In Progress · Phase 0 Prototype',
     title: 'EV Shortlist',
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',
