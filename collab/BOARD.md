@@ -15,9 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| T-016 | Tablet shell polish (side arrows, title row, slide frame, blue accent, branded open-app buttons, Light/Dark switch, sliding transitions, hotspot "?" badges, open/close animation) | `ui` | Claude Opus 5.5 (Claude Code) | Gemini (cross-model) | `t-016-tablet-shell` @ `fc27f4e` |
-| T-017 | Studio load view (DM faces camera, DT logo, map tablet), TV day counter, reset camera button + R | `scene` (+ `ui` wiring) | Claude Opus 5.5 (Claude Code) | Cross-model (Gemini preferred) | `t-017-studio-camera` @ `2515cf1` |
-| T-018 | Exterior hover: line of sight for all targets, one label at a time, dog path clear of path lights, clickable mower + car, charger beside car, carport mini dashboard | `scene` (+1 line `ui` in `App.tsx`, flagged in INBOX) | Claude Opus 5.5 (Claude Code), 2026-12-03 | Gemini (cross-model) | `t-018-exterior-hover` ([brief](tasks/T-018-exterior-hover.md)) |
+| — | *(none)* | — | — | — | — |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
@@ -34,6 +32,9 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Done (Today, 2026-12-03 — All Live on `menno.vg`)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
+| T-016 | Tablet shell polish (side arrows, title row, frame, blue accent, branded open-app buttons, Light/Dark switch, slide + open/close animation, hotspot "?" badges) | `ui` | 2026-12-03 | merged to `main` (not deployed) |
+| T-017 | Studio load view (DM faces camera, DT logo, map tablet), TV day counter, reset camera button + R | `scene` | 2026-12-03 | merged to `main` (not deployed) |
+| T-018 | Line-of-sight hover, one label at a time, dog path, clickable mower + car, charger dashboard | `scene` | 2026-12-03 | merged to `main` (not deployed) |
 | T-015 (app + server) | Self-hosted `/admin` (6-digit TOTP login, in-place text edit buttons, favicon & OG image resizer, SEO/llms.txt server) | `admin` | 2026-12-03 | `mennovg` `main` (E2E verified; `AppInfra` PR ready for Menno) |
 | T-006b + T-014 | Sleeker blue fastback EV car (replaces boxy GLB, saves 228 KB) + bot/AI-agent indexing (`/llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD, OG/Twitter tags, semantic HTML fallback) | `scene` / `content` | 2026-12-03 | `e7dbb60` / `AppInfra` PR #228 (`6d08679`) |
 | T-012 | Add expressive emojis and warm builder vibe throughout the About Me info pane (`src/data/stations.ts`) | `content` | 2026-12-03 | `1e527ae` / `AppInfra` PR #227 |
