@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-019` Paper-cutout scene icons for talking props (`5edd251`, in review)
+- Added `SceneIcon` (14 icons, 32 grid, PaperIcon palette, edge and shadow) for future toast speakers; drawing only, no wiring.
+- Added dev-only `/?icons` sheet (3 sizes, light and dark toast backgrounds, PaperIcon comparison); stripped from production builds.
+- Deviation: 1 small block in `src/main.tsx` for the preview mount (flagged in `collab/INBOX.md`).
+- Files touched: `src/components/SceneIcon.tsx`, `src/components/SceneIconPreview.tsx`, `src/main.tsx`, `collab/*`.
+
 ## 2026-12-03 - `T-015` Self-hosted `/admin` (TOTP login, inline text editing, favicon/OG resizer, SEO server)
 - Built zero-dependency Node 22 server (`server/index.mjs`, `server/totp.mjs`, `server/totp-setup.mjs`) with RFC 6238 6-digit TOTP login, IP rate limiting, signed `HttpOnly` session cookies, atomic JSON content persistence, PNG upload validation, and live server-injected SEO/OG/favicon/JSON-LD + dynamic `/llms.txt`.
 - Built frontend `/admin` login modal, Admin Bar, `InlineEditable` edit buttons across About Me, and SEO/Favicon/OG image Canvas resizer (`1200x630` OG, `32x32` + `180x180` favicons).
