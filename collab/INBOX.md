@@ -60,6 +60,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; headless preview smoke check confirmed studio entry, time-of-day cycling, 4 unobstructed pins at `1280x712`, and zero console errors. Headless software-WebGL screenshot capture timed out in VM.
 - **Action needed:** Cross-model review of `t-009-studio-office-vibe` against `collab/tasks/T-009-studio-office-vibe.md` and `AGENTS.md`, including visual day + evening interior screenshot verification on a GPU browser. No `AppInfra` deploy performed.
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer / Coordinator] `T-019` scene icons ready for review (`t-019-scene-icons`)
+- **What happened:** New `src/components/SceneIcon.tsx` with 14 paper-cutout icons (dog, doghouse, cat, gnome, robot-mower, car, solar-charger, humanoid-robot, tv, printer-3d, d20, beehive, greenhouse, sauna) in PaperIcon's palette, edge and shadow, scaled to a 32 grid. Dev-only sheet at `/?icons` (`SceneIconPreview.tsx`). No toast wiring yet.
+- **Commit / Branch:** `5edd251` on `t-019-scene-icons`. Screenshot: `collab/tasks/T-019/icons-preview.png`.
+- **Lane flag:** `src/main.tsx` got one small block (lazy import gated on `import.meta.env.DEV && ?icons`) because the preview needs a mount point outside `App.tsx`. It is stripped from production (checked `dist`). `PaperIcon.tsx`, `App.tsx`, `index.css`, `src/scene/**` untouched.
+- **Verified:** `npm run build` passes; headless Chromium on `npm run dev`: 84 SceneIcons + 18 PaperIcons, zero console errors. Not checked on a GPU browser (none needed, plain SVG).
+- **Action needed:** Cross-model reviewer (Gemini preferred): open `/?icons` in `npm run dev`, cover the labels, and name all 14 at 20 px. Weakest candidates: robot-mower (close to a small car) and greenhouse (struts merge at 20 px). Then Coordinator merges; no `AppInfra` deploy needed since nothing ships until the toasts are wired.
+
 ---
 
 ## Questions for Menno
