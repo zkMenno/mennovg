@@ -1,4 +1,4 @@
-# T-017 — Studio load view + reset camera
+# T-017: Studio load view + reset camera
 
 - **Status:** `in-review`
 - **Lane:** `scene` (+ minimal `ui` wiring: `src/App.tsx` R key, `src/components/Hud.tsx` reset button only)
