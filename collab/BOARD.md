@@ -26,6 +26,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | T-007 | Sounds: helper robot bliep-bloop + gentle 3D printer buzzing | `scene` (audio) | High | [`T-007-robot-printer-sfx.md`](tasks/T-007-robot-printer-sfx.md) |
 | T-008 | Dog sleep animation & sleep SFX only when still and lying down + remove dog status label | `scene` (dog) | High | [`T-008-dog-sleep-and-label.md`](tasks/T-008-dog-sleep-and-label.md) |
 | T-009 | Make the Studio interior more office / studio like and less homey | `scene` (interior) | High | [`T-009-studio-office-vibe.md`](tasks/T-009-studio-office-vibe.md) |
+| T-011 | **After `T-005`..`T-010` ship:** Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) — wait until `T-005`..`T-010` are live |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
 

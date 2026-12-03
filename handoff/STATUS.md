@@ -25,6 +25,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
   - `T-007` (`scene` audio): robot bliep-bloop SFX + gentle 3D printer buzzing
   - `T-008` (`scene` dog): sleep animation & sleep SFX only when still and lying down + remove dog status label
   - `T-009` (`scene` interior): make the Studio interior more office / studio and less homey
+- **Next wave (after `T-005`..`T-010` land and ship):** `T-011` (`scene` perf) — profile and optimize for buttery-smooth 60 fps on desktop.
 - Low-priority housekeeping: `T-002` (clean up legacy "timber cottage" / "Living Room" doc strings), `T-003` (retire duplicate `collab/CONTEXT.md`).
 
 ## Open questions (Menno / Claude)
