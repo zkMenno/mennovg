@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 - `T-025` DT + GL project slides (`t-025-project-slides`, ready to merge)
+- Figma: new Overview (4 feature cards with bullets, Live + Beta card with "8 weeks, built part-time", "Why I built it"), new Timeline (horizontal 16:9, two vertical columns 4:3), Design with Light and Dark side by side, Tech stack in 5 layers; Menno badges on the build slides. Each deck in its own brand; old frames deleted, build notes updated.
+- Exported 40 frames at 2x WebP (`src/assets/slides/dt-*`, `gl-*`, now 5 slides each); `decks.ts` slides, leads and hotspots re-read from the Day frames' "Tooltip:" annotations; no PR/issue/table counts left.
+- `defaultTheme` per deck (DT dark, GL light), honoured in `SlideDeck.tsx` (cross-lane, flagged).
+- Files touched: `src/assets/slides/{dt,gl}-*`, `src/data/decks.ts`, `src/components/SlideDeck.tsx`, `collab/*`, `handoff/*`.
+- Deviations: feature cards have title + bullets, no separate one-liner (the doc locks only the bullets); DT has no design step on its build slide, so the design-direction badge sits on "Art assets".
+
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
 - `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).
