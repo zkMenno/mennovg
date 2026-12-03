@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Hud } from './components/Hud';
 import { LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfDay';
@@ -17,6 +17,12 @@ const DetailDrawer = lazy(() =>
   import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
 );
 
+interface PropToastState {
+  id: number;
+  message: string;
+  anchor: { x: number; y: number } | null;
+}
+
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('exterior');
   const [lightingMode, setLightingMode] = useState<LightingMode>('cycle');
@@ -28,14 +34,17 @@ export function App() {
   const [resetNonce, setResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [hoverVerb, setHoverVerb] = useState<string | null>(null);
-  const [propToast, setPropToast] = useState<string | null>(null);
+  const [propToast, setPropToast] = useState<PropToastState | null>(null);
 
   const [sceneReady, setSceneReady] = useState(false);
 
   const userInteractedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+  const toastSeqRef = useRef(0);
   const pointerRef = useRef({ x: -999, y: -999, hasMoved: false });
+  const lastPointerTapRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const cursorTipRef = useRef<HTMLDivElement>(null);
+  const propToastRef = useRef<HTMLDivElement>(null);
 
   const positionCursorTip = useCallback((x: number, y: number) => {
     const el = cursorTipRef.current;
@@ -56,6 +65,23 @@ export function App() {
     el.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
   }, []);
 
+  const positionPropToast = useCallback((x: number, y: number) => {
+    const el = propToastRef.current;
+    if (!el) return;
+    const toastW = el.offsetWidth || 240;
+    const toastH = el.offsetHeight || 40;
+    const pad = 12;
+    // Place just below the click so it does not collide with the hover cursor tooltip above.
+    let tx = x - toastW / 2;
+    let ty = y + 22;
+    if (ty + toastH + pad > window.innerHeight) {
+      ty = y - toastH - 18;
+    }
+    tx = Math.max(pad, Math.min(tx, window.innerWidth - toastW - pad));
+    ty = Math.max(pad, Math.min(ty, window.innerHeight - toastH - pad));
+    el.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+  }, []);
+
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
@@ -64,8 +90,17 @@ export function App() {
       pointerRef.current.hasMoved = true;
       positionCursorTip(e.clientX, e.clientY);
     };
+    const onPointerTap = (e: PointerEvent) => {
+      lastPointerTapRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
+    };
     window.addEventListener('pointermove', onPointerMove, { passive: true, capture: true });
-    return () => window.removeEventListener('pointermove', onPointerMove, { capture: true });
+    window.addEventListener('pointerdown', onPointerTap, { passive: true, capture: true });
+    window.addEventListener('pointerup', onPointerTap, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove, { capture: true });
+      window.removeEventListener('pointerdown', onPointerTap, { capture: true });
+      window.removeEventListener('pointerup', onPointerTap, { capture: true });
+    };
   }, [positionCursorTip]);
 
   useEffect(() => {
@@ -73,6 +108,21 @@ export function App() {
       positionCursorTip(pointerRef.current.x, pointerRef.current.y);
     }
   }, [hoverVerb, positionCursorTip]);
+
+  useLayoutEffect(() => {
+    if (!propToast?.anchor) return;
+    const { x, y } = propToast.anchor;
+    positionPropToast(x, y);
+    const onResize = () => positionPropToast(x, y);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [propToast, positionPropToast]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
@@ -162,12 +212,31 @@ export function App() {
     });
   }, []);
 
-  const handleInspectProp = useCallback((message: string) => {
-    setHasMoved(true);
-    setPropToast(message);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setPropToast(null), 3800);
-  }, []);
+  const handleInspectProp = useCallback(
+    (message: string, source: 'pointer' | 'keyboard' = 'pointer') => {
+      setHasMoved(true);
+      let anchor: { x: number; y: number } | null = null;
+      if (source === 'pointer') {
+        const tap = lastPointerTapRef.current;
+        if (tap && performance.now() - tap.time < 1500) {
+          anchor = { x: tap.x, y: tap.y };
+        } else if (pointerRef.current.hasMoved) {
+          anchor = { x: pointerRef.current.x, y: pointerRef.current.y };
+        }
+      } else {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && active.closest('.scene-pin')) {
+          const rect = active.getBoundingClientRect();
+          anchor = { x: rect.left + rect.width / 2, y: rect.bottom };
+        }
+      }
+      toastSeqRef.current += 1;
+      setPropToast({ id: toastSeqRef.current, message, anchor });
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setPropToast(null), 3800);
+    },
+    [],
+  );
 
   // Once the 3D scene is ready, show the sunlit Solarpunk property, then glide inside
   useEffect(() => {
@@ -211,7 +280,7 @@ export function App() {
         } else {
           soundscape.playSfx(target.sfx);
         }
-        handleInspectProp(target.message);
+        handleInspectProp(target.message, 'keyboard');
       }
     };
 
@@ -359,7 +428,6 @@ export function App() {
         lightingMode={lightingMode}
         soundOn={soundOn}
         showHint={!hasMoved}
-        onSelectView={selectView}
         onCycleLighting={cycleLighting}
         onToggleSound={toggleSound}
         showShortcuts={showShortcuts}
@@ -373,8 +441,13 @@ export function App() {
       )}
 
       {propToast && !activeStation && (
-        <div className="action-toast action-toast--message" role="status">
-          {propToast}
+        <div
+          key={propToast.id}
+          ref={propToastRef}
+          className={`action-toast action-toast--message${propToast.anchor ? '' : ' action-toast--centered'}`}
+          role="status"
+        >
+          {propToast.message}
         </div>
       )}
 
