@@ -20,7 +20,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Merged to `main` (`--no-ff`):** `T-020`, `T-021`, `T-022`, `T-023`, then fixes; `main` @ `1a377dc`, build green after every merge.
 - **Screenshots:** [`collab/reviews/wave-2/`](reviews/wave-2/) (default load 1440 + 390, D&D close-up, prop toast with X, tablet DT Overview 1440 + 390, loading screen 1440 + 390, `?icons` sheet). Headless SwiftShader.
 - **Deploy:** `AppInfra` PR #231 merged (`c86f9c8`), `Deploy infra` green. menno.vg now serves `main` @ `1a377dc` files.
-- **Live problem (not caused by this deploy):** since `AppInfra` #229 (20:25) menno.vg proxies to the `mennovg:3000` admin container, which is not running (secrets not set). Caddy's fallback serves the right files but with status 502, and browsers refuse module scripts with a 502, so the site hangs on the loading screen. Fix ready: `AppInfra` PR #232 (`file_server { status 200 }` in the fallback). Needs Menno's merge (Caddy reload).
+- **Live problem (not caused by this deploy):** since `AppInfra` #229 (20:25) menno.vg proxies to the `mennovg:3000` admin container, which is not running (secrets not set). Caddy's fallback serves the right files but with status 502, and browsers refuse module scripts with a 502, so the site hangs on the loading screen. Fix ready: `AppInfra` PR #232 (`file_server { status 200 }` in the fallback). Merged by Menno's OK (`6672519`); menno.vg loads again (live screenshots `reviews/wave-2/live-*.png`). Found on live: Vite inlines the Fraunces and Bitter button fonts as `data:` URIs, which the CSP blocks; fix = keep `.woff2` out of `assetsInlineLimit` in `vite.config.ts`.
 
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer (Gemini)] T-020 copy pass ready for review
 - **Commit / Branch:** `88daa0c` on `t-020-copy-pass`.
@@ -133,7 +133,6 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ## Questions for Menno
 *(Only decisions Menno must make: brand/copy, personal links, V1 sign-off, or AppInfra config/DNS.)*
 
-0. **menno.vg hangs on the loader (since 20:25):** merge `AppInfra` PR #232 so the static fallback answers 200, or set the admin secrets and start the `mennovg` container (README). Either one brings the site back.
 1. **Merge `collab/CONTEXT.md` into `handoff/STATUS.md` (`T-003`):** Both files currently track live state. OK to keep `handoff/STATUS.md` as the single live snapshot and retire `collab/CONTEXT.md` (keeping `collab/BOARD.md`, `collab/INBOX.md`, `collab/WORKFLOW.md`, and `collab/tasks/`)?
 
 ---

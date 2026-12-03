@@ -28,7 +28,6 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | ID | Task | Blocker |
 |---|---|---|
 | T-015 (`AppInfra`) | Activate live `/admin` container on Hetzner VPS | `AppInfra` #229 merged (20:25, 3 Dec) but the `mennovg` container is not running: Menno still needs to add `MENNOVG_ADMIN_TOTP_SECRET` + `MENNOVG_ADMIN_SESSION_SECRET` and the compose profile. Until then the static fallback serves menno.vg; `AppInfra` #232 makes that fallback answer 200 (needs Menno's merge). |
-| AppInfra #232 | menno.vg hangs on the loader: static fallback answers 502, browsers refuse module scripts | Waiting on Menno's merge (Caddy reload). |
 
 ## Done (2026-12-03)
 | ID | Task | Lane | Completed | Commit / Deploy |

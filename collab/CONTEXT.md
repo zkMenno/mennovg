@@ -7,7 +7,7 @@
 ## 1. Current Snapshot
 - **Phase:** Pre-V1 Fast Lane (`AGENTS.md` §1 — direct-to-live deploys via `zkMenno/AppInfra` PR until Menno declares V1 done).
 - **Live URL:** `https://menno.vg`
-- **Live vs `main`:** Files in sync at `1a377dc` (`AppInfra` PR #231 / `c86f9c8`, 2026-12-03), but menno.vg hangs on the loader until `AppInfra` #232 is merged (fallback served as 502). See [`handoff/STATUS.md`](../handoff/STATUS.md).
+- **Live vs `main`:** In sync at `1a377dc` (`AppInfra` #231 `c86f9c8`, fallback fix #232 `6672519`, 2026-12-04).
 
 ## 2. Recent Decisions (Do Not Revert Without Asking)
 | Date | Decision | Why / Reference |
