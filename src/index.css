@@ -1703,3 +1703,98 @@ body,
   line-height: 1.55;
   color: var(--text-muted);
 }
+
+/* === EV Carport Live Battery + Solar / V2H Hover Badge === */
+.ev-badge {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 176px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: var(--surface-strong);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.ev-badge__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ev-badge__battery {
+  position: relative;
+  width: 34px;
+  height: 15px;
+  padding: 2px;
+  border-radius: 4px;
+  border: 1.6px solid currentColor;
+  display: flex;
+  align-items: center;
+}
+
+.ev-badge__battery::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 3.5px;
+  width: 2.5px;
+  height: 6px;
+  border-radius: 0 2px 2px 0;
+  background: currentColor;
+}
+
+.ev-badge__fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.35s ease, background-color 0.4s ease;
+}
+
+.ev-badge--solar .ev-badge__fill {
+  background: linear-gradient(90deg, #3da873, #66d9a0);
+}
+
+.ev-badge--v2h .ev-badge__fill {
+  background: linear-gradient(90deg, #d88a2e, #f5be58);
+}
+
+.ev-badge__pct {
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+
+.ev-badge__kw {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.ev-badge--solar .ev-badge__kw {
+  color: #369464;
+}
+
+.theme-evening .ev-badge--solar .ev-badge__kw {
+  color: #74e0ab;
+}
+
+.ev-badge--v2h .ev-badge__kw {
+  color: #b86c1e;
+}
+
+.theme-evening .ev-badge--v2h .ev-badge__kw {
+  color: #f6c062;
+}
+
+.ev-badge__flow {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
