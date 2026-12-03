@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Hud } from './components/Hud';
+import { AdminOverlay } from './admin/AdminOverlay';
 import { LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
@@ -460,6 +461,8 @@ export function App() {
           />
         </Suspense>
       )}
+
+      <AdminOverlay />
     </main>
   );
 }

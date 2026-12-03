@@ -3,6 +3,19 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-015` Self-hosted `/admin` (TOTP login, inline text editing, favicon/OG resizer, SEO server)
+- Built zero-dependency Node 22 server (`server/index.mjs`, `server/totp.mjs`, `server/totp-setup.mjs`) with RFC 6238 6-digit TOTP login, IP rate limiting, signed `HttpOnly` session cookies, atomic JSON content persistence, PNG upload validation, and live server-injected SEO/OG/favicon/JSON-LD + dynamic `/llms.txt`.
+- Built frontend `/admin` login modal, Admin Bar, `InlineEditable` edit buttons across About Me, and SEO/Favicon/OG image Canvas resizer (`1200x630` OG, `32x32` + `180x180` favicons).
+- Updated `Dockerfile` (non-root Node 22 + `/healthz`) and added `.github/workflows/build-image.yml` for Arm64 GHCR publishing.
+- Verified: `npm run build` passed, TOTP/session crypto test passed, and live E2E HTTP server test (`healthz`, 401 guard, TOTP login, `PUT /api/admin/content`, HTML SEO injection, `/llms.txt`) passed.
+- Files touched: `server/*`, `src/admin/*`, `src/data/contentStore.tsx`, `src/components/DetailDrawer.tsx`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `Dockerfile`, `package.json`, `.github/workflows/build-image.yml`.
+
+## 2026-12-03 - `T-006b` + `T-014` Sleeker blue EV + Bot/AI-agent indexing (`e7dbb60`, `AppInfra` PR #228)
+- Replaced boxy green `ev.glb` with sculpted sleek blue fastback EV geometry (`ExtrudeGeometry`, -228 KB total bundle).
+- Added `public/llms.txt`, `public/robots.txt`, `public/sitemap.xml`, JSON-LD structured data, OG/Twitter tags, and semantic HTML fallback in `index.html`.
+- Deployed live to `https://menno.vg` via `AppInfra` PR #228 (`6d08679`).
+- Files touched: `src/scene/SolarpunkProperty.tsx`, `index.html`, `public/llms.txt`, `public/robots.txt`, `public/sitemap.xml`, `collab/BOARD.md`, `handoff/STATUS.md`.
+
 ## 2026-12-03 - `T-012` Emojis & warm builder vibe in About Me
 - Added expressive, on-theme emojis and warmer builder-vibe phrasing across the About Me pane (`tag`, `subtitle`, `status`, `highlights`, `timelineIntro`, `timeline`, and `stack` chips in `src/data/stations.ts`), keeping `PaperIcon`s, links, and link order intact.
 - Verified `npm run build` (`tsc && vite build`), zero middle dot characters, pushed to `main`, and deployed live to `https://menno.vg` via `zkMenno/AppInfra`.

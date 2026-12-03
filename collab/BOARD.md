@@ -20,7 +20,6 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
-| T-015 | Self-hosted `/admin` (6-digit TOTP authenticator login, in-place text edit buttons, favicon & OG image resizing, SEO editor + `AppInfra` container) | `admin` | High | [`T-015-admin-inline-cms.md`](tasks/T-015-admin-inline-cms.md) (in progress next) |
 | T-011 | Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
@@ -28,12 +27,13 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Blocked / Waiting on Menno
 | ID | Task | Blocker |
 |---|---|---|
-| — | *(none)* | — |
+| T-015 (`AppInfra` PR) | Activate live `/admin` container on Hetzner VPS | App code + server + Dockerfile shipped to `mennovg` `main`; waiting on Menno to review/merge `AppInfra` PR and add `MENNOVG_ADMIN_TOTP_SECRET` + `MENNOVG_ADMIN_SESSION_SECRET` to server `.env`. |
 
 ## Done (Today, 2026-12-03 — All Live on `menno.vg`)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
-| T-006b + T-014 | Sleeker blue fastback EV car (replaces boxy GLB, saves 156 KB) + bot/AI-agent indexing (`/llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD, OG/Twitter tags, semantic HTML fallback) | `scene` / `content` | 2026-12-03 | `main` + `AppInfra` deploy |
+| T-015 (app + server) | Self-hosted `/admin` (6-digit TOTP login, in-place text edit buttons, favicon & OG image resizer, SEO/llms.txt server) | `admin` | 2026-12-03 | `mennovg` `main` (E2E verified; `AppInfra` PR ready for Menno) |
+| T-006b + T-014 | Sleeker blue fastback EV car (replaces boxy GLB, saves 228 KB) + bot/AI-agent indexing (`/llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD, OG/Twitter tags, semantic HTML fallback) | `scene` / `content` | 2026-12-03 | `e7dbb60` / `AppInfra` PR #228 (`6d08679`) |
 | T-012 | Add expressive emojis and warm builder vibe throughout the About Me info pane (`src/data/stations.ts`) | `content` | 2026-12-03 | `1e527ae` / `AppInfra` PR #227 |
 | T-005, T-010, T-006 (layout + toasts), T-007, T-008, T-009 | Gemini builder lanes reviewed (build + headless screenshots) and merged by Claude, plus dry-humor prop toasts (3D printer, gnome, doghouse; zero Easter Egg/Secret copy) | `ui` / `scene` | 2026-12-03 | `1295a76` / `AppInfra` PR #226 |
 | — | Project popups = 4 interactive slides (DT, GL, new EV deck), black tablet, live-app button, About Me socials + resume + paper icons, pin labels with descriptions, seated NPC back sides, tablet waits for camera glide, clock always forward, top-left badge removed | `ui` / `scene` / `content` | 2026-12-03 | `6cd4398`, `0c262d1` / `AppInfra` PR #226 |
