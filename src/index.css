@@ -1,6 +1,5 @@
 :root {
-  /* Self-hosted in src/fonts.css (no external font requests). The temporary
-     FontSwitcher overrides these two variables while Menno picks a pair. */
+  /* Self-hosted in src/fonts.css (no external font requests): Aladin + Mate. */
   --font-display: 'Aladin', Georgia, serif;
   --font-body: 'Mate', Georgia, 'Times New Roman', serif;
 
@@ -514,6 +513,7 @@ body,
   position: fixed;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 16px 16px 80px;
   background: rgba(24, 20, 16, 0.32);
@@ -530,7 +530,7 @@ body,
 }
 
 .tablet-modal {
-  width: 620px;
+  width: min(620px, 100%);
   max-width: 100%;
   max-height: min(88vh, 900px);
   border-radius: 28px;
@@ -557,7 +557,7 @@ body,
 }
 
 .tablet-modal--wide {
-  width: 1024px;
+  width: min(1024px, 100%);
   /* Fixed height so switching tabs never makes the tablet jump. */
   height: min(88vh, 900px);
   max-height: none;
@@ -1294,7 +1294,7 @@ body,
 .sidebar-stage__img {
   display: block;
   max-width: 100%;
-  max-height: 410px;
+  max-height: min(410px, 100%);
   width: auto;
   height: auto;
   object-fit: contain;
@@ -1347,15 +1347,18 @@ body,
 
 @media (max-width: 900px) {
   .tablet-body--split {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
   }
 
   .tablet-body--split .tablet-scroll {
+    flex: none;
     overflow-y: visible;
   }
 
   .tablet-sidebar {
+    flex: none;
     border-left: none;
     border-top: 1px solid var(--border);
     overflow-y: visible;
@@ -1699,123 +1702,4 @@ body,
   font-size: 0.9rem;
   line-height: 1.55;
   color: var(--text-muted);
-}
-
-
-/* === TEMPORARY font trial panel (remove with FontSwitcher.tsx) === */
-.font-trial {
-  position: fixed;
-  left: 20px;
-  bottom: 24px;
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.font-trial__toggle {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: 700 1.05rem Georgia, serif;
-  cursor: pointer;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(12px);
-}
-
-.font-trial__toggle.is-open {
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
-.font-trial__panel {
-  width: min(560px, calc(100vw - 40px));
-  padding: 14px 16px 16px;
-  border-radius: 18px;
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(14px);
-  color: var(--text);
-}
-
-.font-trial__title {
-  margin: 0 0 6px;
-  font: 700 0.72rem system-ui, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-}
-
-.font-trial__row {
-  border: 0;
-  margin: 0 0 10px;
-  padding: 0;
-}
-
-.font-trial__row legend {
-  font: 600 0.78rem system-ui, sans-serif;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-}
-
-.font-trial__options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.font-trial__option {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-  min-width: 0;
-}
-
-.font-trial__option.is-active {
-  border-color: var(--accent);
-  background: var(--surface);
-}
-
-.font-trial__sample {
-  font-size: 1.25rem;
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-
-.font-trial__name {
-  font: 500 0.72rem system-ui, sans-serif;
-  color: var(--text-muted);
-}
-
-.font-trial__copy {
-  border: 1px solid var(--border);
-  background: none;
-  color: var(--accent);
-  font: 600 0.78rem system-ui, sans-serif;
-  padding: 6px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-@media (max-width: 768px) {
-  .font-trial {
-    bottom: 96px;
-    left: 12px;
-  }
 }
