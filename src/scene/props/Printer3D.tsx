@@ -4,6 +4,7 @@ import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { createPaperWoodTexture, PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
+import { sceneBus } from '../sceneBus';
 import { HoverGlow } from './HoverGlow';
 
 interface Printer3DProps {
@@ -62,6 +63,7 @@ export function Printer3D({
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
+        sceneBus.visitPrinterNonce += 1;
         onInspectProp?.('🖨️ 3D Printer — Prototyping enclosures, tabletop minis & custom hardware mounts.');
       }}
       onPointerOver={(e) => {

@@ -135,6 +135,14 @@ const _fwd = new THREE.Vector3();
 /** Seconds Menno kneels and pets the dog once he walks up to him. */
 const PET_DURATION = 2.6;
 
+/** Spot right in front of the 3D printer stand, facing the printer at [4.68, -3.72]. */
+const PRINTER_SPOT = {
+  pos: [3.75, -2.72] as [number, number],
+  face: Math.atan2(4.68 - 3.75, -3.72 - -2.72),
+};
+/** Seconds Menno stands watching the 3D printer after arriving. */
+const PRINTER_INSPECT_DURATION = 4.0;
+
 /** Smooth floor-to-lawn elevation: stays at y=0 across interior & stone doorstep (z <= 5.48), then steps to lawn y=-0.28. */
 function groundYForZ(z: number): number {
   if (z <= 5.48) return 0;
@@ -145,7 +153,8 @@ function groundYForZ(z: number): number {
 
 /**
  * Menno's character. He walks to whichever station the visitor hovers or opens,
- * waves when you point at him, walks over (even out through the front door!) to kneel & pet the dog
+ * waves when you point at him, walks over to the 3D printer when clicked,
+ * walks over (even out through the front door!) to kneel & pet the dog
  * when clicked, and drifts back to his desk afterwards.
  */
 export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
@@ -163,6 +172,10 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
   const petEndTime = useRef(0);
   const petFace = useRef(1.25);
 
+  const seenPrinterNonce = useRef(sceneBus.visitPrinterNonce);
+  const printerPhase = useRef<'none' | 'walking' | 'inspecting'>('none');
+  const printerEndTime = useRef(0);
+
   useFrame(({ clock, camera }, delta) => {
     const dt = Math.min(delta, 0.1);
     const now = clock.getElapsedTime();
@@ -173,6 +186,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
     const iz = (k.has('w') ? 1 : 0) - (k.has('s') ? 1 : 0);
     if ((ix !== 0 || iz !== 0) && petPhase.current !== 'petting') {
       petPhase.current = 'none';
+      printerPhase.current = 'none';
       sceneBus.dogWaitingForPet = false;
       manualUntil.current = now + MANUAL_HOLD;
       path.current = [];
@@ -201,7 +215,11 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
       }
       return;
     }
-    if (now < manualUntil.current && sceneBus.petDogNonce === seenPetNonce.current) {
+    if (
+      now < manualUntil.current &&
+      sceneBus.petDogNonce === seenPetNonce.current &&
+      sceneBus.visitPrinterNonce === seenPrinterNonce.current
+    ) {
       // Keyboard-controlled: stand where the visitor parked him, then resume following.
       motion.current.walk = THREE.MathUtils.lerp(motion.current.walk, 0, dt * 8);
       goal.current = null;
@@ -212,6 +230,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
     // Did the visitor just click the dog? Walk right up to him first (strictly via the front door if outside)!
     if (sceneBus.petDogNonce !== seenPetNonce.current) {
       seenPetNonce.current = sceneBus.petDogNonce;
+      printerPhase.current = 'none';
       petPhase.current = 'walking';
       sceneBus.dogWaitingForPet = true;
       sceneBus.pettingDog = false;
@@ -228,6 +247,24 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
       } else if (pos.z > 4.7 && dz < 4.7) {
         pts.push(DOOR_OUTSIDE.clone(), DOOR_STEP.clone(), DOOR_INSIDE.clone());
       }
+      pts.push(target);
+      path.current = pts;
+    }
+
+    // Did the visitor just click the 3D printer? Walk over to inspect it!
+    if (sceneBus.visitPrinterNonce !== seenPrinterNonce.current) {
+      seenPrinterNonce.current = sceneBus.visitPrinterNonce;
+      petPhase.current = 'none';
+      sceneBus.dogWaitingForPet = false;
+      sceneBus.pettingDog = false;
+      printerPhase.current = 'walking';
+      manualUntil.current = -1;
+
+      const target = new THREE.Vector3(PRINTER_SPOT.pos[0], 0, PRINTER_SPOT.pos[1]);
+      const pts: THREE.Vector3[] = [];
+      if (pos.z > 4.7) pts.push(DOOR_OUTSIDE.clone(), DOOR_STEP.clone(), DOOR_INSIDE.clone());
+      const alreadyNearBackRight = pos.x > 1.6 && pos.z < -1.0;
+      if (!alreadyNearBackRight) pts.push(HUB.clone());
       pts.push(target);
       path.current = pts;
     }
@@ -266,6 +303,33 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         const pts: THREE.Vector3[] = [];
         if (pos.z > 4.7) pts.push(DOOR_OUTSIDE.clone(), DOOR_STEP.clone(), DOOR_INSIDE.clone());
         if (want === 'ev') pts.push(HUB.clone());
+        pts.push(target);
+        path.current = pts;
+      }
+    } else if (printerPhase.current === 'walking') {
+      const moving = stepAlongPath(pos, path.current, WALK_SPEED, dt);
+      heading.current = turnToward(heading.current, moving ?? PRINTER_SPOT.face, dt * 10);
+      motion.current.walk = THREE.MathUtils.lerp(motion.current.walk, moving !== null ? 1 : 0, dt * 8);
+      motion.current.wave = THREE.MathUtils.lerp(motion.current.wave, 0, dt * 8);
+      motion.current.pet = THREE.MathUtils.lerp(motion.current.pet ?? 0, 0, dt * 8);
+
+      if (moving === null) {
+        printerPhase.current = 'inspecting';
+        printerEndTime.current = now + PRINTER_INSPECT_DURATION;
+      }
+    } else if (printerPhase.current === 'inspecting') {
+      heading.current = turnToward(heading.current, PRINTER_SPOT.face, dt * 8);
+      motion.current.walk = THREE.MathUtils.lerp(motion.current.walk, 0, dt * 10);
+      motion.current.wave = THREE.MathUtils.lerp(motion.current.wave, 0, dt * 10);
+      motion.current.pet = THREE.MathUtils.lerp(motion.current.pet ?? 0, 0, dt * 10);
+
+      if (focus || now >= printerEndTime.current) {
+        printerPhase.current = 'none';
+        const want: StationId = focus ?? 'me';
+        goal.current = want;
+        const target = new THREE.Vector3(SPOTS[want].pos[0], 0, SPOTS[want].pos[1]);
+        const pts: THREE.Vector3[] = [];
+        if (want !== 'ev') pts.push(HUB.clone());
         pts.push(target);
         path.current = pts;
       }

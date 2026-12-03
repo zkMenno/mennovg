@@ -277,7 +277,13 @@ export function LivingRoomScene({
 
       {/* Interior builder studio & 4 interactive stations */}
       <group>
-        <Room evening={evening} duskActive={duskActive} />
+        <Room
+          evening={evening}
+          duskActive={duskActive}
+          interactive={!isExterior}
+          onHoverChange={onHoverChange}
+          onInspectProp={onInspectProp}
+        />
         {/* Soft baked ambient occlusion contact shadows (fast 256px 1-frame bake) */}
         {qualityTier !== 'low' && (
           <ContactShadows
