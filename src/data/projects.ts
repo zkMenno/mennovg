@@ -2,6 +2,12 @@ import dtColours from '../assets/design/dungeontracker-colours.jpg';
 import dtInUse from '../assets/design/dungeontracker-inuse.jpg';
 import gardenLogoLight from '../assets/logos/GardenLayer_logo_light-mode.png';
 import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.png';
+import dtVideo from '../assets/videos/dungeontracker.mp4';
+import dtPoster from '../assets/videos/dungeontracker.webp';
+import glVideo from '../assets/videos/gardenlayer.mp4';
+import glPoster from '../assets/videos/gardenlayer.webp';
+import evVideo from '../assets/videos/evshortlist.mp4';
+import evPoster from '../assets/videos/evshortlist.webp';
 import type { StationId } from './stations';
 
 /**
@@ -9,10 +15,8 @@ import type { StationId } from './stations';
  * Design, Tech Stack). The Overview tab reuses the station's own description,
  * stats, highlights and links from `stations.ts`.
  *
- * To add later:
- * - `video`: drop an .mp4 (+ poster) in src/assets/videos/ and import it here.
- * - `design.comparison.shots`: screenshots (e.g. Dungeon Tracker vs D&D Beyond)
- *   in src/assets/design/. Sections without media stay hidden.
+ * Demo clips in `src/assets/videos/` are recorded via `scripts/record-demos/`.
+ * `design.comparison.shots` stays hidden until screenshots are added.
  */
 
 export interface ProcessStep {
@@ -35,10 +39,19 @@ export interface DesignImage {
   dark?: boolean;
 }
 
+export interface ProjectVideo {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  ariaLabel: string;
+  variant: 'phone' | 'desktop';
+}
+
 export interface ProjectDetails {
   /** Who builds it, shown as a badge on the Process tab. */
   builtWith: string;
-  video?: { src: string; poster?: string };
+  video?: ProjectVideo;
   process: {
     intro: string;
     steps: ProcessStep[];
@@ -58,6 +71,15 @@ export interface ProjectDetails {
 export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
   dnd: {
     builtWith: 'Claude Code (lead) · Figma Designer Hub (MCP) · Gemini & Codex via AGENTS.md',
+    video: {
+      src: dtVideo,
+      poster: dtPoster,
+      width: 544,
+      height: 912,
+      ariaLabel:
+        'Looping phone demo of Dungeon Tracker browsing Corwin Tidewell’s Combat, Spells, and Stats tabs and adjusting Hit Points.',
+      variant: 'phone',
+    },
     process: {
       intro:
         'I don’t hand-write the code: I run multiple specialized agent hubs and act as the quality gate—handing engineering jobs to coding hubs and visual jobs to a dedicated Figma Designer Hub (via Figma MCP). A small set of Markdown files is the operating system for every session, so nothing depends on one chat’s memory.',
@@ -126,6 +148,15 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
 
   garden: {
     builtWith: 'Claude Code (lead) · Figma Designer Hub (MCP) · spec, build & review subagents',
+    video: {
+      src: glVideo,
+      poster: glPoster,
+      width: 1280,
+      height: 800,
+      ariaLabel:
+        'Looping desktop demo of GardenLayer showing the Les Trois Chênes permaculture site map, plant list, harvest calendar, and pruning calendar.',
+      variant: 'desktop',
+    },
     process: {
       intro:
         'GardenLayer stores people’s gardens, accounts and money, so work runs across multiple specialized hubs: a Figma Designer Hub (via Figma MCP) for UI elements, UX flows, slide decks and technical documentation decks, and a coding hub with three purpose-built subagents (spec, build, review).',
@@ -195,6 +226,15 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
 
   ev: {
     builtWith: 'Gemini in Google Antigravity · Figma Designer Hub (MCP)',
+    video: {
+      src: evVideo,
+      poster: evPoster,
+      width: 1280,
+      height: 800,
+      ariaLabel:
+        'Looping desktop demo of EV Shortlist filtering used electric cars by budget and 800V fast-charging architecture and adding a car to the compare tray.',
+      variant: 'desktop',
+    },
     process: {
       intro:
         'I’m building EV Shortlist across specialized hubs: Gemini in Google Antigravity runs engineering (one coordinator owns the board while batch chats ship code), paired with a Figma Designer Hub (via Figma MCP) for UI elements, UX flows, slide decks and technical documentation decks.',
