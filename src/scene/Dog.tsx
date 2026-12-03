@@ -39,25 +39,30 @@ const AFTERNOON_FROM = 14.0;
 
 const DOG_TROT_SPEED = 1.65;
 const SLEEP_SETTLE_SEC = 0.2;
-const DOG_HOVER_VERB = 'Pet the Dog';
+const DOG_HOVER_VERB = 'Pet the dog';
 
 const DAY_RESPONSES = [
-  '🐕 Happy wiggles! The dog leans into the scratch and wags like crazy.',
-  '🐕 Woof! A paw lands on your hand: more pets, please.',
-  '🐕 The dog flops happily for belly rubs!',
-  '🐕 A soft boop on the nose, then back to guarding the studio.',
+  '🐕 Barked at the robot mower again. Pretty sure it\'s plotting world domination.',
+  '🐕 Pull request for more pets: auto-approved.',
+  '🐕 I\'m aligned with whichever intelligence gives the best pets.',
+  '🐕 Roll a d20 to see where you get to pet me. Nat 20: belly rubs.',
+  '🐕 The humanoid in the corner deserves a Fields Medal.',
 ];
 
 const OUTDOOR_RESPONSES = [
-  '🐕 Garden zoomies paused! The dog loves a sunny outdoor belly rub.',
-  '🐕 Sniffing wildflowers and wagging furiously for your scratches!',
-  '🐕 *woof!* Fresh grass, sunshine, and pets — best part of the day.',
+  '🐕 They call it a Passivhaus. Clearly they\'ve never met me.',
+  '🐕 Guarding the food forest from squirrels. Squirrels lead 3–0.',
+  '🐕 Just buried a bone under the apple tree. Technically, that\'s agroforestry.',
+  '🐕 Watched the bees for an hour. Decided they\'re in charge.',
+  '🐕 Zoomies paused for pets. Zoomies resume shortly.',
 ];
 
 const NIGHT_RESPONSES = [
-  '🐕 *yawn* The dog wags sleepily in its dream and curls back up.',
-  '🐕 Soft cozy snores… dreaming of chasing squirrels in the orchard.',
-  '🐕 One ear twitches at your scratch, then right back to sleep.',
+  '🐕 Low-power mode. Waking up for treats only.',
+  '🐕 That 3D-printed toy should be ready by morning. Can\'t wait!',
+  '🐕 Off to Dungeons & Dreams. Tonight I\'m the Dog Master.',
+  '🐕 Hit my daily token limit. Resets at sunrise.',
+  '🐕 Ate 14 biscuits in parallel today. Now compacting context.',
 ];
 
 const _worldPos = new THREE.Vector3();

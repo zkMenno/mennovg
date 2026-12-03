@@ -227,13 +227,13 @@ export function Atmosphere({
           if (!showInteriorProps) return;
           e.stopPropagation();
           setCatPurrUntil(Date.now() + 2600);
-          onInspectProp?.('🐱 Purr~ The studio cat stretches happily on the felt cabinet pad.');
+          onInspectProp?.('😼 The only mouse I ever caught was charging upside down. *purr*');
         }}
         onPointerOver={(e) => {
           if (!showInteriorProps) return;
           e.stopPropagation();
           setCatHovered(true);
-          onHoverChange?.(true, 'Pet the Cat');
+          onHoverChange?.(true, 'Pet the cat');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();

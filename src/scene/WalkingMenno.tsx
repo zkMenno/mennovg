@@ -100,7 +100,7 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   consider(Math.hypot(sceneBus.dogPos[0] - x, sceneBus.dogPos[1] - z), 1.45, { kind: 'dog' });
   consider(Math.hypot(-1.85 - x, 2.6 - z), 1.25, {
     kind: 'prop',
-    message: '🐱 Purrrr… the studio cat stretches happily on the felt cabinet pad.',
+    message: '😼 The only mouse I ever caught was charging upside down. *purr*',
     sfx: 'dog',
   });
   consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {
@@ -110,7 +110,7 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   });
   consider(Math.hypot(0.12 - x, -4.22 - z), 1.55, {
     kind: 'prop',
-    message: '🔥 Cast-iron wood burner — crackling oak logs keeping the studio cozy.',
+    message: '🔥 Cast-iron wood burner, crackling away on oak logs.',
     sfx: 'click',
   });
   consider(Math.hypot(-0.6 - x, 4.05 - z), 1.15, { kind: 'door' });
