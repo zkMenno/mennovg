@@ -21,6 +21,8 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
 | T-006b | Rework the EV car under the carport to a sleeker blue body (less boxy) | `scene` (exterior) | High | [`T-006-exterior-layout.md`](tasks/T-006-exterior-layout.md) (remaining unticked item) |
+| T-014 | Bot & AI-agent indexing: `/llms.txt`, JSON-LD structured data, semantic HTML fallback, `robots.txt`, `sitemap.xml`, OG/favicon meta tags | `content` / `ui` | High | [`T-014-seo-agent-indexing.md`](tasks/T-014-seo-agent-indexing.md) (ships static immediately) |
+| T-015 | Self-hosted `/admin` (6-digit TOTP authenticator login, in-place text edit buttons, favicon & OG image resizing, SEO editor + `AppInfra` container) | `admin` | High | [`T-015-admin-inline-cms.md`](tasks/T-015-admin-inline-cms.md) (after `T-014`; `AppInfra` PR needs Tier 1 review + Menno merge) |
 | T-011 | **After `T-006b` ships:** Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) — wait until `T-006b` is live |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
