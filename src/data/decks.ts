@@ -6,7 +6,8 @@ import type { StationId } from './stations';
  *
  * Source designs: the "Portfolio website slides" section in each project's Figma file
  * (Dungeon Tracker YW7SgtMdRKfDmxVHpqp2jM node 90:4469; GardenLayer board
- * X7HUDVXLlvu6c02vat1cOI node 94:8321; EV Shortlist 6lY7JReHPA0W9Vo59QikFz node 3:2).
+ * X7HUDVXLlvu6c02vat1cOI node 94:8321; EV Shortlist on the PORTFOLIO page of
+ * "Menno – La Poterie and Portfolio" eVBs1ryKJ7gtiJcp8o1GQf, node 2036:854).
  * Every slide exists in 16:9 (1200 × 675) and 4:3 (1024 × 768), Day and Night, exported at 2x
  * as WebP into `src/assets/slides/<prefix>-<169|43>-<day|night>-<n>.webp`.
  *
@@ -143,7 +144,7 @@ const GARDENLAYER: Deck = {
       {
         id: 'overview',
         title: 'Overview',
-        lead: 'Draw your land. Plan every plant. GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest.',
+        lead: 'Plan every layer before you dig. GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest.',
         hotspots: [
           h('Map editor', 'The map editor runs on MapLibre: draw boundaries, beds, rows and trees on real map tiles, with undo and a save queue.', [32, 212, 778, 135], [28, 198, 315, 415]),
           h('Plants', 'Each plant moves through idea, planned, bought, planted and on the land, so the design matches the ground.', [32, 359, 778, 135], [355, 198, 315, 415]),
