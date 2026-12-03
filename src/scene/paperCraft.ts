@@ -1341,3 +1341,335 @@ export function createPaperLilyPadTexture(withBlossom: boolean): THREE.CanvasTex
     return wrapCutout(art, { borderPx: 7, rimPx: 10, deckleAmp: 1.4, seed: withBlossom ? 1601 : 1615 });
   });
 }
+
+// ============================================================================
+// Phase (c): Props — raised beds, herb spiral, dome, hive, polytunnel, carport, barrel
+// ============================================================================
+
+/**
+ * Handcrafted paper-grain timber plank texture in walnut, honey, or cedar tones.
+ */
+export function createPaperWoodTexture(tone: 'walnut' | 'honey' | 'cedar'): THREE.CanvasTexture {
+  return cached(`paper_wood_${tone}`, () => {
+    const [c, ctx] = makeCanvas(512, 256);
+    const rnd = seededRng(tone === 'walnut' ? 2001 : tone === 'honey' ? 2029 : 2053);
+    const base =
+      tone === 'walnut'
+        ? PAPER_PALETTE.walnut
+        : tone === 'honey'
+          ? '#B98755'
+          : '#9A6842';
+    const planks = 4;
+    const ph = 256 / planks;
+
+    for (let i = 0; i < planks; i++) {
+      const y = i * ph;
+      const plankCol = shadeColor(base, (i % 2 === 0 ? 7 : -6));
+      ctx.fillStyle = plankCol;
+      ctx.fillRect(0, y, 512, ph);
+
+      // Ink wood grain streaks
+      for (let g = 0; g < 16; g++) {
+        const gy = y + rnd() * ph;
+        ctx.strokeStyle =
+          rnd() > 0.35 ? rgbaColor(PAPER_PALETTE.ink, 0.16) : 'rgba(248, 243, 234, 0.16)';
+        ctx.lineWidth = 1 + rnd() * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.bezierCurveTo(170, gy + (rnd() - 0.5) * 10, 340, gy + (rnd() - 0.5) * 10, 512, gy);
+        ctx.stroke();
+      }
+
+      // Plank seam + cream paper-edge highlight
+      ctx.fillStyle = rgbaColor(PAPER_PALETTE.ink, 0.55);
+      ctx.fillRect(0, y, 512, 3);
+      ctx.fillStyle = 'rgba(248, 243, 234, 0.22)';
+      ctx.fillRect(0, y + 3, 512, 2);
+    }
+
+    addPaperGrain(ctx, 512, 256, 2099, 0.85);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Layered cut-paper stacked stone texture (for geodesic dome plinth & herb spiral rings).
+ */
+export function createPaperStoneWallTexture(): THREE.CanvasTexture {
+  return cached('paper_stone_wall', () => {
+    const [c, ctx] = makeCanvas(512, 256);
+    const rnd = seededRng(2151);
+
+    ctx.fillStyle = '#D5CBB8';
+    ctx.fillRect(0, 0, 512, 256);
+
+    const tones = ['#EFE8DA', '#E3D9C6', '#D8CEBA', '#F8F3EA', '#CFC3AE'];
+    const rows = 4;
+    const cols = 6;
+    const rw = 512 / cols;
+    const rh = 256 / rows;
+
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (rw * 0.45);
+      for (let col = -1; col <= cols; col++) {
+        const x = col * rw + off + 4;
+        const y = r * rh + 4;
+        const w = rw - 8;
+        const h = rh - 8;
+        ctx.fillStyle = 'rgba(42, 34, 28, 0.18)';
+        ctx.beginPath();
+        ctx.roundRect(x + 2, y + 3, w, h, 8);
+        ctx.fill();
+
+        ctx.fillStyle = tones[Math.floor(rnd() * tones.length)];
+        ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.55);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    addPaperGrain(ctx, 512, 256, 2177, 0.9);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 1);
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Wide cut-paper vegetable / crop row cutout (384×256) with crisp cream cardstock border.
+ * Replaces chunky dodecahedrons in raised beds, polytunnel, and greenhouse dome.
+ */
+export function createPaperVeggieRowTexture(kind: 'greens' | 'tomatoes' | 'herbs'): THREE.CanvasTexture {
+  return cached(`paper_veggie_${kind}`, () => {
+    const W = 384;
+    const H = 256;
+    const [art, ctx] = makeCanvas(W, H);
+    const rnd = seededRng(kind === 'greens' ? 2201 : kind === 'tomatoes' ? 2231 : 2261);
+
+    // 4 overlapping leafy rosettes / bushes along the row
+    const xs = [72, 148, 232, 310];
+    const greens = [PAPER_PALETTE.sageDeep, PAPER_PALETTE.sage, PAPER_PALETTE.sageLight, PAPER_PALETTE.sageMid];
+
+    xs.forEach((cx, i) => {
+      const cy = 154 + (i % 2 === 0 ? -8 : 8);
+      const rx = 56 + (i % 2) * 8;
+      const ry = kind === 'tomatoes' ? 78 : 54;
+      const base = greens[i % greens.length];
+
+      traceScallopedCrown(ctx, cx, cy, rx, ry, 7, 2300 + i * 17, 0.18);
+      const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+      grad.addColorStop(0, shadeColor(base, 22));
+      grad.addColorStop(0.6, base);
+      grad.addColorStop(1, shadeColor(base, -20));
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      paintLeafDetails(ctx, cx, cy, rx, ry, base, 2340 + i * 11, 12);
+      ctx.restore();
+
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+
+      if (kind === 'tomatoes') {
+        // Painted terracotta tomatoes & sun peppers
+        const spots = [
+          [cx - 20, cy - 18],
+          [cx + 18, cy - 6],
+          [cx - 6, cy + 20],
+        ];
+        spots.forEach(([fx, fy], j) => {
+          ctx.fillStyle = j === 1 && i % 2 === 1 ? PAPER_PALETTE.sunLight : PAPER_PALETTE.terracotta;
+          ctx.strokeStyle = PAPER_PALETTE.ink;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(fx + (rnd() - 0.5) * 6, fy + (rnd() - 0.5) * 6, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = PAPER_PALETTE.linenBright;
+          ctx.beginPath();
+          ctx.arc(fx - 3, fy - 3, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (kind === 'herbs') {
+        // Tiny golden & lavender herb blossoms
+        for (let b = 0; b < 3; b++) {
+          const bx = cx + (b - 1) * 20;
+          const by = cy - 36 - (b % 2) * 14;
+          ctx.fillStyle = i % 2 === 0 ? PAPER_PALETTE.sunLight : '#A886CE';
+          ctx.strokeStyle = PAPER_PALETTE.ink;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    });
+
+    return wrapCutout(art, { borderPx: 8, rimPx: 11, deckleAmp: 1.7, seed: 2390 });
+  });
+}
+
+/**
+ * Hand-illustrated paper-craft solar panel grid texture (512×512).
+ */
+export function createPaperSolarPanelTexture(): THREE.CanvasTexture {
+  return cached('paper_solar_panel', () => {
+    const S = 512;
+    const [c, ctx] = makeCanvas(S, S);
+
+    // Cream linen frame border
+    ctx.fillStyle = PAPER_PALETTE.linen;
+    ctx.fillRect(0, 0, S, S);
+
+    // Deep night-indigo solar cardstock body
+    ctx.fillStyle = PAPER_PALETTE.night;
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 6;
+    ctx.fillRect(14, 14, S - 28, S - 28);
+    ctx.strokeRect(14, 14, S - 28, S - 28);
+
+    // Subtle lake-blue photovoltaic sheen
+    const grad = ctx.createLinearGradient(14, 14, S - 14, S - 14);
+    grad.addColorStop(0, rgbaColor(PAPER_PALETTE.lakeLight, 0.24));
+    grad.addColorStop(0.45, rgbaColor(PAPER_PALETTE.lake, 0.14));
+    grad.addColorStop(1, 'rgba(24, 29, 38, 0.1)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(14, 14, S - 28, S - 28);
+
+    // Crisp lake-blue & linen cell grid lines
+    const cols = 6;
+    const rows = 8;
+    const pad = 18;
+    const cw = (S - pad * 2) / cols;
+    const ch = (S - pad * 2) / rows;
+    ctx.strokeStyle = rgbaColor(PAPER_PALETTE.lakeLight, 0.55);
+    ctx.lineWidth = 2.5;
+    for (let i = 1; i < cols; i++) {
+      const x = pad + i * cw;
+      ctx.beginPath();
+      ctx.moveTo(x, pad);
+      ctx.lineTo(x, S - pad);
+      ctx.stroke();
+    }
+    for (let j = 1; j < rows; j++) {
+      const y = pad + j * ch;
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(S - pad, y);
+      ctx.stroke();
+    }
+
+    // Center panel divider in linen
+    ctx.strokeStyle = rgbaColor(PAPER_PALETTE.linen, 0.65);
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(S / 2, pad);
+    ctx.lineTo(S / 2, S - pad);
+    ctx.stroke();
+
+    addPaperGrain(ctx, S, S, 2411, 0.55);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Warm sun-gold Langstroth beehive paper texture with stacked super seams & entrance slot.
+ */
+export function createPaperHiveTexture(): THREE.CanvasTexture {
+  return cached('paper_beehive', () => {
+    const S = 256;
+    const [c, ctx] = makeCanvas(S, S);
+
+    // Cream linen edge trim
+    ctx.fillStyle = PAPER_PALETTE.linen;
+    ctx.fillRect(0, 0, S, S);
+
+    // 3 stacked honey-gold hive boxes
+    const boxes = [
+      { y: 10, h: 74, col: PAPER_PALETTE.sunLight },
+      { y: 88, h: 76, col: '#E8B752' },
+      { y: 168, h: 78, col: PAPER_PALETTE.sun },
+    ];
+    for (const b of boxes) {
+      ctx.fillStyle = b.col;
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 4;
+      ctx.fillRect(10, b.y, S - 20, b.h);
+      ctx.strokeRect(10, b.y, S - 20, b.h);
+      // Recessed hand-hold grip
+      ctx.fillStyle = rgbaColor(PAPER_PALETTE.walnutDeep, 0.45);
+      ctx.fillRect(S / 2 - 28, b.y + 18, 56, 10);
+    }
+
+    // Dark bee entrance slot at bottom
+    ctx.fillStyle = PAPER_PALETTE.ink;
+    ctx.fillRect(S / 2 - 44, 224, 88, 14);
+
+    addPaperGrain(ctx, S, S, 2455, 0.85);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Brand lake-blue rainwater harvesting barrel with ink timber staves & iron hoops.
+ */
+export function createPaperBarrelTexture(): THREE.CanvasTexture {
+  return cached('paper_barrel', () => {
+    const S = 256;
+    const [c, ctx] = makeCanvas(S, S);
+
+    ctx.fillStyle = PAPER_PALETTE.lake;
+    ctx.fillRect(0, 0, S, S);
+
+    // Vertical stave planks
+    const staves = 10;
+    const sw = S / staves;
+    for (let i = 0; i < staves; i++) {
+      ctx.fillStyle = i % 2 === 0 ? PAPER_PALETTE.lake : shadeColor(PAPER_PALETTE.lake, 10);
+      ctx.fillRect(i * sw, 0, sw, S);
+      ctx.fillStyle = rgbaColor(PAPER_PALETTE.ink, 0.35);
+      ctx.fillRect(i * sw, 0, 2, S);
+    }
+
+    // Two dark charcoal-ink barrel hoops + cream paper top lip
+    ctx.fillStyle = PAPER_PALETTE.ink;
+    ctx.fillRect(0, 48, S, 16);
+    ctx.fillRect(0, 186, S, 16);
+    ctx.fillStyle = PAPER_PALETTE.linen;
+    ctx.fillRect(0, 0, S, 8);
+
+    addPaperGrain(ctx, S, S, 2489, 0.85);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}

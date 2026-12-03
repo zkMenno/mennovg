@@ -6,7 +6,6 @@ import evModelUrl from '../assets/models/ev.glb';
 import { GhibliWaterMaterial } from './GhibliWater';
 import {
   createBrickChimneyTexture,
-  createFoliageTexture,
   createOakBeamTexture,
   createStorybookFloraTexture,
   createTerracottaRoofTexture,
@@ -16,11 +15,13 @@ import { getToonGradient, INK_OUTLINE } from './toon';
 import { HoverGlow } from './props/HoverGlow';
 import { Gnome } from './props/Gnome';
 import {
+  createPaperBarrelTexture,
   createPaperBroadleafTextures,
   createPaperBushTexture,
   createPaperConiferTextures,
   createPaperFlagstoneTexture,
   createPaperHillBandTexture,
+  createPaperHiveTexture,
   createPaperLilyPadTexture,
   createPaperMeadowTexture,
   createPaperOrchardTextures,
@@ -28,8 +29,12 @@ import {
   createPaperRoadTextures,
   createPaperRockTexture,
   createPaperShoreTexture,
+  createPaperSolarPanelTexture,
   createPaperSteppingStoneTexture,
+  createPaperStoneWallTexture,
   createPaperSunflowerTextures,
+  createPaperVeggieRowTexture,
+  createPaperWoodTexture,
   PAPER_PALETTE,
   prefersReducedMotion,
 } from './paperCraft';
@@ -730,22 +735,18 @@ function Landscape({ evening }: { evening: boolean }) {
   );
 }
 
-/** Polytunnel with instanced hoops, staked tomatoes, peppers & lettuces (8 draw calls total vs 75). */
-function Polytunnel({ position }: { position: [number, number, number] }) {
-  const grad = useMemo(() => getToonGradient(), []);
-  const foliageTex = useMemo(() => createFoliageTexture(), []);
+/** Tracing-paper polytunnel with instanced hoops and layered cut-paper tomato & greens rows. */
+function Polytunnel({ position, evening }: { position: [number, number, number]; evening: boolean }) {
+  const tomatoRowTex = useMemo(() => createPaperVeggieRowTexture('tomatoes'), []);
+  const greensRowTex = useMemo(() => createPaperVeggieRowTexture('greens'), []);
+  const woodTex = useMemo(() => createPaperWoodTexture('walnut'), []);
   const length = 6.4;
   const radius = 1.75;
 
   const hoopsRef = useRef<THREE.InstancedMesh>(null);
-  const stakesRef = useRef<THREE.InstancedMesh>(null);
-  const foliageRef = useRef<THREE.InstancedMesh>(null);
-  const fruitRef = useRef<THREE.InstancedMesh>(null);
 
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
-    const col = new THREE.Color();
-
     if (hoopsRef.current) {
       for (let i = 0; i < 6; i++) {
         dummy.position.set(-length / 2 + (i * length) / 5, 0, 0);
@@ -756,121 +757,64 @@ function Polytunnel({ position }: { position: [number, number, number] }) {
       }
       hoopsRef.current.instanceMatrix.needsUpdate = true;
     }
-
-    if (stakesRef.current) {
-      for (let i = 0; i < 7; i++) {
-        dummy.position.set(-2.6 + i * 0.85, 0.75, -0.7);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.setScalar(1);
-        dummy.updateMatrix();
-        stakesRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      stakesRef.current.instanceMatrix.needsUpdate = true;
-    }
-
-    if (foliageRef.current) {
-      let idx = 0;
-      for (let i = 0; i < 7; i++) {
-        const x = -2.6 + i * 0.85;
-        [0.3, 0.6, 0.88].forEach((y, j) => {
-          dummy.position.set(x + (j - 1) * 0.06, 0.2 + y, -0.65);
-          dummy.rotation.set(0, i + j, 0);
-          dummy.scale.setScalar(0.17 - j * 0.03);
-          dummy.updateMatrix();
-          foliageRef.current!.setMatrixAt(idx, dummy.matrix);
-          foliageRef.current!.setColorAt(idx, col.set(j % 2 ? '#4f8a3a' : '#5f9a44'));
-          idx++;
-        });
-      }
-      for (let i = 0; i < 10; i++) {
-        const x = -2.7 + i * 0.6;
-        const lettuce = i % 2 === 0;
-        dummy.position.set(x, 0.22 + (lettuce ? 0.1 : 0.2), 0.7);
-        dummy.rotation.set(0, i * 0.6, 0);
-        const r = lettuce ? 0.17 : 0.14;
-        dummy.scale.set(lettuce ? r : r * 0.8, lettuce ? r * 0.6 : r * 1.1, lettuce ? r : r * 0.8);
-        dummy.updateMatrix();
-        foliageRef.current!.setMatrixAt(idx, dummy.matrix);
-        foliageRef.current!.setColorAt(idx, col.set(lettuce ? '#8cc65a' : '#4a8236'));
-        idx++;
-      }
-      foliageRef.current.instanceMatrix.needsUpdate = true;
-      if (foliageRef.current.instanceColor) foliageRef.current.instanceColor.needsUpdate = true;
-    }
-
-    if (fruitRef.current) {
-      let idx = 0;
-      const tomatoOffsets: [number, number, number][] = [
-        [0.12, 0.42, 0.14],
-        [-0.1, 0.55, 0.13],
-        [0.06, 0.72, 0.15],
-      ];
-      for (let i = 0; i < 7; i++) {
-        const x = -2.6 + i * 0.85;
-        tomatoOffsets.forEach(([px, py, pz], j) => {
-          dummy.position.set(x + px, 0.2 + py, -0.7 + pz);
-          dummy.rotation.set(0, 0, 0);
-          dummy.scale.setScalar(1);
-          dummy.updateMatrix();
-          fruitRef.current!.setMatrixAt(idx, dummy.matrix);
-          fruitRef.current!.setColorAt(idx, col.set(j === 1 && i % 3 === 0 ? '#e8a23a' : '#d9412f'));
-          idx++;
-        });
-      }
-      for (let i = 1; i < 10; i += 2) {
-        const x = -2.7 + i * 0.6;
-        dummy.position.set(x + 0.06, 0.4, 0.78);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(0.85, 1.35, 0.85);
-        dummy.updateMatrix();
-        fruitRef.current!.setMatrixAt(idx, dummy.matrix);
-        fruitRef.current!.setColorAt(idx, col.set(i % 4 === 1 ? '#e8c23a' : '#c9362a'));
-        idx++;
-      }
-      fruitRef.current.instanceMatrix.needsUpdate = true;
-      if (fruitRef.current.instanceColor) fruitRef.current.instanceColor.needsUpdate = true;
-    }
   }, [length]);
+
+  const cropTint = evening ? '#8496A4' : '#ffffff';
 
   return (
     <group position={position}>
-      {/* Translucent cover */}
+      {/* Translucent tracing-paper / vellum cover */}
       <mesh position={[0, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[radius, radius, length, 22, 1, true, 0, Math.PI]} />
         <meshStandardMaterial
-          color="#f4f8f2"
+          color={PAPER_PALETTE.linenBright}
           transparent
-          opacity={0.32}
-          roughness={0.4}
+          opacity={0.34}
+          roughness={0.72}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
       </mesh>
       <instancedMesh ref={hoopsRef} args={[undefined, undefined, 6]}>
-        <torusGeometry args={[radius, 0.03, 6, 20, Math.PI]} />
-        <meshToonMaterial color="#d9dcd6" gradientMap={grad} />
+        <torusGeometry args={[radius, 0.032, 6, 20, Math.PI]} />
+        <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.9} />
       </instancedMesh>
       {[-0.7, 0.7].map((z) => (
         <mesh key={z} position={[0, 0.1, z]} receiveShadow>
           <boxGeometry args={[length - 0.4, 0.2, 0.8]} />
-          <meshToonMaterial color="#6e4f35" gradientMap={grad} />
+          <meshStandardMaterial map={woodTex} color="#8a6345" roughness={0.92} />
         </mesh>
       ))}
-      <instancedMesh ref={stakesRef} args={[undefined, undefined, 7]}>
-        <cylinderGeometry args={[0.015, 0.015, 1.1, 5]} />
-        <meshToonMaterial color="#a88a5c" gradientMap={grad} />
-      </instancedMesh>
-      <instancedMesh ref={foliageRef} args={[undefined, undefined, 31]}>
-        <icosahedronGeometry args={[1, 1]} />
-        <meshToonMaterial map={foliageTex} color="#ffffff" gradientMap={grad} />
-      </instancedMesh>
-      <instancedMesh ref={fruitRef} args={[undefined, undefined, 26]}>
-        <sphereGeometry args={[0.045, 7, 6]} />
-        <meshToonMaterial color="#ffffff" gradientMap={grad} />
-      </instancedMesh>
+      {/* Layered cut-paper tomato vines along the back bed */}
+      {[-1.8, 0, 1.8].map((x, i) => (
+        <mesh key={`tom-${i}`} position={[x, 0.76, -0.7]} castShadow>
+          <planeGeometry args={[1.95, 1.25]} />
+          <meshStandardMaterial
+            map={tomatoRowTex}
+            color={cropTint}
+            alphaTest={0.45}
+            roughness={0.92}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+      {/* Layered cut-paper lettuce & greens strips along the front bed */}
+      {[-1.8, 0, 1.8].map((x, i) => (
+        <mesh key={`grn-${i}`} position={[x, 0.56, 0.7]} castShadow>
+          <planeGeometry args={[1.9, 0.88]} />
+          <meshStandardMaterial
+            map={greensRowTex}
+            color={cropTint}
+            alphaTest={0.45}
+            roughness={0.92}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
       <mesh position={[length / 2, 0.9, 0]}>
         <boxGeometry args={[0.06, 1.8, 0.9]} />
-        <meshToonMaterial color="#8a5a34" gradientMap={grad} transparent opacity={0.9} />
+        <meshStandardMaterial map={woodTex} roughness={0.9} transparent opacity={0.92} />
+        <Outlines thickness={0.014} color={INK_OUTLINE} />
       </mesh>
     </group>
   );
@@ -880,48 +824,52 @@ function RaisedBed({
   position,
   rotation = [0, 0, 0],
   size = [2.6, 0.42, 1.65],
+  evening = false,
+  crop = 'greens',
 }: {
   position: [number, number, number];
   rotation?: [number, number, number];
   size?: [number, number, number];
+  evening?: boolean;
+  crop?: 'greens' | 'tomatoes' | 'herbs';
 }) {
-  const grad = useMemo(() => getToonGradient(), []);
-  const oakTex = useMemo(() => createOakBeamTexture(), []);
-  const foliageTex = useMemo(() => createFoliageTexture(), []);
+  const woodTex = useMemo(() => createPaperWoodTexture('walnut'), []);
+  const backRowTex = useMemo(() => createPaperVeggieRowTexture(crop), [crop]);
+  const frontRowTex = useMemo(
+    () => createPaperVeggieRowTexture(crop === 'greens' ? 'herbs' : 'greens'),
+    [crop],
+  );
+  const tint = evening ? '#8496A4' : '#ffffff';
+
   return (
     <group position={position} rotation={rotation}>
+      {/* Cream linen cut-paper ground mat under the timber bed */}
+      <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[size[0] + 0.16, size[2] + 0.16]} />
+        <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+      </mesh>
       <mesh position={[0, size[1] / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={size} />
-        <meshStandardMaterial map={oakTex} color="#c4915e" roughness={0.85} />
+        <meshStandardMaterial map={woodTex} color="#c49464" roughness={0.9} />
         <Outlines thickness={0.016} color={INK_OUTLINE} />
       </mesh>
       <mesh position={[0, size[1] - 0.02, 0]} receiveShadow>
         <boxGeometry args={[size[0] - 0.18, 0.08, size[2] - 0.18]} />
-        <meshToonMaterial color="#6e4b34" gradientMap={grad} />
+        <meshStandardMaterial color={PAPER_PALETTE.walnutDeep} roughness={0.96} />
       </mesh>
-      {[
-        [-0.75, 0.56, -0.32, '#5a9944', 0.28],
-        [-0.2, 0.58, -0.28, '#81ba50', 0.3],
-        [0.45, 0.56, -0.3, '#4c863b', 0.28],
-        [0.82, 0.55, 0.28, '#73ad48', 0.26],
-        [-0.65, 0.55, 0.3, '#8dc45a', 0.27],
-        [0.05, 0.6, 0.25, '#5f9c46', 0.3],
-      ].map(([x, y, z, col, r], i) => (
-        <mesh key={i} position={[x as number, y as number, z as number]}>
-          <dodecahedronGeometry args={[r as number, 0]} />
-          <meshToonMaterial map={foliageTex} color={col as string} gradientMap={grad} />
-        </mesh>
-      ))}
-      {[
-        [-0.3, 0.78, 0.22, '#f2b84b'],
-        [0.52, 0.76, -0.22, '#e25b45'],
-        [0.2, 0.78, 0.35, '#f2b84b'],
-      ].map(([x, y, z, col], i) => (
-        <mesh key={i} position={[x as number, y as number, z as number]}>
-          <sphereGeometry args={[0.09, 7, 6]} />
-          <meshToonMaterial color={col as string} gradientMap={grad} />
-        </mesh>
-      ))}
+      {/* 3 offset parallel cut-paper vegetable rows casting shadows onto each other */}
+      <mesh position={[0, size[1] + 0.34, -size[2] * 0.24]} castShadow receiveShadow>
+        <planeGeometry args={[size[0] - 0.24, 0.92]} />
+        <meshStandardMaterial map={backRowTex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0.04, size[1] + 0.3, 0.02]} rotation={[0, 0.06, 0]} castShadow receiveShadow>
+        <planeGeometry args={[size[0] - 0.3, 0.86]} />
+        <meshStandardMaterial map={frontRowTex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[-0.04, size[1] + 0.26, size[2] * 0.26]} rotation={[0, -0.05, 0]} castShadow receiveShadow>
+        <planeGeometry args={[size[0] - 0.34, 0.78]} />
+        <meshStandardMaterial map={backRowTex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
+      </mesh>
     </group>
   );
 }
@@ -976,7 +924,6 @@ export function SolarpunkProperty({
 }: SolarpunkPropertyProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const oakTex = useMemo(() => createOakBeamTexture(), []);
-  const foliageTex = useMemo(() => createFoliageTexture(), []);
   const flagstoneTex = useMemo(() => createPaperFlagstoneTexture(), []);
   const steppingStoneTex = useMemo(() => createPaperSteppingStoneTexture(), []);
   const pondShoreTex = useMemo(() => createPaperShoreTexture(evening), [evening]);
@@ -987,6 +934,13 @@ export function SolarpunkProperty({
     [],
   );
   const brickTex = useMemo(() => createBrickChimneyTexture(), []);
+  const paperWoodWalnut = useMemo(() => createPaperWoodTexture('walnut'), []);
+  const paperWoodHoney = useMemo(() => createPaperWoodTexture('honey'), []);
+  const paperStoneTex = useMemo(() => createPaperStoneWallTexture(), []);
+  const paperSolarTex = useMemo(() => createPaperSolarPanelTexture(), []);
+  const paperHiveTex = useMemo(() => createPaperHiveTexture(), []);
+  const paperBarrelTex = useMemo(() => createPaperBarrelTexture(), []);
+  const paperTomatoTex = useMemo(() => createPaperVeggieRowTexture('tomatoes'), []);
   const bushTex = useMemo(
     () => ({
       lavender: createPaperBushTexture('lavender'),
@@ -1224,22 +1178,23 @@ export function SolarpunkProperty({
         </>
       )}
 
-      {/* Cozy wooden garden bench outside the right wall */}
+      {/* Cozy craft-paper wooden garden bench outside the right wall */}
       <group position={[6.1, -0.28, 1.3]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh position={[0, 0.46, 0]} castShadow>
+        <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.45, 0.1, 0.48]} />
-          <meshToonMaterial color="#b38252" gradientMap={grad} />
+          <meshStandardMaterial map={paperWoodHoney} roughness={0.9} />
           <Outlines thickness={0.014} color={INK_OUTLINE} />
         </mesh>
         {[-0.55, 0.55].map((x, i) => (
           <mesh key={i} position={[x, 0.22, 0]} castShadow>
             <boxGeometry args={[0.12, 0.44, 0.42]} />
-            <meshToonMaterial color="#8f633c" gradientMap={grad} />
+            <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
+            <Outlines thickness={0.012} color={INK_OUTLINE} />
           </mesh>
         ))}
       </group>
 
-      {/* === Clickable Geodesic Glass Greenhouse Dome (off to the side) === */}
+      {/* === Clickable Geodesic Tracing-Paper Greenhouse Dome === */}
       <group
         position={[10.4, -0.28, -0.8]}
         onClick={(e) => {
@@ -1258,39 +1213,59 @@ export function SolarpunkProperty({
         }}
       >
         <HoverGlow active={hoveredProp === 'greenhouse'} radius={2.6} y={0.05} lightY={1.6} lightDistance={6} />
+        {/* Cream linen paper ground mat */}
+        <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[2.38, 24]} />
+          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+        </mesh>
+        {/* Stacked paper-stone plinth */}
         <mesh position={[0, 0.16, 0]} receiveShadow>
           <cylinderGeometry args={[2.15, 2.25, 0.32, 12]} />
-          <meshToonMaterial color="#c9c0b0" gradientMap={grad} />
+          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
           <Outlines
             thickness={hoveredProp === 'greenhouse' ? 0.036 : 0.018}
             color={hoveredProp === 'greenhouse' ? '#fff0b3' : INK_OUTLINE}
           />
         </mesh>
+        {/* Translucent vellum / tracing-paper geodesic dome */}
         <mesh position={[0, 0.28, 0]} castShadow>
           <icosahedronGeometry args={[2.05, 1]} />
           <meshStandardMaterial
-            color="#c8ebfa"
+            color="#EDF5F6"
             transparent
-            opacity={0.48}
-            roughness={0.18}
-            metalness={0.1}
+            opacity={0.42}
+            roughness={0.62}
+            metalness={0.02}
           />
         </mesh>
         <mesh position={[0, 0.28, 0]}>
           <icosahedronGeometry args={[2.07, 1]} />
-          <meshBasicMaterial color={hoveredProp === 'greenhouse' ? '#fff3c4' : '#e8eef2'} wireframe />
+          <meshBasicMaterial color={hoveredProp === 'greenhouse' ? '#F0C869' : PAPER_PALETTE.linenBright} wireframe />
         </mesh>
-        <mesh position={[-0.45, 0.65, 0.2]}>
-          <dodecahedronGeometry args={[0.62, 0]} />
-          <meshToonMaterial color="#5ea045" gradientMap={grad} />
+        {/* Layered cut-paper heirloom tomato & fig plants thriving inside */}
+        <mesh position={[-0.35, 0.92, -0.35]} rotation={[0, 0.72, 0]}>
+          <planeGeometry args={[1.85, 1.35]} />
+          <meshStandardMaterial
+            map={paperTomatoTex}
+            color={evening ? '#8FA0A8' : '#ffffff'}
+            alphaTest={0.45}
+            roughness={0.92}
+            side={THREE.DoubleSide}
+          />
         </mesh>
-        <mesh position={[0.55, 0.58, -0.25]}>
-          <dodecahedronGeometry args={[0.52, 0]} />
-          <meshToonMaterial color="#7cb852" gradientMap={grad} />
+        <mesh position={[0.42, 0.82, 0.35]} rotation={[0, 0.85, 0]}>
+          <planeGeometry args={[1.55, 1.15]} />
+          <meshStandardMaterial
+            map={bushTex.sage}
+            color={evening ? '#8FA0A8' : '#ffffff'}
+            alphaTest={0.45}
+            roughness={0.92}
+            side={THREE.DoubleSide}
+          />
         </mesh>
       </group>
 
-      {/* === Clickable Stylized EV Parked under Solar Carport (Solar Charging by Day / V2H by Night) === */}
+      {/* === Clickable Stylized EV Parked under Paper-Craft Solar Carport (Solar / V2H) === */}
       <group
         position={[-8.8, -0.28, 8.2]}
         rotation={[0, 0.42, 0]}
@@ -1327,10 +1302,14 @@ export function SolarpunkProperty({
         <Suspense fallback={null}>
           <SculptedEvMesh />
         </Suspense>
-        {/* Carport: gravel pad, timber posts and a solar roof */}
+        {/* Carport: cream-bordered gravel craft-paper pad, walnut timber posts & illustrated solar roof */}
+        <mesh position={[0.2, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[3.92, 4.92]} />
+          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+        </mesh>
         <mesh position={[0.2, 0.03, 0]} receiveShadow>
-          <boxGeometry args={[3.7, 0.06, 4.7]} />
-          <meshToonMaterial color="#c9bba1" gradientMap={grad} />
+          <boxGeometry args={[3.7, 0.05, 4.7]} />
+          <meshStandardMaterial map={pondShoreTex} roughness={0.95} />
         </mesh>
         {[
           [-1.55, -2.1],
@@ -1340,24 +1319,24 @@ export function SolarpunkProperty({
         ].map(([x, z], i) => (
           <mesh key={i} position={[x, 1.2, z]} castShadow>
             <boxGeometry args={[0.16, 2.4, 0.16]} />
-            <meshToonMaterial color="#8a5a34" gradientMap={grad} />
+            <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
             <Outlines thickness={0.012} color={INK_OUTLINE} />
           </mesh>
         ))}
         <group position={[0.2, 2.45, 0]} rotation={[0, 0, 0.06]}>
           <mesh castShadow receiveShadow>
             <boxGeometry args={[4.0, 0.12, 4.9]} />
-            <meshToonMaterial color="#9a6a42" gradientMap={grad} />
+            <meshStandardMaterial map={paperWoodWalnut} roughness={0.9} />
             <Outlines thickness={0.014} color={INK_OUTLINE} />
           </mesh>
           <mesh position={[0, 0.08, 0]}>
-            <boxGeometry args={[3.6, 0.05, 4.4]} />
-            <meshStandardMaterial color="#1f3150" roughness={0.3} metalness={0.4} />
+            <boxGeometry args={[3.7, 0.05, 4.55]} />
+            <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
           </mesh>
         </group>
         {/* Charging cable from the post to the car's port (memoized geometry) */}
         <mesh geometry={evCableGeom}>
-          <meshToonMaterial color="#26282b" gradientMap={grad} />
+          <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.85} />
         </mesh>
         <mesh position={[0.85, 0.62, 1.05]}>
           <boxGeometry args={[0.04, 0.09, 0.12]} />
@@ -1366,7 +1345,7 @@ export function SolarpunkProperty({
         <group position={[1.45, 0, 0.6]}>
           <mesh position={[0, 0.65, 0]} castShadow>
             <boxGeometry args={[0.22, 1.3, 0.22]} />
-            <meshToonMaterial color="#f2ece0" gradientMap={grad} />
+            <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.92} />
             <Outlines thickness={0.014} color={INK_OUTLINE} />
           </mesh>
           <mesh position={[0, 0.95, 0.12]}>
@@ -1376,10 +1355,10 @@ export function SolarpunkProperty({
         </group>
       </group>
 
-      {/* === Permaculture Raised Beds === */}
-      <RaisedBed position={[-4.2, -0.28, 6.9]} size={[3.1, 0.44, 1.9]} />
-      <RaisedBed position={[-4.2, -0.28, 9.6]} size={[3.1, 0.44, 1.8]} />
-      <RaisedBed position={[4.4, -0.28, 8.6]} rotation={[0, -0.15, 0]} size={[2.9, 0.44, 1.8]} />
+      {/* === Permaculture Cut-Paper Raised Beds === */}
+      <RaisedBed position={[-4.2, -0.28, 6.9]} size={[3.1, 0.44, 1.9]} evening={evening} crop="greens" />
+      <RaisedBed position={[-4.2, -0.28, 9.6]} size={[3.1, 0.44, 1.8]} evening={evening} crop="tomatoes" />
+      <RaisedBed position={[4.4, -0.28, 8.6]} rotation={[0, -0.15, 0]} size={[2.9, 0.44, 1.8]} evening={evening} crop="herbs" />
 
       {/* Layered cut-paper lavender & marigold border tufts along walkway */}
       {(
@@ -1414,24 +1393,52 @@ export function SolarpunkProperty({
         </group>
       ))}
 
-      {/* === Permaculture Herb Spiral === */}
+      {/* === Permaculture Cut-Paper Herb Spiral === */}
       <group position={[1.8, -0.26, 6.8]}>
-        <mesh position={[0, 0.08, 0]} receiveShadow>
-          <cylinderGeometry args={[1.25, 1.32, 0.16, 18]} />
-          <meshToonMaterial color="#dfd4be" gradientMap={grad} />
+        {/* Cream linen paper base mat */}
+        <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[1.44, 24]} />
+          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
         </mesh>
-        <mesh position={[0, 0.24, 0]} castShadow>
-          <cylinderGeometry args={[0.92, 1.0, 0.2, 16]} />
-          <meshToonMaterial map={foliageTex} color="#75ae4a" gradientMap={grad} />
+        {/* Stacked paper-stone spiral tiers */}
+        <mesh position={[0, 0.09, 0]} receiveShadow castShadow>
+          <cylinderGeometry args={[1.24, 1.32, 0.18, 18]} />
+          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
+          <Outlines thickness={0.014} color={INK_OUTLINE} />
         </mesh>
-        <mesh position={[0, 0.44, 0]}>
-          <cylinderGeometry args={[0.56, 0.64, 0.22, 14]} />
-          <meshToonMaterial map={foliageTex} color="#8bc256" gradientMap={grad} />
+        <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.88, 0.96, 0.18, 16]} />
+          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
+          <Outlines thickness={0.013} color={INK_OUTLINE} />
         </mesh>
-        <mesh position={[0, 0.64, 0]}>
-          <cylinderGeometry args={[0.26, 0.32, 0.2, 12]} />
-          <meshToonMaterial map={foliageTex} color="#5d9442" gradientMap={grad} />
+        <mesh position={[0, 0.4, 0]} castShadow>
+          <cylinderGeometry args={[0.5, 0.58, 0.18, 14]} />
+          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
+          <Outlines thickness={0.012} color={INK_OUTLINE} />
         </mesh>
+        {/* Cut-paper herb & flower tufts rising up the spiral */}
+        {(
+          [
+            [-0.78, 0.44, 0.42, 'sage', 0.72],
+            [0.74, 0.44, 0.36, 'lavender', 0.68],
+            [-0.58, 0.44, -0.58, 'marigold', 0.68],
+            [0.54, 0.44, -0.54, 'sage', 0.66],
+            [-0.28, 0.62, 0.26, 'marigold', 0.62],
+            [0.26, 0.62, -0.22, 'lavender', 0.62],
+            [0, 0.78, 0, 'sage', 0.64],
+          ] as const
+        ).map(([hx, hy, hz, kind, s], i) => (
+          <mesh key={i} position={[hx, hy, hz]} rotation={[0, 0.78 + (i % 3 - 1) * 0.3, 0]} castShadow>
+            <planeGeometry args={[s, s]} />
+            <meshStandardMaterial
+              map={bushTex[kind]}
+              color={evening ? '#8496A4' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        ))}
       </group>
 
       {/* === Sparkling Cut-Paper Garden Pond (shore rim, paper rocks, cattails & lily pads) === */}
@@ -1507,20 +1514,21 @@ export function SolarpunkProperty({
         </mesh>
       </group>
 
-      {/* === Rainwater Harvesting Barrel === */}
+      {/* === Brand Lake-Blue Paper-Craft Rainwater Harvesting Barrel === */}
       <group position={[5.65, -0.28, -2.1]}>
         <mesh position={[0, 0.65, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.52, 0.52, 1.3, 14]} />
-          <meshToonMaterial color="#4e7da8" gradientMap={grad} />
+          <meshStandardMaterial map={paperBarrelTex} roughness={0.9} />
           <Outlines thickness={0.016} color={INK_OUTLINE} />
         </mesh>
         <mesh position={[0, 1.32, 0]}>
           <cylinderGeometry args={[0.54, 0.54, 0.06, 14]} />
-          <meshToonMaterial color="#3c6285" gradientMap={grad} />
+          <meshStandardMaterial color={PAPER_PALETTE.lake} roughness={0.9} />
+          <Outlines thickness={0.012} color={INK_OUTLINE} />
         </mesh>
       </group>
 
-      {/* === Clickable Wooden Beehive === */}
+      {/* === Clickable Paper-Craft Wooden Beehive === */}
       <group
         position={[12.6, -0.28, -6.6]}
         onClick={(e) => {
@@ -1539,17 +1547,22 @@ export function SolarpunkProperty({
         }}
       >
         <HoverGlow active={hoveredProp === 'hive'} radius={0.85} y={0.05} lightY={1.0} lightDistance={3.2} />
-        <mesh position={[0, 0.45, 0]} castShadow>
+        <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[1.05, 1.0]} />
+          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+        </mesh>
+        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.78, 0.85, 0.72]} />
-          <meshToonMaterial color="#e8ba54" gradientMap={grad} />
+          <meshStandardMaterial map={paperHiveTex} roughness={0.9} />
           <Outlines
             thickness={hoveredProp === 'hive' ? 0.036 : 0.016}
             color={hoveredProp === 'hive' ? '#fff0b3' : INK_OUTLINE}
           />
         </mesh>
         <mesh position={[0, 1.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[0.66, 0.34, 4]} />
-          <meshToonMaterial color="#4c555c" gradientMap={grad} />
+          <coneGeometry args={[0.68, 0.34, 4]} />
+          <meshStandardMaterial color={PAPER_PALETTE.lake} roughness={0.9} />
+          <Outlines thickness={0.014} color={INK_OUTLINE} />
         </mesh>
       </group>
 
@@ -1558,7 +1571,7 @@ export function SolarpunkProperty({
 
       {/* === BACKYARD EASTER EGGS (orbit behind the house to discover!) === */}
 
-      {/* 1. Lush Vertical Green Plant Wall on the exterior back of the farmhouse */}
+      {/* 1. Lush Cut-Paper Vertical Living Wall on the exterior back of the farmhouse */}
       <group
         position={[-0.6, 1.95, -4.48]}
         onClick={(e) => {
@@ -1577,38 +1590,33 @@ export function SolarpunkProperty({
         }}
       >
         <HoverGlow active={hoveredProp === 'greenwall'} radius={1.9} y={-2.18} lightY={0.1} lightDistance={4.8} offset={[0, -0.6]} />
-        {/* Cedar trellis backing */}
+        {/* Cedar craft-paper trellis backing */}
         <mesh castShadow>
           <boxGeometry args={[4.4, 2.35, 0.08]} />
-          <meshToonMaterial color="#8f643e" gradientMap={grad} />
+          <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
           <Outlines
             thickness={hoveredProp === 'greenwall' ? 0.036 : 0.014}
             color={hoveredProp === 'greenwall' ? '#fff0b3' : INK_OUTLINE}
           />
         </mesh>
-        {/* Grid of lush leafy planter pockets */}
+        {/* Grid of cut-paper herb & flower planter pockets */}
         {Array.from({ length: 18 }).map((_, i) => {
           const col = i % 6;
           const row = Math.floor(i / 6);
           const px = -1.75 + col * 0.7;
           const py = -0.72 + row * 0.72;
+          const kind = i % 4 === 0 ? 'marigold' : i % 3 === 0 ? 'lavender' : 'sage';
           return (
-            <group key={i} position={[px, py, -0.1]}>
-              <mesh>
-                <dodecahedronGeometry args={[0.28 + (i % 3) * 0.04, 0]} />
-                <meshToonMaterial
-                  map={foliageTex}
-                  color={i % 3 === 0 ? '#5ea045' : i % 3 === 1 ? '#7cb852' : '#4a853a'}
-                  gradientMap={grad}
-                />
-              </mesh>
-              {i % 4 === 0 && (
-                <mesh position={[0.08, 0.06, -0.18]}>
-                  <sphereGeometry args={[0.075, 8, 8]} />
-                  <meshToonMaterial color={i % 8 === 0 ? '#f4c553' : '#e87860'} gradientMap={grad} />
-                </mesh>
-              )}
-            </group>
+            <mesh key={i} position={[px, py, -0.1 - (i % 2) * 0.04]} rotation={[0, Math.PI, 0]}>
+              <planeGeometry args={[0.72, 0.72]} />
+              <meshStandardMaterial
+                map={bushTex[kind]}
+                color={evening ? '#8496A4' : '#ffffff'}
+                alphaTest={0.45}
+                roughness={0.92}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
           );
         })}
       </group>
@@ -1692,8 +1700,8 @@ export function SolarpunkProperty({
       {/* === Lake, river and distant hills === */}
       <Landscape evening={evening} />
 
-      {/* === Polytunnel with tomatoes, peppers and lettuce === */}
-      <Polytunnel position={[-8.2, -0.28, -8.6]} />
+      {/* === Tracing-paper polytunnel with cut-paper tomatoes and greens === */}
+      <Polytunnel position={[-8.2, -0.28, -8.6]} evening={evening} />
 
       {/* === Mixed cut-paper forest around the land + sunflower field === */}
       <Forest evening={evening} />
