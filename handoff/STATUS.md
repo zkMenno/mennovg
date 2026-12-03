@@ -18,7 +18,10 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama, ACES tone mapping, soft 4096 shadows, self-hosted Aladin headings and Mate body fonts. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
-- **Next ready on [collab/BOARD.md](../collab/BOARD.md):** `T-006b` (`scene` exterior) — rework EV car under carport to a sleeker blue body (less boxy).
+- **Next ready on [collab/BOARD.md](../collab/BOARD.md):**
+  - `T-006b` (`scene` exterior) — rework EV car under carport to a sleeker blue body (less boxy).
+  - `T-014` (`content` / `ui`) — bot & AI-agent indexing (`/llms.txt`, JSON-LD, semantic fallback, `robots.txt`, `sitemap.xml`, OG/favicon meta tags).
+  - `T-015` (`admin`) — self-hosted `/admin` (TOTP 6-digit authenticator login, in-place text edit buttons, favicon & OG image resizing, SEO editor + tiny `AppInfra` container; approved by Menno 2026-12-03).
 - **Next wave (after `T-006b` ships):** `T-011` (`scene` perf) — profile and optimize for buttery-smooth 60 fps on desktop.
 - Low-priority housekeeping: `T-002` (clean up legacy "timber cottage" / "Living Room" doc strings), `T-003` (retire duplicate `collab/CONTEXT.md`).
 
