@@ -53,39 +53,47 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
 
         {station && (
           <div className="tablet-screen">
-            <Header station={station} evening={evening} />
+            <div className="tablet-scroll">
+              <Header station={station} evening={evening} />
 
-            {project && (
-              <div className="tablet-tabs" role="tablist" aria-label={`${station.title} sections`}>
-                {TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    id={`tab-${t.id}`}
-                    aria-selected={tab === t.id}
-                    aria-controls={`panel-${t.id}`}
-                    className={`tablet-tab ${tab === t.id ? 'is-active' : ''}`}
-                    onClick={() => setTab(t.id)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+              {project && (
+                <div className="tablet-tabs" role="tablist" aria-label={`${station.title} sections`}>
+                  {TABS.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      id={`tab-${t.id}`}
+                      aria-selected={tab === t.id}
+                      aria-controls={`panel-${t.id}`}
+                      className={`tablet-tab ${tab === t.id ? 'is-active' : ''}`}
+                      onClick={() => setTab(t.id)}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div
+                className="tablet-panel"
+                role={project ? 'tabpanel' : undefined}
+                id={project ? `panel-${tab}` : undefined}
+                aria-labelledby={project ? `tab-${tab}` : undefined}
+                key={`${station.id}-${tab}`}
+              >
+                {(!project || tab === 'overview') && <Overview station={station} project={project} />}
+                {project && tab === 'process' && <Process project={project} />}
+                {project && tab === 'design' && <Design project={project} />}
+                {project && tab === 'tech' && <Tech project={project} />}
               </div>
-            )}
-
-            <div
-              className="tablet-panel"
-              role={project ? 'tabpanel' : undefined}
-              id={project ? `panel-${tab}` : undefined}
-              aria-labelledby={project ? `tab-${tab}` : undefined}
-              key={`${station.id}-${tab}`}
-            >
-              {(!project || tab === 'overview') && <Overview station={station} project={project} />}
-              {project && tab === 'process' && <Process project={project} />}
-              {project && tab === 'design' && <Design project={project} />}
-              {project && tab === 'tech' && <Tech station={station} project={project} />}
             </div>
+
+            {station.links.length > 0 && (
+              <footer className="tablet-footer">
+                <Links station={station} />
+              </footer>
+            )}
           </div>
         )}
       </aside>
@@ -159,8 +167,6 @@ function Overview({ station, project }: { station: StationData; project?: Projec
           <Chips items={station.stack} />
         </section>
       )}
-
-      <Links station={station} />
     </>
   );
 }
@@ -288,19 +294,16 @@ function Design({ project }: { project: ProjectDetails }) {
   );
 }
 
-function Tech({ station, project }: { station: StationData; project: ProjectDetails }) {
+function Tech({ project }: { project: ProjectDetails }) {
   return (
-    <>
-      <div className="tech-groups">
-        {project.tech.map((group) => (
-          <section key={group.label} className="tech-group">
-            <h3>{group.label}</h3>
-            <Chips items={group.items} />
-          </section>
-        ))}
-      </div>
-      <Links station={station} />
-    </>
+    <div className="tech-groups">
+      {project.tech.map((group) => (
+        <section key={group.label} className="tech-group">
+          <h3>{group.label}</h3>
+          <Chips items={group.items} />
+        </section>
+      ))}
+    </div>
   );
 }
 
