@@ -213,7 +213,7 @@ export function StationDnD({
         {/* 1 DM */}
         <DiningChair position={[1.52, 0, 0]} rotation={[0, -Math.PI / 2, 0]} />
         <Character
-          position={[1.42, 0, 0]}
+          position={[1.45, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           shirtColor="#594363"
           pantsColor="#312c36"
@@ -228,14 +228,14 @@ export function StationDnD({
           bobOffset={0.4}
         />
 
-        {/* 4 Players: they sometimes get up and wander to another station */}
+        {/* 4 Players seated around the D&D table */}
         <DiningChair position={[-0.6, 0, -1.04]} rotation={[0, 0, 0]} />
         <DiningChair position={[0.3, 0, -1.04]} rotation={[0, 0, 0]} />
         <DiningChair position={[-0.6, 0, 1.04]} rotation={[0, Math.PI, 0]} />
         <DiningChair position={[0.3, 0, 1.04]} rotation={[0, Math.PI, 0]} />
         <TablePlayer
           index={0}
-          seat={[-0.6, -0.94]}
+          seat={[-0.6, -0.97]}
           seatRotation={0}
           bobOffset={1.2}
           look={{
@@ -249,7 +249,7 @@ export function StationDnD({
         />
         <TablePlayer
           index={1}
-          seat={[0.3, -0.94]}
+          seat={[0.3, -0.97]}
           seatRotation={0}
           bobOffset={2.1}
           look={{
@@ -264,7 +264,7 @@ export function StationDnD({
         />
         <TablePlayer
           index={2}
-          seat={[-0.6, 0.94]}
+          seat={[-0.6, 0.97]}
           seatRotation={Math.PI}
           bobOffset={3.0}
           look={{
@@ -279,7 +279,7 @@ export function StationDnD({
         />
         <TablePlayer
           index={3}
-          seat={[0.3, 0.94]}
+          seat={[0.3, 0.97]}
           seatRotation={Math.PI}
           bobOffset={4.1}
           look={{

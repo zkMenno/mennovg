@@ -129,10 +129,12 @@ export function Character({
 
   const texture = useMemo(() => getPaperCharacterTexture(look), [look]);
 
-  // Paper standee dimensions: 512x768 (2:3 aspect), scaled naturally to room furniture
-  const height = seated ? 1.32 : 1.56;
-  const width = height * (512 / 768);
-  const baseY = seated ? 0.14 : 0.0;
+  // Paper standee dimensions: 512x768 standing / 512x530 seated (identical pixel-to-meter scale)
+  const canvasH = seated ? 530 : 768;
+  const height = (canvasH / 768) * 1.56;
+  const width = height * (512 / canvasH);
+  // Chair seat top is y = 0.485; 13px bottom canvas margin ≈ 0.026m, so baseY = 0.468 rests flush on seat
+  const baseY = seated ? 0.468 : 0.0;
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -143,42 +145,47 @@ export function Character({
     walkPhase.current += dt * 10.5 * walk;
     const ph = walkPhase.current;
 
-    // 1. Billboard smoothly around the Y axis so the 2D character always faces the camera
+    // 1. Standing characters billboard smoothly around Y toward the camera;
+    //    seated characters stay aligned with their chair backrest so they never clip through wood!
     const root = rootRef.current;
     const bb = billboardRef.current;
     if (root && bb) {
-      root.getWorldPosition(_worldPos);
-
-      // Detect screen-space left/right walking direction for classic Paper Mario 180° flip!
-      if (!prevPosInit.current) {
-        prevPos.current.copy(_worldPos);
-        prevPosInit.current = true;
+      if (seated) {
+        bb.quaternion.identity();
       } else {
-        _prevWorldPos.copy(prevPos.current);
-        _moveDelta.subVectors(_worldPos, _prevWorldPos);
-        if (_moveDelta.lengthSq() > 0.00004) {
-          _camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
-          const side = _moveDelta.dot(_camRight);
-          if (Math.abs(side) > 0.002) {
-            facingSign.current = side >= 0 ? 1 : -1;
-          }
-        }
-        prevPos.current.copy(_worldPos);
-      }
+        root.getWorldPosition(_worldPos);
 
-      // Compute world Y angle toward camera, then cancel parent rotation so it stays cleanly upright
-      const yawToCam = Math.atan2(camera.position.x - _worldPos.x, camera.position.z - _worldPos.z);
-      root.getWorldQuaternion(_parentQuat);
-      _invParentQuat.copy(_parentQuat).invert();
-      _euler.set(0, yawToCam, 0);
-      _targetQuat.setFromEuler(_euler);
-      bb.quaternion.copy(_invParentQuat).multiply(_targetQuat);
+        // Detect screen-space left/right walking direction for classic Paper Mario 180° flip!
+        if (!prevPosInit.current) {
+          prevPos.current.copy(_worldPos);
+          prevPosInit.current = true;
+        } else {
+          _prevWorldPos.copy(prevPos.current);
+          _moveDelta.subVectors(_worldPos, _prevWorldPos);
+          if (_moveDelta.lengthSq() > 0.00004) {
+            _camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
+            const side = _moveDelta.dot(_camRight);
+            if (Math.abs(side) > 0.002) {
+              facingSign.current = side >= 0 ? 1 : -1;
+            }
+          }
+          prevPos.current.copy(_worldPos);
+        }
+
+        // Compute world Y angle toward camera, then cancel parent rotation so it stays cleanly upright
+        const yawToCam = Math.atan2(camera.position.x - _worldPos.x, camera.position.z - _worldPos.z);
+        root.getWorldQuaternion(_parentQuat);
+        _invParentQuat.copy(_parentQuat).invert();
+        _euler.set(0, yawToCam, 0);
+        _targetQuat.setFromEuler(_euler);
+        bb.quaternion.copy(_invParentQuat).multiply(_targetQuat);
+      }
     }
 
     // 2. Classic Paper Mario flip + bouncy walk + joyful wave + BotW-style crouching dog pet
     const paper = paperRef.current;
     if (paper) {
-      const targetFlip = facingSign.current < 0 ? Math.PI : 0;
+      const targetFlip = !seated && facingSign.current < 0 ? Math.PI : 0;
       flipAngle.current = THREE.MathUtils.lerp(
         flipAngle.current,
         targetFlip,
