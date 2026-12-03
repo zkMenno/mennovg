@@ -661,12 +661,38 @@ body,
   }
 }
 
-.tablet-video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
+.tablet-video-wrap {
+  display: flex;
+  justify-content: center;
   border-radius: 14px;
-  background: #111;
+  background: var(--surface-muted);
   border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.tablet-video-wrap--phone {
+  padding: 12px;
+  background: radial-gradient(circle at 50% 35%, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.34));
+}
+
+.tablet-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #111;
+}
+
+.tablet-video--phone {
+  width: auto;
+  max-height: 400px;
+  max-width: 100%;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.tablet-video--desktop {
+  width: 100%;
+  border-radius: 13px;
 }
 
 /* === Process tab: numbered flow infographic === */

@@ -15,8 +15,9 @@ Single source of truth for agents working on Menno's personal website (`zkMenno/
 - **When Menno declares V1 done:** Switch back to standard `AppInfra` Tier 1 rules (wait for Menno's "merge" on `AppInfra` PRs).
 
 ## 2. Security & CSP Rules
-- **Strict self-hosted CSP:** `mennovg.caddy` enforces `default-src 'none'` with self-hosted scripts/images/fonts only (`script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'`).
-- **Never add external CDNs, Google Fonts links, analytics scripts, or third-party asset URLs** in `index.html`, CSS, or 3D textures. Bundle all images/logos via Vite (`src/assets/`).
+- **Strict self-hosted CSP:** `mennovg.caddy` enforces `default-src 'none'` with self-hosted scripts/images/fonts/media only (`script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'`).
+- **Never add external CDNs, Google Fonts links, analytics scripts, or third-party asset URLs** in `index.html`, CSS, or 3D textures. Bundle all images, logos, and demo videos via Vite (`src/assets/`).
+- **Demo videos:** Recorded locally against fixture/seed servers via `scripts/record-demos/` (CDP `Page.startScreencast` + `ffmpeg`, ≤ 300 KB MP4 + WebP poster in `src/assets/videos/`) and embedded with `src/components/DemoVideo.tsx`.
 
 ## 3. Product & Visual Direction
 - **Theme:** Studio Ghibli / Solarpunk isometric 3D diorama with point-and-click game UX (subtle hover outlines, `grab` / `grabbing` / `pointer` cursor states, bottom action verb tooltip, clickable props & easter eggs).

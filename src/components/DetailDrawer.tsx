@@ -1,6 +1,7 @@
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { STATIONS, StationData, StationId } from '../data/stations';
 import { PROJECTS, ProjectDetails } from '../data/projects';
+import { DemoVideo } from './DemoVideo';
 
 interface DetailDrawerProps {
   stationId: StationId | null;
@@ -121,14 +122,13 @@ function Overview({ station, project }: { station: StationData; project?: Projec
   return (
     <>
       {project?.video && (
-        <video
-          className="tablet-video"
+        <DemoVideo
           src={project.video.src}
           poster={project.video.poster}
-          controls
-          muted
-          playsInline
-          preload="metadata"
+          width={project.video.width}
+          height={project.video.height}
+          ariaLabel={project.video.ariaLabel}
+          variant={project.video.variant}
         />
       )}
 
