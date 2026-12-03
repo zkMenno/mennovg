@@ -20,10 +20,8 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
-| T-006b | Rework the EV car under the carport to a sleeker blue body (less boxy) | `scene` (exterior) | High | [`T-006-exterior-layout.md`](tasks/T-006-exterior-layout.md) (remaining unticked item) |
-| T-014 | Bot & AI-agent indexing: `/llms.txt`, JSON-LD structured data, semantic HTML fallback, `robots.txt`, `sitemap.xml`, OG/favicon meta tags | `content` / `ui` | High | [`T-014-seo-agent-indexing.md`](tasks/T-014-seo-agent-indexing.md) (ships static immediately) |
-| T-015 | Self-hosted `/admin` (6-digit TOTP authenticator login, in-place text edit buttons, favicon & OG image resizing, SEO editor + `AppInfra` container) | `admin` | High | [`T-015-admin-inline-cms.md`](tasks/T-015-admin-inline-cms.md) (after `T-014`; `AppInfra` PR needs Tier 1 review + Menno merge) |
-| T-011 | **After `T-006b` ships:** Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) — wait until `T-006b` is live |
+| T-015 | Self-hosted `/admin` (6-digit TOTP authenticator login, in-place text edit buttons, favicon & OG image resizing, SEO editor + `AppInfra` container) | `admin` | High | [`T-015-admin-inline-cms.md`](tasks/T-015-admin-inline-cms.md) (in progress next) |
+| T-011 | Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
 
@@ -35,7 +33,8 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Done (Today, 2026-12-03 — All Live on `menno.vg`)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
-| T-012 | Add expressive emojis and warm builder vibe throughout the About Me info pane (`src/data/stations.ts`) | `content` | 2026-12-03 | `main` + `AppInfra` deploy |
+| T-006b + T-014 | Sleeker blue fastback EV car (replaces boxy GLB, saves 156 KB) + bot/AI-agent indexing (`/llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD, OG/Twitter tags, semantic HTML fallback) | `scene` / `content` | 2026-12-03 | `main` + `AppInfra` deploy |
+| T-012 | Add expressive emojis and warm builder vibe throughout the About Me info pane (`src/data/stations.ts`) | `content` | 2026-12-03 | `1e527ae` / `AppInfra` PR #227 |
 | T-005, T-010, T-006 (layout + toasts), T-007, T-008, T-009 | Gemini builder lanes reviewed (build + headless screenshots) and merged by Claude, plus dry-humor prop toasts (3D printer, gnome, doghouse; zero Easter Egg/Secret copy) | `ui` / `scene` | 2026-12-03 | `1295a76` / `AppInfra` PR #226 |
 | — | Project popups = 4 interactive slides (DT, GL, new EV deck), black tablet, live-app button, About Me socials + resume + paper icons, pin labels with descriptions, seated NPC back sides, tablet waits for camera glide, clock always forward, top-left badge removed | `ui` / `scene` / `content` | 2026-12-03 | `6cd4398`, `0c262d1` / `AppInfra` PR #226 |
 | T-004 | Capture Menno's new feedback batch and split into parallel lane briefs (`T-005`..`T-009`) | `collab` | 2026-12-03 | — |

@@ -1,0 +1,40 @@
+# Menno van Ginkel (menno.vg)
+
+> Solarpunk Maker Studio — Second-brain & agentic knowledge architect, indie builder.
+
+Menno van Ginkel helps organizations design second brains and agentic knowledge bases, turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can reason over via MCP workflows (Figma, Google Workspace, GitHub). He also builds and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS).
+
+- Website: https://menno.vg/
+- Email: mennovginkel@gmail.com
+- LinkedIn: https://www.linkedin.com/in/mennovg/
+- GitHub: https://github.com/zkMenno
+- Substack: https://substack.com/@zkmenno
+- X: https://x.com/zkMenno
+- Resume: https://docs.google.com/document/d/1ATlf-6SjqPYJw80JMXzw02fpAdhrwMg0YyeET9B5_L8/edit?tab=t.0
+
+## Focus & Specialty
+- Second-brain systems & agentic knowledge bases for organizations (structured memory, retrieval, AI-assisted workflows)
+- Multi-agent hubs via MCP (coding hubs + Figma Designer Hub for UI components, UX flows, slide decks, and technical docs)
+- AI image workflows (Gemini / Nano Banana primary, Midjourney & open-source models via OpenRouter / Venice as backups)
+- EU self-hosting (Hetzner Arm VPS, Docker Compose, Caddy, PostgreSQL + PostGIS)
+
+## Projects
+
+### GardenLayer (Live — Public Beta)
+- URL: https://app.gardenlayer.com
+- Summary: Map-first multi-user garden and permaculture site planner. Draw guilds, water systems, and shade layers directly over aerial imagery.
+- Highlights: Aerial, terrain, and cadastre layers; nested guilds, water and shade maps; live seasonal planting guides.
+- Stack: SvelteKit, Svelte 5, TypeScript, PostgreSQL + PostGIS, MapLibre GL, Figma + Claude Design.
+
+### DungeonTracker (Live — Public Beta)
+- URL: https://dungeontracker.com
+- Repo: https://github.com/zkMenno/DungeonTracker
+- Summary: Fast, offline-first D&D 5e character sheets, 3D dice, shared party table, and live DM screen built for real tabletop game nights.
+- Highlights: Supports 5e (2014 & 2024), one-tap 3D dice & damage riders, live party table & DM screen, full PWA offline cache.
+- Stack: Vanilla JS Engine, Three.js Dice, PocketBase, Go, PWA Offline, Figma + Claude Design.
+
+### EV Shortlist (Phase 0 Prototype)
+- Repo: https://github.com/zkMenno/EV-Shortlist
+- Summary: Independent European used-EV finder with real-world range, charging speeds, and traceable data sources (NL, DE, FR, BE, UK).
+- Highlights: Real-world range & 10-minute charge metrics, every stat traced to its source and licence, instant URL-shared compare tray.
+- Stack: Next.js, TypeScript, Python Pipeline, JSON Schema, PostgreSQL + PostGIS.

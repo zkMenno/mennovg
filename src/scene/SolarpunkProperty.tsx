@@ -1,9 +1,8 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html, Outlines, useGLTF } from '@react-three/drei';
+import { Html, Outlines } from '@react-three/drei';
 import { RobotMower } from './props/RobotMower';
 import * as THREE from 'three';
-import evModelUrl from '../assets/models/ev.glb';
 import { GhibliWaterMaterial } from './GhibliWater';
 import {
   createOakBeamTexture,
@@ -44,22 +43,153 @@ import {
   prefersReducedMotion,
 } from './paperCraft';
 
+/**
+ * Sleek, sculpted blue fastback EV (replaces the old boxy GLB):
+ * raked nose & windshield, gently curved coupe roofline, tapered glasshouse cabin,
+ * sculpted wheel arches with silver alloy wheels, LED headlights & full-width taillight bar.
+ * Oriented along +Z (nose at +1.78, tail at -1.78) so the charge port at [0.85, 0.62, 1.05]
+ * sits flush on the front-right fender.
+ */
 function SculptedEvMesh() {
-  const { scene } = useGLTF(evModelUrl);
-  const cloned = useMemo(() => {
-    const c = scene.clone(true);
-    c.traverse((obj) => {
-      if ((obj as THREE.Mesh).isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-      }
-    });
-    return c;
-  }, [scene]);
-  return <primitive object={cloned} position={[0, 0.04, 0]} />;
-}
+  const { bodyGeom, cabinGeom, sillGeom } = useMemo(() => {
+    // 1. Lower sculpted body side silhouette (X in shape -> +Z nose, Y -> height)
+    const body = new THREE.Shape();
+    body.moveTo(-1.68, 0.24);
+    body.quadraticCurveTo(-1.76, 0.42, -1.72, 0.68); // rear bumper & hatch lower
+    body.quadraticCurveTo(-1.58, 0.82, -1.25, 0.84); // rear haunch
+    body.lineTo(0.86, 0.80); // sleek beltline
+    body.quadraticCurveTo(1.38, 0.77, 1.66, 0.60); // gently sloped aerodynamic hood
+    body.quadraticCurveTo(1.78, 0.48, 1.74, 0.28); // raked EV nose
+    body.quadraticCurveTo(1.66, 0.22, 1.48, 0.22); // front chin
+    body.lineTo(-1.52, 0.22);
+    body.closePath();
 
-useGLTF.preload(evModelUrl);
+    const bodyGeo = new THREE.ExtrudeGeometry(body, {
+      depth: 1.50,
+      bevelEnabled: true,
+      bevelThickness: 0.09,
+      bevelSize: 0.065,
+      bevelSegments: 4,
+      curveSegments: 16,
+    });
+    bodyGeo.translate(0, 0, -0.75);
+    bodyGeo.rotateY(-Math.PI / 2);
+
+    // 2. Tapered fastback glasshouse cabin (raked windshield + coupe arc + hatchback slope)
+    const cabin = new THREE.Shape();
+    cabin.moveTo(-1.32, 0.78);
+    cabin.quadraticCurveTo(-0.88, 1.24, -0.26, 1.29); // fastback rear glass to roof peak
+    cabin.quadraticCurveTo(0.18, 1.30, 0.48, 1.18); // smooth coupe roof arc
+    cabin.quadraticCurveTo(0.82, 1.00, 1.02, 0.76); // raked windshield down to cowl
+    cabin.closePath();
+
+    const cabinGeo = new THREE.ExtrudeGeometry(cabin, {
+      depth: 1.16,
+      bevelEnabled: true,
+      bevelThickness: 0.08,
+      bevelSize: 0.055,
+      bevelSegments: 4,
+      curveSegments: 16,
+    });
+    cabinGeo.translate(0, 0, -0.58);
+    cabinGeo.rotateY(-Math.PI / 2);
+
+    // 3. Dark lower rocker sill / aerodynamic underbody skirt
+    const sillGeo = new THREE.BoxGeometry(1.58, 0.10, 3.26);
+
+    return { bodyGeom: bodyGeo, cabinGeom: cabinGeo, sillGeom: sillGeo };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      bodyGeom.dispose();
+      cabinGeom.dispose();
+      sillGeom.dispose();
+    };
+  }, [bodyGeom, cabinGeom, sillGeom]);
+
+  const wheelPositions: [number, number, number][] = [
+    [-0.78, 0.30, 1.06],
+    [0.78, 0.30, 1.06],
+    [-0.78, 0.30, -1.06],
+    [0.78, 0.30, -1.06],
+  ];
+
+  return (
+    <group position={[0, 0.04, 0]}>
+      {/* Dark aerodynamic lower skirt */}
+      <mesh geometry={sillGeom} position={[0, 0.21, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#1f2730" roughness={0.82} metalness={0.12} />
+      </mesh>
+
+      {/* Main sculpted blue EV body */}
+      <mesh geometry={bodyGeom} castShadow receiveShadow>
+        <meshStandardMaterial color="#2f6ea8" roughness={0.34} metalness={0.22} />
+        <Outlines thickness={0.012} color={INK_OUTLINE} />
+      </mesh>
+
+      {/* Tapered fastback dark panoramic glasshouse */}
+      <mesh geometry={cabinGeom} castShadow receiveShadow>
+        <meshStandardMaterial color="#263849" roughness={0.18} metalness={0.35} />
+        <Outlines thickness={0.01} color={INK_OUTLINE} />
+      </mesh>
+
+      {/* Blue roof accent arch framing the panoramic glass */}
+      <mesh position={[0, 1.32, -0.14]} rotation={[0.04, 0, 0]}>
+        <boxGeometry args={[1.10, 0.03, 1.18]} />
+        <meshStandardMaterial color="#1a2734" roughness={0.14} metalness={0.4} />
+      </mesh>
+
+      {/* Sculpted blue side mirrors */}
+      {([-0.82, 0.82] as const).map((x) => (
+        <mesh key={x} position={[x, 0.87, 0.62]} castShadow>
+          <boxGeometry args={[0.14, 0.08, 0.16]} />
+          <meshStandardMaterial color="#275e91" roughness={0.36} metalness={0.2} />
+        </mesh>
+      ))}
+
+      {/* Slim modern LED headlights (+Z front) */}
+      {([-0.50, 0.50] as const).map((x) => (
+        <mesh key={`hl-${x}`} position={[x, 0.55, 1.77]} rotation={[0.18, 0, 0]}>
+          <boxGeometry args={[0.38, 0.075, 0.04]} />
+          <meshStandardMaterial color="#f2f9ff" emissive="#d8f0ff" emissiveIntensity={1.3} roughness={0.2} />
+        </mesh>
+      ))}
+      {/* Subtle front lower intake grille */}
+      <mesh position={[0, 0.34, 1.77]}>
+        <boxGeometry args={[0.96, 0.12, 0.03]} />
+        <meshStandardMaterial color="#1c242d" roughness={0.85} />
+      </mesh>
+
+      {/* Full-width red LED taillight bar (-Z rear) */}
+      <mesh position={[0, 0.64, -1.77]}>
+        <boxGeometry args={[1.28, 0.07, 0.04]} />
+        <meshStandardMaterial color="#e04b3e" emissive="#d93b2e" emissiveIntensity={1.1} roughness={0.25} />
+      </mesh>
+
+      {/* 4 sculpted wheels with dark tires & bright silver alloy rims */}
+      {wheelPositions.map(([wx, wy, wz], idx) => (
+        <group key={idx} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]}>
+          {/* Tire */}
+          <mesh castShadow receiveShadow>
+            <cylinderGeometry args={[0.30, 0.30, 0.22, 20]} />
+            <meshStandardMaterial color="#1f2328" roughness={0.88} />
+          </mesh>
+          {/* Outer silver alloy rim */}
+          <mesh position={[0, wx > 0 ? -0.105 : 0.105, 0]}>
+            <cylinderGeometry args={[0.20, 0.20, 0.03, 16]} />
+            <meshStandardMaterial color="#d2dbe2" roughness={0.32} metalness={0.55} />
+          </mesh>
+          {/* Center hubcap */}
+          <mesh position={[0, wx > 0 ? -0.12 : 0.12, 0]}>
+            <cylinderGeometry args={[0.07, 0.07, 0.02, 12]} />
+            <meshStandardMaterial color="#2f6ea8" roughness={0.35} metalness={0.3} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
 
 interface SolarpunkPropertyProps {
   isExterior: boolean;
