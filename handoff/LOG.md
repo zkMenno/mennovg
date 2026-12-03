@@ -3,6 +3,31 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - Coordinator board & status sync (`95071d7` live via `AppInfra` #224)
+- Synced `collab/BOARD.md`, `collab/INBOX.md`, `collab/CONTEXT.md`, and `handoff/STATUS.md` with all commits shipped today and verified live deploy at `AppInfra` `401e24a`.
+- Queued `T-002` (legacy "cottage"/"living room" doc cleanup), `T-003` (deduplicate `CONTEXT.md` vs `STATUS.md`), and `T-004` (capture any unpicked-up feedback from Menno's other chats).
+- Files touched: `collab/BOARD.md`, `collab/INBOX.md`, `collab/CONTEXT.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
+- Deviations: Backfilled today's missing commit summaries below so Claude and Gemini have a complete record.
+
+## 2026-12-03 - Scene tweaks, sunflower soil, GardenLayer screenshots, bigger tablet (`58e8ac3`)
+- Placed barrel sauna directly on grass (removed z-fighting pad), adjusted pond/dome spacing, added tilled cut-paper sunflower soil texture, and replaced single wind turbine with 3 horizon turbines.
+- Replaced GardenLayer Overview gallery with current Map, Plants, and Harvest screenshots from Figma slides.
+- Enlarged tablet modal (`1320 x 860` max) across all tabs and scoped Slides fullscreen to the tablet screen.
+- Files touched: `src/scene/SolarpunkProperty.tsx`, `src/scene/Atmosphere.tsx`, `src/scene/paperCraft.ts`, `src/components/DetailDrawer.tsx`, `src/components/SlideDeck.tsx`, `src/data/projects.ts`, `src/index.css`, `src/assets/screenshots/gardenlayer-*.webp`, `AGENTS.md`.
+- Deviations: None noted.
+
+## 2026-12-03 - Click SFX, Studio rename, middot removal (`1a58e6e`, `89b0946`)
+- Added self-hosted CC0 MP3 click SFX (`dog-bark`, `dog-sleepy`, `beehive`, `printer3d`) with `soundEffects.ts` and `SOUNDS.md` attribution.
+- Completed Studio rename across HUD/data/textures and removed middle dot characters across UI and `CodingTv.tsx`.
+- Files touched: `SOUNDS.md`, `src/assets/sounds/*.mp3`, `src/scene/soundEffects.ts`, `src/scene/Dog.tsx`, `src/scene/SolarpunkProperty.tsx`, `src/scene/props/Printer3D.tsx`, `src/scene/props/CodingTv.tsx`, `src/components/Hud.tsx`, `src/data/*.ts`, `index.html`.
+- Deviations: None noted.
+
+## 2026-12-03 - Analog wall clock, AI coding TV, 3D printer walk (`462fd17`)
+- Added animated analog wall clock (`WallClock.tsx`) synced to simulated time and an AI coding progress TV (`CodingTv.tsx`) behind the desk.
+- Wired clicking the 3D printer to walk Menno over to inspect it.
+- Files touched: `src/scene/props/WallClock.tsx`, `src/scene/props/CodingTv.tsx`, `src/scene/Room.tsx`, `src/scene/WalkingMenno.tsx`, `src/scene/LivingRoomScene.tsx`, `src/scene/sceneBus.ts`, `src/scene/props/Printer3D.tsx`.
+- Deviations: None noted.
+
 ## 2026-12-03 - Shared-memory handoff folder
 - Created `handoff/STATUS.md` as an under-80-line current-state snapshot linking to `AGENTS.md` without duplicating rules.
 - Created `handoff/LOG.md` (append-only, newest first) seeded with today's completed tasks.
