@@ -239,15 +239,13 @@ export function StationMenno({
           />
           <Outlines thickness={lampHovered ? 0.034 : 0.014} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
         </mesh>
-        {isLampLit && (
-          <pointLight
-            position={[0.45, 1.75, -0.35]}
-            color="#ffcb7a"
-            intensity={evening ? 5.2 : 1.4}
-            distance={7.0}
-            decay={2}
-          />
-        )}
+        <pointLight
+          position={[0.45, 1.75, -0.35]}
+          color="#ffcb7a"
+          intensity={isLampLit ? (evening ? 5.2 : 1.4) : 0}
+          distance={7.0}
+          decay={2}
+        />
       </group>
     </group>
   );

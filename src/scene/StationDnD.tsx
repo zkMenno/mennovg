@@ -71,6 +71,10 @@ export function StationDnD({
 
   useFrame(({ clock }) => {
     if (!candleLightRef.current) return;
+    if (!evening) {
+      candleLightRef.current.intensity = 0;
+      return;
+    }
     const t = clock.getElapsedTime();
     candleLightRef.current.intensity = 2.6 + Math.sin(t * 7.5) * 0.28 + Math.cos(t * 13) * 0.15;
   });
@@ -194,16 +198,14 @@ export function StationDnD({
               emissiveIntensity={evening ? 3.0 : 1.1}
             />
           </mesh>
-          {evening && (
-            <pointLight
-              ref={candleLightRef}
-              position={[0, 0.26, 0]}
-              color="#ffae52"
-              intensity={2.6}
-              distance={5}
-              decay={2}
-            />
-          )}
+          <pointLight
+            ref={candleLightRef}
+            position={[0, 0.26, 0]}
+            color="#ffae52"
+            intensity={evening ? 2.6 : 0}
+            distance={5}
+            decay={2}
+          />
         </group>
 
         {/* 1 DM */}
