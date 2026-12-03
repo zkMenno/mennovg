@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
 import { HoverGlow } from './HoverGlow';
+import type { SceneIconName } from '../../components/SceneIcon';
 
 /** Lane from just behind the studio out toward the back lake (clear of the orchard standees). */
 const FROM = new THREE.Vector2(1.6, -6.2);
@@ -19,12 +20,22 @@ const GROUND_Y = -0.28;
  */
 interface RobotMowerProps {
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 const MOWER_VERB = 'Check the mower';
 
+/** Clicked in order, so the same line never shows twice in a row. */
+const MOWER_LINES = [
+  'They gave me a frontier model. I mow grass.',
+  'Filling my 1M-token context window with grass clippings.',
+  'Trained on the whole internet. Deployed to the lawn.',
+  'The humanoid in the corner does maths. I specialize in edge cases.',
+  'Alignment update: still touching grass.',
+];
+
 export function RobotMower({ onHoverChange, onInspectProp }: RobotMowerProps = {}) {
+  const lineIndex = useRef(0);
   const [hovered, setHovered] = useState(false);
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
   const ref = useRef<THREE.Group>(null);
@@ -59,7 +70,8 @@ export function RobotMower({ onHoverChange, onInspectProp }: RobotMowerProps = {
       position={[FROM.x, GROUND_Y, FROM.y]}
       onClick={(e) => {
         e.stopPropagation();
-        onInspectProp?.('🤖 They gave me a frontier model. I mow grass.');
+        onInspectProp?.(MOWER_LINES[lineIndex.current % MOWER_LINES.length], 'robot-mower');
+        lineIndex.current += 1;
       }}
       onPointerOver={(e) => {
         e.stopPropagation();

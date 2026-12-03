@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Hud } from './components/Hud';
 import { AdminOverlay } from './admin/AdminOverlay';
@@ -14,6 +13,7 @@ import { soundscape } from './scene/soundscape';
 import { SoundMode, readSoundMode, soundEffects, writeSoundMode } from './scene/soundEffects';
 import { sceneBus } from './scene/sceneBus';
 import { nearestInteractable } from './scene/WalkingMenno';
+import { SceneIcon, SceneIconName } from './components/SceneIcon';
 
 /** Must match the close transition on .tablet-backdrop--closing in index.css. */
 const TABLET_CLOSE_MS = 180;
@@ -28,8 +28,8 @@ interface PropToastState {
   id: number;
   message: string;
   anchor: { x: number; y: number } | null;
-  /** Reserved for a 20 to 24 px icon at the start of the toast (later task replaces the emoji). Not rendered yet. */
-  icon?: ReactNode;
+  /** Paper icon of the prop that is talking, shown at the start of the toast (T-026). */
+  icon?: SceneIconName;
   /** True while the exit animation plays, before the toast unmounts. */
   closing?: boolean;
 }
@@ -298,7 +298,7 @@ export function App() {
   }, []);
 
   const handleInspectProp = useCallback(
-    (message: string, source: 'pointer' | 'keyboard' = 'pointer') => {
+    (message: string, icon?: SceneIconName, source: 'pointer' | 'keyboard' = 'pointer') => {
       setHasMoved(true);
       let anchor: { x: number; y: number } | null = null;
       if (source === 'pointer') {
@@ -319,7 +319,7 @@ export function App() {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       toastTimerRef.current = null;
       toastSeqRef.current += 1;
-      setPropToast({ id: toastSeqRef.current, message, anchor });
+      setPropToast({ id: toastSeqRef.current, message, anchor, icon });
     },
     [],
   );
@@ -366,7 +366,7 @@ export function App() {
         } else {
           soundscape.playSfx(target.sfx);
         }
-        handleInspectProp(target.message, 'keyboard');
+        handleInspectProp(target.message, target.icon, 'keyboard');
       }
     };
 
@@ -575,6 +575,11 @@ export function App() {
             propToast.closing ? ' action-toast--closing' : ''
           }`}
         >
+          {propToast.icon && (
+            <span className="action-toast__icon" aria-hidden="true">
+              <SceneIcon name={propToast.icon} size={22} />
+            </span>
+          )}
           <span className="action-toast__text" role="status">
             {propToast.message}
           </span>

@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-026 | Prop toasts show their own `SceneIcon` instead of an emoji; mower + dog line rotation | `ui` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code) | Coordinator (merge sanity) | `t-026-toast-icons` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
