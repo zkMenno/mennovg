@@ -1,8 +1,7 @@
 import { MutableRefObject, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Outlines } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { getToonGradient, INK_OUTLINE } from '../toon';
+import { getPaperCharacterTexture, PaperCharacterLook } from './paperSprites';
 
 interface CharacterProps {
   position?: [number, number, number];
@@ -29,15 +28,29 @@ interface CharacterProps {
   /** Collared button-up shirt with a button placket and rolled sleeves. */
   buttonUp?: boolean;
   /**
-   * Live motion read every frame (no re-render): `walk` 0–1 swings arms and legs,
-   * `wave` 0–1 raises the right arm in a wave.
+   * Live motion read every frame (no re-render): `walk` 0–1 bounces & tilts,
+   * `wave` 0–1 does a joyful Paper Mario greeting bounce.
    */
   motion?: MutableRefObject<{ walk: number; wave: number }>;
 }
 
 export type CharacterMotion = { walk: number; wave: number };
 
-/** Stylized cozy Ghibli-inspired character figurine with cel shading & gentle idle motion */
+const _worldPos = new THREE.Vector3();
+const _prevWorldPos = new THREE.Vector3();
+const _camRight = new THREE.Vector3();
+const _moveDelta = new THREE.Vector3();
+const _parentQuat = new THREE.Quaternion();
+const _invParentQuat = new THREE.Quaternion();
+const _targetQuat = new THREE.Quaternion();
+const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+/**
+ * Paper Mario × Studio Ghibli 2.5D illustrated cardstock character standee.
+ * Faces the camera around the Y axis, flips 180° like Paper Mario when changing
+ * walking direction, hops playfully when walking or waving, and casts a real
+ * silhouette shadow onto the 3D floor & furniture (2 draw calls vs 30+ meshes).
+ */
 export function Character({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
@@ -46,7 +59,6 @@ export function Character({
   hairColor = '#5b4331',
   skinColor = '#f2cca8',
   seated = false,
-  holdingMug = false,
   scale = 1,
   bobOffset = 0,
   hasGlasses = false,
@@ -61,422 +73,146 @@ export function Character({
   earrings = false,
   flannel = false,
 }: CharacterProps) {
-  const grad = useMemo(() => getToonGradient(), []);
-  const shirtMap = useMemo(() => (flannel ? getFlannelTexture(shirtColor) : null), [flannel, shirtColor]);
-  // With a plaid map the base colour is baked into the texture.
-  const shirtTint = shirtMap ? '#ffffff' : shirtColor;
-  const torsoScale: [number, number, number] = figure === 'fem' ? [0.9, 0.97, 0.88] : [1, 1, 1];
-  const noseColor = useMemo(() => new THREE.Color(skinColor).multiplyScalar(0.9).getStyle(), [skinColor]);
-  const upperBodyRef = useRef<THREE.Group>(null);
-  const leftLegRef = useRef<THREE.Group>(null);
-  const rightLegRef = useRef<THREE.Group>(null);
-  const leftArmRef = useRef<THREE.Group>(null);
-  const rightArmRef = useRef<THREE.Group>(null);
+  const { camera } = useThree();
+  const rootRef = useRef<THREE.Group>(null);
+  const billboardRef = useRef<THREE.Group>(null);
+  const paperRef = useRef<THREE.Group>(null);
+
   const walkPhase = useRef(0);
+  const flipAngle = useRef(0);
+  const facingSign = useRef(1); // +1 right, -1 left
+  const prevPosInit = useRef(false);
+  const prevPos = useRef(new THREE.Vector3());
+
+  const look = useMemo<PaperCharacterLook>(
+    () => ({
+      shirtColor,
+      pantsColor,
+      hairColor,
+      skinColor,
+      seated,
+      hasGlasses,
+      hasBeard,
+      beardColor,
+      hairStyle,
+      figure,
+      hat,
+      hatColor,
+      earrings,
+      flannel,
+      buttonUp,
+    }),
+    [
+      shirtColor,
+      pantsColor,
+      hairColor,
+      skinColor,
+      seated,
+      hasGlasses,
+      hasBeard,
+      beardColor,
+      hairStyle,
+      figure,
+      hat,
+      hatColor,
+      earrings,
+      flannel,
+      buttonUp,
+    ],
+  );
+
+  const texture = useMemo(() => getPaperCharacterTexture(look), [look]);
+
+  // Paper standee dimensions: 512x768 (2:3 aspect), scaled naturally to room furniture
+  const height = seated ? 1.32 : 1.56;
+  const width = height * (512 / 768);
+  const baseY = seated ? 0.14 : 0.0;
 
   useFrame(({ clock }, delta) => {
-    if (!upperBodyRef.current) return;
+    const dt = Math.min(delta, 0.1);
     const t = clock.getElapsedTime() + bobOffset;
     const walk = motion?.current.walk ?? 0;
     const wave = motion?.current.wave ?? 0;
-    walkPhase.current += Math.min(delta, 0.1) * 9 * walk;
+    walkPhase.current += dt * 10.5 * walk;
     const ph = walkPhase.current;
-    const stride = Math.sin(ph) * 0.55 * walk;
 
-    upperBodyRef.current.position.y =
-      (seated ? 0.52 : 0.72) + Math.sin(t * 1.8) * 0.012 * (1 - walk) + Math.abs(Math.sin(ph)) * 0.03 * walk;
-    upperBodyRef.current.rotation.z = Math.sin(t * 0.9) * 0.018 * (1 - walk);
+    // 1. Billboard smoothly around the Y axis so the 2D character always faces the camera
+    const root = rootRef.current;
+    const bb = billboardRef.current;
+    if (root && bb) {
+      root.getWorldPosition(_worldPos);
 
-    if (!seated) {
-      if (leftLegRef.current) leftLegRef.current.rotation.x = stride;
-      if (rightLegRef.current) rightLegRef.current.rotation.x = -stride;
+      // Detect screen-space left/right walking direction for classic Paper Mario 180° flip!
+      if (!prevPosInit.current) {
+        prevPos.current.copy(_worldPos);
+        prevPosInit.current = true;
+      } else {
+        _prevWorldPos.copy(prevPos.current);
+        _moveDelta.subVectors(_worldPos, _prevWorldPos);
+        if (_moveDelta.lengthSq() > 0.00004) {
+          _camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
+          const side = _moveDelta.dot(_camRight);
+          if (Math.abs(side) > 0.002) {
+            facingSign.current = side >= 0 ? 1 : -1;
+          }
+        }
+        prevPos.current.copy(_worldPos);
+      }
+
+      // Compute world Y angle toward camera, then cancel parent rotation so it stays cleanly upright
+      const yawToCam = Math.atan2(camera.position.x - _worldPos.x, camera.position.z - _worldPos.z);
+      root.getWorldQuaternion(_parentQuat);
+      _invParentQuat.copy(_parentQuat).invert();
+      _euler.set(0, yawToCam, 0);
+      _targetQuat.setFromEuler(_euler);
+      bb.quaternion.copy(_invParentQuat).multiply(_targetQuat);
     }
-    if (leftArmRef.current) leftArmRef.current.rotation.x = -stride * 0.8;
-    if (rightArmRef.current) {
-      // Waving: arm up beside the head, hand rocking side to side.
-      rightArmRef.current.rotation.x = THREE.MathUtils.lerp(stride * 0.8, -2.6, wave);
-      rightArmRef.current.rotation.z = wave * (0.35 + Math.sin(t * 9) * 0.3);
+
+    // 2. Classic Paper Mario flip + bouncy walk + joyful wave animation
+    const paper = paperRef.current;
+    if (paper) {
+      const targetFlip = facingSign.current < 0 ? Math.PI : 0;
+      flipAngle.current = THREE.MathUtils.lerp(
+        flipAngle.current,
+        targetFlip,
+        1 - Math.exp(-dt * 12),
+      );
+      paper.rotation.y = flipAngle.current;
+
+      // Walk hop + playful side-to-side tilt; wave = joyful double-bounce & friendly tilt
+      const walkHop = Math.abs(Math.sin(ph)) * 0.085 * walk;
+      const walkTilt = Math.sin(ph) * 0.11 * walk;
+      const waveHop = Math.abs(Math.sin(t * 7.5)) * 0.075 * wave;
+      const waveTilt = Math.sin(t * 7.5) * 0.1 * wave;
+      const idleSway = Math.sin(t * 1.6) * 0.018 * (1 - walk);
+
+      paper.position.y = baseY + walkHop + waveHop;
+      paper.rotation.z = walkTilt + waveTilt + idleSway;
+
+      // Subtle paper squash-and-stretch breathing & bounce
+      const stretch = 1 + Math.sin(t * 2.0) * 0.012 + (walkHop + waveHop) * 0.35;
+      const squash = 1 / Math.sqrt(stretch);
+      paper.scale.set(squash, stretch, 1);
     }
   });
 
   return (
-    <group position={position} rotation={rotation} scale={scale}>
-      {seated ? (
-        <group>
-          <mesh position={[-0.09, 0.44, 0.14]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <capsuleGeometry args={[0.075, 0.22, 6, 10]} />
-            <meshToonMaterial color={pantsColor} gradientMap={grad} />
-          </mesh>
-          <mesh position={[0.09, 0.44, 0.14]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <capsuleGeometry args={[0.075, 0.22, 6, 10]} />
-            <meshToonMaterial color={pantsColor} gradientMap={grad} />
-          </mesh>
-          <mesh position={[-0.09, 0.24, 0.27]} castShadow>
-            <capsuleGeometry args={[0.065, 0.24, 6, 10]} />
-            <meshToonMaterial color={pantsColor} gradientMap={grad} />
-          </mesh>
-          <mesh position={[0.09, 0.24, 0.27]} castShadow>
-            <capsuleGeometry args={[0.065, 0.24, 6, 10]} />
-            <meshToonMaterial color={pantsColor} gradientMap={grad} />
+    <group ref={rootRef} position={position} rotation={rotation} scale={scale}>
+      <group ref={billboardRef}>
+        <group ref={paperRef} position={[0, baseY, 0]}>
+          {/* Illustrated Paper Mario cardstock standee (DoubleSide mirrors cleanly on 180° flip) */}
+          <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
+            <planeGeometry args={[width, height]} />
+            <meshStandardMaterial
+              map={texture}
+              alphaTest={0.45}
+              roughness={0.86}
+              metalness={0.0}
+              side={THREE.DoubleSide}
+            />
           </mesh>
         </group>
-      ) : (
-        <group>
-          {/* Legs pivot at the hip so they can swing when walking */}
-          {([-0.09, 0.09] as const).map((x, i) => (
-            <group key={x} ref={i === 0 ? leftLegRef : rightLegRef} position={[x, 0.66, 0]}>
-              <mesh position={[0, -0.3, 0]} castShadow>
-                <capsuleGeometry args={[0.075, 0.46, 6, 10]} />
-                <meshToonMaterial color={pantsColor} gradientMap={grad} />
-                <Outlines thickness={0.012} color={INK_OUTLINE} />
-              </mesh>
-              <mesh position={[0, -0.61, 0.04]} castShadow>
-                <boxGeometry args={[0.12, 0.08, 0.2]} />
-                <meshToonMaterial color="#4a392d" gradientMap={grad} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      )}
-
-      <group ref={upperBodyRef} position={[0, seated ? 0.52 : 0.72, 0]}>
-        {/* Torso / Shirt */}
-        <mesh position={[0, 0.24, 0]} scale={torsoScale} castShadow>
-          <capsuleGeometry args={[0.17, 0.24, 8, 14]} />
-          <meshToonMaterial color={shirtTint} map={shirtMap} gradientMap={grad} />
-          <Outlines thickness={0.014} color={INK_OUTLINE} />
-        </mesh>
-
-        {/* Left arm (pivots at the shoulder) */}
-        <group ref={leftArmRef} position={[figure === 'fem' ? -0.18 : -0.2, 0.36, 0]}>
-          <mesh
-            position={[-0.03, -0.16, seated ? 0.1 : 0]}
-            rotation={[seated ? -0.75 : 0.08, 0, 0.22]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.055, 0.26, 6, 10]} />
-            <meshToonMaterial color={shirtTint} map={shirtMap} gradientMap={grad} />
-          </mesh>
-          {buttonUp && (
-            <mesh position={[-0.06, -0.3, seated ? 0.2 : 0]} castShadow>
-              <sphereGeometry args={[0.048, 10, 8]} />
-              <meshToonMaterial color={skinColor} gradientMap={grad} />
-            </mesh>
-          )}
-        </group>
-
-        {/* Right arm (pivots at the shoulder; also used for waving) */}
-        <group ref={rightArmRef} position={[figure === 'fem' ? 0.18 : 0.2, 0.36, 0]}>
-          <mesh
-            position={[0.03, holdingMug ? -0.12 : -0.16, holdingMug ? 0.14 : seated ? 0.1 : 0]}
-            rotation={[holdingMug ? -1.05 : seated ? -0.75 : -0.05, 0, -0.22]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.055, 0.26, 6, 10]} />
-            <meshToonMaterial color={shirtTint} map={shirtMap} gradientMap={grad} />
-          </mesh>
-          {/* Coffee mug */}
-          {holdingMug && (
-            <group position={[0.05, -0.11, 0.29]}>
-              <mesh castShadow>
-                <cylinderGeometry args={[0.048, 0.044, 0.1, 12]} />
-                <meshToonMaterial color="#f5ede0" gradientMap={grad} />
-                <Outlines thickness={0.01} color={INK_OUTLINE} />
-              </mesh>
-              <mesh position={[0, 0.045, 0]}>
-                <cylinderGeometry args={[0.04, 0.04, 0.015, 10]} />
-                <meshToonMaterial color="#4b2f1f" gradientMap={grad} />
-              </mesh>
-            </group>
-          )}
-        </group>
-
-        {/* Button-up details: collar, placket and buttons */}
-        {buttonUp && (
-          <group>
-            {[-1, 1].map((side) => (
-              <mesh key={side} position={[side * 0.06, 0.43, 0.1]} rotation={[0.5, 0, side * -0.55]}>
-                <boxGeometry args={[0.09, 0.05, 0.02]} />
-                <meshToonMaterial color={shirtTint} map={shirtMap} gradientMap={grad} />
-                <Outlines thickness={0.008} color={INK_OUTLINE} />
-              </mesh>
-            ))}
-            <mesh position={[0, 0.24, 0.168]}>
-              <boxGeometry args={[0.03, 0.34, 0.01]} />
-              <meshToonMaterial color={shirtColor} gradientMap={grad} />
-            </mesh>
-            {[0.36, 0.28, 0.2, 0.12].map((y) => (
-              <mesh key={y} position={[0, y, 0.176]}>
-                <sphereGeometry args={[0.009, 6, 6]} />
-                <meshToonMaterial color="#efe6d6" gradientMap={grad} />
-              </mesh>
-            ))}
-          </group>
-        )}
-
-        {/* Head */}
-        <mesh position={[0, 0.59, 0]} castShadow>
-          <sphereGeometry args={[0.155, 18, 18]} />
-          <meshToonMaterial color={skinColor} gradientMap={grad} />
-          <Outlines thickness={0.014} color={INK_OUTLINE} />
-        </mesh>
-
-        {/* Hair — natural textured swept-back hair with relaxed low-mid man bun */}
-        {hairStyle === 'japanese-bun' ? (
-          <group>
-            {/* Full natural hair cap wrapping the crown and back */}
-            <mesh position={[0, 0.625, -0.022]} scale={[1.04, 0.96, 1.06]} castShadow>
-              <sphereGeometry args={[0.158, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.68]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-            {/* Swept-back front volume & textured hairline strands */}
-            <mesh position={[0, 0.728, 0.025]} rotation={[-0.25, 0, 0]} scale={[1.15, 0.52, 1.05]} castShadow>
-              <dodecahedronGeometry args={[0.11, 1]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-            <mesh position={[-0.088, 0.69, 0.04]} rotation={[0.12, -0.35, 0.22]} scale={[0.68, 0.58, 1.05]} castShadow>
-              <dodecahedronGeometry args={[0.085, 1]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-            <mesh position={[0.088, 0.69, 0.04]} rotation={[0.12, 0.35, -0.22]} scale={[0.68, 0.58, 1.05]} castShadow>
-              <dodecahedronGeometry args={[0.085, 1]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-            {/* Relaxed low-mid tied bun tucked naturally at the back */}
-            <mesh position={[0, 0.635, -0.175]} scale={[1.05, 0.88, 0.92]} castShadow>
-              <dodecahedronGeometry args={[0.068, 1]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-              <Outlines thickness={0.01} color={INK_OUTLINE} />
-            </mesh>
-            <mesh position={[0, 0.635, -0.145]} rotation={[0.15, 0, 0]}>
-              <torusGeometry args={[0.046, 0.01, 8, 14]} />
-              <meshToonMaterial color="#2f2a27" gradientMap={grad} />
-            </mesh>
-          </group>
-        ) : hairStyle === 'curly' ? (
-          <group>
-            {[
-              [0, 0.72, -0.02],
-              [-0.09, 0.69, 0.02],
-              [0.09, 0.69, 0.02],
-              [-0.12, 0.62, -0.06],
-              [0.12, 0.62, -0.06],
-              [0, 0.68, -0.11],
-              [-0.06, 0.6, -0.13],
-              [0.06, 0.6, -0.13],
-              [0, 0.73, 0.07],
-            ].map((p, i) => (
-              <mesh key={i} position={p as [number, number, number]} castShadow>
-                <icosahedronGeometry args={[0.068, 1]} />
-                <meshToonMaterial color={hairColor} gradientMap={grad} />
-              </mesh>
-            ))}
-          </group>
-        ) : hairStyle === 'ponytail' ? (
-          <group>
-            <mesh position={[0, 0.655, -0.02]} castShadow>
-              <sphereGeometry args={[0.164, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-            <mesh position={[0, 0.66, -0.16]}>
-              <torusGeometry args={[0.03, 0.01, 6, 12]} />
-              <meshToonMaterial color="#c9473a" gradientMap={grad} />
-            </mesh>
-            <mesh position={[0, 0.54, -0.2]} rotation={[0.35, 0, 0]} castShadow>
-              <capsuleGeometry args={[0.05, 0.2, 6, 10]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-              <Outlines thickness={0.01} color={INK_OUTLINE} />
-            </mesh>
-          </group>
-        ) : hairStyle === 'bob' ? (
-          <group>
-            <mesh position={[0, 0.63, -0.015]} scale={[1.1, 1, 1.08]} castShadow>
-              <sphereGeometry args={[0.168, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.72]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-              <Outlines thickness={0.01} color={INK_OUTLINE} />
-            </mesh>
-            {/* Fringe */}
-            <mesh position={[0, 0.7, 0.09]} rotation={[0.9, 0, 0]} scale={[1.2, 0.5, 0.6]}>
-              <sphereGeometry args={[0.09, 12, 8]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-          </group>
-        ) : hairStyle === 'buzz' ? (
-          <mesh position={[0, 0.635, -0.01]} castShadow>
-            <sphereGeometry args={[0.158, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
-            <meshToonMaterial color={hairColor} gradientMap={grad} />
-          </mesh>
-        ) : hairStyle === 'long' ? (
-          <group>
-            <mesh position={[0, 0.65, -0.025]} castShadow>
-              <sphereGeometry args={[0.165, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-            <mesh position={[0, 0.5, -0.11]} castShadow>
-              <capsuleGeometry args={[0.13, 0.2, 6, 12]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-          </group>
-        ) : (
-          <mesh position={[0, 0.65, -0.025]} castShadow>
-            <sphereGeometry args={[0.162, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
-            <meshToonMaterial color={hairColor} gradientMap={grad} />
-          </mesh>
-        )}
-
-        {/* Warm trimmed beard & friendly smile */}
-        {hasBeard && (
-          <group>
-            {/* Lower jaw / chin trimmed beard */}
-            <mesh position={[0, 0.49, 0.06]} scale={[1.05, 0.72, 0.92]}>
-              <sphereGeometry args={[0.115, 14, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55]} />
-              <meshToonMaterial color={beardColor} gradientMap={grad} />
-            </mesh>
-            {/* Subtle mustache */}
-            <mesh position={[0, 0.535, 0.145]} rotation={[0, 0, Math.PI / 2]}>
-              <capsuleGeometry args={[0.013, 0.068, 4, 8]} />
-              <meshToonMaterial color={beardColor} gradientMap={grad} />
-            </mesh>
-            {/* Friendly warm smile */}
-            <mesh position={[0, 0.515, 0.148]} rotation={[0, 0, Math.PI]}>
-              <torusGeometry args={[0.028, 0.0055, 6, 12, Math.PI]} />
-              <meshToonMaterial color="#593b2e" gradientMap={grad} />
-            </mesh>
-          </group>
-        )}
-
-        {/* Face details: nose, ears, eyebrows, smile */}
-        <mesh position={[0, 0.565, 0.152]} scale={[0.8, 1, 0.9]}>
-          <sphereGeometry args={[0.022, 10, 8]} />
-          <meshToonMaterial color={noseColor} gradientMap={grad} />
-        </mesh>
-        {[-1, 1].map((side) => (
-          <mesh key={side} position={[side * 0.152, 0.585, -0.01]} scale={[0.5, 1, 0.8]}>
-            <sphereGeometry args={[0.032, 10, 8]} />
-            <meshToonMaterial color={skinColor} gradientMap={grad} />
-          </mesh>
-        ))}
-        {[-1, 1].map((side) => (
-          <mesh key={`b${side}`} position={[side * 0.053, 0.632, 0.142]} rotation={[0, 0, side * -0.12 + Math.PI / 2]}>
-            <capsuleGeometry args={[0.007, 0.03, 4, 6]} />
-            <meshToonMaterial color={hairColor} gradientMap={grad} />
-          </mesh>
-        ))}
-        {!hasBeard && (
-          <mesh position={[0, 0.522, 0.145]} rotation={[0.2, 0, Math.PI]}>
-            <torusGeometry args={[0.026, 0.005, 6, 12, Math.PI]} />
-            <meshToonMaterial color="#8a4a3c" gradientMap={grad} />
-          </mesh>
-        )}
-        {earrings &&
-          [-1, 1].map((side) => (
-            <mesh key={`e${side}`} position={[side * 0.158, 0.55, 0]}>
-              <torusGeometry args={[0.014, 0.004, 6, 12]} />
-              <meshStandardMaterial color="#e2b04a" metalness={0.8} roughness={0.3} />
-            </mesh>
-          ))}
-
-        {/* Hats */}
-        {hat === 'cap' && (
-          <group position={[0, 0.69, 0]} rotation={[-0.08, 0, 0]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.168, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
-              <meshToonMaterial color={hatColor} gradientMap={grad} />
-              <Outlines thickness={0.01} color={INK_OUTLINE} />
-            </mesh>
-            {/* Brim */}
-            <mesh position={[0, 0.005, 0.15]} scale={[1, 0.18, 1]}>
-              <cylinderGeometry args={[0.11, 0.11, 0.06, 16, 1, false, -Math.PI / 2, Math.PI]} />
-              <meshToonMaterial color={hatColor} gradientMap={grad} />
-            </mesh>
-            <mesh position={[0, 0.165, 0]}>
-              <sphereGeometry args={[0.018, 8, 8]} />
-              <meshToonMaterial color={hatColor} gradientMap={grad} />
-            </mesh>
-          </group>
-        )}
-        {hat === 'beanie' && (
-          <group position={[0, 0.67, -0.01]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.172, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-              <meshToonMaterial color={hatColor} gradientMap={grad} />
-              <Outlines thickness={0.01} color={INK_OUTLINE} />
-            </mesh>
-            <mesh position={[0, -0.005, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.165, 0.022, 8, 24]} />
-              <meshToonMaterial color={hatColor} gradientMap={grad} />
-            </mesh>
-          </group>
-        )}
-
-        {/* Eyes */}
-        <mesh position={[-0.052, 0.6, 0.138]}>
-          <sphereGeometry args={[0.014, 8, 8]} />
-          <meshToonMaterial color="#2a221d" gradientMap={grad} />
-        </mesh>
-        <mesh position={[0.052, 0.6, 0.138]}>
-          <sphereGeometry args={[0.014, 8, 8]} />
-          <meshToonMaterial color="#2a221d" gradientMap={grad} />
-        </mesh>
-
-        {/* Round tortoiseshell/dark-metal glasses with warm gold bridge */}
-        {hasGlasses && (
-          <group position={[0, 0.6, 0.152]}>
-            <mesh position={[-0.055, 0, 0]}>
-              <torusGeometry args={[0.036, 0.0055, 8, 18]} />
-              <meshToonMaterial color="#362b23" gradientMap={grad} />
-            </mesh>
-            <mesh position={[0.055, 0, 0]}>
-              <torusGeometry args={[0.036, 0.0055, 8, 18]} />
-              <meshToonMaterial color="#362b23" gradientMap={grad} />
-            </mesh>
-            {/* Gold nose bridge */}
-            <mesh position={[0, 0.004, 0]}>
-              <boxGeometry args={[0.038, 0.007, 0.007]} />
-              <meshStandardMaterial color="#d4a756" metalness={0.75} roughness={0.28} />
-            </mesh>
-          </group>
-        )}
       </group>
     </group>
   );
-}
-
-const flannelCache = new Map<string, THREE.CanvasTexture>();
-
-/** Plaid flannel print built on a base colour (cached per colour). */
-function getFlannelTexture(base: string): THREE.CanvasTexture {
-  const cached = flannelCache.get(base);
-  if (cached) return cached;
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const c = new THREE.Color(base);
-  const dark = c.clone().multiplyScalar(0.62).getStyle();
-  const light = c.clone().lerp(new THREE.Color('#f1e6d2'), 0.35).getStyle();
-  ctx.fillStyle = c.getStyle();
-  ctx.fillRect(0, 0, size, size);
-  // Wide dark bands both ways, thin light pinstripes: a classic flannel check.
-  ctx.globalAlpha = 0.55;
-  ctx.fillStyle = dark;
-  ctx.fillRect(0, 40, size, 34);
-  ctx.fillRect(40, 0, 34, size);
-  ctx.globalAlpha = 0.7;
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 96, size, 4);
-  ctx.fillRect(96, 0, 4, size);
-  ctx.globalAlpha = 0.35;
-  ctx.fillStyle = dark;
-  ctx.fillRect(0, 12, size, 3);
-  ctx.fillRect(12, 0, 3, size);
-  ctx.globalAlpha = 1;
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2.5, 2.5);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  flannelCache.set(base, tex);
-  return tex;
 }

@@ -1124,3 +1124,184 @@ export function createSunbeamTexture(): THREE.CanvasTexture {
   });
 }
 
+/** Warm hand-painted sandstone & moss flagstone garden walkway texture. */
+export function createFlagstoneTexture(): THREE.CanvasTexture {
+  return cachedTexture('flagstone', () => {
+    const [canvas, ctx] = makeCanvas(512, 512);
+    const rand = seeded(707);
+
+    // Mossy warm earth mortar base
+    ctx.fillStyle = '#7f8c5c';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 160; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(105, 130, 68, 0.35)' : 'rgba(116, 94, 68, 0.3)';
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, 6 + rand() * 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Staggered warm hand-painted flagstones
+    const palette = ['#e6d3b3', '#dcc5a1', '#ead9bc', '#d4ba94', '#e1cca8'];
+    const rows = 6;
+    const cols = 4;
+    const rw = 512 / cols;
+    const rh = 512 / rows;
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * (rw * 0.45);
+      for (let c = -1; c <= cols; c++) {
+        const x = c * rw + offset + 5;
+        const y = r * rh + 5;
+        const w = rw - 10 + (rand() - 0.5) * 6;
+        const h = rh - 10 + (rand() - 0.5) * 6;
+        ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+        ctx.strokeStyle = 'rgba(84, 66, 48, 0.45)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Warm sunlit stone highlight
+        ctx.fillStyle = 'rgba(255, 250, 236, 0.22)';
+        ctx.beginPath();
+        ctx.roundRect(x + 6, y + 5, w * 0.55, h * 0.32, 8);
+        ctx.fill();
+      }
+    }
+
+    const tex = toTexture(canvas, 1, 4);
+    return tex;
+  });
+}
+
+/**
+ * Hand-illustrated Paper Mario botanical cutout (ferns, wildflowers & grass blades)
+ * with a crisp cream cardstock border — rendered upright in 3D meadow space!
+ */
+export function createStorybookFloraTexture(): THREE.CanvasTexture {
+  return cachedTexture('storybookFlora', () => {
+    const W = 256;
+    const H = 256;
+    const art = document.createElement('canvas');
+    art.width = W;
+    art.height = H;
+    const ctx = art.getContext('2d')!;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const ink = '#3c4a2e';
+    const blades: [number, number, number, string][] = [
+      [128, 244, -0.55, '#5b9442'],
+      [128, 244, -0.32, '#73ad4c'],
+      [128, 244, -0.1, '#8bc45a'],
+      [128, 244, 0.14, '#6aa348'],
+      [128, 244, 0.36, '#82bc54'],
+      [128, 244, 0.58, '#53893d'],
+    ];
+
+    // Layered grass blades & fern fronds
+    for (const [bx, by, tilt, col] of blades) {
+      const len = 115 + Math.abs(tilt) * 45;
+      const tipX = bx + Math.sin(tilt) * len;
+      const tipY = by - Math.cos(tilt) * len;
+      const ctrlX = bx + Math.sin(tilt * 0.5) * len * 0.55;
+      const ctrlY = by - len * 0.6;
+
+      ctx.fillStyle = col;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(bx - 12, by);
+      ctx.quadraticCurveTo(ctrlX - 10, ctrlY, tipX, tipY);
+      ctx.quadraticCurveTo(ctrlX + 10, ctrlY, bx + 12, by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Three charming storybook wildflowers (chamomile white, buttercup gold, poppy coral)
+    const flowers: [number, number, string, string][] = [
+      [82, 118, '#fff8e2', '#f0b844'],
+      [148, 92, '#f7d859', '#c97832'],
+      [182, 134, '#f0846c', '#ffe388'],
+    ];
+    for (const [fx, fy, petal, center] of flowers) {
+      ctx.strokeStyle = '#4e7d39';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(128, 240);
+      ctx.quadraticCurveTo((128 + fx) * 0.5, (240 + fy) * 0.5 - 12, fx, fy);
+      ctx.stroke();
+
+      ctx.fillStyle = petal;
+      ctx.strokeStyle = '#4a3525';
+      ctx.lineWidth = 3;
+      for (let p = 0; p < 5; p++) {
+        const a = (p / 5) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(a) * 10, fy + Math.sin(a) * 10, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = center;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Add crisp Paper Mario cream sticker border
+    const out = document.createElement('canvas');
+    out.width = W;
+    out.height = H;
+    const octx = out.getContext('2d')!;
+    const sil = document.createElement('canvas');
+    sil.width = W;
+    sil.height = H;
+    const sctx = sil.getContext('2d')!;
+    sctx.drawImage(art, 0, 0);
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = '#faf4e6';
+    sctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      octx.drawImage(sil, Math.cos(a) * 6, Math.sin(a) * 6);
+    }
+    octx.drawImage(sil, 0, 0);
+    octx.drawImage(art, 0, 0);
+
+    const tex = new THREE.CanvasTexture(out);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/** Warm hand-painted weathered cottage brick texture for the chimney. */
+export function createBrickChimneyTexture(): THREE.CanvasTexture {
+  return cachedTexture('brickChimney', () => {
+    const [canvas, ctx] = makeCanvas(256, 256);
+    const rand = seeded(808);
+    ctx.fillStyle = '#c8bca6';
+    ctx.fillRect(0, 0, 256, 256);
+    const palette = ['#b36048', '#a6543e', '#c06d52', '#9b4d39', '#b8664c'];
+    const rows = 8;
+    const cols = 4;
+    const rw = 256 / cols;
+    const rh = 256 / rows;
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * (rw / 2);
+      for (let c = -1; c <= cols; c++) {
+        ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+        ctx.beginPath();
+        ctx.roundRect(c * rw + offset + 2, r * rh + 2, rw - 4, rh - 4, 3);
+        ctx.fill();
+      }
+    }
+    const tex = toTexture(canvas, 1, 2);
+    return tex;
+  });
+}
+
