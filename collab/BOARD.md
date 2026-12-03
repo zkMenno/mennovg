@@ -17,6 +17,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 |---|---|---|---|---|---|
 | T-016 | Tablet shell polish (side arrows, title row, slide frame, blue accent, branded open-app buttons, Light/Dark switch, sliding transitions, hotspot "?" badges, open/close animation) | `ui` | Claude Opus 5.5 (Claude Code) | Gemini (cross-model) | `t-016-tablet-shell` @ `fc27f4e` |
 | T-017 | Studio load view (DM faces camera, DT logo, map tablet), TV day counter, reset camera button + R | `scene` (+ `ui` wiring) | Claude Opus 5.5 (Claude Code) | Cross-model (Gemini preferred) | `t-017-studio-camera` @ `2515cf1` |
+| T-018 | Exterior hover: line of sight for all targets, one label at a time, dog path clear of path lights, clickable mower + car, charger beside car, carport mini dashboard | `scene` (+1 line `ui` in `App.tsx`, flagged in INBOX) | Claude Opus 5.5 (Claude Code), 2026-12-03 | Gemini (cross-model) | `t-018-exterior-hover` ([brief](tasks/T-018-exterior-hover.md)) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |

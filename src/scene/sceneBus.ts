@@ -30,6 +30,12 @@ export const sceneBus: {
   dogOutdoors: boolean;
   /** True only when the dog is still and lying asleep in its indoor bed. */
   dogSleeping: boolean;
+  /**
+   * True while the pointer rests on a visible 3D target (written by the line-of-sight
+   * event filter in `lineOfSight.ts`). Scene pins of other stations fade out meanwhile,
+   * so only one hover label is ever on screen.
+   */
+  pointerOnTarget: boolean;
 } = {
   hovered: null,
   selected: null,
@@ -44,6 +50,7 @@ export const sceneBus: {
   dogPos: [-0.35, 3.35],
   dogOutdoors: false,
   dogSleeping: false,
+  pointerOnTarget: false,
 };
 
 /** The station currently "in focus": hovered first, then the open one. */

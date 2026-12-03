@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
+import { HoverGlow } from './HoverGlow';
 
 /** Lane from just behind the studio out toward the back lake (clear of the orchard standees). */
 const FROM = new THREE.Vector2(1.6, -6.2);
@@ -16,7 +17,15 @@ const GROUND_Y = -0.28;
  * Paper-craft robot lawn mower that trundles from the back of the house toward the lake and back,
  * easing in at each end and turning around. Parked at the house end under prefers-reduced-motion.
  */
-export function RobotMower() {
+interface RobotMowerProps {
+  onHoverChange?: (hovering: boolean, verb?: string) => void;
+  onInspectProp?: (message: string) => void;
+}
+
+const MOWER_VERB = 'Check the mower';
+
+export function RobotMower({ onHoverChange, onInspectProp }: RobotMowerProps = {}) {
+  const [hovered, setHovered] = useState(false);
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
   const ref = useRef<THREE.Group>(null);
   const bladeRef = useRef<THREE.Mesh>(null);
@@ -41,9 +50,29 @@ export function RobotMower() {
     if (bladeRef.current && !reducedMotion) bladeRef.current.rotation.y += delta * 9;
   });
 
-  const outline = { thickness: 0.012, color: INK_OUTLINE };
+  const outline = hovered
+    ? { thickness: 0.03, color: '#fff0b3' }
+    : { thickness: 0.012, color: INK_OUTLINE };
   return (
-    <group ref={ref} position={[FROM.x, GROUND_Y, FROM.y]}>
+    <group
+      ref={ref}
+      position={[FROM.x, GROUND_Y, FROM.y]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onInspectProp?.('🤖 They gave me a frontier model. I mow grass.');
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        onHoverChange?.(true, MOWER_VERB);
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        setHovered(false);
+        onHoverChange?.(false, MOWER_VERB);
+      }}
+    >
+      <HoverGlow active={hovered} radius={0.62} y={0.04} />
       {/* Body: low rounded shell, front is +z */}
       <mesh position={[0, 0.17, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.56, 0.16, 0.78]} />
