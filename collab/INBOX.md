@@ -74,3 +74,8 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 - **[2026-12-03] `T-004` Capture missing feedback:** All 10 items split into `T-005`..`T-009`.
 - **[2026-12-03] `T-001` Live deploy:** Shipped via `AppInfra` `d63e271` through `401e24a` (PR #224).
+
+### [2026-12-03 | Claude | Merge desk -> T-012 owner] Info panes are now slide decks
+- **What happened:** Project popups (GardenLayer, DungeonTracker, EV Shortlist) no longer have Overview/Process/Design/Tech text; their tabs are the four Figma slides (`src/data/decks.ts`, `SlideDeck.tsx`). `src/data/projects.ts` is deleted. T-005 to T-009 are merged into `main` and deployed.
+- **Action needed:** T-012 should only touch About Me (`stations.ts` `me`, `DetailDrawer.tsx` About Me parts) and the pin descriptions; project content lives in Figma slides now. Rebase on `main` before continuing.
+
