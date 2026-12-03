@@ -5,7 +5,7 @@ import { WalkingMenno } from './WalkingMenno';
 import { HoverGlow } from './props/HoverGlow';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
-import { createSecondBrainMonitorTexture } from './textures';
+import { createOakBeamTexture, createSecondBrainMonitorTexture } from './textures';
 import { soundscape } from './soundscape';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
@@ -32,6 +32,7 @@ export function StationMenno({
   onInspectProp,
 }: StationMennoProps) {
   const grad = useMemo(() => getToonGradient(), []);
+  const oakTex = useMemo(() => createOakBeamTexture(), []);
   const monitorTex = useMemo(() => createSecondBrainMonitorTexture(), []);
   // null = follow day/night (on in the evening); a click overrides until night/day flips.
   const [lampOverride, setLampOverride] = useState<boolean | null>(null);
@@ -54,10 +55,10 @@ export function StationMenno({
 
           {/* === Modern Oak & Black-Steel Desk (moved here near Menno!) === */}
           <group position={[-1.05, 0, -0.15]} rotation={[0, Math.PI / 2, 0]}>
-            {/* Desk top */}
+            {/* Desk top with hand-planed oak grain */}
             <mesh position={[0, 0.8, 0]} castShadow receiveShadow>
               <boxGeometry args={[2.25, 0.08, 1.02]} />
-              <meshToonMaterial color="#c2925e" gradientMap={grad} />
+              <meshStandardMaterial map={oakTex} color="#d4a672" roughness={0.76} />
               <Outlines thickness={0.015} color={INK_OUTLINE} />
             </mesh>
             {/* Black steel frame legs */}
@@ -258,13 +259,15 @@ export function StationMenno({
           />
           <Outlines thickness={lampHovered ? 0.034 : 0.014} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
         </mesh>
-        <pointLight
-          position={[0.45, 1.75, -0.35]}
-          color="#ffcb7a"
-          intensity={isLampLit ? (evening ? 5.2 : 1.4) : 0}
-          distance={7.0}
-          decay={2}
-        />
+        {isLampLit && (
+          <pointLight
+            position={[0.45, 1.75, -0.35]}
+            color="#ffcb7a"
+            intensity={evening ? 5.2 : 1.4}
+            distance={7.0}
+            decay={2}
+          />
+        )}
       </group>
     </group>
   );

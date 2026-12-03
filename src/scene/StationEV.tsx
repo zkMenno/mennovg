@@ -104,13 +104,15 @@ export function StationEV({
             <boxGeometry args={[0.72, 0.06, 0.12]} />
             <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
           </mesh>
-          <pointLight
-            position={[0, -0.25, 0.65]}
-            color="#ffd694"
-            intensity={evening ? 4.2 : 0}
-            distance={5.8}
-            decay={2}
-          />
+          {evening && (
+            <pointLight
+              position={[0, -0.25, 0.65]}
+              color="#ffd694"
+              intensity={4.2}
+              distance={5.8}
+              decay={2}
+            />
+          )}
         </group>
 
         {/* === Small Prototyping Side Stand with Sticky-Note Stack & Plant === */}

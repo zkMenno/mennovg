@@ -110,7 +110,9 @@ export function WoodBurner({
           </mesh>
         ))}
       </group>
-      <pointLight ref={lightRef} position={[0, 0.5, 0.6]} color="#ff9a4a" intensity={0} distance={4.2} decay={2} />
+      {evening && (
+        <pointLight ref={lightRef} position={[0, 0.5, 0.6]} color="#ff9a4a" intensity={2.2} distance={4.2} decay={2} />
+      )}
     </group>
   );
 }

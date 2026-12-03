@@ -1,12 +1,11 @@
+import { useEffect, useState } from 'react';
 import { STATION_ORDER, STATIONS, ViewMode } from '../data/stations';
 import { ContactMenu } from './ContactMenu';
-import { LightingMode, formatHours } from '../scene/timeOfDay';
-
+import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
 
 interface HudProps {
   viewMode: ViewMode;
   lightingMode: LightingMode;
-  clockHours: number;
   soundOn: boolean;
   showHint: boolean;
   onSelectView: (mode: ViewMode) => void;
@@ -15,20 +14,26 @@ interface HudProps {
   onResetView: () => void;
 }
 
-export function Hud({
-  viewMode,
+/** Isolated clock button so ticking time never re-renders App or the 3D Canvas. */
+function LightingToggle({
   lightingMode,
-  clockHours,
-  soundOn,
-  showHint,
-  onSelectView,
   onCycleLighting,
-  onToggleSound,
-  onResetView,
-}: HudProps) {
-  const isExterior = viewMode === 'exterior';
+}: {
+  lightingMode: LightingMode;
+  onCycleLighting: () => void;
+}) {
+  const [clock, setClock] = useState(() => formatHours(timeState.hours));
 
-  const clock = formatHours(clockHours);
+  useEffect(() => {
+    setClock(formatHours(timeState.hours));
+    if (lightingMode === 'day' || lightingMode === 'evening') return;
+    const id = window.setInterval(() => {
+      const next = formatHours(timeState.hours);
+      setClock((prev) => (prev === next ? prev : next));
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [lightingMode]);
+
   const lightLabel =
     lightingMode === 'cycle'
       ? `🔄 Day cycle · ${clock}`
@@ -37,6 +42,30 @@ export function Hud({
         : lightingMode === 'day'
           ? '☀️ Afternoon'
           : '🌙 Evening';
+
+  return (
+    <button
+      type="button"
+      className="hud-btn hud-btn--toggle"
+      onClick={onCycleLighting}
+      title="Cycle lighting: Day cycle (24 h in 90 s) → Auto (your local time) → Afternoon → Evening"
+    >
+      {lightLabel}
+    </button>
+  );
+}
+
+export function Hud({
+  viewMode,
+  lightingMode,
+  soundOn,
+  showHint,
+  onSelectView,
+  onCycleLighting,
+  onToggleSound,
+  onResetView,
+}: HudProps) {
+  const isExterior = viewMode === 'exterior';
 
   return (
     <>
@@ -55,14 +84,7 @@ export function Hud({
           >
             {isExterior ? 'Enter House' : 'Step Outside'}
           </button>
-          <button
-            type="button"
-            className="hud-btn hud-btn--toggle"
-            onClick={onCycleLighting}
-            title="Cycle lighting: Day cycle (24 h in 90 s) → Auto (your local time) → Afternoon → Evening"
-          >
-            {lightLabel}
-          </button>
+          <LightingToggle lightingMode={lightingMode} onCycleLighting={onCycleLighting} />
           <button
             type="button"
             className="hud-btn"

@@ -29,13 +29,21 @@ const FRAG = /* glsl */ `
     float h = clamp(dir.y * 1.15, 0.0, 1.0);
 
     // Smooth 3-stop painterly sky gradient
-    vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));
-    col = mix(col, uTopColor, smoothstep(0.22, 0.82, h));
+    vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.26, h));
+    col = mix(col, uTopColor, smoothstep(0.20, 0.80, h));
 
-    // Subtle warm sunlit haze near the left-front window side during day/dusk
-    vec3 sunDir = normalize(vec3(-0.62, 0.45, 0.52));
-    float sunGlow = pow(max(dot(dir, sunDir), 0.0), 6.0);
-    col += uHorizonColor * sunGlow * 0.16 * (1.0 - uStarAmount * 0.8);
+    // Soft painterly horizon mist band for Miyazaki aerial perspective
+    float mist = exp(-abs(dir.y) * 9.0);
+    col = mix(col, uHorizonColor * 1.04, mist * 0.35 * (1.0 - uStarAmount * 0.65));
+
+    // Warm sunlit halo & soft sun disc on the sunlit window side during day/dusk
+    vec3 sunDir = normalize(vec3(-0.62, 0.42, 0.52));
+    float cosTheta = max(dot(dir, sunDir), 0.0);
+    float sunHalo = pow(cosTheta, 5.0);
+    float sunCore = smoothstep(0.985, 0.996, cosTheta);
+    float dayVis = 1.0 - uStarAmount * 0.9;
+    col += uHorizonColor * sunHalo * 0.22 * dayVis;
+    col += vec3(1.0, 0.96, 0.84) * sunCore * 0.55 * dayVis;
 
     // Gentle twinkling stars at night
     if (uStarAmount > 0.01 && dir.y > 0.08) {
@@ -52,17 +60,17 @@ const FRAG = /* glsl */ `
   }
 `;
 
-const DAY_TOP = new THREE.Color('#5ea7d8');
-const DAY_MID = new THREE.Color('#a8d8ee');
-const DAY_HORIZON = new THREE.Color('#f4efe0');
+const DAY_TOP = new THREE.Color('#4795d1');
+const DAY_MID = new THREE.Color('#9cd4ee');
+const DAY_HORIZON = new THREE.Color('#f8f1dc');
 
-const DUSK_TOP = new THREE.Color('#474c7a');
-const DUSK_MID = new THREE.Color('#c87e6d');
-const DUSK_HORIZON = new THREE.Color('#f7c38a');
+const DUSK_TOP = new THREE.Color('#3f4578');
+const DUSK_MID = new THREE.Color('#d27d6b');
+const DUSK_HORIZON = new THREE.Color('#fbc486');
 
-const NIGHT_TOP = new THREE.Color('#0f1626');
-const NIGHT_MID = new THREE.Color('#1a253b');
-const NIGHT_HORIZON = new THREE.Color('#27344d');
+const NIGHT_TOP = new THREE.Color('#0c1324');
+const NIGHT_MID = new THREE.Color('#18243b');
+const NIGHT_HORIZON = new THREE.Color('#283652');
 
 /**
  * Studio Ghibli-inspired painterly sky gradient dome with sunset glow & twinkling night stars.

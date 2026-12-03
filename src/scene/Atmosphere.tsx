@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, Outlines } from '@react-three/drei';
 import * as THREE from 'three';
+import { createFoliageTexture, createSunbeamTexture } from './textures';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface AtmosphereProps {
@@ -11,13 +12,22 @@ interface AtmosphereProps {
   onInspectProp?: (message: string) => void;
 }
 
+const VINE_ANCHORS: [number, number, number, number][] = [
+  [-3.6, 4.02, -3.88, 1.15],
+  [-1.1, 4.02, -3.88, 0.85],
+  [1.4, 4.02, -3.88, 1.05],
+  [3.8, 4.02, -3.88, 1.25],
+  [-4.72, 4.02, -1.6, 0.95],
+  [-4.72, 4.02, 2.5, 1.1],
+];
+
 /**
  * Dreamy Ghibli + Stray atmosphere + Rural Wind Turbine + Clickable Cat:
- * - Regular sleek 3-blade wind turbine turning peacefully in the rural background
- * - Puffy sunlit cumulus clouds drifting across the sky
- * - Blinking fireflies in the garden (evening only)
- * - Draped hanging vines across the exposed oak beams
- * - Warm Edison string lights along the back oak beam
+ * - Sleek 3-blade wind turbine turning peacefully in the rural background
+ * - Feathered golden sunbeam shafts slanting through the left window (daytime)
+ * - Blinking fireflies in the garden (evening only, 1 instanced draw call)
+ * - Draped hanging vines across the exposed oak beams (1 instanced draw call)
+ * - Warm Edison string lights along the back oak beam (1 instanced draw call)
  * - Interactive sleeping orange cat on the boho pouf (click to pet!)
  */
 export function Atmosphere({
@@ -27,7 +37,12 @@ export function Atmosphere({
   onInspectProp,
 }: AtmosphereProps) {
   const grad = useMemo(() => getToonGradient(), []);
-  const motesRef = useRef<THREE.Group>(null);
+  const foliageTex = useMemo(() => createFoliageTexture(), []);
+  const sunbeamTex = useMemo(() => createSunbeamTexture(), []);
+
+  const firefliesRef = useRef<THREE.InstancedMesh>(null);
+  const vinesRef = useRef<THREE.InstancedMesh>(null);
+  const bulbsRef = useRef<THREE.InstancedMesh>(null);
   const turbineBladesRef = useRef<THREE.Group>(null);
   const catRef = useRef<THREE.Group>(null);
 
@@ -47,30 +62,84 @@ export function Atmosphere({
         y: 0.35 + ((i * 1.13) % 1.9),
         speed: 0.35 + (i % 5) * 0.12,
         phase: i * 1.7,
-        size: 0.028 + (i % 3) * 0.01,
+        size: 0.032 + (i % 3) * 0.012,
       });
     }
     return out;
   }, []);
+
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  // Populate instanced hanging vines once
+  useLayoutEffect(() => {
+    const mesh = vinesRef.current;
+    if (!mesh) return;
+    const cA = new THREE.Color('#66a847');
+    const cB = new THREE.Color('#8ac457');
+    const cC = new THREE.Color('#4f8c3d');
+    let idx = 0;
+    VINE_ANCHORS.forEach(([ax, ay, az, len], vIdx) => {
+      for (let j = 0; j < 6; j++) {
+        const dy = -(j * (len / 6));
+        const sway = Math.sin(j * 1.1 + vIdx) * 0.08;
+        const s = 0.11 - j * 0.008;
+        dummy.position.set(ax + sway, ay + dy, az + Math.cos(j + vIdx) * 0.05);
+        dummy.rotation.set(0.3, j * 0.9, sway * 2);
+        dummy.scale.setScalar(s);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(idx, dummy.matrix);
+        mesh.setColorAt(idx, j % 3 === 0 ? cA : j % 3 === 1 ? cB : cC);
+        idx++;
+      }
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [dummy]);
+
+  // Populate instanced Edison bulbs once
+  useLayoutEffect(() => {
+    const mesh = bulbsRef.current;
+    if (!mesh) return;
+    for (let i = 0; i < 11; i++) {
+      const x = -4.2 + i * 0.84;
+      const sag = -Math.sin((i / 10) * Math.PI) * 0.24;
+      dummy.position.set(x, 3.96 + sag, -3.82);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [dummy]);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (turbineBladesRef.current) {
       turbineBladesRef.current.rotation.z = -t * 0.95;
     }
-    if (motesRef.current) {
-      motesRef.current.children.forEach((child, i) => {
+    if (evening && firefliesRef.current) {
+      for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
-        child.position.y = m.y + Math.sin(t * m.speed + m.phase) * 0.24;
-        child.position.x = m.x + Math.cos(t * m.speed * 0.7 + m.phase) * 0.18;
-        // Blink: mostly dark, short soft pulses.
-        const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-        mat.opacity = 0.08 + 0.92 * Math.pow(Math.max(0, Math.sin(t * m.speed * 2.2 + m.phase)), 3);
-      });
+        const pulse = Math.pow(Math.max(0, Math.sin(t * m.speed * 2.2 + m.phase)), 3);
+        const s = m.size * (0.18 + pulse * 1.15);
+        dummy.position.set(
+          m.x + Math.cos(t * m.speed * 0.7 + m.phase) * 0.18,
+          m.y + Math.sin(t * m.speed + m.phase) * 0.24,
+          m.z,
+        );
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(s);
+        dummy.updateMatrix();
+        firefliesRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      firefliesRef.current.instanceMatrix.needsUpdate = true;
     }
     if (catRef.current) {
       const purring = Date.now() < catPurrUntil;
-      catRef.current.position.y = 0.42 + (purring ? Math.abs(Math.sin(t * 9)) * 0.055 : Math.sin(t * 1.6) * 0.008);
+      catRef.current.position.y =
+        0.42 + (purring ? Math.abs(Math.sin(t * 9)) * 0.055 : Math.sin(t * 1.6) * 0.008);
     }
   });
 
@@ -78,114 +147,89 @@ export function Atmosphere({
 
   return (
     <group>
-      {/* === Regular Modern 3-Blade Wind Turbine in the Rural Background === */}
+      {/* === Modern 3-Blade Wind Turbine in the Rural Background === */}
       <group position={[15.5, 0.1, -21.5]} rotation={[0, -0.45, 0]}>
-        {/* Tapered white tower */}
-        <mesh position={[0, 5.2, 0]} castShadow>
-          <cylinderGeometry args={[0.16, 0.38, 10.4, 12]} />
+        <mesh position={[0, 5.2, 0]}>
+          <cylinderGeometry args={[0.16, 0.38, 10.4, 10]} />
           <meshToonMaterial color={evening ? '#8c97a8' : '#f5f4f0'} gradientMap={grad} />
-          <Outlines thickness={0.02} color={INK_OUTLINE} />
         </mesh>
-        {/* Nacelle housing */}
-        <mesh position={[0, 10.45, 0.15]} castShadow>
+        <mesh position={[0, 10.45, 0.15]}>
           <boxGeometry args={[0.52, 0.46, 1.15]} />
           <meshToonMaterial color={evening ? '#848fa0' : '#efeee9'} gradientMap={grad} />
-          <Outlines thickness={0.018} color={INK_OUTLINE} />
         </mesh>
-        {/* Rotating 3-blade hub */}
         <group ref={turbineBladesRef} position={[0, 10.45, 0.78]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <coneGeometry args={[0.24, 0.5, 10]} />
+            <coneGeometry args={[0.24, 0.5, 8]} />
             <meshToonMaterial color={evening ? '#919cad' : '#ffffff'} gradientMap={grad} />
           </mesh>
           {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle, i) => (
             <group key={i} rotation={[0, 0, angle]}>
-              <mesh position={[0, 2.25, 0]} castShadow>
+              <mesh position={[0, 2.25, 0]}>
                 <boxGeometry args={[0.24, 4.4, 0.06]} />
                 <meshToonMaterial color={evening ? '#95a0b0' : '#fbfaf6'} gradientMap={grad} />
-                <Outlines thickness={0.016} color={INK_OUTLINE} />
               </mesh>
             </group>
           ))}
         </group>
       </group>
 
-      {/* === Soft Sunbeam Shafts Slanting Through the Left Window (Afternoon) === */}
+      {/* === Feathered Golden Sunbeam Shafts Slanting Through the Left Window (Daytime) === */}
       {!evening && (
-        <group position={[-2.9, 1.35, 0.6]} rotation={[0, 0, -0.58]}>
+        <group position={[-2.85, 1.4, 0.6]} rotation={[0, 0, -0.58]}>
           <mesh>
-            <planeGeometry args={[2.6, 4.4]} />
+            <planeGeometry args={[2.5, 4.6]} />
             <meshBasicMaterial
-              color="#fff5cf"
+              map={sunbeamTex}
+              color="#fff4cc"
               transparent
-              opacity={0.08}
+              opacity={0.42}
               depthWrite={false}
+              blending={THREE.AdditiveBlending}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <mesh position={[0.18, 0.05, 0.28]} rotation={[0, 0.22, 0]}>
+            <planeGeometry args={[1.9, 4.4]} />
+            <meshBasicMaterial
+              map={sunbeamTex}
+              color="#ffeeb8"
+              transparent
+              opacity={0.28}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
               side={THREE.DoubleSide}
             />
           </mesh>
         </group>
       )}
 
-      {/* Clouds now live in Clouds.tsx (drifting, tinted by time of day). */}
+      {/* === Evening fireflies (garden only, hidden in daylight, 1 draw call) === */}
+      <instancedMesh
+        ref={firefliesRef}
+        args={[undefined, undefined, motes.length]}
+        visible={evening}
+        frustumCulled={false}
+      >
+        <sphereGeometry args={[1, 6, 6]} />
+        <meshBasicMaterial color="#e8fa84" toneMapped={false} />
+      </instancedMesh>
 
-      {/* === Evening fireflies (garden only, hidden in daylight) === */}
-      <group ref={motesRef} visible={evening}>
-        {motes.map((m, i) => (
-          <mesh key={i} position={[m.x, m.y, m.z]}>
-            <sphereGeometry args={[m.size, 6, 6]} />
-            <meshBasicMaterial color="#e4f27c" transparent opacity={0.6} depthWrite={false} />
-          </mesh>
-        ))}
-      </group>
+      {/* === Draped Hanging Vines over the Oak Ceiling Beams (1 draw call) === */}
+      <instancedMesh ref={vinesRef} args={[undefined, undefined, VINE_ANCHORS.length * 6]}>
+        <dodecahedronGeometry args={[1, 0]} />
+        <meshToonMaterial map={foliageTex} color="#ffffff" gradientMap={grad} />
+      </instancedMesh>
 
-      {/* === Draped Hanging Vines over the Oak Ceiling Beams === */}
-      {[
-        [-3.6, 4.02, -3.88, 1.15],
-        [-1.1, 4.02, -3.88, 0.85],
-        [1.4, 4.02, -3.88, 1.05],
-        [3.8, 4.02, -3.88, 1.25],
-        [-4.72, 4.02, -1.6, 0.95],
-        [-4.72, 4.02, 2.5, 1.1],
-      ].map(([x, y, z, len], idx) => (
-        <group key={idx} position={[x, y, z]}>
-          {Array.from({ length: 6 }).map((_, j) => {
-            const dy = -(j * (len / 6));
-            const sway = Math.sin(j * 1.1 + idx) * 0.08;
-            return (
-              <mesh
-                key={j}
-                position={[sway, dy, Math.cos(j + idx) * 0.05]}
-                rotation={[0.3, j * 0.9, sway * 2]}
-                castShadow
-              >
-                <dodecahedronGeometry args={[0.11 - j * 0.008, 0]} />
-                <meshToonMaterial
-                  color={j % 2 === 0 ? '#69ab49' : '#8ac457'}
-                  gradientMap={grad}
-                />
-              </mesh>
-            );
-          })}
-        </group>
-      ))}
-
-      {/* === Warm Edison String Lights Draped Along Back Oak Beam === */}
-      <group position={[0, 3.96, -3.82]}>
-        {Array.from({ length: 11 }).map((_, i) => {
-          const x = -4.2 + i * 0.84;
-          const sag = -Math.sin((i / 10) * Math.PI) * 0.24;
-          return (
-            <mesh key={i} position={[x, sag, 0]}>
-              <sphereGeometry args={[0.042, 8, 8]} />
-              <meshStandardMaterial
-                color="#fff1c4"
-                emissive="#ffbd59"
-                emissiveIntensity={evening ? 2.6 : 0.45}
-              />
-            </mesh>
-          );
-        })}
-      </group>
+      {/* === Warm Edison String Lights Draped Along Back Oak Beam (1 draw call) === */}
+      <instancedMesh ref={bulbsRef} args={[undefined, undefined, 11]}>
+        <sphereGeometry args={[0.042, 8, 8]} />
+        <meshStandardMaterial
+          color="#fff1c4"
+          emissive="#ffbd59"
+          emissiveIntensity={evening ? 2.6 : 0.45}
+          toneMapped={!evening}
+        />
+      </instancedMesh>
 
       {/* === Interactive Sleeping Orange Cat on the Boho Pouf (click to pet!) === */}
       <group
@@ -228,7 +272,7 @@ export function Atmosphere({
           <coneGeometry args={[0.032, 0.075, 4]} />
           <meshToonMaterial color="#d97b3b" gradientMap={grad} />
         </mesh>
-        <mesh position={[-0.12, 0.01, 0.14]} rotation={[0, 0.5, 0]} castShadow>
+        <mesh position={[-0.12, 0.01, 0.14]} rotation={[0, 0.5, 0]}>
           <capsuleGeometry args={[0.028, 0.18, 4, 8]} />
           <meshToonMaterial color="#c96b2f" gradientMap={grad} />
         </mesh>

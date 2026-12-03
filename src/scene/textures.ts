@@ -17,7 +17,7 @@ function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRe
 function toTexture(canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 4;
   if (repeatX !== 1 || repeatY !== 1) {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -27,101 +27,111 @@ function toTexture(canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1): THREE.C
   return tex;
 }
 
+const textureCache = new Map<string, THREE.CanvasTexture>();
+function cachedTexture(key: string, build: () => THREE.CanvasTexture): THREE.CanvasTexture {
+  const existing = textureCache.get(key);
+  if (existing) return existing;
+  const created = build();
+  textureCache.set(key, created);
+  return created;
+}
+
 /**
  * Wide-plank medium walnut floor with real-looking grain: fine wavy lines,
  * cathedral arcs, the odd knot, and per-plank tone variation.
  */
 export function createWoodFloorTexture(): THREE.CanvasTexture {
-  const size = 2048;
-  const [canvas, ctx] = makeCanvas(size, size);
-  const plankCount = 10;
-  const plankH = size / plankCount;
-  // Medium walnut: warmer and lighter than true dark walnut.
-  const shades = ['#8d6140', '#835838', '#966a47', '#7d5435', '#90643f', '#87603d', '#9a6e49', '#80573a'];
-  let seed = 7;
-  const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
+  return cachedTexture('woodFloor', () => {
+    const size = 1024;
+    const [canvas, ctx] = makeCanvas(size, size);
+    const plankCount = 10;
+    const plankH = size / plankCount;
+    // Medium walnut: warmer and lighter than true dark walnut.
+    const shades = ['#8d6140', '#835838', '#966a47', '#7d5435', '#90643f', '#87603d', '#9a6e49', '#80573a'];
+    let seed = 7;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
 
-  for (let i = 0; i < plankCount; i++) {
-    const y = i * plankH;
-    // Each row holds two boards of different lengths, each with its own tone.
-    const seamX = 300 + rnd() * (size - 600);
-    const boards: [number, number][] = [
-      [0, seamX],
-      [seamX, size],
-    ];
-    boards.forEach(([x0, x1], bi) => {
-      const w = x1 - x0;
-      const base = shades[(i * 3 + bi * 5) % shades.length];
-      const grad = ctx.createLinearGradient(x0, y, x1, y + plankH);
-      grad.addColorStop(0, base);
-      grad.addColorStop(0.5, shadeHex(base, 6));
-      grad.addColorStop(1, shadeHex(base, -5));
-      ctx.fillStyle = grad;
-      ctx.fillRect(x0, y, w, plankH);
+    for (let i = 0; i < plankCount; i++) {
+      const y = i * plankH;
+      const seamX = 150 + rnd() * (size - 300);
+      const boards: [number, number][] = [
+        [0, seamX],
+        [seamX, size],
+      ];
+      boards.forEach(([x0, x1], bi) => {
+        const w = x1 - x0;
+        const base = shades[(i * 3 + bi * 5) % shades.length];
+        const grad = ctx.createLinearGradient(x0, y, x1, y + plankH);
+        grad.addColorStop(0, base);
+        grad.addColorStop(0.5, shadeHex(base, 6));
+        grad.addColorStop(1, shadeHex(base, -5));
+        ctx.fillStyle = grad;
+        ctx.fillRect(x0, y, w, plankH);
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x0, y, w, plankH);
-      ctx.clip();
-
-      // Fine straight-ish grain
-      for (let g = 0; g < 70; g++) {
-        const gy = y + rnd() * plankH;
-        const dark = rnd() < 0.6;
-        ctx.strokeStyle = dark
-          ? `rgba(52, 30, 15, ${0.06 + rnd() * 0.12})`
-          : `rgba(255, 226, 186, ${0.04 + rnd() * 0.06})`;
-        ctx.lineWidth = 0.6 + rnd() * 1.6;
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(x0, gy);
-        const amp = 2 + rnd() * 5;
-        for (let x = x0; x <= x1; x += 64) {
-          ctx.lineTo(x, gy + Math.sin(x * 0.006 + g) * amp);
-        }
-        ctx.stroke();
-      }
+        ctx.rect(x0, y, w, plankH);
+        ctx.clip();
 
-      // Cathedral arcs (flat-sawn figure)
-      const arcs = 1 + Math.floor(rnd() * 2);
-      for (let c = 0; c < arcs; c++) {
-        const cx = x0 + w * (0.2 + rnd() * 0.6);
-        const cy = y + plankH * (0.35 + rnd() * 0.3);
-        for (let r = 0; r < 9; r++) {
-          ctx.strokeStyle = `rgba(48, 27, 13, ${0.08 + (r % 3) * 0.035})`;
-          ctx.lineWidth = 1.2;
+        // Fine straight-ish grain
+        for (let g = 0; g < 34; g++) {
+          const gy = y + rnd() * plankH;
+          const dark = rnd() < 0.6;
+          ctx.strokeStyle = dark
+            ? `rgba(52, 30, 15, ${0.06 + rnd() * 0.12})`
+            : `rgba(255, 226, 186, ${0.04 + rnd() * 0.06})`;
+          ctx.lineWidth = 0.6 + rnd() * 1.4;
           ctx.beginPath();
-          ctx.ellipse(cx, cy, 60 + r * 34, 9 + r * 6, 0, Math.PI * 0.08, Math.PI * 0.92, true);
+          ctx.moveTo(x0, gy);
+          const amp = 1.5 + rnd() * 3.5;
+          for (let x = x0; x <= x1; x += 64) {
+            ctx.lineTo(x, gy + Math.sin(x * 0.012 + g) * amp);
+          }
           ctx.stroke();
         }
-      }
 
-      // Occasional knot
-      if (rnd() < 0.35) {
-        const kx = x0 + w * (0.15 + rnd() * 0.7);
-        const ky = y + plankH * (0.3 + rnd() * 0.4);
-        for (let r = 5; r > 0; r--) {
-          ctx.fillStyle = `rgba(45, 25, 12, ${0.1 + (5 - r) * 0.08})`;
-          ctx.beginPath();
-          ctx.ellipse(kx, ky, r * 6, r * 3.4, 0, 0, Math.PI * 2);
-          ctx.fill();
+        // Cathedral arcs (flat-sawn figure)
+        const arcs = 1 + Math.floor(rnd() * 2);
+        for (let c = 0; c < arcs; c++) {
+          const cx = x0 + w * (0.2 + rnd() * 0.6);
+          const cy = y + plankH * (0.35 + rnd() * 0.3);
+          for (let r = 0; r < 6; r++) {
+            ctx.strokeStyle = `rgba(48, 27, 13, ${0.08 + (r % 3) * 0.035})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 32 + r * 20, 5 + r * 4, 0, Math.PI * 0.08, Math.PI * 0.92, true);
+            ctx.stroke();
+          }
         }
-      }
-      ctx.restore();
-    });
 
-    // Plank seams: long edge + end joint, with a faint highlight
-    ctx.fillStyle = 'rgba(38, 22, 10, 0.55)';
-    ctx.fillRect(0, y, size, 3);
-    ctx.fillStyle = 'rgba(255, 220, 180, 0.12)';
-    ctx.fillRect(0, y + 3, size, 2);
-    ctx.fillStyle = 'rgba(38, 22, 10, 0.5)';
-    ctx.fillRect(seamX, y, 3, plankH);
-  }
+        // Occasional knot
+        if (rnd() < 0.35) {
+          const kx = x0 + w * (0.15 + rnd() * 0.7);
+          const ky = y + plankH * (0.3 + rnd() * 0.4);
+          for (let r = 4; r > 0; r--) {
+            ctx.fillStyle = `rgba(45, 25, 12, ${0.1 + (4 - r) * 0.09})`;
+            ctx.beginPath();
+            ctx.ellipse(kx, ky, r * 4, r * 2.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
 
-  return toTexture(canvas, 2, 2);
+      // Plank seams: long edge + end joint, with a faint highlight
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.55)';
+      ctx.fillRect(0, y, size, 2);
+      ctx.fillStyle = 'rgba(255, 220, 180, 0.12)';
+      ctx.fillRect(0, y + 2, size, 1.5);
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.5)';
+      ctx.fillRect(seamX, y, 2, plankH);
+    }
+
+    return toTexture(canvas, 2, 2);
+  });
 }
 
 /** Lighten (positive) or darken (negative) a #rrggbb colour by a percentage. */
@@ -915,131 +925,202 @@ export function createShiplapTexture(): THREE.CanvasTexture {
 
 /** Hand-planed warm honey oak timber texture for beams & furniture */
 export function createOakBeamTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(512, 256);
-  const rand = seeded(303);
+  return cachedTexture('oakBeam', () => {
+    const [canvas, ctx] = makeCanvas(512, 256);
+    const rand = seeded(303);
 
-  ctx.fillStyle = '#996e46';
-  ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = '#a87c50';
+    ctx.fillRect(0, 0, 512, 256);
 
-  for (let i = 0; i < 95; i++) {
-    const y = rand() * 256;
-    ctx.strokeStyle = rand() > 0.45 ? 'rgba(84, 52, 26, 0.22)' : 'rgba(222, 180, 128, 0.16)';
-    ctx.lineWidth = 1 + rand() * 3.5;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(160, y + (rand() - 0.5) * 14, 340, y + (rand() - 0.5) * 14, 512, y);
-    ctx.stroke();
-  }
+    for (let i = 0; i < 80; i++) {
+      const y = rand() * 256;
+      ctx.strokeStyle = rand() > 0.45 ? 'rgba(84, 52, 26, 0.22)' : 'rgba(232, 192, 140, 0.18)';
+      ctx.lineWidth = 1 + rand() * 3.2;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(160, y + (rand() - 0.5) * 14, 340, y + (rand() - 0.5) * 14, 512, y);
+      ctx.stroke();
+    }
 
-  // A couple of subtle organic wood knots
-  for (let k = 0; k < 4; k++) {
-    const kx = 60 + rand() * 390;
-    const ky = 30 + rand() * 196;
-    ctx.strokeStyle = 'rgba(72, 42, 20, 0.32)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(kx, ky, 14 + rand() * 10, 5 + rand() * 4, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  }
+    for (let k = 0; k < 4; k++) {
+      const kx = 60 + rand() * 390;
+      const ky = 30 + rand() * 196;
+      ctx.strokeStyle = 'rgba(72, 42, 20, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(kx, ky, 14 + rand() * 10, 5 + rand() * 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
-  const tex = toTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 1);
-  return tex;
+    const tex = toTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 1);
+    return tex;
+  });
 }
 
 /** Scalloped sun-baked Studio Ghibli terracotta roof tiles */
 export function createTerracottaRoofTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(512, 512);
-  const rand = seeded(404);
+  return cachedTexture('terracottaRoof', () => {
+    const [canvas, ctx] = makeCanvas(512, 512);
+    const rand = seeded(404);
 
-  ctx.fillStyle = '#b95838';
-  ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#c45e39';
+    ctx.fillRect(0, 0, 512, 512);
 
-  const rows = 10;
-  const cols = 10;
-  const rw = 512 / cols;
-  const rh = 512 / rows;
-  const palette = ['#cc643f', '#c25b37', '#d47048', '#b85434', '#c96844'];
+    const rows = 8;
+    const cols = 8;
+    const rw = 512 / cols;
+    const rh = 512 / rows;
+    const palette = ['#d86e42', '#cc6238', '#e07b4d', '#c15b35', '#d46c40'];
 
-  for (let r = 0; r < rows; r++) {
-    const offset = (r % 2) * (rw * 0.5);
-    for (let c = -1; c <= cols; c++) {
-      const x = c * rw + offset;
-      const y = r * rh;
-      const base = palette[Math.floor(rand() * palette.length)];
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * (rw * 0.5);
+      for (let c = -1; c <= cols; c++) {
+        const x = c * rw + offset;
+        const y = r * rh;
+        const base = palette[Math.floor(rand() * palette.length)];
 
-      // Shadow under each tile lip
-      ctx.fillStyle = 'rgba(72, 28, 16, 0.34)';
-      ctx.beginPath();
-      ctx.roundRect(x + 2, y + 5, rw - 3, rh - 1, [4, 4, 16, 16]);
-      ctx.fill();
+        // Shadow under each tile lip
+        ctx.fillStyle = 'rgba(72, 28, 16, 0.36)';
+        ctx.beginPath();
+        ctx.roundRect(x + 2, y + 6, rw - 3, rh - 1, [4, 4, 18, 18]);
+        ctx.fill();
 
-      // Sunlit tile body
-      ctx.fillStyle = base;
-      ctx.beginPath();
-      ctx.roundRect(x + 1, y + 1, rw - 3, rh - 3, [4, 4, 15, 15]);
-      ctx.fill();
+        // Sunlit tile body
+        ctx.fillStyle = base;
+        ctx.beginPath();
+        ctx.roundRect(x + 1, y + 1, rw - 3, rh - 3, [4, 4, 16, 16]);
+        ctx.fill();
 
-      // Warm highlight on the ridge of each curved tile
-      ctx.fillStyle = 'rgba(255, 214, 174, 0.22)';
-      ctx.beginPath();
-      ctx.ellipse(x + rw * 0.42, y + rh * 0.42, rw * 0.22, rh * 0.28, 0, 0, Math.PI * 2);
-      ctx.fill();
+        // Warm highlight on the ridge of each curved tile
+        ctx.fillStyle = 'rgba(255, 224, 184, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(x + rw * 0.42, y + rh * 0.42, rw * 0.22, rh * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-  }
 
-  const tex = toTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 2);
-  return tex;
+    const tex = toTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 2);
+    return tex;
+  });
 }
 
 /** Lush painterly Studio Ghibli meadow grass with soft brushstrokes & wildflowers */
 export function createMeadowGrassTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(512, 512);
-  const rand = seeded(505);
+  return cachedTexture('meadowGrass', () => {
+    const [canvas, ctx] = makeCanvas(512, 512);
+    const rand = seeded(505);
 
-  ctx.fillStyle = '#89b35b';
-  ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#89b757';
+    ctx.fillRect(0, 0, 512, 512);
 
-  // Soft sunlit meadow patches
-  for (let i = 0; i < 120; i++) {
-    const x = rand() * 512;
-    const y = rand() * 512;
-    const r = 18 + rand() * 52;
-    ctx.fillStyle =
-      rand() > 0.5 ? 'rgba(164, 204, 102, 0.26)' : 'rgba(92, 134, 62, 0.2)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, r, r * (0.6 + rand() * 0.5), rand() * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-  }
+    // Soft sunlit gouache meadow patches
+    for (let i = 0; i < 110; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      const r = 20 + rand() * 54;
+      ctx.fillStyle =
+        rand() > 0.48 ? 'rgba(174, 214, 108, 0.28)' : 'rgba(86, 132, 60, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * (0.6 + rand() * 0.5), rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-  // Painterly grass blade tufts
-  for (let i = 0; i < 750; i++) {
-    const x = rand() * 512;
-    const y = rand() * 512;
-    const len = 5 + rand() * 9;
-    ctx.strokeStyle = rand() > 0.45 ? 'rgba(182, 218, 118, 0.45)' : 'rgba(72, 112, 48, 0.35)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + (rand() - 0.5) * 4, y - len);
-    ctx.stroke();
-  }
+    // Painterly grass blade tufts
+    for (let i = 0; i < 650; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      const len = 5 + rand() * 9;
+      ctx.strokeStyle = rand() > 0.45 ? 'rgba(192, 226, 122, 0.46)' : 'rgba(68, 110, 46, 0.34)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rand() - 0.5) * 4, y - len);
+      ctx.stroke();
+    }
 
-  // Tiny warm meadow wildflowers (chamomile white, buttercup gold, soft clover)
-  const flowerColors = ['#fff9e6', '#f7dc74', '#f2b8c6'];
-  for (let i = 0; i < 95; i++) {
-    ctx.fillStyle = flowerColors[Math.floor(rand() * flowerColors.length)];
-    ctx.beginPath();
-    ctx.arc(rand() * 512, rand() * 512, 1.5 + rand() * 1.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
+    // Tiny warm meadow wildflowers (chamomile white, buttercup gold, clover rose, lavender)
+    const flowerColors = ['#fff9e6', '#f7dc74', '#f2b8c6', '#c5a5e8'];
+    for (let i = 0; i < 110; i++) {
+      ctx.fillStyle = flowerColors[Math.floor(rand() * flowerColors.length)];
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, 1.5 + rand() * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-  const tex = toTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(9, 9);
-  return tex;
+    const tex = toTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(14, 14);
+    return tex;
+  });
+}
+
+/**
+ * Neutral-white dappled gouache leaf-cluster texture (256x256).
+ * Tinted by material color or per-instance color so trees, hedges & plants
+ * have hand-painted Studio Ghibli brushstroke variation instead of flat shading.
+ */
+export function createFoliageTexture(): THREE.CanvasTexture {
+  return cachedTexture('foliage', () => {
+    const [canvas, ctx] = makeCanvas(256, 256);
+    const rand = seeded(606);
+
+    ctx.fillStyle = '#dcdcdc';
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Layered gouache leaf dabs: shadow dabs, mid dabs, sunlit tip dabs
+    for (let i = 0; i < 240; i++) {
+      const x = rand() * 256;
+      const y = rand() * 256;
+      const rx = 7 + rand() * 15;
+      const ry = 4 + rand() * 9;
+      const roll = rand();
+      ctx.fillStyle =
+        roll < 0.33
+          ? 'rgba(128, 142, 128, 0.42)'
+          : roll < 0.72
+            ? 'rgba(222, 232, 210, 0.45)'
+            : 'rgba(255, 255, 244, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const tex = toTexture(canvas, 2, 2);
+    return tex;
+  });
+}
+
+/** Soft feathered golden sunbeam texture for window light shafts (zero hard edges). */
+export function createSunbeamTexture(): THREE.CanvasTexture {
+  return cachedTexture('sunbeam', () => {
+    const [canvas, ctx] = makeCanvas(128, 256);
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, 'rgba(255, 244, 206, 0.0)');
+    grad.addColorStop(0.14, 'rgba(255, 244, 206, 0.36)');
+    grad.addColorStop(0.55, 'rgba(255, 236, 184, 0.16)');
+    grad.addColorStop(1, 'rgba(255, 232, 172, 0.0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 256);
+
+    // Feather left & right edges smoothly using destination-in horizontal gradient
+    ctx.globalCompositeOperation = 'destination-in';
+    const hGrad = ctx.createLinearGradient(0, 0, 128, 0);
+    hGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    hGrad.addColorStop(0.22, 'rgba(0,0,0,0.85)');
+    hGrad.addColorStop(0.5, 'rgba(0,0,0,1)');
+    hGrad.addColorStop(0.78, 'rgba(0,0,0,0.85)');
+    hGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(0, 0, 128, 256);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  });
 }
 

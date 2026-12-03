@@ -1,19 +1,23 @@
 import * as THREE from 'three';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { DetailDrawer } from './components/DetailDrawer';
 import { Hud } from './components/Hud';
 import { LightingMode, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
+import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
 import { soundscape } from './scene/soundscape';
+
+const DetailDrawer = lazy(() =>
+  import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
+);
 
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('exterior');
   const [lightingMode, setLightingMode] = useState<LightingMode>('cycle');
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
-  const [clockHours, setClockHours] = useState<number>(timeState.hours);
+  const [qualityTier, setQualityTier] = useState<QualityTier>(() => detectInitialTier());
   const [soundOn, setSoundOn] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
@@ -36,11 +40,15 @@ export function App() {
     return () => window.clearTimeout(fallback);
   }, []);
 
-  // Fade out and remove the instant HTML boot splash once the first 3D frames render
+  // Fade out and remove the instant HTML boot splash once the first 3D frames render,
+  // then quietly preload the DetailDrawer chunk on idle so opening a station is instant.
   useEffect(() => {
     if (!sceneReady) return;
     const loader = document.getElementById('boot-loader');
-    if (!loader) return;
+    const preloadTimer = window.setTimeout(() => {
+      void import('./components/DetailDrawer');
+    }, 1200);
+    if (!loader) return () => window.clearTimeout(preloadTimer);
     const bar = document.getElementById('boot-bar');
     if (bar) {
       bar.classList.add('has-progress');
@@ -48,27 +56,28 @@ export function App() {
     }
     const hideTimer = window.setTimeout(() => {
       loader.classList.add('is-hidden');
-    }, 120);
+    }, 100);
     const removeTimer = window.setTimeout(() => {
       loader.remove();
-    }, 750);
+    }, 700);
     return () => {
+      window.clearTimeout(preloadTimer);
       window.clearTimeout(hideTimer);
       window.clearTimeout(removeTimer);
     };
   }, [sceneReady]);
 
-  // The 3D scene advances the simulated clock; mirror it into React a few times a
-  // second for night-dependent materials and the HUD clock.
   useEffect(() => {
     timeState.mode = lightingMode;
   }, [lightingMode]);
 
+  // Only re-render App when day/night actually flips (not 4x/sec for the clock!).
+  // The live HUD clock updates inside its own tiny isolated component.
   useEffect(() => {
     const interval = window.setInterval(() => {
-      setEvening(isNight(timeState.hours));
-      setClockHours(timeState.hours);
-    }, 250);
+      const nextEvening = isNight(timeState.hours);
+      setEvening((prev) => (prev === nextEvening ? prev : nextEvening));
+    }, 500);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -100,8 +109,6 @@ export function App() {
   const handleHoverChange = useCallback((hovering: boolean, verb?: string) => {
     setHoverVerb((prev) => {
       if (hovering) return verb ?? 'Inspect';
-      // Only clear the tooltip if it still belongs to whatever just stopped
-      // being hovered; another station may have taken over in the meantime.
       return verb === undefined || prev === verb ? null : prev;
     });
   }, []);
@@ -149,12 +156,16 @@ export function App() {
         <SceneErrorBoundary onError={handleSceneReady}>
           <Canvas
             shadows="soft"
-            dpr={[1, 2]}
-            gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+            dpr={tierDpr(qualityTier)}
+            gl={{
+              antialias: true,
+              powerPreference: 'high-performance',
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.08,
+            }}
             camera={{
               position: EXTERIOR_CAMERA.position,
               fov: 38,
-              // 0.5 (was 0.1) gives the depth buffer ~5x more precision; OrbitControls never gets closer than 3.2.
               near: 0.5,
               far: 170,
             }}
@@ -163,6 +174,8 @@ export function App() {
               viewMode={viewMode}
               evening={evening}
               resetNonce={resetNonce}
+              qualityTier={qualityTier}
+              onQualityTierChange={setQualityTier}
               onSelectView={selectView}
               onHoverChange={handleHoverChange}
               onDragChange={handleDragChange}
@@ -176,7 +189,6 @@ export function App() {
       <Hud
         viewMode={viewMode}
         lightingMode={lightingMode}
-        clockHours={clockHours}
         soundOn={soundOn}
         showHint={!hasMoved}
         onSelectView={selectView}
@@ -185,18 +197,21 @@ export function App() {
         onResetView={() => selectView(viewMode === 'exterior' ? 'overview' : 'exterior')}
       />
 
-      {/* Point-and-click action tooltip or interactive prop toast */}
       {(propToast || hoverVerb) && !activeStation && (
         <div className={`action-toast ${propToast ? 'action-toast--message' : ''}`} role="status">
           {propToast ?? hoverVerb}
         </div>
       )}
 
-      <DetailDrawer
-        stationId={activeStation}
-        evening={evening}
-        onClose={() => selectView('overview')}
-      />
+      {activeStation && (
+        <Suspense fallback={null}>
+          <DetailDrawer
+            stationId={activeStation}
+            evening={evening}
+            onClose={() => selectView('overview')}
+          />
+        </Suspense>
+      )}
     </main>
   );
 }

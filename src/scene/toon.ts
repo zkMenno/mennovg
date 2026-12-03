@@ -9,16 +9,17 @@ let cachedGradient: THREE.DataTexture | null = null;
 export function getToonGradient(): THREE.DataTexture {
   if (cachedGradient) return cachedGradient;
 
-  // Warm shadow -> soft mid-tones -> sunlit, sampled smoothly.
+  // Studio Ghibli-inspired painterly ramp: luminous cool-lavender/plum shadow
+  // end transitioning smoothly into creamy golden-lit highlights (never muddy grey).
   const colors = new Uint8Array([
-    120, 108, 112, 255,
-    146, 136, 138, 255,
-    176, 168, 166, 255,
-    204, 198, 192, 255,
-    226, 222, 214, 255,
-    242, 239, 232, 255,
-    252, 250, 244, 255,
-    255, 254, 250, 255,
+    126, 114, 134, 255,
+    154, 144, 158, 255,
+    184, 176, 180, 255,
+    210, 204, 198, 255,
+    230, 226, 214, 255,
+    244, 241, 232, 255,
+    252, 250, 243, 255,
+    255, 254, 248, 255,
   ]);
 
   const texture = new THREE.DataTexture(colors, 8, 1, THREE.RGBAFormat);
@@ -30,5 +31,5 @@ export function getToonGradient(): THREE.DataTexture {
   return texture;
 }
 
-/** Outline colour: a soft warm brown rather than near-black ink, for a less cartoony look. */
-export const INK_OUTLINE = '#6e5643';
+/** Outline colour: a soft warm sepia-brown rather than harsh black ink, for a painterly Ghibli look. */
+export const INK_OUTLINE = '#5e4637';
