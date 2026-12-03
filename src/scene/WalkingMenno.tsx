@@ -14,8 +14,8 @@ const SPOTS: Record<StationId, { pos: [number, number]; face: number }> = {
   ev: { pos: [2.05, -1.85], face: Math.PI },
 };
 
-/** Right beside the golden dog ([-0.35, 3.35]) for BotW-style crouching pets. */
-const DOG_SPOT = { pos: [-1.02, 3.12] as [number, number], face: 1.25 };
+/** Front doorstep waypoint when stepping outside to pet the dog in the yard. */
+const DOORSTEP = new THREE.Vector3(-0.55, 0, 4.75);
 
 /** Open floor in the middle of the room; routes that would clip furniture pass through it. */
 const HUB = new THREE.Vector3(0.05, 0, 0.35);
@@ -63,10 +63,18 @@ const _fwd = new THREE.Vector3();
 /** Seconds Menno kneels and pets the dog once he walks up to him. */
 const PET_DURATION = 2.6;
 
+/** Smooth floor-to-lawn elevation across the front doorstep (interior y=0, lawn y=-0.28). */
+function groundYForZ(z: number): number {
+  if (z <= 4.85) return 0;
+  if (z >= 5.25) return -0.28;
+  const k = (z - 4.85) / 0.4;
+  return -0.28 * k * k * (3 - 2 * k);
+}
+
 /**
  * Menno's character. He walks to whichever station the visitor hovers or opens,
- * waves when you point at him, walks over to kneel & pet the dog when clicked,
- * and drifts back to his desk afterwards.
+ * waves when you point at him, walks over (even out to the yard!) to kneel & pet the dog
+ * when clicked, and drifts back to his desk afterwards.
  */
 export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -81,6 +89,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
   const seenPetNonce = useRef(sceneBus.petDogNonce);
   const petPhase = useRef<'none' | 'walking' | 'petting'>('none');
   const petEndTime = useRef(0);
+  const petFace = useRef(1.25);
 
   useFrame(({ clock, camera }, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -92,6 +101,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
     const iz = (k.has('w') ? 1 : 0) - (k.has('s') ? 1 : 0);
     if ((ix !== 0 || iz !== 0) && petPhase.current !== 'petting') {
       petPhase.current = 'none';
+      sceneBus.dogWaitingForPet = false;
       manualUntil.current = now + MANUAL_HOLD;
       path.current = [];
       camera.getWorldDirection(_fwd);
@@ -112,7 +122,9 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
       sceneBus.mennoPos.x = pos.x;
       sceneBus.mennoPos.z = pos.z;
       if (groupRef.current) {
-        groupRef.current.position.set(pos.x - origin[0], 0, pos.z - origin[2]);
+        const gy = groundYForZ(pos.z);
+        pos.y = THREE.MathUtils.lerp(pos.y, gy, 1 - Math.exp(-dt * 12));
+        groupRef.current.position.set(pos.x - origin[0], pos.y, pos.z - origin[2]);
         groupRef.current.rotation.y = heading.current;
       }
       return;
@@ -125,14 +137,25 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
       return;
     }
 
-    // Did the visitor just click the dog? Walk right up to him first!
+    // Did the visitor just click the dog? Walk right up to him first (indoors or in the yard)!
     if (sceneBus.petDogNonce !== seenPetNonce.current) {
       seenPetNonce.current = sceneBus.petDogNonce;
       petPhase.current = 'walking';
+      sceneBus.dogWaitingForPet = true;
       sceneBus.pettingDog = false;
-      const target = new THREE.Vector3(DOG_SPOT.pos[0], 0, DOG_SPOT.pos[1]);
+
+      const [dx, dz] = sceneBus.dogPos;
+      const target = new THREE.Vector3(dx - 0.68, 0, dz - 0.12);
+      petFace.current = Math.atan2(dx - target.x, dz - target.z);
+
+      const pts: THREE.Vector3[] = [];
       const comingFromEv = pos.x > 1.2 && pos.z < -0.5;
-      path.current = comingFromEv ? [HUB.clone(), target] : [target];
+      if (comingFromEv) pts.push(HUB.clone());
+      if ((pos.z < 4.5 && dz > 4.5) || (pos.z > 4.5 && dz < 4.5)) {
+        pts.push(DOORSTEP.clone());
+      }
+      pts.push(target);
+      path.current = pts;
     }
 
     const focus = focusedStation();
@@ -140,7 +163,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
 
     if (petPhase.current === 'walking') {
       const moving = stepAlongPath(pos, path.current, WALK_SPEED, dt);
-      heading.current = turnToward(heading.current, moving ?? DOG_SPOT.face, dt * 10);
+      heading.current = turnToward(heading.current, moving ?? petFace.current, dt * 10);
       motion.current.walk = THREE.MathUtils.lerp(motion.current.walk, moving !== null ? 1 : 0, dt * 8);
       motion.current.wave = THREE.MathUtils.lerp(motion.current.wave, 0, dt * 8);
       motion.current.pet = THREE.MathUtils.lerp(motion.current.pet ?? 0, 0, dt * 8);
@@ -153,7 +176,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         sceneBus.petDogCallback?.();
       }
     } else if (petPhase.current === 'petting') {
-      heading.current = turnToward(heading.current, DOG_SPOT.face, dt * 8);
+      heading.current = turnToward(heading.current, petFace.current, dt * 8);
       motion.current.walk = THREE.MathUtils.lerp(motion.current.walk, 0, dt * 10);
       motion.current.wave = THREE.MathUtils.lerp(motion.current.wave, 0, dt * 10);
       motion.current.pet = THREE.MathUtils.lerp(motion.current.pet ?? 0, 1, dt * 7);
@@ -161,11 +184,16 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
       if (now >= petEndTime.current) {
         petPhase.current = 'none';
         sceneBus.pettingDog = false;
-        // Return cleanly to the current station or desk
+        sceneBus.dogWaitingForPet = false;
+        // Return cleanly to the current station or desk (via doorstep if currently outdoors)
         const want: StationId = focus ?? 'me';
         goal.current = want;
         const target = new THREE.Vector3(SPOTS[want].pos[0], 0, SPOTS[want].pos[1]);
-        path.current = want === 'ev' ? [HUB.clone(), target] : [target];
+        const pts: THREE.Vector3[] = [];
+        if (pos.z > 4.4) pts.push(DOORSTEP.clone());
+        if (want === 'ev') pts.push(HUB.clone());
+        pts.push(target);
+        path.current = pts;
       }
     } else {
       const want: StationId = focus ?? (now - lastFocus.current > RETURN_DELAY ? 'me' : (goal.current ?? 'me'));
@@ -173,8 +201,11 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         goal.current = want;
         const target = new THREE.Vector3(SPOTS[want].pos[0], 0, SPOTS[want].pos[1]);
         const comingFromEv = pos.x > 1.2 && pos.z < -0.5;
-        const viaHub = want === 'ev' || comingFromEv;
-        path.current = viaHub ? [HUB.clone(), target] : [target];
+        const pts: THREE.Vector3[] = [];
+        if (pos.z > 4.4) pts.push(DOORSTEP.clone());
+        if (want === 'ev' || comingFromEv) pts.push(HUB.clone());
+        pts.push(target);
+        path.current = pts;
       }
 
       const moving = stepAlongPath(pos, path.current, WALK_SPEED, dt);
@@ -190,7 +221,9 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
     sceneBus.mennoPos.x = pos.x;
     sceneBus.mennoPos.z = pos.z;
     if (groupRef.current) {
-      groupRef.current.position.set(pos.x - origin[0], 0, pos.z - origin[2]);
+      const gy = groundYForZ(pos.z);
+      pos.y = THREE.MathUtils.lerp(pos.y, gy, 1 - Math.exp(-dt * 12));
+      groupRef.current.position.set(pos.x - origin[0], pos.y, pos.z - origin[2]);
       groupRef.current.rotation.y = heading.current;
     }
   });

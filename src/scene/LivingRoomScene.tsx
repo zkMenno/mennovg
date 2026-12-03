@@ -292,7 +292,7 @@ export function LivingRoomScene({
         )}
         <StationFx />
         <Dog
-          interactive={!isExterior}
+          interactive={!activeStation}
           evening={evening}
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}

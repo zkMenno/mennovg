@@ -10,6 +10,8 @@ export const sceneBus: {
   selected: StationId | null;
   /** Incremented when the visitor clicks the dog so Menno walks over to pet it first. */
   petDogNonce: number;
+  /** True while Menno is walking up to or actively petting the dog (pauses dog roaming). */
+  dogWaitingForPet: boolean;
   /** True while Menno has arrived beside the dog and is actively petting it. */
   pettingDog: boolean;
   /** Invoked the moment Menno arrives and starts petting (triggers dog heart, SFX & toast). */
@@ -20,15 +22,22 @@ export const sceneBus: {
   panMode: boolean;
   /** Menno's current floor position (world x/z), written by WalkingMenno every frame. */
   mennoPos: { x: number; z: number };
+  /** Live world [x, z] of the dog (indoors or out in the front yard). */
+  dogPos: [number, number];
+  /** True while the dog is currently outdoors on its daily garden time. */
+  dogOutdoors: boolean;
 } = {
   hovered: null,
   selected: null,
   petDogNonce: 0,
+  dogWaitingForPet: false,
   pettingDog: false,
   petDogCallback: null,
   moveKeys: new Set<string>(),
   panMode: false,
   mennoPos: { x: -1.75, z: 2.0 },
+  dogPos: [-0.35, 3.35],
+  dogOutdoors: false,
 };
 
 /** The station currently "in focus": hovered first, then the open one. */

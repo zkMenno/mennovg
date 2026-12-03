@@ -32,6 +32,45 @@ export function App() {
 
   const userInteractedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+  const pointerRef = useRef({ x: -999, y: -999, hasMoved: false });
+  const cursorTipRef = useRef<HTMLDivElement>(null);
+
+  const positionCursorTip = useCallback((x: number, y: number) => {
+    const el = cursorTipRef.current;
+    if (!el) return;
+    const tipW = el.offsetWidth || 160;
+    const tipH = el.offsetHeight || 34;
+    const pad = 12;
+    let tx = x + 16;
+    let ty = y - tipH - 12;
+    if (tx + tipW + pad > window.innerWidth) {
+      tx = x - tipW - 14;
+    }
+    if (ty < pad) {
+      ty = y + 20;
+    }
+    tx = Math.max(pad, Math.min(tx, window.innerWidth - tipW - pad));
+    ty = Math.max(pad, Math.min(ty, window.innerHeight - tipH - pad));
+    el.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+  }, []);
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      pointerRef.current.x = e.clientX;
+      pointerRef.current.y = e.clientY;
+      pointerRef.current.hasMoved = true;
+      positionCursorTip(e.clientX, e.clientY);
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true, capture: true });
+    return () => window.removeEventListener('pointermove', onPointerMove, { capture: true });
+  }, [positionCursorTip]);
+
+  useEffect(() => {
+    if (hoverVerb && pointerRef.current.hasMoved) {
+      positionCursorTip(pointerRef.current.x, pointerRef.current.y);
+    }
+  }, [hoverVerb, positionCursorTip]);
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
@@ -273,9 +312,15 @@ export function App() {
         onToggleShortcuts={() => setShowShortcuts((v) => !v)}
       />
 
-      {(propToast || hoverVerb) && !activeStation && (
-        <div className={`action-toast ${propToast ? 'action-toast--message' : ''}`} role="status">
-          {propToast ?? hoverVerb}
+      {hoverVerb && !activeStation && !isDragging && pointerRef.current.hasMoved && (
+        <div ref={cursorTipRef} className="cursor-tooltip" aria-hidden="true">
+          {hoverVerb}
+        </div>
+      )}
+
+      {propToast && !activeStation && (
+        <div className="action-toast action-toast--message" role="status">
+          {propToast}
         </div>
       )}
 
