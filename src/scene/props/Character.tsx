@@ -17,7 +17,9 @@ interface CharacterProps {
   hasGlasses?: boolean;
   glassesStyle?: 'round' | 'rect';
   hasBeard?: boolean;
-  hairStyle?: 'short' | 'side-sweep' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
+  /** How the beard is painted (see PaperCharacterLook.beardStyle). */
+  beardStyle?: PaperCharacterLook['beardStyle'];
+  hairStyle?: PaperCharacterLook['hairStyle'];
   /** Slimmer shoulders and torso for female figures. */
   figure?: 'masc' | 'fem';
   hat?: 'cap' | 'beanie';
@@ -84,6 +86,7 @@ export function Character({
   hasGlasses = false,
   glassesStyle = 'round',
   hasBeard = false,
+  beardStyle,
   hairStyle = 'short',
   buttonUp = false,
   motion,
@@ -116,6 +119,7 @@ export function Character({
       hasGlasses,
       glassesStyle,
       hasBeard,
+      beardStyle,
       beardColor,
       hairStyle,
       figure,
@@ -135,6 +139,7 @@ export function Character({
       hasGlasses,
       glassesStyle,
       hasBeard,
+      beardStyle,
       beardColor,
       hairStyle,
       figure,
