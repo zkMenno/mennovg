@@ -6,6 +6,7 @@ import { HoverGlow } from './props/HoverGlow';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
 import { createSecondBrainMonitorTexture } from './textures';
+import { soundscape } from './soundscape';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationMennoProps {
@@ -191,6 +192,7 @@ export function StationMenno({
           e.stopPropagation();
           const next = !isLampLit;
           setLampOverride(next);
+          soundscape.playSfx('lamp');
           onInspectProp?.(
             next ? '💡 Corner floor lamp on: warm glow over the desk' : '💡 Corner floor lamp off',
           );

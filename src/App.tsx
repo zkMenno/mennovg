@@ -8,12 +8,14 @@ import { LightingMode, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
+import { soundscape } from './scene/soundscape';
 
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('exterior');
   const [lightingMode, setLightingMode] = useState<LightingMode>('cycle');
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
   const [clockHours, setClockHours] = useState<number>(timeState.hours);
+  const [soundOn, setSoundOn] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [hoverVerb, setHoverVerb] = useState<string | null>(null);
@@ -42,10 +44,17 @@ export function App() {
     );
   }, []);
 
+  const toggleSound = useCallback(() => {
+    setSoundOn(soundscape.toggle());
+  }, []);
+
   const selectView = useCallback((mode: ViewMode) => {
     userInteractedRef.current = true;
     setViewMode(mode);
     setResetNonce((n) => n + 1);
+    if (mode !== 'exterior' && mode !== 'overview') {
+      soundscape.playSfx('click');
+    }
   }, []);
 
   const handleHoverChange = useCallback((hovering: boolean, verb?: string) => {
@@ -124,8 +133,10 @@ export function App() {
         viewMode={viewMode}
         lightingMode={lightingMode}
         clockHours={clockHours}
+        soundOn={soundOn}
         onSelectView={selectView}
         onCycleLighting={cycleLighting}
+        onToggleSound={toggleSound}
         onResetView={() => selectView(viewMode === 'exterior' ? 'overview' : 'exterior')}
       />
 
