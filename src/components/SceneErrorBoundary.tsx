@@ -32,7 +32,7 @@ export class SceneErrorBoundary extends Component<Props, State> {
         <div className="fallback-view__inner">
           <h1 className="hud-brand__title">menno.</h1>
           <p className="drawer__subtitle">
-            3D WebGL view is unavailable on this device — here&apos;s the living room in 2D.
+            3D WebGL view is unavailable on this device — here&apos;s the portfolio in 2D.
           </p>
           <div className="fallback-grid">
             {STATION_ORDER.map((id) => {

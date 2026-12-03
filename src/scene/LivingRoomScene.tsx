@@ -19,6 +19,7 @@ import { StationDnD } from './StationDnD';
 import { StationEV } from './StationEV';
 import { StationGarden } from './StationGarden';
 import { StationMenno } from './StationMenno';
+import { Printer3D } from './props/Printer3D';
 
 interface LivingRoomSceneProps {
   viewMode: ViewMode;
@@ -205,7 +206,7 @@ function SceneReadyWatcher({ onReady }: { onReady?: () => void }) {
       bar.style.width = `${pct}%`;
     }
     if (status && progress > 10) {
-      status.textContent = 'Warming up the room…';
+      status.textContent = 'Loading projects…';
     }
   }, [progress]);
 
@@ -274,7 +275,7 @@ export function LivingRoomScene({
         onInspectProp={onInspectProp}
       />
 
-      {/* Interior farmhouse living room & 4 interactive stations */}
+      {/* Interior builder studio & 4 interactive stations */}
       <group>
         <Room evening={evening} duskActive={duskActive} />
         {/* Soft baked ambient occlusion contact shadows (fast 256px 1-frame bake) */}
@@ -282,7 +283,7 @@ export function LivingRoomScene({
           <ContactShadows
             position={[0, 0.012, 0]}
             opacity={0.34}
-            scale={12.5}
+            scale={14.2}
             blur={2.2}
             far={2.5}
             frames={1}
@@ -291,6 +292,13 @@ export function LivingRoomScene({
           />
         )}
         <StationFx />
+        <Printer3D
+          position={[4.65, 0, -0.65]}
+          rotation={[0, 0.72, 0]}
+          interactive={!isExterior}
+          onHoverChange={onHoverChange}
+          onInspectProp={onInspectProp}
+        />
         <Dog
           interactive={!activeStation}
           evening={evening}

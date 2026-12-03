@@ -54,63 +54,63 @@ export function Room({ duskActive }: RoomProps) {
 
   return (
     <group>
-      {/* Main architectural floor slab (10 x 8.4) */}
+      {/* Main architectural floor slab (11.2 x 9.2) */}
       <mesh position={[0, -0.15, 0]} receiveShadow>
-        <boxGeometry args={[10.2, 0.3, 8.6]} />
+        <boxGeometry args={[11.4, 0.3, 9.4]} />
         <meshStandardMaterial map={oakBeamTex} color="#8a5e3c" roughness={0.86} />
         <Outlines thickness={0.015} color={INK_OUTLINE} />
       </mesh>
       <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[10, 8.4]} />
+        <planeGeometry args={[11.2, 9.2]} />
         <meshStandardMaterial map={woodFloorTex} roughness={0.82} metalness={0.04} />
       </mesh>
 
-      {/* Back wall (z = -4.2) — warm hand-troweled butter-cream plaster */}
-      <mesh position={[0, 2.2, -4.32]} receiveShadow castShadow>
-        <boxGeometry args={[10.2, 4.4, 0.24]} />
+      {/* Back wall (z = -4.6) — warm hand-troweled butter-cream plaster */}
+      <mesh position={[0, 2.2, -4.72]} receiveShadow castShadow>
+        <boxGeometry args={[11.4, 4.4, 0.24]} />
         <meshStandardMaterial map={plasterTex} color="#fbf5e8" roughness={0.94} />
         <Outlines thickness={0.016} color={INK_OUTLINE} />
       </mesh>
       {/* Back wall farmhouse shiplap wainscoting */}
-      <mesh position={[0, 0.65, -4.18]} receiveShadow>
-        <boxGeometry args={[10, 1.3, 0.04]} />
+      <mesh position={[0, 0.65, -4.58]} receiveShadow>
+        <boxGeometry args={[11.2, 1.3, 0.04]} />
         <meshStandardMaterial map={shiplapTex} roughness={0.88} />
       </mesh>
-      <mesh position={[0, 1.31, -4.16]} castShadow receiveShadow>
-        <boxGeometry args={[10, 0.06, 0.08]} />
+      <mesh position={[0, 1.31, -4.56]} castShadow receiveShadow>
+        <boxGeometry args={[11.2, 0.06, 0.08]} />
         <meshStandardMaterial color="#e4d6bc" roughness={0.82} />
       </mesh>
 
-      {/* Left wall (x = -5.1) — warm hand-troweled butter-cream plaster */}
-      <mesh position={[-5.12, 2.2, 0]} receiveShadow castShadow>
-        <boxGeometry args={[0.24, 4.4, 8.6]} />
+      {/* Left wall (x = -5.6) — warm hand-troweled butter-cream plaster */}
+      <mesh position={[-5.72, 2.2, 0]} receiveShadow castShadow>
+        <boxGeometry args={[0.24, 4.4, 9.4]} />
         <meshStandardMaterial map={plasterTex} color="#f5ecd9" roughness={0.94} />
         <Outlines thickness={0.016} color={INK_OUTLINE} />
       </mesh>
       {/* Left wall shiplap wainscoting */}
-      <mesh position={[-4.98, 0.65, 0]} receiveShadow>
-        <boxGeometry args={[0.04, 1.3, 8.4]} />
+      <mesh position={[-5.58, 0.65, 0]} receiveShadow>
+        <boxGeometry args={[0.04, 1.3, 9.2]} />
         <meshStandardMaterial map={shiplapTex} color="#f4ebda" roughness={0.88} />
       </mesh>
-      <mesh position={[-4.96, 1.31, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.08, 0.06, 8.4]} />
+      <mesh position={[-5.56, 1.31, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.08, 0.06, 9.2]} />
         <meshStandardMaterial color="#dfd1b8" roughness={0.82} />
       </mesh>
 
       {/* Exposed hand-planed farmhouse oak ceiling beams */}
-      <mesh position={[0, 4.18, -3.98]} castShadow receiveShadow>
-        <boxGeometry args={[10.1, 0.28, 0.34]} />
+      <mesh position={[0, 4.18, -4.38]} castShadow receiveShadow>
+        <boxGeometry args={[11.3, 0.28, 0.34]} />
         <meshStandardMaterial map={oakBeamTex} roughness={0.84} />
         <Outlines thickness={0.014} color={INK_OUTLINE} />
       </mesh>
-      <mesh position={[-4.82, 4.18, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.34, 0.28, 8.5]} />
+      <mesh position={[-5.42, 4.18, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.34, 0.28, 9.3]} />
         <meshStandardMaterial map={oakBeamTex} roughness={0.84} />
         <Outlines thickness={0.014} color={INK_OUTLINE} />
       </mesh>
 
       {/* Matte-black industrial-farmhouse window on left wall */}
-      <group position={[-4.98, 2.55, 0.6]}>
+      <group position={[-5.58, 2.55, 0.6]}>
         {/* Outer black steel frame */}
         <mesh>
           <boxGeometry args={[0.08, 2.0, 2.7]} />
@@ -160,7 +160,7 @@ export function Room({ duskActive }: RoomProps) {
       </mesh>
 
       {/* Floating oak shelves on the back wall (center-left, behind island) */}
-      <group position={[-2.15, 2.45, -4.02]}>
+      <group position={[-2.15, 2.45, -4.42]}>
         <mesh castShadow receiveShadow>
           <boxGeometry args={[2.1, 0.07, 0.34]} />
           <meshStandardMaterial color="#9c754f" roughness={0.78} />
@@ -188,10 +188,10 @@ export function Room({ duskActive }: RoomProps) {
       </group>
 
       {/* Wood burner on the back wall, between the kitchen island and the whiteboard */}
-      <WoodBurner position={[0.12, 0, -3.82]} duskActive={duskActive} />
+      <WoodBurner position={[0.12, 0, -4.22]} duskActive={duskActive} />
 
       {/* Framed boho botanical print on the back wall (shifted left to make room for the stove flue) */}
-      <group position={[-0.55, 2.52, -4.16]}>
+      <group position={[-0.55, 2.52, -4.56]}>
         <mesh castShadow>
           <boxGeometry args={[0.96, 1.22, 0.06]} />
           <meshStandardMaterial color="#876342" roughness={0.78} />
@@ -203,7 +203,7 @@ export function Room({ duskActive }: RoomProps) {
       </group>
 
       {/* Woven macramé wall hanging on the left wall (near lounge) */}
-      <group position={[-4.96, 2.5, -2.15]}>
+      <group position={[-5.56, 2.5, -2.15]}>
         {/* Wooden dowel */}
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
           <cylinderGeometry args={[0.025, 0.025, 1.0, 10]} />
@@ -224,9 +224,9 @@ export function Room({ duskActive }: RoomProps) {
       </group>
 
       {/* Tall statement fiddle-leaf plant in the back-left corner */}
-      <Plant position={[-4.3, 0, -3.5]} scale={1.35} variant="floor" potColor="#c46d4e" />
+      <Plant position={[-4.9, 0, -3.9]} scale={1.35} variant="floor" potColor="#c46d4e" />
       {/* Smaller accent plant in the front-left corner */}
-      <Plant position={[-4.25, 0, 3.2]} scale={0.95} variant="floor" potColor="#d39c6a" />
+      <Plant position={[-4.85, 0, 3.6]} scale={0.95} variant="floor" potColor="#d39c6a" />
     </group>
   );
 }

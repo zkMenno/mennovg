@@ -72,12 +72,12 @@ export const STATIONS: Record<StationId, StationData> = {
     hoverVerb: 'Talk to Menno',
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
-    tag: 'The Host · Desk Corner',
+    tag: 'About · Builder Desk',
     title: 'Menno van Ginkel',
     subtitle: 'Second-brain & agentic knowledge architect · Indie builder',
     status: 'Open to consulting & collaborations',
     description:
-      'Welcome to my living room! I help organizations design second brains and agentic knowledge bases—turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can actually reason over, connected via agentic MCP workflows across tools like Figma, Google Workspace, and GitHub.',
+      'I help organizations design second brains and agentic knowledge bases—turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can actually reason over, connected via agentic MCP workflows across tools like Figma, Google Workspace, and GitHub.',
     stats: [
       { label: 'Specialty', value: 'Agentic KBs & MCP' },
       { label: 'Indie Builds', value: '3 Web Apps' },
