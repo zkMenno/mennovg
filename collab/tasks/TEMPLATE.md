@@ -24,7 +24,7 @@ Links to relevant files, design notes, or decisions in `collab/CONTEXT.md`.
 - **Verified how:** (e.g. `npm run build` pass, visual check in browser at desktop/mobile)
 - **Caveats / follow-ups:**
 
-## Review (Reviewer — prefer different model family)
+## Review (optional, only when Menno asks)
 - **Reviewer:** `<Model> (<Host>)` — `<YYYY-MM-DD>`
 - **Reviewed SHA:** ``
 - **Verdict:** `PASS` | `CHANGES REQUESTED`
