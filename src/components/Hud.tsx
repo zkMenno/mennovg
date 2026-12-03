@@ -8,6 +8,7 @@ interface HudProps {
   lightingMode: LightingMode;
   clockHours: number;
   soundOn: boolean;
+  showHint: boolean;
   onSelectView: (mode: ViewMode) => void;
   onCycleLighting: () => void;
   onToggleSound: () => void;
@@ -19,6 +20,7 @@ export function Hud({
   lightingMode,
   clockHours,
   soundOn,
+  showHint,
   onSelectView,
   onCycleLighting,
   onToggleSound,
@@ -101,15 +103,13 @@ export function Hud({
         ))}
       </nav>
 
-      {isExterior ? (
+      {showHint && (isExterior || viewMode === 'overview') && (
         <p className="hud-hint" aria-live="polite">
-          Welcome to the property · Click the farmhouse to step inside
+          {isExterior
+            ? 'Welcome to the property · Click the farmhouse to step inside'
+            : 'Drag to orbit · Scroll to zoom · Click stations or props to explore'}
         </p>
-      ) : viewMode === 'overview' ? (
-        <p className="hud-hint" aria-live="polite">
-          Drag to orbit · Scroll to zoom · Click stations, cat, lamp, d20, or garden props
-        </p>
-      ) : null}
+      )}
     </>
   );
 }

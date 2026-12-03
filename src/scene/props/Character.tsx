@@ -221,22 +221,35 @@ export function Character({
           <Outlines thickness={0.014} color={INK_OUTLINE} />
         </mesh>
 
-        {/* Hair — clean pulled-back man bun only */}
+        {/* Hair — natural textured swept-back hair with relaxed low-mid man bun */}
         {hairStyle === 'japanese-bun' ? (
           <group>
-            {/* Pulled-back crown hair */}
-            <mesh position={[0, 0.635, -0.024]} rotation={[-0.14, 0, 0]} castShadow>
-              <sphereGeometry args={[0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
+            {/* Full natural hair cap wrapping the crown and back */}
+            <mesh position={[0, 0.625, -0.022]} scale={[1.04, 0.96, 1.06]} castShadow>
+              <sphereGeometry args={[0.158, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.68]} />
               <meshToonMaterial color={hairColor} gradientMap={grad} />
             </mesh>
-            {/* Neat man bun + hair tie */}
-            <mesh position={[0, 0.725, -0.135]} castShadow>
-              <sphereGeometry args={[0.068, 12, 12]} />
+            {/* Swept-back front volume & textured hairline strands */}
+            <mesh position={[0, 0.728, 0.025]} rotation={[-0.25, 0, 0]} scale={[1.15, 0.52, 1.05]} castShadow>
+              <dodecahedronGeometry args={[0.11, 1]} />
+              <meshToonMaterial color={hairColor} gradientMap={grad} />
+            </mesh>
+            <mesh position={[-0.088, 0.69, 0.04]} rotation={[0.12, -0.35, 0.22]} scale={[0.68, 0.58, 1.05]} castShadow>
+              <dodecahedronGeometry args={[0.085, 1]} />
+              <meshToonMaterial color={hairColor} gradientMap={grad} />
+            </mesh>
+            <mesh position={[0.088, 0.69, 0.04]} rotation={[0.12, 0.35, -0.22]} scale={[0.68, 0.58, 1.05]} castShadow>
+              <dodecahedronGeometry args={[0.085, 1]} />
+              <meshToonMaterial color={hairColor} gradientMap={grad} />
+            </mesh>
+            {/* Relaxed low-mid tied bun tucked naturally at the back */}
+            <mesh position={[0, 0.635, -0.175]} scale={[1.05, 0.88, 0.92]} castShadow>
+              <dodecahedronGeometry args={[0.068, 1]} />
               <meshToonMaterial color={hairColor} gradientMap={grad} />
               <Outlines thickness={0.01} color={INK_OUTLINE} />
             </mesh>
-            <mesh position={[0, 0.715, -0.105]} rotation={[0.45, 0, 0]}>
-              <torusGeometry args={[0.044, 0.011, 8, 14]} />
+            <mesh position={[0, 0.635, -0.145]} rotation={[0.15, 0, 0]}>
+              <torusGeometry args={[0.046, 0.01, 8, 14]} />
               <meshToonMaterial color="#2f2a27" gradientMap={grad} />
             </mesh>
           </group>

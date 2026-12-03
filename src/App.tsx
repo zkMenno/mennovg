@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DetailDrawer } from './components/DetailDrawer';
-import { FontSwitcher } from './components/FontSwitcher';
 import { Hud } from './components/Hud';
 import { LightingMode, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
@@ -16,6 +15,7 @@ export function App() {
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
   const [clockHours, setClockHours] = useState<number>(timeState.hours);
   const [soundOn, setSoundOn] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [hoverVerb, setHoverVerb] = useState<string | null>(null);
@@ -48,8 +48,14 @@ export function App() {
     setSoundOn(soundscape.toggle());
   }, []);
 
+  const handleDragChange = useCallback((dragging: boolean) => {
+    setIsDragging(dragging);
+    if (dragging) setHasMoved(true);
+  }, []);
+
   const selectView = useCallback((mode: ViewMode) => {
     userInteractedRef.current = true;
+    setHasMoved(true);
     setViewMode(mode);
     setResetNonce((n) => n + 1);
     if (mode !== 'exterior' && mode !== 'overview') {
@@ -67,6 +73,7 @@ export function App() {
   }, []);
 
   const handleInspectProp = useCallback((message: string) => {
+    setHasMoved(true);
     setPropToast(message);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setPropToast(null), 3800);
@@ -103,7 +110,7 @@ export function App() {
 
   return (
     <main className={`app-shell ${evening ? 'theme-evening' : 'theme-day'}`}>
-      <div className={`canvas-stage ${cursorClass}`}>
+      <div className={`canvas-stage ${cursorClass}`} onWheel={() => setHasMoved(true)}>
         <SceneErrorBoundary>
           <Canvas
             shadows="soft"
@@ -122,7 +129,7 @@ export function App() {
               resetNonce={resetNonce}
               onSelectView={selectView}
               onHoverChange={handleHoverChange}
-              onDragChange={setIsDragging}
+              onDragChange={handleDragChange}
               onInspectProp={handleInspectProp}
             />
           </Canvas>
@@ -134,6 +141,7 @@ export function App() {
         lightingMode={lightingMode}
         clockHours={clockHours}
         soundOn={soundOn}
+        showHint={!hasMoved}
         onSelectView={selectView}
         onCycleLighting={cycleLighting}
         onToggleSound={toggleSound}
@@ -146,9 +154,6 @@ export function App() {
           {propToast ?? hoverVerb}
         </div>
       )}
-
-      {/* TEMPORARY: font trial, remove once the pair is chosen */}
-      <FontSwitcher />
 
       <DetailDrawer
         stationId={activeStation}
