@@ -5,9 +5,12 @@ import * as THREE from 'three';
 import evModelUrl from '../assets/models/ev.glb';
 import { GhibliWaterMaterial } from './GhibliWater';
 import {
+  createBrickChimneyTexture,
+  createFlagstoneTexture,
   createFoliageTexture,
   createMeadowGrassTexture,
   createOakBeamTexture,
+  createStorybookFloraTexture,
   createTerracottaRoofTexture,
 } from './textures';
 import { duskFade, timeState } from './timeOfDay';
@@ -220,20 +223,19 @@ function InstancedOrchard() {
 }
 
 /**
- * Stylized wind-swaying Studio Ghibli meadow grass tufts & wildflower clusters
- * around the cottage, pond, walkway, and orchard (2 instanced draw calls total).
+ * Paper Mario × Studio Ghibli illustrated botanical cutout standees (ferns, poppies,
+ * chamomile & grass blades with crisp cream cardstock borders) scattered around the
+ * cottage, pond, walkway, and orchard (1 instanced draw call total!).
  */
 function MeadowGrassTufts({ evening }: { evening: boolean }) {
-  const grad = useMemo(() => getToonGradient(), []);
-  const grassRef = useRef<THREE.InstancedMesh>(null);
-  const flowerRef = useRef<THREE.InstancedMesh>(null);
+  const floraTex = useMemo(() => createStorybookFloraTexture(), []);
+  const floraRef = useRef<THREE.InstancedMesh>(null);
 
   const tufts = useMemo(() => {
-    const out: { x: number; z: number; s: number; rot: number; phase: number; color: string }[] = [];
-    const palette = ['#7cb84f', '#92ca5e', '#659e44', '#86c054'];
-    for (let i = 0; i < 240 && out.length < 160; i++) {
+    const out: { x: number; z: number; s: number; rot: number }[] = [];
+    for (let i = 0; i < 220 && out.length < 130; i++) {
       const angle = rand(i + 801) * Math.PI * 2;
-      const radius = 5.8 + rand(i + 901) * 16.5;
+      const radius = 5.6 + rand(i + 901) * 16.5;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
       // Keep clear of house interior, terrace, road, walkway, pond, and carport
@@ -245,10 +247,9 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
       out.push({
         x,
         z,
-        s: 0.75 + rand(i + 1101) * 0.75,
-        rot: rand(i + 1201) * Math.PI,
-        phase: rand(i + 1301) * Math.PI * 2,
-        color: palette[i % palette.length],
+        s: 0.65 + rand(i + 1101) * 0.55,
+        // Face generally toward the front-right isometric camera with natural organic variation
+        rot: 0.55 + (rand(i + 1201) - 0.5) * 1.1,
       });
     }
     return out;
@@ -257,56 +258,37 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   useLayoutEffect(() => {
-    const col = new THREE.Color();
-    const flowerColors = ['#fff9e2', '#f7d959', '#f2a5b8', '#b896e4'];
-    if (grassRef.current) {
-      tufts.forEach((t, i) => {
-        dummy.position.set(t.x, -0.28 + 0.14 * t.s, t.z);
-        dummy.rotation.set(0, t.rot, 0);
-        dummy.scale.set(t.s, t.s, t.s);
-        dummy.updateMatrix();
-        grassRef.current!.setMatrixAt(i, dummy.matrix);
-        grassRef.current!.setColorAt(i, col.set(t.color));
-      });
-      grassRef.current.instanceMatrix.needsUpdate = true;
-      if (grassRef.current.instanceColor) grassRef.current.instanceColor.needsUpdate = true;
-      grassRef.current.computeBoundingSphere();
-    }
-    if (flowerRef.current) {
-      const flowerCount = Math.floor(tufts.length / 3);
-      for (let i = 0; i < flowerCount; i++) {
-        const t = tufts[i * 3];
-        dummy.position.set(t.x + 0.08, -0.28 + 0.28 * t.s, t.z + 0.06);
-        dummy.rotation.set(0, t.rot, 0);
-        dummy.scale.setScalar(0.85 + (i % 3) * 0.25);
-        dummy.updateMatrix();
-        flowerRef.current.setMatrixAt(i, dummy.matrix);
-        flowerRef.current.setColorAt(i, col.set(flowerColors[i % flowerColors.length]));
-      }
-      flowerRef.current.instanceMatrix.needsUpdate = true;
-      if (flowerRef.current.instanceColor) flowerRef.current.instanceColor.needsUpdate = true;
-      flowerRef.current.computeBoundingSphere();
-    }
+    const mesh = floraRef.current;
+    if (!mesh) return;
+    tufts.forEach((t, i) => {
+      const h = 0.72 * t.s;
+      dummy.position.set(t.x, -0.29 + h * 0.48, t.z);
+      dummy.rotation.set(0, t.rot, 0);
+      dummy.scale.set(h, h, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
   }, [tufts, dummy]);
 
-  // Subtle collective breeze sway on the meadow group (zero per-instance matrix loop!)
   const groupRef = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
-    const t = clock.getElapsedTime();
-    groupRef.current.rotation.z = Math.sin(t * 1.4) * 0.004;
+    groupRef.current.rotation.z = Math.sin(clock.getElapsedTime() * 1.4) * 0.004;
   });
 
-  const flowerCount = Math.floor(tufts.length / 3);
   return (
     <group ref={groupRef}>
-      <instancedMesh ref={grassRef} args={[undefined, undefined, tufts.length]}>
-        <coneGeometry args={[0.16, 0.34, 5]} />
-        <meshToonMaterial color={evening ? '#5a7852' : '#ffffff'} gradientMap={grad} />
-      </instancedMesh>
-      <instancedMesh ref={flowerRef} args={[undefined, undefined, flowerCount]}>
-        <dodecahedronGeometry args={[0.065, 0]} />
-        <meshToonMaterial color={evening ? '#7c8a96' : '#ffffff'} gradientMap={grad} />
+      <instancedMesh ref={floraRef} args={[undefined, undefined, tufts.length]}>
+        <planeGeometry args={[1, 1]} />
+        <meshStandardMaterial
+          map={floraTex}
+          color={evening ? '#8ba098' : '#ffffff'}
+          alphaTest={0.45}
+          roughness={0.9}
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
     </group>
   );
@@ -808,12 +790,13 @@ function RaisedBed({
   size?: [number, number, number];
 }) {
   const grad = useMemo(() => getToonGradient(), []);
+  const oakTex = useMemo(() => createOakBeamTexture(), []);
   const foliageTex = useMemo(() => createFoliageTexture(), []);
   return (
     <group position={position} rotation={rotation}>
       <mesh position={[0, size[1] / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={size} />
-        <meshToonMaterial color="#b27e4c" gradientMap={grad} />
+        <meshStandardMaterial map={oakTex} color="#c4915e" roughness={0.85} />
         <Outlines thickness={0.016} color={INK_OUTLINE} />
       </mesh>
       <mesh position={[0, size[1] - 0.02, 0]} receiveShadow>
@@ -862,6 +845,8 @@ export function SolarpunkProperty({
   const grad = useMemo(() => getToonGradient(), []);
   const oakTex = useMemo(() => createOakBeamTexture(), []);
   const foliageTex = useMemo(() => createFoliageTexture(), []);
+  const flagstoneTex = useMemo(() => createFlagstoneTexture(), []);
+  const brickTex = useMemo(() => createBrickChimneyTexture(), []);
   const house = useMemo(() => {
     const clad = createCladdingTexture();
     const tile = createTerracottaRoofTexture();
@@ -995,11 +980,11 @@ export function SolarpunkProperty({
       {/* Curvy country lane with edge lines and a dashed centre line */}
       <CountryRoad evening={evening} />
 
-      {/* Warm stone & wooden-plank garden walkway */}
+      {/* Warm hand-painted sandstone & moss flagstone garden walkway */}
       {/* Ends at the road verge (z ≈ 12.9) instead of overlapping the lane. */}
       <mesh position={[-0.6, -0.27, 8.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[2.1, 8.9]} />
-        <meshToonMaterial color="#e0c7a0" gradientMap={grad} />
+        <meshStandardMaterial map={flagstoneTex} color={evening ? '#88908a' : '#ffffff'} roughness={0.92} />
       </mesh>
       {/* Stepping stones branching to the herb spiral & pond */}
       {[
@@ -1691,10 +1676,10 @@ export function SolarpunkProperty({
                   <meshToonMaterial color="#b85a32" gradientMap={grad} />
                 </mesh>
 
-                {/* Brick chimney */}
+                {/* Hand-painted weathered brick chimney */}
                 <mesh position={[2.4, 7.2, -1.2]} castShadow>
                   <boxGeometry args={[0.8, 1.9, 0.8]} />
-                  <meshToonMaterial color="#a65a43" gradientMap={grad} />
+                  <meshStandardMaterial map={brickTex} roughness={0.88} />
                   <Outlines thickness={0.02} color={INK_OUTLINE} />
                 </mesh>
                 <mesh position={[2.4, 8.2, -1.2]}>
