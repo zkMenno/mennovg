@@ -81,9 +81,9 @@ export const STATIONS: Record<StationId, StationData> = {
     hoverVerb: 'Talk to Menno',
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
-    tag: 'About · Builder Desk',
+    tag: 'About — Builder Desk',
     title: 'Menno van Ginkel',
-    subtitle: 'Second-brain & agentic knowledge architect · Indie builder',
+    subtitle: 'Second-brain & agentic knowledge architect, indie builder',
     status: 'Open to consulting & collaborations',
     description:
       'I help organizations design second brains and agentic knowledge bases—turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can actually reason over, connected via agentic MCP workflows across tools like Figma, Google Workspace, and GitHub.',
@@ -116,9 +116,9 @@ export const STATIONS: Record<StationId, StationData> = {
     stack: [
       'Second Brains',
       'Agentic Knowledge Bases',
-      'MCP (Figma · Google Suite)',
+      'MCP (Figma, Google Suite)',
       'Gemini / Nano Banana',
-      'Midjourney · OpenRouter · Venice',
+      'Midjourney, OpenRouter, Venice',
       'Self-Hosting',
     ],
     links: [
@@ -142,10 +142,10 @@ export const STATIONS: Record<StationId, StationData> = {
     hoverVerb: 'Inspect Permaculture Plan',
     pinIcon: { kind: 'image', src: gardenMark },
     pinBadge: { label: 'Recent Build', featured: true },
-    tag: 'Recent Build · Live Web App',
+    tag: 'Recent Build — Live Web App',
     title: 'GardenLayer',
     subtitle: 'Multi-user garden & permaculture site planner',
-    status: 'Live · Public Beta',
+    status: 'Live — Public Beta',
     logo: {
       light: gardenLogoLight,
       dark: gardenLogoDark,
@@ -180,10 +180,10 @@ export const STATIONS: Record<StationId, StationData> = {
     hoverVerb: 'Join the D&D Table',
     pinIcon: { kind: 'image', src: dtMark },
     pinBadge: { label: 'Recent Build', featured: true },
-    tag: 'Recent Build · Live Web App',
+    tag: 'Recent Build — Live Web App',
     title: 'DungeonTracker',
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
-    status: 'Live · Public Beta',
+    status: 'Live — Public Beta',
     logo: {
       light: dtLogoLight,
       dark: dtLogoDark,
@@ -218,7 +218,7 @@ export const STATIONS: Record<StationId, StationData> = {
     hoverVerb: 'Inspect Whiteboard',
     pinIcon: { kind: 'ev' },
     pinBadge: { label: 'Prototype', featured: false },
-    tag: 'In Progress · Phase 0 Prototype',
+    tag: 'In Progress — Phase 0 Prototype',
     title: 'EV Shortlist',
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',
@@ -227,7 +227,7 @@ export const STATIONS: Record<StationId, StationData> = {
     stats: [
       { label: 'Seed Catalogue', value: '40 Models' },
       { label: 'Open Sources', value: '7 Pipelines' },
-      { label: 'Launch Markets', value: 'NL·DE·FR·BE·UK' },
+      { label: 'Launch Markets', value: 'NL / DE / FR / BE / UK' },
     ],
     highlights: [
       'Real-world range & 10-min charge',

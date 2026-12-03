@@ -91,7 +91,7 @@ export interface ProjectDetails {
 
 export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
   dnd: {
-    builtWith: 'Claude Code (lead) · Figma Designer Hub (MCP) · Gemini & Codex via AGENTS.md',
+    builtWith: 'Claude Code (lead), Figma Designer Hub (MCP), Gemini & Codex via AGENTS.md',
     video: {
       src: dtVideo,
       poster: dtPoster,
@@ -228,7 +228,7 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
   },
 
   garden: {
-    builtWith: 'Claude Code (lead) · Figma Designer Hub (MCP) · spec, build & review subagents',
+    builtWith: 'Claude Code (lead), Figma Designer Hub (MCP), spec, build & review subagents',
     video: {
       src: glVideo,
       poster: glPoster,
@@ -325,8 +325,8 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
         'A layered-soil seedling mark in forest green, leaf, sun and clay. The full brand board, UI components and UX flows live in Figma, and the light and dark logos switch with the site’s lighting.',
       figmaUrl: 'https://www.figma.com/design/X7HUDVXLlvu6c02vat1cOI/GardenLayer-board?node-id=0-1&p=f&t=iCRqBUtBPVIapgov-0',
       boards: [
-        { src: gardenLogoLight, alt: 'GardenLayer logo, light mode', caption: 'Logo · light' },
-        { src: gardenLogoDark, alt: 'GardenLayer logo, dark mode', caption: 'Logo · dark', dark: true },
+        { src: gardenLogoLight, alt: 'GardenLayer logo, light mode', caption: 'Logo (light)' },
+        { src: gardenLogoDark, alt: 'GardenLayer logo, dark mode', caption: 'Logo (dark)', dark: true },
       ],
       palette: [
         { name: 'Forest', hex: '#12301F' },
@@ -341,12 +341,12 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
       { label: 'Data', items: ['PostgreSQL + PostGIS', 'Drizzle ORM', 'Background worker'] },
       { label: 'Hosting', items: ['Self-hosted EU', 'Hetzner Arm', 'Caddy', 'AppInfra deploys'] },
       { label: 'Design', items: ['Figma Designer Hub (MCP)', 'Claude Design (archived)'] },
-      { label: 'Agents', items: ['Claude Code', 'Subagents: spec · build · review'] },
+      { label: 'Agents', items: ['Claude Code', 'Subagents: spec, build, review'] },
     ],
   },
 
   ev: {
-    builtWith: 'Gemini in Google Antigravity · Figma Designer Hub (MCP)',
+    builtWith: 'Gemini in Google Antigravity, Figma Designer Hub (MCP)',
     video: {
       src: evVideo,
       poster: evPoster,

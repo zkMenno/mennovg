@@ -8,6 +8,7 @@ import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
 import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
 import { soundscape } from './scene/soundscape';
+import { soundEffects } from './scene/soundEffects';
 import { sceneBus } from './scene/sceneBus';
 import { nearestInteractable } from './scene/WalkingMenno';
 
@@ -21,7 +22,7 @@ export function App() {
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
   const [duskActive, setDuskActive] = useState<boolean>(() => isDuskOrNight(timeState.hours));
   const [qualityTier, setQualityTier] = useState<QualityTier>(() => detectInitialTier());
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => !soundEffects.isMuted());
   const [hasMoved, setHasMoved] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -83,9 +84,10 @@ export function App() {
   }, []);
 
   // Fade out and remove the instant HTML boot splash once the first 3D frames render,
-  // then quietly preload the DetailDrawer chunk on idle so opening a station is instant.
+  // then quietly preload the DetailDrawer chunk & click SFX on idle so interactions are instant.
   useEffect(() => {
     if (!sceneReady) return;
+    soundEffects.scheduleLazyPreload();
     const loader = document.getElementById('boot-loader');
     const preloadTimer = window.setTimeout(() => {
       void import('./components/DetailDrawer');
@@ -132,7 +134,9 @@ export function App() {
   }, []);
 
   const toggleSound = useCallback(() => {
-    setSoundOn(soundscape.toggle());
+    const nextMuted = soundEffects.toggleMuted();
+    soundscape.setEnabled(!nextMuted);
+    setSoundOn(!nextMuted);
   }, []);
 
   const handleDragChange = useCallback((dragging: boolean) => {
@@ -196,11 +200,16 @@ export function App() {
       if (target.kind === 'station') {
         selectView(target.id);
       } else if (target.kind === 'dog') {
+        soundEffects.play(isNight(timeState.hours) ? 'dog-sleepy' : 'dog-bark');
         sceneBus.petDogNonce += 1;
       } else if (target.kind === 'door') {
         selectView('exterior');
       } else if (target.kind === 'prop') {
-        soundscape.playSfx(target.sfx);
+        if (target.sfx === 'printer3d') {
+          soundEffects.play('printer3d');
+        } else {
+          soundscape.playSfx(target.sfx);
+        }
         handleInspectProp(target.message);
       }
     };
