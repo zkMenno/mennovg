@@ -10,7 +10,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-017 | Studio load view: DM faces camera, DT logo visible, map tablet on table, TV day counter toast, reset camera button + R | `scene` (+ `ui` wiring: `App.tsx`, `Hud.tsx` reset button only) | Claude Opus 5.5 (Claude Code), 2026-12-03 | `t-017-studio-camera` | [`T-017-studio-camera.md`](tasks/T-017-studio-camera.md) |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
