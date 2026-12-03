@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
+- Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
+- `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).
+
 ## 2026-12-03 - Coordinator: wave 2 merge + waves 1+2 deploy (Claude)
 - Merged `T-020`, `T-021`, `T-022`, `T-023` (icons, renumbered from branch `t-019-scene-icons`) to `main` with `--no-ff`; build green after each. Docs conflicts kept both sides; charger hover kept main's empty verb.
 - Fixes: last visible em dash (`SceneErrorBoundary.tsx`), hovered pins drew over the tablet (`zIndexRange [29, 21]`).
