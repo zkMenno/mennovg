@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { getToonGradient, INK_OUTLINE } from './toon';
+import { HoverGlow } from './props/HoverGlow';
 
 interface SolarpunkPropertyProps {
   isExterior: boolean;
@@ -897,12 +898,13 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
+        <HoverGlow active={hoveredProp === 'greenhouse'} radius={2.6} y={0.05} lightY={1.6} lightDistance={6} />
         <mesh position={[0, 0.16, 0]} receiveShadow>
           <cylinderGeometry args={[2.15, 2.25, 0.32, 12]} />
           <meshToonMaterial color="#c9c0b0" gradientMap={grad} />
           <Outlines
-            thickness={hoveredProp === 'greenhouse' ? 0.032 : 0.018}
-            color={hoveredProp === 'greenhouse' ? '#ffe29a' : INK_OUTLINE}
+            thickness={hoveredProp === 'greenhouse' ? 0.036 : 0.018}
+            color={hoveredProp === 'greenhouse' ? '#fff0b3' : INK_OUTLINE}
           />
         </mesh>
         <mesh position={[0, 0.28, 0]} castShadow>
@@ -948,6 +950,7 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
+        <HoverGlow active={hoveredProp === 'ev'} radius={2.35} y={0.05} lightY={1.5} lightDistance={5.5} />
         <mesh position={[0, 0.52, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.65, 0.56, 3.15]} />
           <meshToonMaterial color="#67938c" gradientMap={grad} />
@@ -1132,12 +1135,13 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
+        <HoverGlow active={hoveredProp === 'hive'} radius={0.85} y={0.05} lightY={1.0} lightDistance={3.2} />
         <mesh position={[0, 0.45, 0]} castShadow>
           <boxGeometry args={[0.78, 0.85, 0.72]} />
           <meshToonMaterial color="#e8ba54" gradientMap={grad} />
           <Outlines
-            thickness={hoveredProp === 'hive' ? 0.03 : 0.018}
-            color={hoveredProp === 'hive' ? '#ffe29a' : INK_OUTLINE}
+            thickness={hoveredProp === 'hive' ? 0.036 : 0.018}
+            color={hoveredProp === 'hive' ? '#fff0b3' : INK_OUTLINE}
           />
         </mesh>
         <mesh position={[0, 1.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
@@ -1179,13 +1183,14 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
+        <HoverGlow active={hoveredProp === 'greenwall'} radius={1.9} y={-2.18} lightY={0.1} lightDistance={4.8} offset={[0, -0.6]} />
         {/* Cedar trellis backing */}
         <mesh castShadow>
           <boxGeometry args={[4.4, 2.35, 0.08]} />
           <meshToonMaterial color="#8f643e" gradientMap={grad} />
           <Outlines
-            thickness={hoveredProp === 'greenwall' ? 0.028 : 0.014}
-            color={hoveredProp === 'greenwall' ? '#ffe29a' : INK_OUTLINE}
+            thickness={hoveredProp === 'greenwall' ? 0.036 : 0.014}
+            color={hoveredProp === 'greenwall' ? '#fff0b3' : INK_OUTLINE}
           />
         </mesh>
         {/* Grid of lush leafy planter pockets */}
@@ -1233,13 +1238,14 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
+        <HoverGlow active={hoveredProp === 'doghouse'} radius={1.05} y={0.05} lightY={1.1} lightDistance={3.6} />
         {/* Timber walls */}
         <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.05, 0.9, 1.2]} />
           <meshToonMaterial color="#c4925e" gradientMap={grad} />
           <Outlines
-            thickness={hoveredProp === 'doghouse' ? 0.028 : 0.016}
-            color={hoveredProp === 'doghouse' ? '#ffe29a' : INK_OUTLINE}
+            thickness={hoveredProp === 'doghouse' ? 0.036 : 0.016}
+            color={hoveredProp === 'doghouse' ? '#fff0b3' : INK_OUTLINE}
           />
         </mesh>
         {/* Pitched terracotta roof */}
@@ -1284,6 +1290,7 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
+        <HoverGlow active={hoveredProp === 'gnome'} radius={0.95} y={0.05} lightY={0.95} lightDistance={3.2} offset={[-0.25, 0.1]} />
         {/* Slatted wooden compost bin */}
         <mesh position={[-0.75, 0.44, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.95, 0.88, 0.9]} />

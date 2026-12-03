@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { getToonGradient, INK_OUTLINE } from './toon';
+import { HoverGlow } from './props/HoverGlow';
 
 interface DogProps {
   interactive: boolean;
@@ -82,6 +83,7 @@ export function Dog({ interactive, onHoverChange, onInspectProp }: DogProps) {
         onHoverChange?.(false, 'Pet the Dog');
       }}
     >
+      <HoverGlow active={hovered} radius={0.62} y={0.025} lightY={0.75} lightDistance={2.4} offset={[0.08, 0]} />
       <group ref={bodyRef}>
         {/* Body lying down */}
         <mesh position={[0, 0.2, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
