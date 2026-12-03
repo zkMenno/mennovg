@@ -120,7 +120,9 @@ export function StationWrapper({
             type="button"
             className={`scene-pin ${active ? 'scene-pin--active' : ''} ${
               isHovering ? 'scene-pin--hover' : ''
-            } ${id === 'dnd' ? 'scene-pin--arrow-top' : ''}`}
+            } ${station.pinBadge?.featured ? 'scene-pin--featured' : ''} ${
+              id === 'dnd' ? 'scene-pin--arrow-top' : ''
+            }`}
             aria-label={`${station.hoverVerb} (${station.navLabel})`}
             onClick={(e) => {
               e.stopPropagation();
@@ -142,6 +144,18 @@ export function StationWrapper({
                 {station.navLabel}
               </span>
             </span>
+            {station.pinBadge && (
+              <span
+                className={`scene-pin__badge ${
+                  station.pinBadge.featured ? 'scene-pin__badge--featured' : ''
+                }`}
+              >
+                {station.pinBadge.featured && (
+                  <span className="scene-pin__dot" aria-hidden="true" />
+                )}
+                {station.pinBadge.label}
+              </span>
+            )}
           </button>
         </Html>
       )}
