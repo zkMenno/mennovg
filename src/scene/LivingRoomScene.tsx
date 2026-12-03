@@ -293,8 +293,8 @@ export function LivingRoomScene({
         )}
         <StationFx />
         <Printer3D
-          position={[4.65, 0, -0.65]}
-          rotation={[0, 0.72, 0]}
+          position={[4.68, 0, -3.72]}
+          rotation={[0, -0.45, 0]}
           interactive={!isExterior}
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}

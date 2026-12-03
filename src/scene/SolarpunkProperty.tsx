@@ -15,17 +15,17 @@ import { Gnome } from './props/Gnome';
 import {
   createPaperBarrelTexture,
   createPaperBrickTexture,
-  createPaperBroadleafTextures,
+  createPaperBroadleafTreeTexture,
   createPaperBushTexture,
   createPaperCladdingTexture,
-  createPaperConiferTextures,
+  createPaperConiferTreeTexture,
   createPaperDoorTexture,
   createPaperFlagstoneTexture,
   createPaperHillBandTexture,
   createPaperHiveTexture,
   createPaperLilyPadTexture,
   createPaperMeadowTexture,
-  createPaperOrchardTextures,
+  createPaperOrchardTreeTexture,
   createPaperReedTexture,
   createPaperRoadTextures,
   createPaperRockTexture,
@@ -102,26 +102,24 @@ const ALL_FRUIT_TREES: { p: [number, number, number]; s: number; variant: 0 | 1 
 ];
 
 /**
- * All 20 orchard fruit trees built from stacked 2D cut-paper planes:
- * 1 illustrated walnut trunk + 3 offset foliage crown layers (back, mid, front with fruit),
- * casting layered soft paper shadows onto each other and the meadow (6 draw calls total).
+ * All 20 orchard fruit trees as single-layer illustrated cut-paper standees
+ * (3 instanced draw calls total, varied natural angles from the camera, no overlapping trees).
  */
 function InstancedOrchard({ evening }: { evening: boolean }) {
-  const sets = useMemo(
+  const textures = useMemo(
     () => [
-      createPaperOrchardTextures(PAPER_PALETTE.terracotta, 11),
-      createPaperOrchardTextures(PAPER_PALETTE.sunLight, 23),
-      createPaperOrchardTextures('#D98245', 37),
+      createPaperOrchardTreeTexture(PAPER_PALETTE.terracotta, 11),
+      createPaperOrchardTreeTexture(PAPER_PALETTE.sunLight, 23),
+      createPaperOrchardTreeTexture('#D98245', 37),
     ],
     [],
   );
 
-  const trunksRef = useRef<THREE.InstancedMesh>(null);
-  const backRef = useRef<THREE.InstancedMesh>(null);
-  const midRef = useRef<THREE.InstancedMesh>(null);
-  const front0Ref = useRef<THREE.InstancedMesh>(null);
-  const front1Ref = useRef<THREE.InstancedMesh>(null);
-  const front2Ref = useRef<THREE.InstancedMesh>(null);
+  const refs = [
+    useRef<THREE.InstancedMesh>(null),
+    useRef<THREE.InstancedMesh>(null),
+    useRef<THREE.InstancedMesh>(null),
+  ] as const;
 
   const variantBuckets = useMemo(() => {
     const b: [typeof ALL_FRUIT_TREES, typeof ALL_FRUIT_TREES, typeof ALL_FRUIT_TREES] = [[], [], []];
@@ -133,107 +131,33 @@ function InstancedOrchard({ evening }: { evening: boolean }) {
     const dummy = new THREE.Object3D();
     const baseYaw = Math.PI * 0.25; // faces default front-right isometric camera
 
-    ALL_FRUIT_TREES.forEach((t, i) => {
-      const [x, y, z] = t.p;
-      const s = t.s;
-      const yaw = baseYaw + (rand(i + 5) - 0.5) * 0.52;
-      const sinY = Math.sin(yaw);
-      const cosY = Math.cos(yaw);
-
-      // Trunk plane
-      if (trunksRef.current) {
-        dummy.position.set(x - sinY * 0.04 * s, y + 0.92 * s, z - cosY * 0.04 * s);
-        dummy.rotation.set(0, yaw, 0);
-        dummy.scale.set(1.55 * s, 1.92 * s, 1);
-        dummy.updateMatrix();
-        trunksRef.current.setMatrixAt(i, dummy.matrix);
-      }
-
-      // Back crown layer (deepest sage, offset behind trunk)
-      if (backRef.current) {
-        const d = -0.32 * s;
-        dummy.position.set(x + sinY * d, y + 2.1 * s, z + cosY * d);
-        dummy.rotation.set(0, yaw - 0.14, 0);
-        dummy.scale.set(2.85 * s, 2.75 * s, 1);
-        dummy.updateMatrix();
-        backRef.current.setMatrixAt(i, dummy.matrix);
-      }
-
-      // Mid crown layer (brand sage, centered)
-      if (midRef.current) {
-        dummy.position.set(x, y + 2.22 * s, z);
-        dummy.rotation.set(0, yaw + 0.04, 0);
-        dummy.scale.set(2.58 * s, 2.48 * s, 1);
-        dummy.updateMatrix();
-        midRef.current.setMatrixAt(i, dummy.matrix);
-      }
-    });
-
-    const frontRefs = [front0Ref, front1Ref, front2Ref];
     variantBuckets.forEach((bucket, vIdx) => {
-      const mesh = frontRefs[vIdx].current;
+      const mesh = refs[vIdx].current;
       if (!mesh) return;
       bucket.forEach((t, bi) => {
         const origIdx = ALL_FRUIT_TREES.indexOf(t);
         const [x, y, z] = t.p;
         const s = t.s;
-        const yaw = baseYaw + (rand(origIdx + 5) - 0.5) * 0.52;
-        const sinY = Math.sin(yaw);
-        const cosY = Math.cos(yaw);
-        const d = 0.34 * s;
-        dummy.position.set(x + sinY * d, y + 2.28 * s, z + cosY * d);
-        dummy.rotation.set(0, yaw + 0.16, 0);
-        dummy.scale.set(2.26 * s, 2.16 * s, 1);
+        // Varied natural angle from the camera (±36° around camera-facing yaw)
+        const yaw = baseYaw + (rand(origIdx + 5) - 0.5) * 1.25;
+        const w = 2.85 * s;
+        const h = w * (512 / 384); // exact 384x512 sprite aspect
+        dummy.position.set(x, y + h * 0.47, z);
+        dummy.rotation.set(0, yaw, 0);
+        dummy.scale.set(w, h, 1);
         dummy.updateMatrix();
         mesh.setMatrixAt(bi, dummy.matrix);
       });
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
     });
-
-    [trunksRef, backRef, midRef].forEach((r) => {
-      if (!r.current) return;
-      r.current.instanceMatrix.needsUpdate = true;
-      r.current.computeBoundingSphere();
-    });
   }, [variantBuckets]);
 
-  const n = ALL_FRUIT_TREES.length;
   const tint = evening ? '#7e909e' : '#ffffff';
 
   return (
     <group>
-      <instancedMesh ref={trunksRef} args={[undefined, undefined, n]} castShadow receiveShadow>
-        <planeGeometry args={[1, 1]} />
-        <meshStandardMaterial
-          map={sets[0].trunk}
-          color={tint}
-          alphaTest={0.45}
-          roughness={0.92}
-          side={THREE.DoubleSide}
-        />
-      </instancedMesh>
-      <instancedMesh ref={backRef} args={[undefined, undefined, n]} castShadow receiveShadow>
-        <planeGeometry args={[1, 1]} />
-        <meshStandardMaterial
-          map={sets[0].back}
-          color={tint}
-          alphaTest={0.45}
-          roughness={0.92}
-          side={THREE.DoubleSide}
-        />
-      </instancedMesh>
-      <instancedMesh ref={midRef} args={[undefined, undefined, n]} castShadow receiveShadow>
-        <planeGeometry args={[1, 1]} />
-        <meshStandardMaterial
-          map={sets[0].mid}
-          color={tint}
-          alphaTest={0.45}
-          roughness={0.92}
-          side={THREE.DoubleSide}
-        />
-      </instancedMesh>
-      {([front0Ref, front1Ref, front2Ref] as const).map((ref, vIdx) => (
+      {refs.map((ref, vIdx) => (
         <instancedMesh
           key={vIdx}
           ref={ref}
@@ -243,7 +167,7 @@ function InstancedOrchard({ evening }: { evening: boolean }) {
         >
           <planeGeometry args={[1, 1]} />
           <meshStandardMaterial
-            map={sets[vIdx].front}
+            map={textures[vIdx]}
             color={tint}
             alphaTest={0.45}
             roughness={0.9}
@@ -415,65 +339,80 @@ function rand(seed: number): number {
 }
 
 /**
- * Ring of mixed cut-paper conifers and broadleaf trees around the land.
- * Each tree is built from 1 trunk + 3 offset layered paper crown planes (8 draw calls total).
+ * Ring of mixed single-layer cut-paper conifers and broadleaf trees around the land.
+ * Each tree is 1 crisp illustrated plane (2 draw calls total), angled naturally relative to
+ * the camera, with strict minimum-distance spacing so zero trees ever overlap.
  * Kept strictly within radius <= 52m so zero trees ever clip the receding paper hill bands (r >= 58m).
  */
 function Forest({ evening }: { evening: boolean }) {
-  const coniferTex = useMemo(() => createPaperConiferTextures(evening), [evening]);
-  const broadleafTex = useMemo(() => createPaperBroadleafTextures(evening), [evening]);
+  const coniferTex = useMemo(() => createPaperConiferTreeTexture(evening), [evening]);
+  const broadleafTex = useMemo(() => createPaperBroadleafTreeTexture(evening), [evening]);
 
   const { conifers, broadleaf } = useMemo(() => {
     const conifers: { x: number; z: number; s: number; sy: number; yaw: number }[] = [];
     const broadleaf: { x: number; z: number; s: number; sy: number; yaw: number }[] = [];
+    // Seed occupied footprints with all 20 orchard trees so no forest tree overlaps an orchard tree
+    const placed: { x: number; z: number; r: number }[] = ALL_FRUIT_TREES.map((t) => ({
+      x: t.p[0],
+      z: t.p[2],
+      r: 1.75 * t.s,
+    }));
+
     const baseYaw = Math.PI * 0.25;
-    for (let i = 0; i < 320; i++) {
+    for (let i = 0; i < 420; i++) {
       const angle = rand(i) * Math.PI * 2;
       const radius = 25 + rand(i + 500) * 27; // 25..52m, cleanly inside the r=58m hill band
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
-      if (Math.abs(z - roadZ(x)) < 4) continue;
-      if (inLake(x, z, 3.2) || nearRiver(x, z, 3.5)) continue;
-      const s = 0.85 + rand(i + 900) * 0.85;
-      const sy = s * (0.9 + rand(i + 33) * 0.42);
-      const yaw = baseYaw + (rand(i + 70) - 0.5) * 0.72;
-      (rand(i + 1234) < 0.55 ? conifers : broadleaf).push({ x, z, s, sy, yaw });
+      if (Math.abs(z - roadZ(x)) < 4.5) continue;
+      if (inLake(x, z, 3.6) || nearRiver(x, z, 3.8)) continue;
+
+      const isConifer = rand(i + 1234) < 0.55;
+      const s = 0.88 + rand(i + 900) * 0.72;
+      const sy = s * (0.92 + rand(i + 33) * 0.32);
+      const r = (isConifer ? 1.85 : 2.05) * s;
+
+      // Enforce zero overlap with every previously placed tree
+      let overlaps = false;
+      for (let j = 0; j < placed.length; j++) {
+        const o = placed[j];
+        const minDist = r + o.r;
+        const dx = x - o.x;
+        const dz = z - o.z;
+        if (dx * dx + dz * dz < minDist * minDist) {
+          overlaps = true;
+          break;
+        }
+      }
+      if (overlaps) continue;
+
+      placed.push({ x, z, r });
+      // Varied natural angles relative to the camera (±40°)
+      const yaw = baseYaw + (rand(i + 70) - 0.5) * 1.4;
+      (isConifer ? conifers : broadleaf).push({ x, z, s, sy, yaw });
     }
     return { conifers, broadleaf };
   }, []);
 
   return (
     <group>
-      <InstancedPaperLayer trees={conifers} texture={coniferTex.trunk} w={1.4} h={1.8} yOff={0.85} zOff={-0.06} />
-      <InstancedPaperLayer trees={conifers} texture={coniferTex.back} w={3.1} h={4.6} yOff={2.95} zOff={-0.36} yawOff={-0.14} />
-      <InstancedPaperLayer trees={conifers} texture={coniferTex.mid} w={2.8} h={4.2} yOff={3.1} zOff={0} yawOff={0.03} />
-      <InstancedPaperLayer trees={conifers} texture={coniferTex.front} w={2.35} h={3.65} yOff={3.25} zOff={0.36} yawOff={0.16} />
-
-      <InstancedPaperLayer trees={broadleaf} texture={broadleafTex.trunk} w={1.65} h={2.2} yOff={1.0} zOff={-0.06} />
-      <InstancedPaperLayer trees={broadleaf} texture={broadleafTex.back} w={3.6} h={3.5} yOff={2.8} zOff={-0.38} yawOff={-0.14} />
-      <InstancedPaperLayer trees={broadleaf} texture={broadleafTex.mid} w={3.25} h={3.15} yOff={2.95} zOff={0} yawOff={0.04} />
-      <InstancedPaperLayer trees={broadleaf} texture={broadleafTex.front} w={2.7} h={2.6} yOff={3.1} zOff={0.38} yawOff={0.16} />
+      <InstancedPaperLayer trees={conifers} texture={coniferTex} w={3.4} h={5.1} />
+      <InstancedPaperLayer trees={broadleaf} texture={broadleafTex} w={3.7} h={4.93} />
     </group>
   );
 }
 
-/** One instanced cut-paper billboard layer for forest trees (1 draw call per layer). */
+/** One instanced single-layer cut-paper tree standee mesh (1 draw call per tree type). */
 function InstancedPaperLayer({
   trees,
   texture,
   w,
   h,
-  yOff,
-  zOff,
-  yawOff = 0,
 }: {
   trees: { x: number; z: number; s: number; sy: number; yaw: number }[];
   texture: THREE.CanvasTexture;
   w: number;
   h: number;
-  yOff: number;
-  zOff: number;
-  yawOff?: number;
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -481,21 +420,17 @@ function InstancedPaperLayer({
     if (!mesh) return;
     const dummy = new THREE.Object3D();
     trees.forEach((t, i) => {
-      const sinY = Math.sin(t.yaw);
-      const cosY = Math.cos(t.yaw);
-      dummy.position.set(
-        t.x + sinY * zOff * t.s,
-        -0.28 + yOff * t.sy,
-        t.z + cosY * zOff * t.s,
-      );
-      dummy.rotation.set(0, t.yaw + yawOff, 0);
-      dummy.scale.set(w * t.s, h * t.sy, 1);
+      const tw = w * t.s;
+      const th = h * t.sy;
+      dummy.position.set(t.x, -0.28 + th * 0.47, t.z);
+      dummy.rotation.set(0, t.yaw, 0);
+      dummy.scale.set(tw, th, 1);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     });
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [trees, w, h, yOff, zOff, yawOff]);
+  }, [trees, w, h]);
 
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, Math.max(1, trees.length)]}>
@@ -505,15 +440,18 @@ function InstancedPaperLayer({
   );
 }
 
-/** Rows of 2-layer cut-paper sunflowers (stem/leaves back plane + golden crown front plane), all instanced. */
+const _sfDummy = new THREE.Object3D();
+
+/** Rows of cut-paper sunflowers that smoothly turn around Y to face the camera as you orbit (2 instanced draw calls). */
 function SunflowerField({ position, evening }: { position: [number, number, number]; evening: boolean }) {
   const grad = useMemo(() => getToonGradient(), []);
   const sfTex = useMemo(() => createPaperSunflowerTextures(), []);
   const backRef = useRef<THREE.InstancedMesh>(null);
   const frontRef = useRef<THREE.InstancedMesh>(null);
+  const lastCamYaw = useRef(Number.NaN);
 
   const plants = useMemo(() => {
-    const out: { x: number; z: number; h: number; yaw: number }[] = [];
+    const out: { x: number; z: number; h: number; jitter: number }[] = [];
     let i = 0;
     for (let row = 0; row < 9; row++) {
       for (let col = 0; col < 12; col++) {
@@ -521,44 +459,54 @@ function SunflowerField({ position, evening }: { position: [number, number, numb
         const x = (row - 4) * 0.95 + (rand(i) - 0.5) * 0.25;
         const z = (col - 5.5) * 0.85 + (rand(i + 50) - 0.5) * 0.25;
         const h = 0.85 + rand(i + 99) * 0.35;
-        const yaw = Math.PI * 0.25 + (rand(i + 7) - 0.5) * 0.45;
-        out.push({ x, z, h, yaw });
+        const jitter = (rand(i + 7) - 0.5) * 0.24;
+        out.push({ x, z, h, jitter });
       }
     }
     return out;
   }, []);
 
-  useLayoutEffect(() => {
-    const dummy = new THREE.Object3D();
-    plants.forEach((p, i) => {
-      const sinY = Math.sin(p.yaw);
-      const cosY = Math.cos(p.yaw);
+  const updateInstances = (camYaw: number) => {
+    const back = backRef.current;
+    const front = frontRef.current;
+    if (!back || !front) return;
+    for (let i = 0; i < plants.length; i++) {
+      const p = plants[i];
+      const yaw = camYaw + p.jitter;
+      const sinY = Math.sin(yaw);
+      const cosY = Math.cos(yaw);
       const ph = 2.05 * p.h;
       const pw = 1.32 * p.h;
-      if (backRef.current) {
-        dummy.position.set(p.x, ph * 0.48, p.z);
-        dummy.rotation.set(0, p.yaw, 0);
-        dummy.scale.set(pw, ph, 1);
-        dummy.updateMatrix();
-        backRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      if (frontRef.current) {
-        dummy.position.set(p.x + sinY * 0.11 * p.h, ph * 0.48, p.z + cosY * 0.11 * p.h);
-        dummy.rotation.set(0, p.yaw + 0.08, 0);
-        dummy.scale.set(pw, ph, 1);
-        dummy.updateMatrix();
-        frontRef.current.setMatrixAt(i, dummy.matrix);
-      }
-    });
-    if (backRef.current) {
-      backRef.current.instanceMatrix.needsUpdate = true;
-      backRef.current.computeBoundingSphere();
+
+      _sfDummy.position.set(p.x, ph * 0.48, p.z);
+      _sfDummy.rotation.set(0, yaw, 0);
+      _sfDummy.scale.set(pw, ph, 1);
+      _sfDummy.updateMatrix();
+      back.setMatrixAt(i, _sfDummy.matrix);
+
+      _sfDummy.position.set(p.x + sinY * 0.08 * p.h, ph * 0.48, p.z + cosY * 0.08 * p.h);
+      _sfDummy.rotation.set(0, yaw, 0);
+      _sfDummy.scale.set(pw, ph, 1);
+      _sfDummy.updateMatrix();
+      front.setMatrixAt(i, _sfDummy.matrix);
     }
-    if (frontRef.current) {
-      frontRef.current.instanceMatrix.needsUpdate = true;
-      frontRef.current.computeBoundingSphere();
-    }
+    back.instanceMatrix.needsUpdate = true;
+    front.instanceMatrix.needsUpdate = true;
+  };
+
+  useLayoutEffect(() => {
+    updateInstances(Math.PI * 0.25);
+    backRef.current?.computeBoundingSphere();
+    frontRef.current?.computeBoundingSphere();
+    lastCamYaw.current = Number.NaN;
   }, [plants]);
+
+  useFrame(({ camera }) => {
+    const camYaw = Math.atan2(camera.position.x - position[0], camera.position.z - position[2]);
+    if (!Number.isNaN(lastCamYaw.current) && Math.abs(camYaw - lastCamYaw.current) < 0.004) return;
+    lastCamYaw.current = camYaw;
+    updateInstances(camYaw);
+  });
 
   const tint = evening ? '#8496a4' : '#ffffff';
 
