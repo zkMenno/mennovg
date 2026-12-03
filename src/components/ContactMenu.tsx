@@ -32,11 +32,13 @@ export function ContactMenu() {
     <div className="contact-menu" ref={rootRef}>
       <button
         type="button"
-        className={`hud-btn hud-btn--accent ${open ? 'is-open' : ''}`}
+        className={`hud-btn hud-btn--accent hud-btn--cta ${open ? 'is-open' : ''}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
+        {/* Icon slot: swap the emoji for a custom icon later. */}
+        <span className="hud-icon" aria-hidden="true">👋</span>
         Get in touch
       </button>
 

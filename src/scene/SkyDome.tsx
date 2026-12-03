@@ -60,9 +60,9 @@ const FRAG = /* glsl */ `
   }
 `;
 
-const DAY_TOP = new THREE.Color('#4795d1');
-const DAY_MID = new THREE.Color('#9cd4ee');
-const DAY_HORIZON = new THREE.Color('#f8f1dc');
+const DAY_TOP = new THREE.Color('#3a8ad6');
+const DAY_MID = new THREE.Color('#8fcdee');
+const DAY_HORIZON = new THREE.Color('#fde2b0');
 
 const DUSK_TOP = new THREE.Color('#3f4578');
 const DUSK_MID = new THREE.Color('#d27d6b');

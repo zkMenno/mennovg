@@ -37,11 +37,27 @@ function isClipSound(id: SoundEffectId): id is ClipSoundId {
   return id in CLIPS;
 }
 
-function readStoredMuted(): boolean {
+/** Sound setting in the HUD menu. Auto = on at load, ambience stops after one full day cycle. */
+export type SoundMode = 'auto' | 'on' | 'off';
+const MODE_KEY = 'mennovg:sound-mode';
+
+export function readSoundMode(): SoundMode {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === '1';
+    const v = window.localStorage.getItem(MODE_KEY);
+    if (v === 'auto' || v === 'on' || v === 'off') return v;
+    // Visitors who muted under the old single toggle stay muted.
+    if (window.localStorage.getItem(STORAGE_KEY) === '1') return 'off';
   } catch {
-    return false;
+    // Storage unavailable: fall through to the default.
+  }
+  return 'auto';
+}
+
+export function writeSoundMode(mode: SoundMode): void {
+  try {
+    window.localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    // Storage unavailable (private mode / quota / SSR) — fail silently.
   }
 }
 
@@ -62,7 +78,7 @@ class SoundEffectsManager {
   private preloadScheduled = false;
 
   constructor() {
-    this.muted = typeof window !== 'undefined' ? readStoredMuted() : false;
+    this.muted = typeof window !== 'undefined' ? readSoundMode() === 'off' : false;
   }
 
   isMuted(): boolean {

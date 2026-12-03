@@ -18,6 +18,8 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
   - `T-006b` + `T-014`: sleeker sculpted blue fastback EV car (replaces boxy GLB, saves 156 KB) + bot & AI-agent indexing (`/llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD, OG/Twitter tags, semantic HTML fallback).
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama, ACES tone mapping, soft 4096 shadows, self-hosted Aladin headings and Mate body fonts. Full details in [AGENTS.md](../AGENTS.md).
 
+- **`T-019` on `main`, not deployed (2026-12-03):** Menno's feedback #1-#9 (see `handoff/LOG.md`). Needs `AppInfra` deploy + cross-model visual review.
+
 ## In progress / queued
 - **In review:** `T-017` (`t-017-studio-camera`): DM faces the load camera, bigger DT logo on the mat, map-mode tablet, TV day counter toast, reset camera button + R. Not deployed.
 - **In review:** `T-018` (`scene`) exterior hover line of sight + garden props on `t-018-exterior-hover` (needs cross-model review).

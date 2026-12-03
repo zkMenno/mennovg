@@ -29,6 +29,8 @@ function isOccluder(obj: THREE.Object3D): obj is THREE.Mesh {
   const mesh = obj as THREE.Mesh;
   if (!mesh.isMesh) return false;
   if (mesh.userData.noOcclude) return false;
+  // Fat lines (drei <Line>) are thin strokes, not walls; their raycast also needs a camera.
+  if ((mesh as unknown as { isLineSegments2?: boolean }).isLineSegments2) return false;
   const mat = firstMaterial(mesh);
   if (!mat || !mat.visible || !mat.colorWrite || !mat.depthWrite) return false;
   if (mat.transparent && mat.opacity < 0.6) return false;
@@ -81,6 +83,21 @@ export function isInside(obj: THREE.Object3D | null, ancestor: THREE.Object3D): 
   return false;
 }
 
+interface R3fInstance {
+  __r3f?: { handlers?: Record<string, unknown> };
+}
+
+/** Nearest ancestor (or self) that carries pointer handlers: the object R3F will hover/click. */
+export function interactableRoot(obj: THREE.Object3D | null): THREE.Object3D | null {
+  let o: THREE.Object3D | null = obj;
+  while (o) {
+    const h = (o as unknown as R3fInstance).__r3f?.handlers;
+    if (h && (h.onPointerOver || h.onClick)) return o;
+    o = o.parent;
+  }
+  return null;
+}
+
 /**
  * R3F `events.filter`: keep only the nearest *visible* target, and only if no opaque
  * mesh is in front of it. Pointer over an HTML overlay (scene pins, badges) hits nothing
@@ -91,6 +108,7 @@ export function lineOfSightFilter(hits: THREE.Intersection[], state: RootState):
   const target = ev?.target;
   if (target && typeof HTMLCanvasElement !== 'undefined' && !(target instanceof HTMLCanvasElement)) {
     sceneBus.pointerOnTarget = false;
+    sceneBus.hoverTarget = null;
     return [];
   }
 
@@ -104,12 +122,14 @@ export function lineOfSightFilter(hits: THREE.Intersection[], state: RootState):
   }
   if (!nearest) {
     sceneBus.pointerOnTarget = false;
+    sceneBus.hoverTarget = null;
     return [];
   }
 
   const occ = nearestOpaque(state.raycaster, state.scene);
   const visible = nearest.distance <= occ.d + OCCLUSION_EPS;
   sceneBus.pointerOnTarget = visible;
+  sceneBus.hoverTarget = visible ? interactableRoot(nearest.object) : null;
   return visible ? [nearest as Intersection] : [];
 }
 
@@ -134,6 +154,7 @@ export function canSeePoint(
   if (dist < 1e-3) return true;
   tmpDir.divideScalar(dist);
   tmpRay.set(tmpOrigin, tmpDir);
+  tmpRay.camera = camera;
   tmpRay.near = 0;
   tmpRay.far = Math.max(0, dist - slack);
   const occ = nearestOpaque(tmpRay, scene);

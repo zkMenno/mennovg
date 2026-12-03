@@ -139,7 +139,8 @@ export const STATIONS: Record<StationId, StationData> = {
       position: [1.5, 2.8, 5.7],
       target: [-2.1, 1.15, 1.65],
     },
-    labelPosition: [-2.4, 2.4, 1.75],
+    // In front of the desk with an upward stem (like Join the Beta), clear of Plan your garden.
+    labelPosition: [-2.05, 0.4, 2.95],
   },
   garden: {
     id: 'garden',

@@ -16,6 +16,8 @@ export const START_HOUR = 8.5;
 export const timeState = {
   hours: START_HOUR,
   mode: 'cycle' as LightingMode,
+  /** Simulated hours played in Day-cycle mode since load (drives the one-cycle-then-Auto switch). */
+  cycleElapsed: 0,
 };
 
 export function localHours(): number {

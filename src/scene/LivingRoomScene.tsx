@@ -8,6 +8,7 @@ import { Atmosphere } from './Atmosphere';
 import { CameraRig } from './CameraRig';
 import { Clouds } from './Clouds';
 import { Dog } from './Dog';
+import { HoverHighlighter } from './HoverHighlighter';
 import { lineOfSightFilter } from './lineOfSight';
 import { PerformanceGovernor, QualityTier } from './PerformanceGovernor';
 import { SkyDome } from './SkyDome';
@@ -38,27 +39,28 @@ interface LivingRoomSceneProps {
   onSceneReady?: () => void;
 }
 
-const DAY_SKY = new THREE.Color('#bce0f2');
+// Warm Ghibli summer day (Menno, 3 Dec 2026: midday read pale and cold).
+const DAY_SKY = new THREE.Color('#a8d6f0');
 const DUSK_SKY = new THREE.Color('#e89e74');
 const NIGHT_SKY = new THREE.Color('#162033');
 
-const DAY_FOG = new THREE.Color('#d7edf7');
+const DAY_FOG = new THREE.Color('#f2e4c4');
 const DUSK_FOG = new THREE.Color('#f0ae80');
 const NIGHT_FOG = new THREE.Color('#162033');
 
-const DAY_SUN = new THREE.Color('#fff1d0');
+const DAY_SUN = new THREE.Color('#ffdba0');
 const DUSK_SUN = new THREE.Color('#ff9854');
 const NIGHT_MOON = new THREE.Color('#9db8e6');
 
-const DAY_HEMI_SKY = new THREE.Color('#e6f4ff');
+const DAY_HEMI_SKY = new THREE.Color('#fff0d8');
 const NIGHT_HEMI_SKY = new THREE.Color('#475c85');
-const DAY_HEMI_GND = new THREE.Color('#98be60');
+const DAY_HEMI_GND = new THREE.Color('#a8b85a');
 const NIGHT_HEMI_GND = new THREE.Color('#1f2a24');
 
-const DAY_AMB = new THREE.Color('#fff6e5');
+const DAY_AMB = new THREE.Color('#ffe6c0');
 const NIGHT_AMB = new THREE.Color('#86a0c8');
 
-const DAY_FILL = new THREE.Color('#ffe6c2');
+const DAY_FILL = new THREE.Color('#ffd6a2');
 const NIGHT_FILL = new THREE.Color('#f5b474');
 
 /** Advances the simulated clock: gentle pace in Day-cycle mode, smooth ease-out in static/Auto modes. */
@@ -67,7 +69,9 @@ function TimeDriver() {
     const dt = Math.min(delta, 0.1);
     const mode = timeState.mode;
     if (mode === 'cycle') {
-      timeState.hours = (timeState.hours + (dt * 24) / CYCLE_SECONDS) % 24;
+      const step = (dt * 24) / CYCLE_SECONDS;
+      timeState.hours = (timeState.hours + step) % 24;
+      timeState.cycleElapsed += step;
       return;
     }
     const target = mode === 'auto' ? localHours() : FIXED_HOURS[mode];
@@ -139,7 +143,7 @@ function DayNightLighting({ qualityTier }: { qualityTier: QualityTier }) {
 
     if (sunRef.current) {
       sunRef.current.color.copy(tmpSun.current);
-      sunRef.current.intensity = THREE.MathUtils.lerp(1.92, 0.5, t) * (1 - cloudShade.current * 0.14);
+      sunRef.current.intensity = THREE.MathUtils.lerp(2.2, 0.5, t) * (1 - cloudShade.current * 0.14);
 
       const gentleArc = Math.sin(((hours - 6) / 12) * Math.PI);
       const dayShiftX = -12 + Math.cos(((hours - 6) / 12) * Math.PI) * -3.5;
@@ -155,11 +159,11 @@ function DayNightLighting({ qualityTier }: { qualityTier: QualityTier }) {
     if (hemiRef.current) {
       hemiRef.current.color.copy(DAY_HEMI_SKY).lerp(NIGHT_HEMI_SKY, t);
       hemiRef.current.groundColor.copy(DAY_HEMI_GND).lerp(NIGHT_HEMI_GND, t);
-      hemiRef.current.intensity = THREE.MathUtils.lerp(1.02, 0.54, t);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(0.9, 0.54, t);
     }
     if (ambRef.current) {
       ambRef.current.color.copy(DAY_AMB).lerp(NIGHT_AMB, t);
-      ambRef.current.intensity = THREE.MathUtils.lerp(0.36, 0.22, t);
+      ambRef.current.intensity = THREE.MathUtils.lerp(0.3, 0.22, t);
     }
     if (fillRef.current) {
       fillRef.current.color.copy(DAY_FILL).lerp(NIGHT_FILL, t);
@@ -169,15 +173,15 @@ function DayNightLighting({ qualityTier }: { qualityTier: QualityTier }) {
 
   return (
     <>
-      <color attach="background" args={['#bce0f2']} />
-      <fog attach="fog" args={['#d7edf7', 38, 118]} />
-      <hemisphereLight ref={hemiRef} args={['#e6f4ff', '#98be60', 1.02]} />
-      <ambientLight ref={ambRef} intensity={0.36} color="#fff6e5" />
+      <color attach="background" args={['#a8d6f0']} />
+      <fog attach="fog" args={['#f2e4c4', 44, 130]} />
+      <hemisphereLight ref={hemiRef} args={['#fff0d8', '#a8b85a', 0.9]} />
+      <ambientLight ref={ambRef} intensity={0.3} color="#ffe6c0" />
       <directionalLight
         ref={sunRef}
         position={[-12, 15.5, 10]}
-        intensity={1.92}
-        color="#fff1d0"
+        intensity={2.2}
+        color="#ffdba0"
         castShadow
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
@@ -191,7 +195,7 @@ function DayNightLighting({ qualityTier }: { qualityTier: QualityTier }) {
         shadow-camera-bottom={-14.5}
         shadow-bias={-0.0004}
       />
-      <directionalLight ref={fillRef} position={[10, 8, 10]} intensity={0.45} color="#ffe6c2" />
+      <directionalLight ref={fillRef} position={[10, 8, 10]} intensity={0.45} color="#ffd6a2" />
     </>
   );
 }
@@ -276,8 +280,8 @@ export function LivingRoomScene({
 
       {/* 100% CSP-safe procedural IBL bounce light for rich painterly shading */}
       <Environment resolution={128} frames={1} environmentIntensity={evening ? 0.35 : 0.68}>
-        <Lightformer form="ring" intensity={1.9} position={[-10, 12, 8]} scale={10} color="#fff2d6" />
-        <Lightformer form="rect" intensity={1.15} position={[12, 8, -8]} scale={[14, 8, 1]} color="#d2ebff" />
+        <Lightformer form="ring" intensity={1.9} position={[-10, 12, 8]} scale={10} color="#ffe2b0" />
+        <Lightformer form="rect" intensity={1.15} position={[12, 8, -8]} scale={[14, 8, 1]} color="#ffe8c8" />
         <Lightformer form="rect" intensity={0.65} position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#8fb558" />
       </Environment>
 
@@ -376,6 +380,8 @@ export function LivingRoomScene({
           onHoverChange={onHoverChange}
         />
       </group>
+
+      <HoverHighlighter />
 
       <CameraRig
         viewMode={viewMode}

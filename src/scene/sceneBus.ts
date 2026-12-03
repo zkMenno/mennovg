@@ -36,6 +36,12 @@ export const sceneBus: {
    * so only one hover label is ever on screen.
    */
   pointerOnTarget: boolean;
+  /** Nearest interactable object (has pointer handlers) under the pointer, from the line-of-sight filter. */
+  hoverTarget: import('three').Object3D | null;
+  /** True while App shows a hover state (pointer cursor / verb), so the outline only shows on live targets. */
+  hoverActive: boolean;
+  /** Station root groups, registered by StationWrapper, so a hovered pin can outline its station. */
+  stationGroups: Partial<Record<StationId, import('three').Object3D>>;
 } = {
   hovered: null,
   selected: null,
@@ -51,6 +57,9 @@ export const sceneBus: {
   dogOutdoors: false,
   dogSleeping: false,
   pointerOnTarget: false,
+  hoverTarget: null,
+  hoverActive: false,
+  stationGroups: {},
 };
 
 /** The station currently "in focus": hovered first, then the open one. */
