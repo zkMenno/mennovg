@@ -35,6 +35,7 @@ import {
   createPaperSteppingStoneTexture,
   createPaperStoneWallTexture,
   createPaperSunflowerTextures,
+  createPaperSoilTexture,
   createPaperTerracottaRoofTexture,
   createPaperVeggieRowTexture,
   createPaperWoodTexture,
@@ -201,7 +202,7 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
       if (x > -9.9 && x < 6.3 && z > -5.3 && z < 5.2) continue;
       if (Math.abs(x + 0.6) < 1.3 && z > 4.2 && z < 13.5) continue;
       if (Math.abs(z - roadZ(x)) < 2.6) continue;
-      if (Math.hypot(x - 7.8, z - 4.4) < 2.3) continue;
+      if (Math.hypot(x - POND_POS[0], z - POND_POS[1]) < 2.6) continue;
       if (Math.hypot(x - DOME_POS[0], z - DOME_POS[1]) < 2.8) continue;
       if (Math.hypot(x - SAUNA_POS[0], z - SAUNA_POS[1]) < 2.2) continue;
       if (Math.hypot(x + 8.8, z - 8.2) < 2.8) continue;
@@ -256,8 +257,10 @@ function MeadowGrassTufts({ evening }: { evening: boolean }) {
 }
 
 /** Gentle S-curve across the front of the plot (x → z). */
-/** Front yard, right of the entrance as seen from the road; the pond (7.8, 4.4) sits behind it. */
-const DOME_POS: [number, number] = [6.0, 8.9];
+/** Front yard, right of the entrance as seen from the road; the pond (POND_POS) sits behind it to the right. */
+/** Garden pond, kept well clear of the house corner (5.6, 4.7). */
+const POND_POS: [number, number] = [8.6, 7.4];
+const DOME_POS: [number, number] = [4.4, 10.4];
 /** Barrel sauna on the right-hand side of the studio. */
 const SAUNA_POS: [number, number] = [10.2, -0.6];
 
@@ -454,6 +457,7 @@ const _sfDummy = new THREE.Object3D();
 function SunflowerField({ position, evening }: { position: [number, number, number]; evening: boolean }) {
   const grad = useMemo(() => getToonGradient(), []);
   const sfTex = useMemo(() => createPaperSunflowerTextures(), []);
+  const soilTex = useMemo(() => createPaperSoilTexture(), []);
   const backRef = useRef<THREE.InstancedMesh>(null);
   const frontRef = useRef<THREE.InstancedMesh>(null);
   const lastCamYaw = useRef(Number.NaN);
@@ -522,7 +526,7 @@ function SunflowerField({ position, evening }: { position: [number, number, numb
     <group position={position}>
       <mesh position={[0, 0.02, 0]} receiveShadow>
         <boxGeometry args={[9.6, 0.06, 10.8]} />
-        <meshToonMaterial color={evening ? '#42352a' : PAPER_PALETTE.walnut} gradientMap={grad} />
+        <meshToonMaterial map={soilTex} color={evening ? '#8a7f74' : '#ffffff'} gradientMap={grad} />
       </mesh>
       <instancedMesh ref={backRef} args={[undefined, undefined, plants.length]} receiveShadow>
         <planeGeometry args={[1, 1]} />
@@ -796,6 +800,7 @@ function RaisedBed({
 /**
  * Paper-craft barrel sauna: a horizontal cedar barrel on two cradles, steel hoops, a door with a
  * small window on the end that faces the garden (window glows warm in the evening) and a stovepipe.
+ * Stands straight on the grass: no ground pad (a pad near grass height z-fights with the meadow).
  * Axis runs front-to-back (local z), door end at +z. Stacked layers keep ≥ 4 mm apart.
  */
 function BarrelSauna({ wood, trim, evening }: { wood: THREE.Texture; trim: THREE.Texture; evening: boolean }) {
@@ -804,11 +809,6 @@ function BarrelSauna({ wood, trim, evening }: { wood: THREE.Texture; trim: THREE
   const cy = R + 0.18;
   return (
     <group>
-      {/* Gravel paper pad */}
-      <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[1.75, 28]} />
-        <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.95} />
-      </mesh>
       {/* Cradles */}
       {[-L * 0.32, L * 0.32].map((z) => (
         <mesh key={z} position={[0, 0.2, z]} castShadow receiveShadow>
@@ -1176,7 +1176,7 @@ export function SolarpunkProperty({
           />
           <pointLight
             ref={gardenLight2Ref}
-            position={[5.2, 1.1, 4.4]}
+            position={[POND_POS[0] - 1.6, 1.1, POND_POS[1] - 1.4]}
             color="#ffcb78"
             intensity={0}
             distance={9}
@@ -1408,7 +1408,7 @@ export function SolarpunkProperty({
       ))}
 
       {/* === Sparkling Cut-Paper Garden Pond (shore rim, paper rocks, cattails & lily pads) === */}
-      <group position={[7.8, -0.26, 4.4]}>
+      <group position={[POND_POS[0], -0.26, POND_POS[1]]}>
         {/* Outer cream linen paper rim + sandy craft-paper bank */}
         <mesh position={[0, -0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <circleGeometry args={[2.38, 32]} />

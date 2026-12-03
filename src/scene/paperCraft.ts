@@ -1596,6 +1596,83 @@ export function createPaperLilyPadTexture(withBlossom: boolean): THREE.CanvasTex
 /**
  * Handcrafted paper-grain timber plank texture in walnut, honey, or cedar tones.
  */
+/**
+ * Tilled cut-paper soil for the sunflower patch: 10 furrows running along the planting rows,
+ * darker troughs, lighter ridges, scattered clods, pebbles and straw bits.
+ */
+export function createPaperSoilTexture(): THREE.CanvasTexture {
+  return cached('paper_soil', () => {
+    const S = 512;
+    const [c, ctx] = makeCanvas(S, S);
+    const rnd = seededRng(3301);
+    ctx.fillStyle = PAPER_PALETTE.walnut;
+    ctx.fillRect(0, 0, S, S);
+
+    const furrows = 10;
+    const w = S / furrows;
+    for (let f = 0; f < furrows; f++) {
+      const x = f * w;
+      // Trough (dark) then ridge (light), softly wobbling like hand-cut paper strips.
+      for (const [off, width, col] of [
+        [0, w * 0.42, shadeColor(PAPER_PALETTE.walnut, -18)],
+        [w * 0.42, w * 0.58, shadeColor(PAPER_PALETTE.walnut, 10)],
+      ] as const) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(x + off, 0);
+        for (let y = 0; y <= S; y += 32) ctx.lineTo(x + off + (rnd() - 0.5) * 3, y);
+        for (let y = S; y >= 0; y -= 32) ctx.lineTo(x + off + width + (rnd() - 0.5) * 3, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Ink edge along the ridge top
+      ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.28);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.42, 0);
+      for (let y = 0; y <= S; y += 32) ctx.lineTo(x + w * 0.42 + (rnd() - 0.5) * 2, y);
+      ctx.stroke();
+    }
+
+    // Clods
+    for (let i = 0; i < 260; i++) {
+      const r = 2 + rnd() * 5;
+      ctx.fillStyle = rnd() > 0.5 ? shadeColor(PAPER_PALETTE.walnut, -26) : shadeColor(PAPER_PALETTE.walnut, 18);
+      ctx.beginPath();
+      ctx.ellipse(rnd() * S, rnd() * S, r, r * (0.6 + rnd() * 0.4), rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Pebbles
+    for (let i = 0; i < 70; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(248, 243, 234, 0.55)' : 'rgba(181, 162, 138, 0.7)';
+      ctx.beginPath();
+      ctx.ellipse(rnd() * S, rnd() * S, 1.5 + rnd() * 2, 1.2 + rnd() * 1.5, rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Straw bits
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 55; i++) {
+      const x = rnd() * S;
+      const y = rnd() * S;
+      const a = rnd() * Math.PI;
+      const l = 5 + rnd() * 9;
+      ctx.strokeStyle = 'rgba(240, 200, 105, 0.6)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      ctx.stroke();
+    }
+
+    addPaperGrain(ctx, S, S, 3317, 0.9);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
 export function createPaperWoodTexture(tone: 'walnut' | 'honey' | 'cedar'): THREE.CanvasTexture {
   return cached(`paper_wood_${tone}`, () => {
     const [c, ctx] = makeCanvas(512, 256);

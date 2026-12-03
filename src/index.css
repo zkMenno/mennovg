@@ -1299,8 +1299,9 @@ body,
 }
 
 .tablet-modal--wide {
-  width: min(1120px, 94vw);
-  height: min(78vh, 720px);
+  /* Big enough for the 16:9 slide decks at a readable size; same size on every tab. */
+  width: min(1320px, 95vw);
+  height: min(88vh, 860px);
   max-height: none;
 }
 
@@ -2264,11 +2265,6 @@ body,
 }
 
 /* === Project slide deck (Slides tab) === */
-.tablet-modal--wide.tablet-modal--deck {
-  width: min(1400px, 96vw);
-  height: min(94vh, 980px);
-}
-
 .tablet-body--deck {
   display: flex;
   flex-direction: column;
@@ -2518,21 +2514,21 @@ body,
   font-size: 0.92rem;
 }
 
-.deck-placeholder {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
+/* Full screen = the whole tablet screen (tabs and footer covered), never the whole page. */
+.tablet-screen {
+  position: relative;
 }
 
-.deck-fullscreen {
-  position: fixed;
+.deck--full {
+  position: absolute;
   inset: 0;
-  z-index: 1000;
-  display: flex;
-  padding: 20px 24px 16px;
-  background: var(--surface-strong);
-  backdrop-filter: blur(14px);
+  z-index: 5;
+  padding: 18px 22px 14px;
+  background: #fbf7f0;
+}
+
+.theme-evening .deck--full {
+  background: #141922;
 }
 
 @media (prefers-reduced-motion: reduce) {
