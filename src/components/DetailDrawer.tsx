@@ -1,10 +1,13 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { CSSProperties, ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StationData, StationId } from '../data/stations';
 import { useContent } from '../data/contentStore';
 import { InlineEditable } from '../admin/InlineEditable';
 import { SlideDeck } from './SlideDeck';
 import { DECKS } from '../data/decks';
 import { PaperIcon, PaperIconName } from './PaperIcon';
+import dtMark from '../assets/pins/dungeontracker-d20.png';
+import glMark from '../assets/pins/gardenlayer-mark.png';
+import evMark from '../assets/logos/ev-shortlist-mark.svg';
 
 const CONTACT_EMAIL = 'mennovginkel@gmail.com';
 
@@ -12,6 +15,10 @@ interface DetailDrawerProps {
   stationId: StationId | null;
   evening: boolean;
   onClose: () => void;
+  /** False while the tablet plays its close animation; the parent unmounts it afterwards. */
+  open?: boolean;
+  /** Screen point the tablet grows from (the scene pin that opened it), if any. */
+  origin?: { x: number; y: number } | null;
 }
 
 /**
@@ -20,24 +27,46 @@ interface DetailDrawerProps {
  * (Overview, Build process, Design, Tech stack), designed in each project's Figma file.
  * About Me uses a focused single-column card with a profile sidebar.
  */
-export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps) {
+export function DetailDrawer({ stationId, evening, onClose, open = true, origin = null }: DetailDrawerProps) {
   const { stations, updateStation } = useContent();
   const station = stationId ? stations[stationId] : null;
   const deck = stationId ? DECKS[stationId] : undefined;
   const [slide, setSlide] = useState(0);
+  const modalRef = useRef<HTMLElement>(null);
+  // Mount in the closed pose, then flip to open on the next frame so the entrance actually
+  // transitions. CSS transitions reverse from wherever they are, so open/close is interruptible.
+  const [entered, setEntered] = useState(false);
+  const [growFrom, setGrowFrom] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     setSlide(0);
   }, [stationId]);
 
+  useLayoutEffect(() => {
+    const el = modalRef.current;
+    // offsetLeft/Top ignore the entrance transform, so this is the tablet's resting box.
+    if (el && origin) setGrowFrom(`${origin.x - el.offsetLeft}px ${origin.y - el.offsetTop}px`);
+    else setGrowFrom(undefined);
+  }, [origin, stationId]);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setEntered(true)));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const shown = Boolean(station) && open && entered;
+  const modalStyle: CSSProperties | undefined = growFrom ? { transformOrigin: growFrom } : undefined;
+
   return (
     <div
-      className={`tablet-backdrop ${station ? 'tablet-backdrop--open' : ''}`}
-      aria-hidden={!station}
+      className={`tablet-backdrop ${shown ? 'tablet-backdrop--open' : ''} ${open ? '' : 'tablet-backdrop--closing'}`}
+      aria-hidden={!shown}
       onClick={onClose}
     >
       <aside
-        className={`tablet-modal tablet-modal--wide ${station ? 'tablet-modal--open' : ''}`}
+        ref={modalRef}
+        className={`tablet-modal tablet-modal--wide ${shown ? 'tablet-modal--open' : ''}`}
+        style={modalStyle}
         role="dialog"
         aria-modal="true"
         aria-label={station ? `${station.title} details` : 'Station details'}
@@ -68,21 +97,14 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
             {deck ? (
               <div className="tablet-body tablet-body--deck">
                 <div className="tablet-scroll">
-                  <div className="tablet-tabs" role="tablist" aria-label={`${station.title} slides`}>
-                    {deck.slides.map((s, i) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        role="tab"
-                        id={`tab-${s.id}`}
-                        aria-selected={slide === i}
-                        aria-controls="panel-deck"
-                        className={`tablet-tab ${slide === i ? 'is-active' : ''}`}
-                        onClick={() => setSlide(i)}
-                      >
-                        {s.title}
-                      </button>
-                    ))}
+                  <div className="tablet-titlebar">
+                    <h2 className="tablet-title">
+                      <span className="tablet-title__project">{station.title}</span>
+                      <span className="tablet-title__divider" aria-hidden="true" />
+                      <span className="tablet-title__slide" aria-live="polite">
+                        {deck.slides[slide]?.title}
+                      </span>
+                    </h2>
                     <ProjectLinks station={station} />
                   </div>
                   <div
@@ -216,24 +238,49 @@ function SectionTitle({ icon, children }: { icon: PaperIconName; children: React
   );
 }
 
-/** The live app and the code, right next to the slide tabs where nobody can miss them. */
+/** Per-project brand for the open-app button: own mark, colours and font (see index.css). */
+const BRANDS: Partial<Record<StationId, { label: string; mark: string; className: string; beta?: boolean }>> = {
+  dnd: { label: 'Open DungeonTracker', mark: dtMark, className: 'brand-btn--dt', beta: true },
+  garden: { label: 'Open GardenLayer', mark: glMark, className: 'brand-btn--gl', beta: true },
+  ev: { label: 'Open EV Shortlist', mark: evMark, className: 'brand-btn--ev' },
+};
+
+/** The app itself, branded as that project, plus the code link, next to the title. */
 function ProjectLinks({ station }: { station: StationData }) {
   if (station.links.length === 0) return null;
+  const brand = BRANDS[station.id];
+  const primary = station.links.find((l) => l.primary);
   return (
     <div className="tablet-tabs__links">
-      {station.links.map((link) => (
-        <a
-          key={link.label}
-          href={link.href}
-          target="_blank"
-          rel="noreferrer noopener"
-          className={`project-link ${link.primary && !link.href.includes('github.com') ? 'project-link--live' : ''}`}
-        >
-          <PaperIcon name={link.href.includes('github.com') ? 'code' : 'globe'} size={link.primary ? 30 : 24} />
-          <span>{link.label}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      ))}
+      {station.links.map((link) => {
+        if (brand && link === primary) {
+          return (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer noopener"
+              className={`brand-btn ${brand.className}`}
+            >
+              <span className="brand-btn__mark">
+                <img src={brand.mark} alt="" width={26} height={26} />
+              </span>
+              <span className="brand-btn__label">{brand.label}</span>
+              {brand.beta && <span className="brand-btn__beta">Beta</span>}
+              <span className="brand-btn__arrow" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          );
+        }
+        return (
+          <a key={link.label} href={link.href} target="_blank" rel="noreferrer noopener" className="project-link">
+            <PaperIcon name={link.href.includes('github.com') ? 'code' : 'globe'} size={24} />
+            <span>{link.label}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        );
+      })}
     </div>
   );
 }

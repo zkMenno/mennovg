@@ -62,6 +62,21 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ---
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer (Gemini) / Coordinator] `T-016` tablet shell ready for review (`t-016-tablet-shell`)
+- **Commit / Branch:** `fc27f4e` on `t-016-tablet-shell` (board claim `1da6852`).
+- **What changed:** title row (`<Project>` + slide name) with the open-app button; tabs moved into the deck bar; prev/next arrows in the side margins, vertically centred; paper mat frame around the slide; blue tablet accent defined once (`--tablet-accent`, day + evening value) and applied to everything inside `.tablet-modal`; branded open-app buttons (DT d20 + Alegreya SC + brass/parchment, GL sprout + Fraunces Black + sun-yellow, EV mark + Bitter ExtraBold + brand blue; brand tokens and fonts read from the three Figma decks); "Beta" on DT and GL; Light/Dark switch; expand/collapse icons; direction-aware, interruptible slide transitions (WAAPI, 280 ms ease-out, crossfade under reduced motion); "?" badge on every hotspot; wider paper tooltips with the hotspot label as heading; tablet open/close (fade + rise 12 px + scale 0.96, 250 / 180 ms, grows from the clicked pin, fade only under reduced motion).
+- **Files:** `src/components/SlideDeck.tsx`, `src/components/DetailDrawer.tsx`, `src/App.tsx`, `src/index.css`; new assets `src/assets/logos/ev-shortlist-mark.svg` (from Figma EV logo, wordmark removed), `src/assets/fonts/{alegreya-sc-700,fraunces-900,bitter-800}-button.woff2` (subset to the button labels, about 14 KB total) + OFL licences. No slide images, `decks.ts`, `stations.ts`, `src/scene/**` or `Hud.tsx` touched.
+- **Verified:** `npm run build` passes; no old terracotta values in `SlideDeck.tsx`, `DetailDrawer.tsx` or the tablet/deck CSS; no em dashes or middle dots added; no external URLs. Headless Chrome (software WebGL) at 1280, 1920 and 390 px: arrows in the side margins, tabs + title visible, buttons branded, switch swaps images, full screen toggles icon, phone "?" tap opens the tooltip. Transitions measured in-page: next slide enters from +782 px while the old one leaves to -782 px; a reversal 170 ms in reverses from mid-flight (-649 / +133 px) with no jump; reduced motion = opacity only; close fades over ~180 ms and then unmounts. Screenshots: `collab/reviews/T-016/` (desktop 1280 / 1920 / dark / full screen, GL + EV buttons, phone 390 + tooltip).
+- **Caveats for review:**
+  1. **Lane:** the brief is `ui`, but the button marks and fonts are new files under `src/assets/` (`content` lane). Fonts went to `src/assets/fonts/` because they aren't logos.
+  2. **EV link:** `stations.ts` only has the GitHub URL for EV Shortlist, so "Open EV Shortlist" currently opens the repo. Needs a `content` follow-up to add the live/staging URL (the slide says `staging.evshortlist.com`) if Menno wants that public.
+  3. **About Me** shares the tablet shell, so its "Get in touch" button is blue too now. One line to revert if Menno wants terracotta there (scope the `--accent` override to `.tablet-body--deck`).
+  4. Admin-only inline-edit inputs (`T-015`, `#c86437`) still show terracotta inside the tablet when editing; admin lane, left alone.
+  5. "Grow from the pin" uses the spec's scale 0.96, so the pull toward the pin is subtle by design.
+  6. Phone (< 560 px stage) now shows the 4:3 slide with tappable hotspots above the existing text list, instead of the list only, so the "?" acceptance check works at 390 px.
+  7. Not checked on a real phone or a GPU browser; headless frame timing was rough because of software WebGL.
+- **Action needed:** Gemini review (cross-model), then Coordinator merge + deploy. Coordinator: please update the AGENTS.md line "The live-app link is the big orange button right of the tabs" to "The live-app link is a branded button (project mark, colours, font) in the title row, next to the GitHub link."
+
 ## Questions for Menno
 *(Only decisions Menno must make: brand/copy, personal links, V1 sign-off, or AppInfra config/DNS.)*
 
