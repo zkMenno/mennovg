@@ -8,8 +8,95 @@
       name="description"
       content="Explore Menno's interactive 3D Solarpunk living room featuring GardenLayer, DungeonTracker, EV Shortlist, and personal details."
     />
+    <style>
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: radial-gradient(circle at 50% 38%, #fdf9f1 0%, #f3ead9 58%, #e8dcc6 100%);
+        color: #2a221c;
+        font-family: var(--font-body, Georgia, 'Times New Roman', serif);
+        transition: opacity 0.55s ease, transform 0.55s ease;
+      }
+      #boot-loader.is-hidden {
+        opacity: 0;
+        transform: scale(1.02);
+        pointer-events: none;
+      }
+      .boot-icon {
+        width: 82px;
+        height: 82px;
+        animation: boot-float 2.8s ease-in-out infinite;
+      }
+      .boot-title {
+        margin: 0;
+        font-family: var(--font-display, Georgia, serif);
+        font-size: 2rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        color: #2a221c;
+      }
+      .boot-status {
+        margin: -6px 0 4px;
+        font-size: 0.95rem;
+        color: #65574b;
+        letter-spacing: 0.01em;
+      }
+      .boot-track {
+        width: 210px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(74, 58, 43, 0.14);
+        overflow: hidden;
+      }
+      .boot-bar {
+        width: 38%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #b85f41, #d87b48);
+        animation: boot-indeterminate 1.4s ease-in-out infinite;
+      }
+      .boot-bar.has-progress {
+        animation: none;
+        transition: width 0.25s ease-out;
+      }
+      @keyframes boot-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes boot-indeterminate {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(300%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-icon, .boot-bar { animation: none; }
+        #boot-loader { transition: opacity 0.2s ease; transform: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-loader" role="status" aria-live="polite">
+      <svg class="boot-icon" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+        <circle cx="62" cy="20" r="9" fill="#f0bc5e" opacity="0.92" />
+        <ellipse cx="42" cy="70" rx="30" ry="6" fill="#92b664" opacity="0.55" />
+        <rect x="20" y="42" width="44" height="26" rx="2" fill="#754c2e" stroke="#3c2a1e" stroke-width="2" />
+        <path d="M13 44L42 22L71 44H13Z" fill="#d8703f" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round" />
+        <rect x="52" y="24" width="6" height="12" rx="1" fill="#a65a43" stroke="#3c2a1e" stroke-width="1.6" />
+        <rect x="37" y="51" width="10" height="17" rx="1.5" fill="#5e7457" stroke="#3c2a1e" stroke-width="1.6" />
+        <rect x="24" y="50" width="9" height="9" rx="1" fill="#ffe8a8" stroke="#f3ead8" stroke-width="1.8" />
+        <rect x="51" y="50" width="9" height="9" rx="1" fill="#ffe8a8" stroke="#f3ead8" stroke-width="1.8" />
+      </svg>
+      <p class="boot-title">Menno van Ginkel</p>
+      <p id="boot-status" class="boot-status">Opening the cottage…</p>
+      <div class="boot-track">
+        <div id="boot-bar" class="boot-bar"></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

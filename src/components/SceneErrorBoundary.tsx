@@ -3,6 +3,7 @@ import { STATION_ORDER, STATIONS } from '../data/stations';
 
 interface Props {
   children: ReactNode;
+  onError?: () => void;
 }
 
 interface State {
@@ -15,6 +16,10 @@ export class SceneErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError?.();
   }
 
   render() {
