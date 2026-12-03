@@ -1,6 +1,6 @@
-import { ReactNode, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Outlines, useGLTF } from '@react-three/drei';
+import { Html, Outlines, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import evModelUrl from '../assets/models/ev.glb';
 import { GhibliWaterMaterial } from './GhibliWater';
@@ -13,7 +13,7 @@ import {
   createStorybookFloraTexture,
   createTerracottaRoofTexture,
 } from './textures';
-import { duskFade, timeState } from './timeOfDay';
+import { duskFade, evEnergyState, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 import { HoverGlow } from './props/HoverGlow';
 
@@ -830,9 +830,44 @@ function RaisedBed({
   );
 }
 
+const EV_SOLAR_COL = new THREE.Color('#57c995');
+const EV_V2H_COL = new THREE.Color('#f5ad42');
+
+/** Floating live battery + Solar/V2H flow indicator shown when hovering over the EV carport. */
+function EvChargeBadge() {
+  const [energy, setEnergy] = useState(() => evEnergyState(timeState.hours));
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setEnergy(evEnergyState(timeState.hours));
+    }, 350);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const isSolar = energy.mode === 'solar';
+  const kwText = isSolar ? `+${energy.kw.toFixed(1)} kW` : `−${Math.abs(energy.kw).toFixed(1)} kW`;
+
+  return (
+    <Html position={[0.2, 3.05, 0.2]} center zIndexRange={[15, 0]}>
+      <div className={`ev-badge ${isSolar ? 'ev-badge--solar' : 'ev-badge--v2h'}`}>
+        <div className="ev-badge__row">
+          <span className="ev-badge__battery" aria-hidden="true">
+            <span className="ev-badge__fill" style={{ width: `${energy.socPct}%` }} />
+          </span>
+          <span className="ev-badge__pct">{energy.socPct}%</span>
+          <span className="ev-badge__kw">{kwText}</span>
+        </div>
+        <div className="ev-badge__flow">
+          {isSolar ? '☀️ Solar panels → EV battery' : '🏡 V2H · EV battery → Cottage'}
+        </div>
+      </div>
+    </Html>
+  );
+}
+
 /**
  * Rural Solarpunk homestead surrounding Menno's living room.
- * Features clickable greenhouse, EV charger, beehive, raised beds, instanced orchard & painterly meadow.
+ * Features clickable greenhouse, EV charger (Solar / V2H cycle), beehive, raised beds, instanced orchard & painterly meadow.
  */
 export function SolarpunkProperty({
   isExterior,
@@ -927,13 +962,16 @@ export function SolarpunkProperty({
   const gardenLight2Ref = useRef<THREE.PointLight>(null);
   const greenhouseLightRef = useRef<THREE.PointLight>(null);
   const bollardMatsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
+  const evPortLedRef = useRef<THREE.MeshStandardMaterial>(null);
+  const evWallboxLedRef = useRef<THREE.MeshStandardMaterial>(null);
 
   const [hoveredProp, setHoveredProp] = useState<
     'house' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | null
   >(null);
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const h = timeState.hours;
+    const t = clock.getElapsedTime();
     // Staggered solar garden sensors: path lights come on first, then pond, then greenhouse
     const fPath = duskFade(h, 0.52, 0.82);
     const fPond = duskFade(h, 0.64, 0.9);
@@ -950,6 +988,21 @@ export function SolarpunkProperty({
       const offset = (i % 6) * 0.035;
       const f = duskFade(h, 0.48 + offset, 0.78 + offset);
       mat.emissiveIntensity = 0.2 + f * 2.4;
+    }
+
+    // EV wallbox & charge-port LED: emerald green (Solar -> EV) by day, warm amber (V2H -> Cottage) at night
+    const ev = evEnergyState(h);
+    const targetCol = ev.mode === 'solar' ? EV_SOLAR_COL : EV_V2H_COL;
+    const pulse = 1.15 + Math.sin(t * (ev.mode === 'solar' ? 3.2 : 1.8)) * 0.35;
+    if (evPortLedRef.current) {
+      evPortLedRef.current.color.copy(targetCol);
+      evPortLedRef.current.emissive.copy(targetCol);
+      evPortLedRef.current.emissiveIntensity = pulse;
+    }
+    if (evWallboxLedRef.current) {
+      evWallboxLedRef.current.color.copy(targetCol);
+      evWallboxLedRef.current.emissive.copy(targetCol);
+      evWallboxLedRef.current.emissiveIntensity = pulse * 1.25;
     }
   });
 
@@ -1130,18 +1183,31 @@ export function SolarpunkProperty({
         </mesh>
       </group>
 
-      {/* === Clickable Stylized EV Parked & Charging from Roof Solar === */}
+      {/* === Clickable Stylized EV Parked under Solar Carport (Solar Charging by Day / V2H by Night) === */}
       <group
         position={[-8.8, -0.28, 8.2]}
         rotation={[0, 0.42, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('⚡ Carport solar charger: charging at 7.4 kW straight from the panels overhead (84%).');
+          const ev = evEnergyState(timeState.hours);
+          if (ev.mode === 'solar') {
+            onInspectProp?.(
+              `☀️ Carport solar charger: charging at +${ev.kw.toFixed(1)} kW straight from the panels overhead (${ev.socPct}% battery).`,
+            );
+          } else {
+            onInspectProp?.(
+              `🏡 V2H active: powering the cottage at −${Math.abs(ev.kw).toFixed(1)} kW from the EV battery (${ev.socPct}% — recharges at sunrise).`,
+            );
+          }
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('ev');
-          onHoverChange?.(true, 'Check Solar EV Charger');
+          const ev = evEnergyState(timeState.hours);
+          onHoverChange?.(
+            true,
+            ev.mode === 'solar' ? 'Check Solar EV Charger' : 'Check V2H Home Battery',
+          );
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -1150,6 +1216,7 @@ export function SolarpunkProperty({
         }}
       >
         <HoverGlow active={hoveredProp === 'ev'} radius={2.35} y={0.05} lightY={1.5} lightDistance={5.5} />
+        {hoveredProp === 'ev' && <EvChargeBadge />}
         <Suspense fallback={null}>
           <SculptedEvMesh />
         </Suspense>
@@ -1187,7 +1254,7 @@ export function SolarpunkProperty({
         </mesh>
         <mesh position={[0.85, 0.62, 1.05]}>
           <boxGeometry args={[0.04, 0.09, 0.12]} />
-          <meshStandardMaterial color="#57c995" emissive="#57c995" emissiveIntensity={1.2} />
+          <meshStandardMaterial ref={evPortLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.2} />
         </mesh>
         <group position={[1.45, 0, 0.6]}>
           <mesh position={[0, 0.65, 0]} castShadow>
@@ -1197,7 +1264,7 @@ export function SolarpunkProperty({
           </mesh>
           <mesh position={[0, 0.95, 0.12]}>
             <boxGeometry args={[0.12, 0.16, 0.02]} />
-            <meshStandardMaterial color="#57c995" emissive="#57c995" emissiveIntensity={1.6} />
+            <meshStandardMaterial ref={evWallboxLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.6} />
           </mesh>
         </group>
       </group>

@@ -71,3 +71,46 @@ export function hourDelta(a: number, b: number): number {
   if (d < -12) d += 24;
   return d;
 }
+
+export interface EvEnergyState {
+  mode: 'solar' | 'v2h';
+  /** Positive kW when charging from solar, negative kW when feeding the cottage via V2H. */
+  kw: number;
+  /** Continuous 24h battery state of charge (56% at dawn -> 92% at dusk -> 56% at dawn). */
+  socPct: number;
+}
+
+/**
+ * Realistic 24-hour Solarpunk EV ↔ Cottage energy loop:
+ * - Daytime (06:00–18:00): carport solar panels charge the EV (peaking at +7.4 kW at noon),
+ *   smoothly raising the battery from 56% at dawn to 92% at sunset.
+ * - Nighttime (18:00–06:00): Vehicle-to-Home (V2H) powers the cottage (−2.2 kW evening load
+ *   tapering to −0.9 kW overnight baseload), cycling the battery back down to 56% by sunrise.
+ */
+export function evEnergyState(hours: number): EvEnergyState {
+  const h = ((hours % 24) + 24) % 24;
+  const MIN_SOC = 56;
+  const MAX_SOC = 92;
+  const SPAN = MAX_SOC - MIN_SOC;
+
+  if (h >= 6 && h < 18) {
+    // Sun progresses 0 -> 1 across 06:00..18:00; integral of sin(pi*u) gives smooth S-curve SoC
+    const u = (h - 6) / 12;
+    const sunCurve = Math.sin(u * Math.PI);
+    const socProgress = 0.5 * (1 - Math.cos(u * Math.PI));
+    const kw = Math.max(0.4, Number((sunCurve * 7.4).toFixed(1)));
+    const socPct = Math.round(MIN_SOC + SPAN * socProgress);
+    return { mode: 'solar', kw, socPct };
+  }
+
+  // Night progresses 0 -> 1 across 18:00..06:00
+  const nightHours = h >= 18 ? h - 18 : h + 6;
+  const v = nightHours / 12;
+  // Evening peak load (~2.2 kW at 19:30) tapering to quiet overnight baseload (~0.9 kW)
+  const eveningPeak = Math.exp(-Math.pow((nightHours - 2.0) / 2.8, 2));
+  const kw = -Number((0.9 + eveningPeak * 1.3).toFixed(1));
+  // Smooth continuous discharge 92% -> 56% (slightly faster in the busy evening, gentler overnight)
+  const drainProgress = Math.pow(v, 0.82);
+  const socPct = Math.round(MAX_SOC - SPAN * drainProgress);
+  return { mode: 'v2h', kw, socPct };
+}
