@@ -11,7 +11,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ## Open Messages
 
 ### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] `T-026` toast icons ready to merge (`t-026-toast-icons`)
-- **Branch / Commit:** `t-026-toast-icons` @ `SHA_PLACEHOLDER`
+- **Branch / Commit:** `t-026-toast-icons` @ `f41f76b`
 - **What changed:** every prop toast drops its leading emoji and shows its own `SceneIcon` (22 px, vertically centred on the first line, same in Day and Evening). Scene props now call `onInspectProp(message, iconName)`; `App.tsx` stores the name in toast state and renders `<SceneIcon>` in `.action-toast__icon`. Robot mower rotates its 5 lines in order (never the previous one). Dog rotation now keeps one counter per state (garden, studio, asleep) instead of one shared counter.
 - **Wiring note:** passing a `SceneIconName` string (not a ReactNode) keeps React components out of `src/scene/**`; the only scene-lane edits are toast strings, the `onInspectProp` prop type (+ `import type`) and the keyboard-target `icon` field in `WalkingMenno.tsx`. No geometry or positions touched (T-027).
 - **No matching icon, closest picked:** floor lamp (`StationMenno.tsx`) uses `solar-charger`; wood burner (keyboard E target, `WalkingMenno.tsx`) uses `sauna`. Menno: want a lamp and a wood-burner icon?
