@@ -1,5 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
+import * as THREE from 'three';
 import {
   createBohoRugTexture,
   createBotanicalArtTexture,
@@ -10,19 +12,45 @@ import {
 } from './textures';
 import { Plant } from './props/Plant';
 import { WoodBurner } from './props/WoodBurner';
+import { nightFactor, timeState } from './timeOfDay';
 import { INK_OUTLINE } from './toon';
+
+const WIN_DAY = new THREE.Color('#fff6e0');
+const WIN_DUSK = new THREE.Color('#ffbe78');
+const WIN_NIGHT = new THREE.Color('#24344d');
+const WIN_EM_DAY = new THREE.Color('#ffecd0');
+const WIN_EM_DUSK = new THREE.Color('#ffaa5c');
+const WIN_EM_NIGHT = new THREE.Color('#1c2a42');
 
 interface RoomProps {
   evening: boolean;
+  duskActive: boolean;
 }
 
-export function Room({ evening }: RoomProps) {
+export function Room({ duskActive }: RoomProps) {
   const woodFloorTex = useMemo(() => createWoodFloorTexture(), []);
   const bohoRugTex = useMemo(() => createBohoRugTexture(), []);
   const botanicalTex = useMemo(() => createBotanicalArtTexture(), []);
   const plasterTex = useMemo(() => createPlasterWallTexture(), []);
   const shiplapTex = useMemo(() => createShiplapTexture(), []);
   const oakBeamTex = useMemo(() => createOakBeamTexture(), []);
+  const windowGlassRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  useFrame(() => {
+    const mat = windowGlassRef.current;
+    if (!mat) return;
+    const t = nightFactor(timeState.hours);
+    if (t < 0.5) {
+      const k = t * 2;
+      mat.color.copy(WIN_DAY).lerp(WIN_DUSK, k);
+      mat.emissive.copy(WIN_EM_DAY).lerp(WIN_EM_DUSK, k);
+    } else {
+      const k = (t - 0.5) * 2;
+      mat.color.copy(WIN_DUSK).lerp(WIN_NIGHT, k);
+      mat.emissive.copy(WIN_EM_DUSK).lerp(WIN_EM_NIGHT, k);
+    }
+    mat.emissiveIntensity = THREE.MathUtils.lerp(0.85, 0.48, t);
+  });
 
   return (
     <group>
@@ -88,13 +116,14 @@ export function Room({ evening }: RoomProps) {
           <boxGeometry args={[0.08, 2.0, 2.7]} />
           <meshStandardMaterial color="#272524" roughness={0.55} metalness={0.35} />
         </mesh>
-        {/* Glowing window glass */}
+        {/* Glowing window glass (smoothly shifts Day -> Golden Sunset -> Night) */}
         <mesh position={[0.03, 0, 0]}>
           <boxGeometry args={[0.03, 1.84, 2.54]} />
           <meshStandardMaterial
-            color={evening ? '#28364f' : '#fff6e0'}
-            emissive={evening ? '#1e2c45' : '#ffecd0'}
-            emissiveIntensity={evening ? 0.5 : 0.85}
+            ref={windowGlassRef}
+            color="#fff6e0"
+            emissive="#ffecd0"
+            emissiveIntensity={0.85}
             roughness={0.2}
           />
         </mesh>
@@ -159,7 +188,7 @@ export function Room({ evening }: RoomProps) {
       </group>
 
       {/* Wood burner on the back wall, between the kitchen island and the whiteboard */}
-      <WoodBurner position={[0.12, 0, -3.82]} evening={evening} />
+      <WoodBurner position={[0.12, 0, -3.82]} duskActive={duskActive} />
 
       {/* Framed boho botanical print on the back wall (shifted left to make room for the stove flue) */}
       <group position={[-0.55, 2.52, -4.16]}>

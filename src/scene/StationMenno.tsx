@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
+import * as THREE from 'three';
 import { StationId } from '../data/stations';
 import { WalkingMenno } from './WalkingMenno';
 import { HoverGlow } from './props/HoverGlow';
@@ -7,12 +9,14 @@ import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
 import { createOakBeamTexture, createSecondBrainMonitorTexture } from './textures';
 import { soundscape } from './soundscape';
+import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationMennoProps {
   active: boolean;
   showPin: boolean;
   evening: boolean;
+  duskActive: boolean;
   onSelect: (id: StationId) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onInspectProp?: (message: string) => void;
@@ -27,6 +31,7 @@ export function StationMenno({
   active,
   showPin,
   evening,
+  duskActive,
   onSelect,
   onHoverChange,
   onInspectProp,
@@ -34,11 +39,29 @@ export function StationMenno({
   const grad = useMemo(() => getToonGradient(), []);
   const oakTex = useMemo(() => createOakBeamTexture(), []);
   const monitorTex = useMemo(() => createSecondBrainMonitorTexture(), []);
-  // null = follow day/night (on in the evening); a click overrides until night/day flips.
+  const lampLightRef = useRef<THREE.PointLight>(null);
+  const shadeMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const lampFadeRef = useRef(evening ? 1 : 0);
+  // null = follow smooth dusk fade; a click overrides until night/day flips.
   const [lampOverride, setLampOverride] = useState<boolean | null>(null);
   const [lampHovered, setLampHovered] = useState(false);
   useEffect(() => setLampOverride(null), [evening]);
   const isLampLit = lampOverride ?? evening;
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const target =
+      lampOverride !== null ? (lampOverride ? 1 : 0) : duskFade(timeState.hours, 0.48, 0.74);
+    lampFadeRef.current = THREE.MathUtils.lerp(lampFadeRef.current, target, 1 - Math.exp(-dt * 5.0));
+    const f = lampFadeRef.current;
+    if (lampLightRef.current) {
+      lampLightRef.current.intensity = f * (lampOverride && !evening ? 1.8 : 5.2);
+    }
+    if (shadeMatRef.current) {
+      const hoverBoost = lampHovered ? 0.42 : 0;
+      shadeMatRef.current.emissiveIntensity = 0.08 + f * 1.1 + hoverBoost;
+    }
+  });
 
   return (
     <group>
@@ -252,18 +275,20 @@ export function StationMenno({
         <mesh position={[0, 1.94, 0]} castShadow>
           <cylinderGeometry args={[0.22, 0.34, 0.44, 16]} />
           <meshStandardMaterial
+            ref={shadeMatRef}
             color="#f7ecd6"
             emissive="#ffca78"
-            emissiveIntensity={isLampLit ? (lampHovered ? 1.55 : 1.15) : lampHovered ? 0.55 : 0.08}
+            emissiveIntensity={0.08}
             roughness={0.85}
           />
           <Outlines thickness={lampHovered ? 0.034 : 0.014} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
         </mesh>
-        {isLampLit && (
+        {(duskActive || isLampLit) && (
           <pointLight
+            ref={lampLightRef}
             position={[0.45, 1.75, -0.35]}
             color="#ffcb7a"
-            intensity={evening ? 5.2 : 1.4}
+            intensity={0}
             distance={7.0}
             decay={2}
           />

@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html, Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { createFoliageTexture, createSunbeamTexture } from './textures';
+import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface AtmosphereProps {
@@ -24,10 +25,10 @@ const VINE_ANCHORS: [number, number, number, number][] = [
 /**
  * Dreamy Ghibli + Stray atmosphere + Rural Wind Turbine + Clickable Cat:
  * - Sleek 3-blade wind turbine turning peacefully in the rural background
- * - Feathered golden sunbeam shafts slanting through the left window (daytime)
- * - Blinking fireflies in the garden (evening only, 1 instanced draw call)
+ * - Feathered golden sunbeam shafts slanting through the left window (fade out at dusk)
+ * - Blinking fireflies in the garden (emerge gently after twilight, 1 instanced draw call)
  * - Draped hanging vines across the exposed oak beams (1 instanced draw call)
- * - Warm Edison string lights along the back oak beam (1 instanced draw call)
+ * - Warm Edison string lights along the back oak beam (smooth dusk fade-in, 1 instanced draw call)
  * - Interactive sleeping orange cat on the boho pouf (click to pet!)
  */
 export function Atmosphere({
@@ -43,6 +44,10 @@ export function Atmosphere({
   const firefliesRef = useRef<THREE.InstancedMesh>(null);
   const vinesRef = useRef<THREE.InstancedMesh>(null);
   const bulbsRef = useRef<THREE.InstancedMesh>(null);
+  const bulbsMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const sunbeamMat0 = useRef<THREE.MeshBasicMaterial>(null);
+  const sunbeamMat1 = useRef<THREE.MeshBasicMaterial>(null);
+  const sunbeamGroupRef = useRef<THREE.Group>(null);
   const turbineBladesRef = useRef<THREE.Group>(null);
   const catRef = useRef<THREE.Group>(null);
 
@@ -116,26 +121,47 @@ export function Atmosphere({
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
+    const hours = timeState.hours;
+
     if (turbineBladesRef.current) {
       turbineBladesRef.current.rotation.z = -t * 0.95;
     }
-    if (evening && firefliesRef.current) {
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        const pulse = Math.pow(Math.max(0, Math.sin(t * m.speed * 2.2 + m.phase)), 3);
-        const s = m.size * (0.18 + pulse * 1.15);
-        dummy.position.set(
-          m.x + Math.cos(t * m.speed * 0.7 + m.phase) * 0.18,
-          m.y + Math.sin(t * m.speed + m.phase) * 0.24,
-          m.z,
-        );
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.setScalar(s);
-        dummy.updateMatrix();
-        firefliesRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      firefliesRef.current.instanceMatrix.needsUpdate = true;
+
+    // Smoothly fade sunbeams out as sunset deepens
+    const sunbeamVis = 1 - duskFade(hours, 0.15, 0.5);
+    if (sunbeamGroupRef.current) sunbeamGroupRef.current.visible = sunbeamVis > 0.01;
+    if (sunbeamMat0.current) sunbeamMat0.current.opacity = 0.42 * sunbeamVis;
+    if (sunbeamMat1.current) sunbeamMat1.current.opacity = 0.28 * sunbeamVis;
+
+    // Edison string lights warm up gently mid-dusk
+    const stringFade = duskFade(hours, 0.45, 0.78);
+    if (bulbsMatRef.current) {
+      bulbsMatRef.current.emissiveIntensity = 0.35 + stringFade * 2.25;
     }
+
+    // Fireflies emerge gradually after twilight (scale eases from 0)
+    const fireflyFade = duskFade(hours, 0.68, 0.95);
+    if (firefliesRef.current) {
+      firefliesRef.current.visible = fireflyFade > 0.01;
+      if (fireflyFade > 0.01) {
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          const pulse = Math.pow(Math.max(0, Math.sin(t * m.speed * 2.2 + m.phase)), 3);
+          const s = m.size * (0.18 + pulse * 1.15) * fireflyFade;
+          dummy.position.set(
+            m.x + Math.cos(t * m.speed * 0.7 + m.phase) * 0.18,
+            m.y + Math.sin(t * m.speed + m.phase) * 0.24,
+            m.z,
+          );
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.setScalar(s);
+          dummy.updateMatrix();
+          firefliesRef.current.setMatrixAt(i, dummy.matrix);
+        }
+        firefliesRef.current.instanceMatrix.needsUpdate = true;
+      }
+    }
+
     if (catRef.current) {
       const purring = Date.now() < catPurrUntil;
       catRef.current.position.y =
@@ -173,41 +199,41 @@ export function Atmosphere({
         </group>
       </group>
 
-      {/* === Feathered Golden Sunbeam Shafts Slanting Through the Left Window (Daytime) === */}
-      {!evening && (
-        <group position={[-2.85, 1.4, 0.6]} rotation={[0, 0, -0.58]}>
-          <mesh>
-            <planeGeometry args={[2.5, 4.6]} />
-            <meshBasicMaterial
-              map={sunbeamTex}
-              color="#fff4cc"
-              transparent
-              opacity={0.42}
-              depthWrite={false}
-              blending={THREE.AdditiveBlending}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-          <mesh position={[0.18, 0.05, 0.28]} rotation={[0, 0.22, 0]}>
-            <planeGeometry args={[1.9, 4.4]} />
-            <meshBasicMaterial
-              map={sunbeamTex}
-              color="#ffeeb8"
-              transparent
-              opacity={0.28}
-              depthWrite={false}
-              blending={THREE.AdditiveBlending}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-        </group>
-      )}
+      {/* === Feathered Golden Sunbeam Shafts Slanting Through the Left Window (fade out smoothly at dusk) === */}
+      <group ref={sunbeamGroupRef} position={[-2.85, 1.4, 0.6]} rotation={[0, 0, -0.58]}>
+        <mesh>
+          <planeGeometry args={[2.5, 4.6]} />
+          <meshBasicMaterial
+            ref={sunbeamMat0}
+            map={sunbeamTex}
+            color="#fff4cc"
+            transparent
+            opacity={0.42}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        <mesh position={[0.18, 0.05, 0.28]} rotation={[0, 0.22, 0]}>
+          <planeGeometry args={[1.9, 4.4]} />
+          <meshBasicMaterial
+            ref={sunbeamMat1}
+            map={sunbeamTex}
+            color="#ffeeb8"
+            transparent
+            opacity={0.28}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
 
-      {/* === Evening fireflies (garden only, hidden in daylight, 1 draw call) === */}
+      {/* === Evening fireflies (garden only, emerge gently after twilight, 1 draw call) === */}
       <instancedMesh
         ref={firefliesRef}
         args={[undefined, undefined, motes.length]}
-        visible={evening}
+        visible={false}
         frustumCulled={false}
       >
         <sphereGeometry args={[1, 6, 6]} />
@@ -224,9 +250,10 @@ export function Atmosphere({
       <instancedMesh ref={bulbsRef} args={[undefined, undefined, 11]}>
         <sphereGeometry args={[0.042, 8, 8]} />
         <meshStandardMaterial
+          ref={bulbsMatRef}
           color="#fff1c4"
           emissive="#ffbd59"
-          emissiveIntensity={evening ? 2.6 : 0.45}
+          emissiveIntensity={0.35}
           toneMapped={!evening}
         />
       </instancedMesh>

@@ -2,18 +2,19 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
+import { duskFade, timeState } from '../timeOfDay';
 import { getToonGradient, INK_OUTLINE } from '../toon';
 
 /**
  * Cast-iron wood burner on a slate hearth, flue pipe up to the ceiling and a log basket.
- * The fire always glows behind the glass; in the evening it also casts a flickering warm light.
+ * The fire always glows behind the glass; as dusk settles it is the first light to warm up.
  */
 export function WoodBurner({
   position,
-  evening,
+  duskActive,
 }: {
   position: [number, number, number];
-  evening: boolean;
+  duskActive: boolean;
 }) {
   const grad = useMemo(() => getToonGradient(), []);
   const fireMat = useRef<THREE.MeshStandardMaterial>(null);
@@ -22,9 +23,10 @@ export function WoodBurner({
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
+    const fade = duskFade(timeState.hours, 0.28, 0.56);
     const flicker = 0.82 + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 13.1 + 1.7) * 0.06 + Math.sin(t * 2.1) * 0.04;
-    if (fireMat.current) fireMat.current.emissiveIntensity = (evening ? 2.4 : 1.3) * flicker;
-    if (lightRef.current) lightRef.current.intensity = evening ? 2.6 * flicker : 0;
+    if (fireMat.current) fireMat.current.emissiveIntensity = (1.25 + fade * 1.2) * flicker;
+    if (lightRef.current) lightRef.current.intensity = fade * 2.6 * flicker;
   });
 
   return (
@@ -110,8 +112,8 @@ export function WoodBurner({
           </mesh>
         ))}
       </group>
-      {evening && (
-        <pointLight ref={lightRef} position={[0, 0.5, 0.6]} color="#ff9a4a" intensity={2.2} distance={4.2} decay={2} />
+      {duskActive && (
+        <pointLight ref={lightRef} position={[0, 0.5, 0.6]} color="#ff9a4a" intensity={0} distance={4.2} decay={2} />
       )}
     </group>
   );
