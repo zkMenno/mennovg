@@ -290,7 +290,12 @@ export function LivingRoomScene({
           />
         )}
         <StationFx />
-        <Dog interactive={!isExterior} onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
+        <Dog
+          interactive={!isExterior}
+          evening={evening}
+          onHoverChange={onHoverChange}
+          onInspectProp={onInspectProp}
+        />
         <StationMenno
           active={activeStation === 'me'}
           showPin={!isExterior}
