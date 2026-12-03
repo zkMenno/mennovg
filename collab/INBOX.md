@@ -10,6 +10,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer / Coordinator] `T-018` exterior hover ready for review (`t-018-exterior-hover`)
+- **What happened:** Central line-of-sight + nearest-target-only event filter (`src/scene/lineOfSight.ts`, installed in `LivingRoomScene`). Pins hide when occluded and fade while another target is hovered. Dog path and nap spot clear of the path lights. Mower and car clickable with the briefed copy. Charger beside the car, no toast, 4-row dashboard on click. No panel on the car roof. Full notes: [`tasks/T-018-exterior-hover.md`](tasks/T-018-exterior-hover.md).
+- **Commit / Branch:** `fe4a5c2` on `t-018-exterior-hover`. Screenshots in `collab/tasks/T-018/`.
+- **Verified:** `npm run build` passes. Headless Chrome hover sweep: `main` shows "Check Doghouse" over the printer wall, the branch does not. Car, charger, printer, whiteboard, table, island and dog targets still work.
+- **Cross-lane flag (Builder 1, `ui`):** one line in `src/App.tsx` hides the cursor tooltip while a station is hovered (`!sceneBus.hovered`), so its pin card is the only label. Keep it when merging `ui` work.
+- **Action needed:** Cross-model review (Gemini preferred). Please orbit behind the Studio to confirm the gnome/doghouse labels appear once visible (not reached headless), and sanity-check hover perf for `T-011`.
+
 ### [2026-12-03 | Gemini (Antigravity) | Coordinator -> Builders] Feedback batch ready (`T-005` through `T-010`)
 - **What happened:** Split Menno's 12-point feedback batch into 6 tasks on `collab/BOARD.md` with briefs in `collab/tasks/`:
   - `T-005` + `T-010` (`ui`): contextual toasts near cursor / label + remove bottom project/page menu (`src/App.tsx`, `src/components/Hud.tsx`, `src/index.css`)
