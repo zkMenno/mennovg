@@ -1673,3 +1673,219 @@ export function createPaperBarrelTexture(): THREE.CanvasTexture {
     return tex;
   });
 }
+
+// ============================================================================
+// Phase (d): Cottage exterior shell — cladding, terracotta roof, brick, door
+// ============================================================================
+
+/**
+ * Vertical board-and-batten craft-paper timber cladding in brand walnut tones.
+ * One texture tile = 1 world unit wide, matching wall UV repeat conventions.
+ */
+export function createPaperCladdingTexture(): THREE.CanvasTexture {
+  return cached('paper_cladding', () => {
+    const W = 256;
+    const H = 256;
+    const [c, ctx] = makeCanvas(W, H);
+    const rnd = seededRng(3001);
+    const boards = 4;
+    const bw = W / boards;
+    const tones = [PAPER_PALETTE.walnut, '#6F4428', '#835434', '#673F24'];
+
+    for (let i = 0; i < boards; i++) {
+      const x = i * bw;
+      ctx.fillStyle = tones[i % tones.length];
+      ctx.fillRect(x, 0, bw, H);
+
+      // Hand-drawn ink wood-grain fibers
+      for (let g = 0; g < 9; g++) {
+        const gx = x + 6 + rnd() * (bw - 12);
+        ctx.strokeStyle =
+          rnd() > 0.3 ? rgbaColor(PAPER_PALETTE.ink, 0.16) : 'rgba(248, 243, 234, 0.14)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.bezierCurveTo(gx + (rnd() - 0.5) * 4, H * 0.35, gx + (rnd() - 0.5) * 4, H * 0.7, gx, H);
+        ctx.stroke();
+      }
+
+      // Crisp ink batten shadow + warm linen paper-edge highlight
+      ctx.fillStyle = rgbaColor(PAPER_PALETTE.ink, 0.65);
+      ctx.fillRect(x, 0, 3.5, H);
+      ctx.fillStyle = 'rgba(248, 243, 234, 0.24)';
+      ctx.fillRect(x + 3.5, 0, 2, H);
+    }
+
+    addPaperGrain(ctx, W, H, 3019, 0.85);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Layered scalloped cut-paper terracotta roof shingles in brand terracotta tones
+ * (#B85F41 / #9F4F34) with offset drop shadows, cream cut-paper bottom lips & ink rims.
+ */
+export function createPaperTerracottaRoofTexture(): THREE.CanvasTexture {
+  return cached('paper_terracotta_roof', () => {
+    const S = 512;
+    const [c, ctx] = makeCanvas(S, S);
+    const rnd = seededRng(3101);
+
+    ctx.fillStyle = PAPER_PALETTE.terracottaDeep;
+    ctx.fillRect(0, 0, S, S);
+
+    const rows = 8;
+    const cols = 8;
+    const rw = S / cols;
+    const rh = S / rows;
+    const palette = [
+      PAPER_PALETTE.terracotta,
+      PAPER_PALETTE.terracottaDeep,
+      '#C46B4B',
+      '#AD5639',
+      '#BE6445',
+    ];
+
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * (rw * 0.5);
+      for (let col = -1; col <= cols; col++) {
+        const x = col * rw + offset;
+        const y = r * rh;
+        const base = palette[Math.floor(rnd() * palette.length)];
+
+        // Soft paper drop shadow cast onto the shingle row below
+        ctx.fillStyle = rgbaColor(PAPER_PALETTE.ink, 0.34);
+        ctx.beginPath();
+        ctx.roundRect(x + 2, y + 7, rw - 3, rh - 1, [3, 3, 20, 20]);
+        ctx.fill();
+
+        // Thin cream linen cut-paper bottom lip
+        ctx.fillStyle = 'rgba(248, 243, 234, 0.55)';
+        ctx.beginPath();
+        ctx.roundRect(x + 1, y + 3, rw - 2, rh - 1, [3, 3, 19, 19]);
+        ctx.fill();
+
+        // Terracotta cardstock tile body + crisp ink edge
+        ctx.fillStyle = base;
+        ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.45);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x + 1, y + 1, rw - 3, rh - 4, [3, 3, 17, 17]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle sunlit warm highlight on upper ridge of tile
+        ctx.fillStyle = 'rgba(253, 249, 244, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(x + rw * 0.45, y + rh * 0.36, rw * 0.2, rh * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    addPaperGrain(ctx, S, S, 3133, 0.9);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Brand terracotta & linen-mortar craft-paper brick chimney texture.
+ */
+export function createPaperBrickTexture(): THREE.CanvasTexture {
+  return cached('paper_brick', () => {
+    const S = 256;
+    const [c, ctx] = makeCanvas(S, S);
+    const rnd = seededRng(3201);
+
+    ctx.fillStyle = PAPER_PALETTE.linen;
+    ctx.fillRect(0, 0, S, S);
+
+    const palette = [PAPER_PALETTE.terracotta, PAPER_PALETTE.terracottaDeep, '#C36B4C', '#974B32'];
+    const rows = 8;
+    const cols = 4;
+    const rw = S / cols;
+    const rh = S / rows;
+
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (rw / 2);
+      for (let col = -1; col <= cols; col++) {
+        ctx.fillStyle = palette[Math.floor(rnd() * palette.length)];
+        ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.48);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(col * rw + off + 2.5, r * rh + 2.5, rw - 5, rh - 5, 3);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    addPaperGrain(ctx, S, S, 3229, 0.9);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Brand sage paneled cottage front door craft-paper texture.
+ */
+export function createPaperDoorTexture(): THREE.CanvasTexture {
+  return cached('paper_door', () => {
+    const W = 256;
+    const H = 512;
+    const [c, ctx] = makeCanvas(W, H);
+
+    // Cream linen outer cut-paper frame
+    ctx.fillStyle = PAPER_PALETTE.linen;
+    ctx.fillRect(0, 0, W, H);
+
+    // Sage cardstock door body
+    ctx.fillStyle = PAPER_PALETTE.sage;
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 6;
+    ctx.fillRect(10, 10, W - 20, H - 20);
+    ctx.strokeRect(10, 10, W - 20, H - 20);
+
+    // Two recessed architectural cardstock panels
+    for (const [py, ph] of [
+      [42, 180],
+      [256, 200],
+    ] as const) {
+      ctx.fillStyle = shadeColor(PAPER_PALETTE.sage, -14);
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(38, py, W - 76, ph, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner cream highlight line
+      ctx.strokeStyle = 'rgba(248, 243, 234, 0.35)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(46, py + 8, W - 92, ph - 16);
+    }
+
+    addPaperGrain(ctx, W, H, 3307, 0.85);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
