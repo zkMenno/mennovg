@@ -2285,15 +2285,18 @@ export function createPaperDoorTexture(): THREE.CanvasTexture {
  * Cut-paper indoor houseplant (fiddle-leaf fig or tabletop fern/herb)
  * with cream cardstock border, botanical ink veins, and cotton-paper grain.
  */
-export function createPaperHouseplantTexture(variant: 'fiddle' | 'table'): THREE.CanvasTexture {
+/** Extra canvas height of the tall fiddle-leaf: a longer stem plus two more leaf tiers at the same leaf size. */
+export const TALL_FIDDLE_EXTRA_PX = 112;
+
+export function createPaperHouseplantTexture(variant: 'fiddle' | 'fiddle-tall' | 'table'): THREE.CanvasTexture {
   return cached(`paper_houseplant_${variant}`, () => {
     const W = 256;
-    const H = variant === 'fiddle' ? 320 : 224;
+    const H = variant === 'fiddle' ? 320 : variant === 'fiddle-tall' ? 320 + TALL_FIDDLE_EXTRA_PX : 224;
     const [art, ctx] = makeCanvas(W, H);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (variant === 'fiddle') {
+    if (variant === 'fiddle' || variant === 'fiddle-tall') {
       // Slender walnut stem
       ctx.strokeStyle = PAPER_PALETTE.walnutDeep;
       ctx.lineWidth = 8;
@@ -2302,8 +2305,18 @@ export function createPaperHouseplantTexture(variant: 'fiddle' | 'table'): THREE
       ctx.quadraticCurveTo(122, H * 0.55, 130, 86);
       ctx.stroke();
 
-      // 6 broad fiddle-shaped sage leaves radiating upward
+      // 6 broad fiddle-shaped sage leaves radiating upward (the tall plant adds 2 lower tiers below them)
+      const lowerTiers: [number, number, number, number, string][] =
+        variant === 'fiddle-tall'
+          ? [
+              [86, 236, -0.62, 0.98, PAPER_PALETTE.sage],
+              [170, 230, 0.66, 1.0, PAPER_PALETTE.sageDeep],
+              [90, 290, -0.74, 0.96, PAPER_PALETTE.sageDeep],
+              [166, 284, 0.78, 0.94, PAPER_PALETTE.sage],
+            ]
+          : [];
       const leaves: [number, number, number, number, string][] = [
+        ...lowerTiers,
         [82, 188, -0.7, 1.0, PAPER_PALETTE.sageDeep],
         [172, 178, 0.72, 0.96, PAPER_PALETTE.sage],
         [76, 128, -0.45, 1.04, PAPER_PALETTE.sage],

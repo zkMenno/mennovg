@@ -226,6 +226,7 @@ export function StationDnD({
           hat="beanie"
           hatColor="#7a3b34"
           hasBeard
+          beardStyle="full"
           beardColor="#4a3628"
           seated
           hasGlasses
@@ -260,9 +261,9 @@ export function StationDnD({
           look={{
             shirtColor: '#5e8d64',
             pantsColor: '#4a423b',
-            hairColor: '#17130f',
+            hairColor: '#e2b85c',
             skinColor: '#ecc49c',
-            hairStyle: 'short',
+            hairStyle: 'swept-fringe',
             hat: 'cap',
             hatColor: '#2f4a6b',
           }}
