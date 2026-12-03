@@ -7,6 +7,8 @@ export interface PaperCharacterLook {
   skinColor: string;
   seated?: boolean;
   hasGlasses?: boolean;
+  /** 'round' = Menno's tortoise rims + gold bridge; 'rect' = black rectangular frames. */
+  glassesStyle?: 'round' | 'rect';
   hasBeard?: boolean;
   beardColor?: string;
   hairStyle?: 'short' | 'side-sweep' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
@@ -529,8 +531,37 @@ function drawCharacterArt(
   ctx.quadraticCurveTo(cx, headY + 51, cx + 21, headY + 37);
   ctx.stroke();
 
+  // Rectangular black frames (anyone who isn't Menno)
+  if (look.hasGlasses && look.glassesStyle === 'rect') {
+    for (const dir of [-1, 1]) {
+      const gx = cx + dir * 29;
+      const gy = headY - 2;
+      ctx.fillStyle = 'rgba(235, 246, 255, 0.2)';
+      ctx.beginPath();
+      ctx.roundRect(gx - 22, gy - 13, 44, 26, 5);
+      ctx.fill();
+      ctx.strokeStyle = '#151515';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(gx - 22, gy - 13, 44, 26, 5);
+      ctx.stroke();
+      // Heavier browline on top
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(gx - 22, gy - 12);
+      ctx.lineTo(gx + 22, gy - 12);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#151515';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 7, headY - 8);
+    ctx.lineTo(cx + 7, headY - 8);
+    ctx.stroke();
+  }
+
   // Round dark-rim glasses with gold bridge (Menno's signature look!)
-  if (look.hasGlasses) {
+  if (look.hasGlasses && look.glassesStyle !== 'rect') {
     for (const dir of [-1, 1]) {
       const gx = cx + dir * 30;
       const gy = headY - 3;
