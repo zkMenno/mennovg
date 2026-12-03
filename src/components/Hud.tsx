@@ -49,7 +49,7 @@ function LightingToggle({
       type="button"
       className="hud-btn hud-btn--toggle"
       onClick={onCycleLighting}
-      title="Cycle lighting: Day cycle (24 h in 90 s) → Auto (your local time) → Afternoon → Evening"
+      title="Cycle lighting: Day cycle (24 h in 96 s · 15 min/s) → Auto (your local time) → Afternoon → Evening"
     >
       {lightLabel}
     </button>
