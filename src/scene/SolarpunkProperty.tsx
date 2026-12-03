@@ -1,9 +1,27 @@
-import { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Outlines } from '@react-three/drei';
+import { Outlines, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import evModelUrl from '../assets/models/ev.glb';
 import { getToonGradient, INK_OUTLINE } from './toon';
 import { HoverGlow } from './props/HoverGlow';
+
+function SculptedEvMesh() {
+  const { scene } = useGLTF(evModelUrl);
+  const cloned = useMemo(() => {
+    const c = scene.clone(true);
+    c.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+    return c;
+  }, [scene]);
+  return <primitive object={cloned} position={[0, 0.04, 0]} />;
+}
+
+useGLTF.preload(evModelUrl);
 
 interface SolarpunkPropertyProps {
   isExterior: boolean;
@@ -951,30 +969,9 @@ export function SolarpunkProperty({
         }}
       >
         <HoverGlow active={hoveredProp === 'ev'} radius={2.35} y={0.05} lightY={1.5} lightDistance={5.5} />
-        <mesh position={[0, 0.52, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.65, 0.56, 3.15]} />
-          <meshToonMaterial color="#67938c" gradientMap={grad} />
-          <Outlines
-            thickness={hoveredProp === 'ev' ? 0.032 : 0.018}
-            color={hoveredProp === 'ev' ? '#ffe29a' : INK_OUTLINE}
-          />
-        </mesh>
-        <mesh position={[0, 0.98, -0.15]} castShadow>
-          <boxGeometry args={[1.42, 0.48, 1.72]} />
-          <meshToonMaterial color="#dbe9f0" gradientMap={grad} />
-          <Outlines thickness={0.016} color={INK_OUTLINE} />
-        </mesh>
-        {[
-          [-0.82, 0.26, 0.96],
-          [0.82, 0.26, 0.96],
-          [-0.82, 0.26, -0.96],
-          [0.82, 0.26, -0.96],
-        ].map((p, i) => (
-          <mesh key={i} position={p as [number, number, number]} rotation={[0, 0, Math.PI / 2]} castShadow>
-            <cylinderGeometry args={[0.26, 0.26, 0.18, 14]} />
-            <meshToonMaterial color="#2f2e2d" gradientMap={grad} />
-          </mesh>
-        ))}
+        <Suspense fallback={null}>
+          <SculptedEvMesh />
+        </Suspense>
         {/* Carport: gravel pad, timber posts and a solar roof */}
         <mesh position={[0.2, 0.03, 0]} receiveShadow>
           <boxGeometry args={[3.7, 0.06, 4.7]} />

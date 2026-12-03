@@ -832,3 +832,214 @@ export function createEVWhiteboardTexture(): THREE.CanvasTexture {
 
   return toTexture(canvas);
 }
+
+/** Deterministic pseudo-random helper for painterly procedural textures */
+function seeded(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/** Hand-troweled Studio Ghibli warm butter-cream plaster wall texture */
+export function createPlasterWallTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 512);
+  const rand = seeded(101);
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#f8f1e2');
+  grad.addColorStop(0.55, '#f2e7d3');
+  grad.addColorStop(1, '#e7d9be');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Soft gouache / limewash trowel clouds
+  for (let i = 0; i < 180; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const rx = 24 + rand() * 68;
+    const ry = 14 + rand() * 44;
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255, 250, 238, 0.14)' : 'rgba(186, 160, 126, 0.08)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Fine mineral grain speckles
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(140, 114, 86, 0.07)' : 'rgba(255, 252, 245, 0.12)';
+    ctx.fillRect(rand() * 512, rand() * 512, 2, 2);
+  }
+
+  const tex = toTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 1);
+  return tex;
+}
+
+/** Crisp warm-cream farmhouse shiplap wainscoting planks */
+export function createShiplapTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 256);
+  const rand = seeded(202);
+
+  ctx.fillStyle = '#ebe0ca';
+  ctx.fillRect(0, 0, 512, 256);
+
+  const planks = 6;
+  const h = 256 / planks;
+  for (let i = 0; i < planks; i++) {
+    const y = i * h;
+    const shade = 232 + Math.floor((rand() - 0.5) * 10);
+    ctx.fillStyle = `rgb(${shade}, ${shade - 10}, ${shade - 30})`;
+    ctx.fillRect(0, y, 512, h);
+
+    // Subtle horizontal wood grain streaks
+    for (let g = 0; g < 16; g++) {
+      ctx.fillStyle = 'rgba(135, 112, 84, 0.045)';
+      ctx.fillRect(0, y + rand() * h, 512, 1.5);
+    }
+
+    // Soft bevel highlight & shadow groove
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.45)';
+    ctx.fillRect(0, y + 1, 512, 2);
+    ctx.fillStyle = 'rgba(112, 88, 62, 0.28)';
+    ctx.fillRect(0, y + h - 2, 512, 2.5);
+  }
+
+  const tex = toTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 1);
+  return tex;
+}
+
+/** Hand-planed warm honey oak timber texture for beams & furniture */
+export function createOakBeamTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 256);
+  const rand = seeded(303);
+
+  ctx.fillStyle = '#996e46';
+  ctx.fillRect(0, 0, 512, 256);
+
+  for (let i = 0; i < 95; i++) {
+    const y = rand() * 256;
+    ctx.strokeStyle = rand() > 0.45 ? 'rgba(84, 52, 26, 0.22)' : 'rgba(222, 180, 128, 0.16)';
+    ctx.lineWidth = 1 + rand() * 3.5;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(160, y + (rand() - 0.5) * 14, 340, y + (rand() - 0.5) * 14, 512, y);
+    ctx.stroke();
+  }
+
+  // A couple of subtle organic wood knots
+  for (let k = 0; k < 4; k++) {
+    const kx = 60 + rand() * 390;
+    const ky = 30 + rand() * 196;
+    ctx.strokeStyle = 'rgba(72, 42, 20, 0.32)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(kx, ky, 14 + rand() * 10, 5 + rand() * 4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const tex = toTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 1);
+  return tex;
+}
+
+/** Scalloped sun-baked Studio Ghibli terracotta roof tiles */
+export function createTerracottaRoofTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 512);
+  const rand = seeded(404);
+
+  ctx.fillStyle = '#b95838';
+  ctx.fillRect(0, 0, 512, 512);
+
+  const rows = 10;
+  const cols = 10;
+  const rw = 512 / cols;
+  const rh = 512 / rows;
+  const palette = ['#cc643f', '#c25b37', '#d47048', '#b85434', '#c96844'];
+
+  for (let r = 0; r < rows; r++) {
+    const offset = (r % 2) * (rw * 0.5);
+    for (let c = -1; c <= cols; c++) {
+      const x = c * rw + offset;
+      const y = r * rh;
+      const base = palette[Math.floor(rand() * palette.length)];
+
+      // Shadow under each tile lip
+      ctx.fillStyle = 'rgba(72, 28, 16, 0.34)';
+      ctx.beginPath();
+      ctx.roundRect(x + 2, y + 5, rw - 3, rh - 1, [4, 4, 16, 16]);
+      ctx.fill();
+
+      // Sunlit tile body
+      ctx.fillStyle = base;
+      ctx.beginPath();
+      ctx.roundRect(x + 1, y + 1, rw - 3, rh - 3, [4, 4, 15, 15]);
+      ctx.fill();
+
+      // Warm highlight on the ridge of each curved tile
+      ctx.fillStyle = 'rgba(255, 214, 174, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(x + rw * 0.42, y + rh * 0.42, rw * 0.22, rh * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = toTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  return tex;
+}
+
+/** Lush painterly Studio Ghibli meadow grass with soft brushstrokes & wildflowers */
+export function createMeadowGrassTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 512);
+  const rand = seeded(505);
+
+  ctx.fillStyle = '#89b35b';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Soft sunlit meadow patches
+  for (let i = 0; i < 120; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const r = 18 + rand() * 52;
+    ctx.fillStyle =
+      rand() > 0.5 ? 'rgba(164, 204, 102, 0.26)' : 'rgba(92, 134, 62, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * (0.6 + rand() * 0.5), rand() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Painterly grass blade tufts
+  for (let i = 0; i < 750; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const len = 5 + rand() * 9;
+    ctx.strokeStyle = rand() > 0.45 ? 'rgba(182, 218, 118, 0.45)' : 'rgba(72, 112, 48, 0.35)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (rand() - 0.5) * 4, y - len);
+    ctx.stroke();
+  }
+
+  // Tiny warm meadow wildflowers (chamomile white, buttercup gold, soft clover)
+  const flowerColors = ['#fff9e6', '#f7dc74', '#f2b8c6'];
+  for (let i = 0; i < 95; i++) {
+    ctx.fillStyle = flowerColors[Math.floor(rand() * flowerColors.length)];
+    ctx.beginPath();
+    ctx.arc(rand() * 512, rand() * 512, 1.5 + rand() * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = toTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(9, 9);
+  return tex;
+}
+

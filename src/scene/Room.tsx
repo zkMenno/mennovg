@@ -3,76 +3,81 @@ import { Outlines } from '@react-three/drei';
 import {
   createBohoRugTexture,
   createBotanicalArtTexture,
+  createOakBeamTexture,
+  createPlasterWallTexture,
+  createShiplapTexture,
   createWoodFloorTexture,
 } from './textures';
 import { Plant } from './props/Plant';
-import { getToonGradient, INK_OUTLINE } from './toon';
+import { INK_OUTLINE } from './toon';
 
 interface RoomProps {
   evening: boolean;
 }
 
 export function Room({ evening }: RoomProps) {
-  const grad = useMemo(() => getToonGradient(), []);
   const woodFloorTex = useMemo(() => createWoodFloorTexture(), []);
   const bohoRugTex = useMemo(() => createBohoRugTexture(), []);
   const botanicalTex = useMemo(() => createBotanicalArtTexture(), []);
+  const plasterTex = useMemo(() => createPlasterWallTexture(), []);
+  const shiplapTex = useMemo(() => createShiplapTexture(), []);
+  const oakBeamTex = useMemo(() => createOakBeamTexture(), []);
 
   return (
     <group>
       {/* Main architectural floor slab (10 x 8.4) */}
       <mesh position={[0, -0.15, 0]} receiveShadow>
         <boxGeometry args={[10.2, 0.3, 8.6]} />
-        <meshToonMaterial color="#6f4a2e" gradientMap={grad} />
-        <Outlines thickness={0.018} color={INK_OUTLINE} />
+        <meshStandardMaterial map={oakBeamTex} color="#8a5e3c" roughness={0.86} />
+        <Outlines thickness={0.015} color={INK_OUTLINE} />
       </mesh>
       <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[10, 8.4]} />
-        <meshToonMaterial map={woodFloorTex} gradientMap={grad} />
+        <meshStandardMaterial map={woodFloorTex} roughness={0.82} metalness={0.04} />
       </mesh>
 
-      {/* Back wall (z = -4.2) — warm butter-cream plaster */}
+      {/* Back wall (z = -4.2) — warm hand-troweled butter-cream plaster */}
       <mesh position={[0, 2.2, -4.32]} receiveShadow castShadow>
         <boxGeometry args={[10.2, 4.4, 0.24]} />
-        <meshToonMaterial color="#f7f0df" gradientMap={grad} />
-        <Outlines thickness={0.02} color={INK_OUTLINE} />
+        <meshStandardMaterial map={plasterTex} color="#fbf5e8" roughness={0.94} />
+        <Outlines thickness={0.016} color={INK_OUTLINE} />
       </mesh>
       {/* Back wall farmhouse shiplap wainscoting */}
       <mesh position={[0, 0.65, -4.18]} receiveShadow>
         <boxGeometry args={[10, 1.3, 0.04]} />
-        <meshToonMaterial color="#ede2cc" gradientMap={grad} />
+        <meshStandardMaterial map={shiplapTex} roughness={0.88} />
       </mesh>
-      <mesh position={[0, 1.31, -4.16]}>
+      <mesh position={[0, 1.31, -4.16]} castShadow receiveShadow>
         <boxGeometry args={[10, 0.06, 0.08]} />
-        <meshToonMaterial color="#e0d3ba" gradientMap={grad} />
+        <meshStandardMaterial color="#e4d6bc" roughness={0.82} />
       </mesh>
 
-      {/* Left wall (x = -5.1) — warm butter-cream plaster */}
+      {/* Left wall (x = -5.1) — warm hand-troweled butter-cream plaster */}
       <mesh position={[-5.12, 2.2, 0]} receiveShadow castShadow>
         <boxGeometry args={[0.24, 4.4, 8.6]} />
-        <meshToonMaterial color="#f2e9d6" gradientMap={grad} />
-        <Outlines thickness={0.02} color={INK_OUTLINE} />
+        <meshStandardMaterial map={plasterTex} color="#f5ecd9" roughness={0.94} />
+        <Outlines thickness={0.016} color={INK_OUTLINE} />
       </mesh>
       {/* Left wall shiplap wainscoting */}
       <mesh position={[-4.98, 0.65, 0]} receiveShadow>
         <boxGeometry args={[0.04, 1.3, 8.4]} />
-        <meshToonMaterial color="#e8ddc7" gradientMap={grad} />
+        <meshStandardMaterial map={shiplapTex} color="#f4ebda" roughness={0.88} />
       </mesh>
-      <mesh position={[-4.96, 1.31, 0]}>
+      <mesh position={[-4.96, 1.31, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.08, 0.06, 8.4]} />
-        <meshToonMaterial color="#dbd0b8" gradientMap={grad} />
+        <meshStandardMaterial color="#dfd1b8" roughness={0.82} />
       </mesh>
 
-      {/* Exposed farmhouse oak ceiling beams */}
+      {/* Exposed hand-planed farmhouse oak ceiling beams */}
       <mesh position={[0, 4.18, -3.98]} castShadow receiveShadow>
         <boxGeometry args={[10.1, 0.28, 0.34]} />
-        <meshToonMaterial color="#8c633f" gradientMap={grad} />
-        <Outlines thickness={0.016} color={INK_OUTLINE} />
+        <meshStandardMaterial map={oakBeamTex} roughness={0.84} />
+        <Outlines thickness={0.014} color={INK_OUTLINE} />
       </mesh>
       <mesh position={[-4.82, 4.18, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.34, 0.28, 8.5]} />
-        <meshToonMaterial color="#8c633f" gradientMap={grad} />
-        <Outlines thickness={0.016} color={INK_OUTLINE} />
+        <meshStandardMaterial map={oakBeamTex} roughness={0.84} />
+        <Outlines thickness={0.014} color={INK_OUTLINE} />
       </mesh>
 
       {/* Matte-black industrial-farmhouse window on left wall */}
