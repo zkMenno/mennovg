@@ -5,10 +5,10 @@
 export type LightingMode = 'cycle' | 'auto' | 'day' | 'evening';
 
 /**
- * One full 24 h day in this many seconds. Visits to a personal site are short
- * (often 1–2 minutes), so 90 s lets most visitors catch a sunset.
+ * One full 24 h day in this many seconds: 1 real second = 15 simulated minutes
+ * (4 s per hour, 96 s per full day).
  */
-export const CYCLE_SECONDS = 90;
+export const CYCLE_SECONDS = 96;
 
 /** Always open on a bright sunlit morning (08:30) so visitors see daytime, garden play, and sunset in order. */
 export const START_HOUR = 8.5;
