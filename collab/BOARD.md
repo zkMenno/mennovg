@@ -10,7 +10,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-016 | Tablet shell polish: side arrows, tabs + title row, slide frame, blue accent, branded open-app buttons, Light/Dark switch, full-screen icons, sliding transitions, hotspot "?" badges, open/close animation | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-03 | `t-016-tablet-shell` | Inline (Menno's brief) |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
