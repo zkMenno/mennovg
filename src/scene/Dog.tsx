@@ -17,11 +17,15 @@ interface DogProps {
 }
 
 const INDOOR_SPOT: [number, number] = [-0.35, 3.35];
-const DOORSTEP: [number, number] = [-0.55, 4.75];
+/** Strict front-door corridor (door centered at x = -0.60, front wall z = 4.75, doorstep z = 4.80..5.50). */
+const DOOR_INSIDE: [number, number] = [-0.6, 4.15];
+const DOOR_STEP: [number, number] = [-0.6, 5.15];
+const DOOR_OUTSIDE: [number, number] = [-0.6, 5.85];
+/** Open sunlit lawn spots well clear of the front wall (z = 4.75), doorstep (z <= 5.50), and raised bed (x <= -2.65). */
 const OUTDOOR_SPOTS: [number, number][] = [
-  [-1.75, 5.15],
-  [-2.55, 4.55],
-  [-0.95, 5.45],
+  [-1.85, 6.15],
+  [-0.5, 6.5],
+  [0.65, 6.2],
 ];
 
 const DOG_TROT_SPEED = 1.65;
@@ -30,7 +34,7 @@ const DAY_RESPONSES = [
   '🐕 Happy wiggles! The dog leans into the scratch and wags like crazy.',
   '🐕 Woof! A paw lands on your hand: more pets, please.',
   '🐕 The dog flops happily for belly rubs!',
-  '🐕 A soft boop on the nose, then back to guarding the living room.',
+  '🐕 A soft boop on the nose, then back to guarding the studio.',
 ];
 
 const OUTDOOR_RESPONSES = [
@@ -59,19 +63,19 @@ function isOutdoorHour(hours: number): boolean {
   return hours >= 10.5 && hours < 16.0;
 }
 
-/** Smooth floor-to-lawn elevation across the front doorstep (interior y=0, lawn y=-0.28). */
+/** Smooth floor-to-lawn elevation: stays at y=0 across interior & stone doorstep (z <= 5.48), then steps to lawn y=-0.28. */
 function groundYForZ(z: number): number {
-  if (z <= 4.85) return 0;
-  if (z >= 5.25) return -0.28;
-  const k = (z - 4.85) / 0.4;
+  if (z <= 5.48) return 0;
+  if (z >= 5.82) return -0.28;
+  const k = (z - 5.48) / 0.34;
   return -0.28 * k * k * (3 - 2 * k);
 }
 
 /**
  * Paper Mario 2.5D illustrated golden farm dog with a full 24-hour routine:
  * - Morning (06:30–10:30): awake & perky indoors by Menno's rug.
- * - Midday / Afternoon (10:30–16:00): trots outside across the doorstep to explore the sunny front lawn!
- * - Late afternoon / Evening (16:00–20:00): trots back indoors to hang out.
+ * - Midday / Afternoon (10:30–16:00): trots out strictly through the front door onto the sunny front lawn!
+ * - Late afternoon / Evening (16:00–20:00): trots back inside through the front door.
  * - Night (20:00–06:30): curls up on its cozy cushion indoors with soft breathing & floating "z Z".
  */
 export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogProps) {
@@ -115,20 +119,24 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     const petting = now < petUntil.current;
     const p = petting ? 1 - (petUntil.current - now) / 2400 : 0;
 
-    // 1. 24-hour routine: trot outside for midday/afternoon garden time, trot back inside before evening
+    // 1. 24-hour routine: exit & enter strictly through the front door (x = -0.60)
     const shouldBeOut = isOutdoorHour(timeState.hours) && !evening;
     if (shouldBeOut !== wantOutdoors.current && !sceneBus.dogWaitingForPet) {
       wantOutdoors.current = shouldBeOut;
       if (shouldBeOut) {
         const dest = OUTDOOR_SPOTS[outdoorIdx.current % OUTDOOR_SPOTS.length];
         path.current = [
-          new THREE.Vector3(DOORSTEP[0], 0, DOORSTEP[1]),
+          new THREE.Vector3(DOOR_INSIDE[0], 0, DOOR_INSIDE[1]),
+          new THREE.Vector3(DOOR_STEP[0], 0, DOOR_STEP[1]),
+          new THREE.Vector3(DOOR_OUTSIDE[0], 0, DOOR_OUTSIDE[1]),
           new THREE.Vector3(dest[0], 0, dest[1]),
         ];
         nextRoamAt.current = t + 7;
       } else {
         path.current = [
-          new THREE.Vector3(DOORSTEP[0], 0, DOORSTEP[1]),
+          new THREE.Vector3(DOOR_OUTSIDE[0], 0, DOOR_OUTSIDE[1]),
+          new THREE.Vector3(DOOR_STEP[0], 0, DOOR_STEP[1]),
+          new THREE.Vector3(DOOR_INSIDE[0], 0, DOOR_INSIDE[1]),
           new THREE.Vector3(INDOOR_SPOT[0], 0, INDOOR_SPOT[1]),
         ];
       }
@@ -154,7 +162,7 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     // Publish live dog coordinates so Menno can walk right up to him indoors or outside
     sceneBus.dogPos[0] = pos.x;
     sceneBus.dogPos[1] = pos.z;
-    const isNowOutside = pos.z > 4.4;
+    const isNowOutside = pos.z > 4.9;
     sceneBus.dogOutdoors = isNowOutside;
     if (isNowOutside !== outdoorsUi) {
       setOutdoorsUi(isNowOutside);

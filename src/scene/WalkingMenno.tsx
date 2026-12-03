@@ -14,8 +14,10 @@ const SPOTS: Record<StationId, { pos: [number, number]; face: number }> = {
   ev: { pos: [2.05, -1.85], face: Math.PI },
 };
 
-/** Front doorstep waypoint when stepping outside to pet the dog in the yard. */
-const DOORSTEP = new THREE.Vector3(-0.55, 0, 4.75);
+/** Strict front-door corridor (door centered at x = -0.60, front wall z = 4.75, doorstep z = 4.80..5.50). */
+const DOOR_INSIDE = new THREE.Vector3(-0.6, 0, 4.15);
+const DOOR_STEP = new THREE.Vector3(-0.6, 0, 5.15);
+const DOOR_OUTSIDE = new THREE.Vector3(-0.6, 0, 5.85);
 
 /** Open floor in the middle of the room; routes that would clip furniture pass through it. */
 const HUB = new THREE.Vector3(0.05, 0, 0.35);
@@ -64,17 +66,17 @@ const _fwd = new THREE.Vector3();
 /** Seconds Menno kneels and pets the dog once he walks up to him. */
 const PET_DURATION = 2.6;
 
-/** Smooth floor-to-lawn elevation across the front doorstep (interior y=0, lawn y=-0.28). */
+/** Smooth floor-to-lawn elevation: stays at y=0 across interior & stone doorstep (z <= 5.48), then steps to lawn y=-0.28. */
 function groundYForZ(z: number): number {
-  if (z <= 4.85) return 0;
-  if (z >= 5.25) return -0.28;
-  const k = (z - 4.85) / 0.4;
+  if (z <= 5.48) return 0;
+  if (z >= 5.82) return -0.28;
+  const k = (z - 5.48) / 0.34;
   return -0.28 * k * k * (3 - 2 * k);
 }
 
 /**
  * Menno's character. He walks to whichever station the visitor hovers or opens,
- * waves when you point at him, walks over (even out to the yard!) to kneel & pet the dog
+ * waves when you point at him, walks over (even out through the front door!) to kneel & pet the dog
  * when clicked, and drifts back to his desk afterwards.
  */
 export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
@@ -138,7 +140,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
       return;
     }
 
-    // Did the visitor just click the dog? Walk right up to him first (indoors or in the yard)!
+    // Did the visitor just click the dog? Walk right up to him first (strictly via the front door if outside)!
     if (sceneBus.petDogNonce !== seenPetNonce.current) {
       seenPetNonce.current = sceneBus.petDogNonce;
       petPhase.current = 'walking';
@@ -152,8 +154,10 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
       const pts: THREE.Vector3[] = [];
       const comingFromEv = pos.x > 1.2 && pos.z < -0.5;
       if (comingFromEv) pts.push(HUB.clone());
-      if ((pos.z < 4.5 && dz > 4.5) || (pos.z > 4.5 && dz < 4.5)) {
-        pts.push(DOORSTEP.clone());
+      if (pos.z < 4.7 && dz > 4.7) {
+        pts.push(DOOR_INSIDE.clone(), DOOR_STEP.clone(), DOOR_OUTSIDE.clone());
+      } else if (pos.z > 4.7 && dz < 4.7) {
+        pts.push(DOOR_OUTSIDE.clone(), DOOR_STEP.clone(), DOOR_INSIDE.clone());
       }
       pts.push(target);
       path.current = pts;
@@ -186,12 +190,12 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         petPhase.current = 'none';
         sceneBus.pettingDog = false;
         sceneBus.dogWaitingForPet = false;
-        // Return cleanly to the current station or desk (via doorstep if currently outdoors)
+        // Return cleanly to the current station or desk (via front door if currently outdoors)
         const want: StationId = focus ?? 'me';
         goal.current = want;
         const target = new THREE.Vector3(SPOTS[want].pos[0], 0, SPOTS[want].pos[1]);
         const pts: THREE.Vector3[] = [];
-        if (pos.z > 4.4) pts.push(DOORSTEP.clone());
+        if (pos.z > 4.7) pts.push(DOOR_OUTSIDE.clone(), DOOR_STEP.clone(), DOOR_INSIDE.clone());
         if (want === 'ev') pts.push(HUB.clone());
         pts.push(target);
         path.current = pts;
@@ -203,7 +207,7 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         const target = new THREE.Vector3(SPOTS[want].pos[0], 0, SPOTS[want].pos[1]);
         const comingFromEv = pos.x > 1.2 && pos.z < -0.5;
         const pts: THREE.Vector3[] = [];
-        if (pos.z > 4.4) pts.push(DOORSTEP.clone());
+        if (pos.z > 4.7) pts.push(DOOR_OUTSIDE.clone(), DOOR_STEP.clone(), DOOR_INSIDE.clone());
         if (want === 'ev' || comingFromEv) pts.push(HUB.clone());
         pts.push(target);
         path.current = pts;
