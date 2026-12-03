@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-020 | Copy pass: locked pin/toast lines, no em dashes in visible strings | `content` | Claude Opus 5.5 (Claude Code) | Gemini | `t-020-copy-pass` @ `88daa0c` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
