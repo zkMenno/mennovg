@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { STATION_ORDER, STATIONS, ViewMode } from '../data/stations';
+import { ViewMode } from '../data/stations';
 import { ContactMenu } from './ContactMenu';
 import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
 
@@ -8,7 +8,6 @@ interface HudProps {
   lightingMode: LightingMode;
   soundOn: boolean;
   showHint: boolean;
-  onSelectView: (mode: ViewMode) => void;
   onCycleLighting: () => void;
   onToggleSound: () => void;
   showShortcuts: boolean;
@@ -61,7 +60,6 @@ export function Hud({
   lightingMode,
   soundOn,
   showHint,
-  onSelectView,
   onCycleLighting,
   onToggleSound,
   showShortcuts,
@@ -99,51 +97,6 @@ export function Hud({
           <ContactMenu />
         </div>
       </header>
-
-      <nav className="hud-nav" aria-label="Portfolio navigation">
-        <button
-          type="button"
-          className={`hud-nav__item ${viewMode === 'exterior' ? 'is-active' : ''}`}
-          onClick={() => onSelectView('exterior')}
-        >
-          Overview
-        </button>
-        <button
-          type="button"
-          className={`hud-nav__item ${viewMode === 'overview' ? 'is-active' : ''}`}
-          onClick={() => onSelectView('overview')}
-        >
-          Studio
-        </button>
-        <button
-          type="button"
-          className={`hud-nav__item ${viewMode === 'me' ? 'is-active' : ''}`}
-          onClick={() => onSelectView('me')}
-        >
-          {STATIONS.me.navLabel}
-        </button>
-
-        <span className="hud-nav__sep" aria-hidden="true" />
-        <span className="hud-nav__group-label" aria-hidden="true">Recent Builds</span>
-
-        {STATION_ORDER.filter((id) => id !== 'me').map((id) => {
-          const st = STATIONS[id];
-          const featured = Boolean(st.pinBadge?.featured);
-          return (
-            <button
-              key={id}
-              type="button"
-              className={`hud-nav__item ${featured ? 'hud-nav__item--featured' : ''} ${
-                viewMode === id ? 'is-active' : ''
-              }`}
-              onClick={() => onSelectView(id)}
-            >
-              {featured && <span className="hud-nav__dot" aria-hidden="true" />}
-              {st.navLabel}
-            </button>
-          );
-        })}
-      </nav>
 
       {showShortcuts && (
         <aside className="hud-shortcuts" aria-label="Keyboard shortcuts">
