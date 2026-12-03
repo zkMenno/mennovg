@@ -22,6 +22,12 @@ export interface StationStat {
   value: string;
 }
 
+export interface TimelineEntry {
+  date: string;
+  title: string;
+  detail: string;
+}
+
 /** Icon shown in the floating scene pin: a bundled image, or a built-in SVG glyph. */
 export type StationPinIcon =
   | { kind: 'image'; src: string; round?: boolean }
@@ -46,6 +52,7 @@ export interface StationData {
   description: string;
   stats: StationStat[];
   highlights: string[];
+  timeline?: TimelineEntry[];
   stack: string[];
   links: StationLink[];
   camera: {
@@ -88,6 +95,53 @@ export const STATIONS: Record<StationId, StationData> = {
       'Runs multiple specialized agent hubs via MCP (coding hubs + a Figma Designer Hub for UI components, UX flows, slide decks & tech docs)',
       'Uses Gemini / Nano Banana as the main image generator across AI workflows, with Midjourney and open-source models via OpenRouter or Venice as backups',
       'Self-hosts everything on a lean Hetzner Arm VPS stack (AppInfra + Caddy + Postgres)',
+    ],
+    timeline: [
+      {
+        date: 'Nov 2022',
+        title: 'First experiments with ChatGPT',
+        detail: 'Started testing ChatGPT on launch week to explore what LLMs could actually do.',
+      },
+      {
+        date: 'Jan 2023',
+        title: 'Daily driver for copywriting & marketing',
+        detail: 'Folded AI into everyday writing, positioning, and marketing work.',
+      },
+      {
+        date: 'May 2024',
+        title: 'Added Venice AI alongside ChatGPT',
+        detail: 'Adopted Venice AI at launch as a privacy-first secondary system next to ChatGPT.',
+      },
+      {
+        date: 'Dec 2024',
+        title: 'Projects, master prompts & structured context',
+        detail: 'Moved from one-off chats to ChatGPT Projects with custom instructions, richer context files, and a reusable master prompt.',
+      },
+      {
+        date: 'Spring 2025',
+        title: 'Deep Research, document analysis & Notion workflows',
+        detail: 'Shifted to multi-step research pipelines, long-document synthesis, and structured Notion integrations.',
+      },
+      {
+        date: 'Summer 2025',
+        title: 'Visual & multi-model content pipelines',
+        detail: 'Expanded into Midjourney image experiments, Venice Pro visual workflows, and repeatable content pipelines.',
+      },
+      {
+        date: 'Feb 2026',
+        title: 'Switched to Claude as daily driver',
+        detail: 'Exported ChatGPT history and moved full-time to Claude for day-to-day thinking, writing, and system design.',
+      },
+      {
+        date: 'Apr 2026',
+        title: 'Claude Cowork, Markdown systems & Obsidian second brains',
+        detail: 'Started building file-first knowledge bases in Obsidian, Claude Artifacts, Claude Design, and agentic MCP workflows.',
+      },
+      {
+        date: 'Oct 2026',
+        title: 'AI-assisted software development',
+        detail: 'Began shipping full-stack web apps end-to-end with coding agents—GardenLayer, DungeonTracker, EV Shortlist, and self-hosted AppInfra.',
+      },
     ],
     stack: [
       'Second Brains',

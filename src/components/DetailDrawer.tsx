@@ -316,6 +316,29 @@ function Overview({
         </ul>
       </section>
 
+      {station.timeline && station.timeline.length > 0 && (
+        <section className="drawer__section">
+          <h3>AI Timeline</h3>
+          <ol className="ai-timeline">
+            {station.timeline.map((entry, idx) => (
+              <li
+                key={entry.date}
+                className={`ai-timeline__item ${idx === station.timeline!.length - 1 ? 'ai-timeline__item--current' : ''}`}
+              >
+                <span className="ai-timeline__dot" aria-hidden="true" />
+                <div className="ai-timeline__content">
+                  <div className="ai-timeline__head">
+                    <span className="ai-timeline__date">{entry.date}</span>
+                    <strong className="ai-timeline__title">{entry.title}</strong>
+                  </div>
+                  <p className="ai-timeline__detail">{entry.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {!project && !compact && (
         <section className="drawer__section">
           <h3>Focus &amp; Stack</h3>
