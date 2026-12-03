@@ -21,7 +21,8 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
 | T-005 | Contextual prop toasts next to cursor click / interactive label (not bottom of screen) | `ui` | High | [`T-005-contextual-toasts.md`](tasks/T-005-contextual-toasts.md) |
-| T-006 | Exterior layout: EV + carport in front of terrace aligned with road, remove secret wall plants, 1 m3 square IBC water tank, barrel sauna slightly closer | `scene` (exterior) | High | [`T-006-exterior-layout.md`](tasks/T-006-exterior-layout.md) |
+| T-010 | Remove bottom menu with projects and page navigation | `ui` | High | [`T-010-remove-bottom-menu.md`](tasks/T-010-remove-bottom-menu.md) (pair with `T-005`) |
+| T-006 | Exterior layout: EV + carport in front of terrace aligned with road, remove secret wall plants, 1 m3 square IBC water tank, barrel sauna slightly closer, fix glitchy/clipping "View Exterior" doorstep | `scene` (exterior) | High | [`T-006-exterior-layout.md`](tasks/T-006-exterior-layout.md) |
 | T-007 | Sounds: helper robot bliep-bloop + gentle 3D printer buzzing | `scene` (audio) | High | [`T-007-robot-printer-sfx.md`](tasks/T-007-robot-printer-sfx.md) |
 | T-008 | Dog sleep animation & sleep SFX only when still and lying down + remove dog status label | `scene` (dog) | High | [`T-008-dog-sleep-and-label.md`](tasks/T-008-dog-sleep-and-label.md) |
 | T-009 | Make the Studio interior more office / studio like and less homey | `scene` (interior) | High | [`T-009-studio-office-vibe.md`](tasks/T-009-studio-office-vibe.md) |
