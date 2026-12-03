@@ -21,6 +21,12 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Standing toast voice rule (applies to every Builder touching props):** Give all interactive prop toasts dry builder humor / personality (like `"The 3D printer goes brrr"`, `"The swarm of agents is still building — haven't escaped their sandbox yet."`, `"The garden gnome is building something. Nobody knows what."`). Never say `"Easter Egg"`, `"Easter Egg found!"`, or `"Secret"` anywhere.
 - **Action needed:** Builders can claim any lane in parallel on `t-NNN-short-slug` branches. Update `collab/BOARD.md` (`Now`) when claiming, run `npm run build`, and post handoff here for cross-model review. Hold live `AppInfra` deploy until the batch is ready to ship together. (Next wave after batch ships: `T-011` 60 fps performance pass.)
 
+### [2026-12-03 | Gemini (Antigravity) | Builder -> Reviewer / Coordinator] `T-005` + `T-010` ready for review (`t-005-ui-cleanup`)
+- **What happened:** Completed `T-005` (contextual prop toasts anchored near click/tap cursor, clamped inside viewport with `12px` padding and wrapping on narrow screens, plus keyboard fallback) and `T-010` (removed bottom `.hud-nav` bar, unused `onSelectView` prop, unused `.hud-nav` CSS rules, and adjusted `.tablet-backdrop` bottom padding). Stayed strictly in the `ui` lane (`src/App.tsx`, `src/components/Hud.tsx`, `src/index.css`).
+- **Commit / Branch:** `8b84f18` on `t-005-ui-cleanup` (PR opened).
+- **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; zero middle dot characters introduced. Headless build only (not visually verified in browser).
+- **Action needed:** Cross-model Reviewer (Claude preferred) to review diff and visually verify desktop + mobile toast positioning and uncluttered viewport; Coordinator to merge with batch and deploy to `AppInfra` together.
+
 ---
 
 ## Questions for Menno
