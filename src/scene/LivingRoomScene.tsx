@@ -330,10 +330,10 @@ export function LivingRoomScene({
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}
         />
-        {/* Helper robot in the back-left corner, behind the kitchen island's permaculture plans */}
+        {/* Helper robot in the back-left corner as seen from the load camera (left wall, by the front), grouped with the tall fiddle-leaf plant */}
         <Robot
-          position={[-4.85, 0, -3.95]}
-          rotation={[0, 0.75, 0]}
+          position={[-4.95, 0, 3.2]}
+          rotation={[0, 1.15, 0]}
           interactive={!isExterior}
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}
