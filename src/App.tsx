@@ -246,6 +246,7 @@ export function App() {
       if (key === 'e' && inside && !drawerOpen) {
         triggerNearbyInteraction();
       } else if (key === 'f') {
+        e.preventDefault();
         selectView(inside ? 'exterior' : 'overview');
       } else if (key === 'n') {
         cycleLighting();

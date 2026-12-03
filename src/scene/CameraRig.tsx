@@ -17,13 +17,20 @@ interface CameraRigProps {
   onDragChange?: (dragging: boolean) => void;
 }
 
+const GLIDE_DURATION = 0.68;
+
 export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
 
+  const startPos = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.position));
+  const startTarget = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.target));
   const desiredPos = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.position));
   const desiredTarget = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.target));
+
   const isAnimating = useRef(false);
+  const animElapsed = useRef(0);
+  const animStartedAt = useRef(0);
 
   useEffect(() => {
     const preset =
@@ -33,29 +40,47 @@ export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps
           ? OVERVIEW_CAMERA
           : STATIONS[viewMode].camera;
 
+    startPos.current.copy(camera.position);
+    if (controlsRef.current) {
+      startTarget.current.copy(controlsRef.current.target);
+      // Pause OrbitControls damping while gliding so residual drag inertia never fights the transition
+      controlsRef.current.enableDamping = false;
+    } else {
+      startTarget.current.copy(desiredTarget.current);
+    }
+
     desiredPos.current.set(...preset.position);
     desiredTarget.current.set(...preset.target);
+    animElapsed.current = 0;
+    animStartedAt.current = performance.now();
     isAnimating.current = true;
-  }, [viewMode, resetNonce]);
+  }, [viewMode, resetNonce, camera]);
 
   useFrame((_, delta) => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+
     // Hold Space: left-drag pans instead of orbiting.
-    if (controlsRef.current) {
-      const left = sceneBus.panMode ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
-      if (controlsRef.current.mouseButtons.LEFT !== left) controlsRef.current.mouseButtons.LEFT = left;
-    }
-    if (!isAnimating.current || !controlsRef.current) return;
+    const left = sceneBus.panMode ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    if (controls.mouseButtons.LEFT !== left) controls.mouseButtons.LEFT = left;
 
-    const speed = viewMode === 'exterior' ? 3.2 : 3.8;
-    const alpha = 1 - Math.exp(-delta * speed);
-    camera.position.lerp(desiredPos.current, alpha);
-    controlsRef.current.target.lerp(desiredTarget.current, alpha);
-    controlsRef.current.update();
+    if (!isAnimating.current) return;
 
-    if (
-      camera.position.distanceTo(desiredPos.current) < 0.04 &&
-      controlsRef.current.target.distanceTo(desiredTarget.current) < 0.04
-    ) {
+    const dt = Math.min(delta, 0.05);
+    animElapsed.current += dt;
+    const rawT = Math.min(1, animElapsed.current / GLIDE_DURATION);
+    // Smooth ease-out cubic: brisk start, silky landing
+    const ease = 1 - Math.pow(1 - rawT, 3);
+
+    camera.position.lerpVectors(startPos.current, desiredPos.current, ease);
+    controls.target.lerpVectors(startTarget.current, desiredTarget.current, ease);
+    controls.update();
+
+    if (rawT >= 1) {
+      camera.position.copy(desiredPos.current);
+      controls.target.copy(desiredTarget.current);
+      controls.update();
+      controls.enableDamping = true;
       isAnimating.current = false;
     }
   });
@@ -71,7 +96,11 @@ export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps
       minPolarAngle={0.22}
       maxPolarAngle={Math.PI / 2 - 0.12}
       onStart={() => {
-        isAnimating.current = false;
+        // Ignore stray pointer/wheel ticks within 80ms of a programmatic view toggle (e.g. pressing F)
+        if (performance.now() - animStartedAt.current > 80) {
+          isAnimating.current = false;
+          if (controlsRef.current) controlsRef.current.enableDamping = true;
+        }
         onDragChange?.(true);
       }}
       onEnd={() => {
