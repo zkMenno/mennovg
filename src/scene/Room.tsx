@@ -12,6 +12,8 @@ import {
 } from './textures';
 import { Plant } from './props/Plant';
 import { WoodBurner } from './props/WoodBurner';
+import { WallClock } from './props/WallClock';
+import { CodingTv } from './props/CodingTv';
 import { nightFactor, timeState } from './timeOfDay';
 import { INK_OUTLINE } from './toon';
 
@@ -25,9 +27,12 @@ const WIN_EM_NIGHT = new THREE.Color('#1c2a42');
 interface RoomProps {
   evening: boolean;
   duskActive: boolean;
+  interactive?: boolean;
+  onHoverChange?: (hovering: boolean, verb?: string) => void;
+  onInspectProp?: (message: string) => void;
 }
 
-export function Room({ duskActive }: RoomProps) {
+export function Room({ evening, duskActive, interactive = true, onHoverChange, onInspectProp }: RoomProps) {
   const woodFloorTex = useMemo(() => createWoodFloorTexture(), []);
   const bohoRugTex = useMemo(() => createBohoRugTexture(), []);
   const botanicalTex = useMemo(() => createBotanicalArtTexture(), []);
@@ -222,6 +227,19 @@ export function Room({ duskActive }: RoomProps) {
           </mesh>
         ))}
       </group>
+
+      {/* Analog wall clock on the back wall (synced live to the 96s day cycle) */}
+      <WallClock position={[1.05, 3.05, -4.57]} />
+
+      {/* Wall-mounted TV behind Menno's desk showing live AI coding progress */}
+      <CodingTv
+        position={[-5.58, 2.45, 3.05]}
+        rotation={[0, Math.PI / 2, 0]}
+        evening={evening}
+        interactive={interactive}
+        onHoverChange={onHoverChange}
+        onInspectProp={onInspectProp}
+      />
 
       {/* Wall-mounted birch maker pegboard above the 3D printer corner */}
       <group position={[4.58, 2.38, -4.56]}>
