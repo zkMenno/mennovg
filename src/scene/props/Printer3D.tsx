@@ -4,7 +4,11 @@ import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { createPaperWoodTexture, PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
+<<<<<<< HEAD
 import { soundEffects } from '../soundEffects';
+=======
+import { sceneBus } from '../sceneBus';
+>>>>>>> origin/main
 import { HoverGlow } from './HoverGlow';
 
 interface Printer3DProps {
@@ -64,6 +68,7 @@ export function Printer3D({
         if (!interactive) return;
         e.stopPropagation();
         soundEffects.play('printer3d');
+        sceneBus.visitPrinterNonce += 1;
         onInspectProp?.('🖨️ 3D Printer — Prototyping enclosures, tabletop minis & custom hardware mounts.');
       }}
       onPointerOver={(e) => {

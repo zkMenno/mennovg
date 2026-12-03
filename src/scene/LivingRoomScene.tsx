@@ -20,6 +20,7 @@ import { StationEV } from './StationEV';
 import { StationGarden } from './StationGarden';
 import { StationMenno } from './StationMenno';
 import { Printer3D } from './props/Printer3D';
+import { Robot } from './props/Robot';
 
 interface LivingRoomSceneProps {
   viewMode: ViewMode;
@@ -277,7 +278,13 @@ export function LivingRoomScene({
 
       {/* Interior builder studio & 4 interactive stations */}
       <group>
-        <Room evening={evening} duskActive={duskActive} />
+        <Room
+          evening={evening}
+          duskActive={duskActive}
+          interactive={!isExterior}
+          onHoverChange={onHoverChange}
+          onInspectProp={onInspectProp}
+        />
         {/* Soft baked ambient occlusion contact shadows (fast 256px 1-frame bake) */}
         {qualityTier !== 'low' && (
           <ContactShadows
@@ -295,6 +302,14 @@ export function LivingRoomScene({
         <Printer3D
           position={[4.68, 0, -3.72]}
           rotation={[0, -0.45, 0]}
+          interactive={!isExterior}
+          onHoverChange={onHoverChange}
+          onInspectProp={onInspectProp}
+        />
+        {/* Helper robot in the back-left corner, behind the kitchen island's permaculture plans */}
+        <Robot
+          position={[-4.85, 0, -3.95]}
+          rotation={[0, 0.75, 0]}
           interactive={!isExterior}
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}

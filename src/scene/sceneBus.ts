@@ -16,6 +16,8 @@ export const sceneBus: {
   pettingDog: boolean;
   /** Invoked the moment Menno arrives and starts petting (triggers dog heart, SFX & toast). */
   petDogCallback: (() => void) | null;
+  /** Incremented when the visitor clicks the 3D printer so Menno walks over to inspect it. */
+  visitPrinterNonce: number;
   /** Movement keys currently held (W/A/S/D or arrows), lower-cased: 'w' | 'a' | 's' | 'd'. */
   moveKeys: Set<string>;
   /** True while Space is held: left-drag pans the camera instead of orbiting. */
@@ -33,6 +35,7 @@ export const sceneBus: {
   dogWaitingForPet: false,
   pettingDog: false,
   petDogCallback: null,
+  visitPrinterNonce: 0,
   moveKeys: new Set<string>(),
   panMode: false,
   mennoPos: { x: -1.75, z: 2.0 },
