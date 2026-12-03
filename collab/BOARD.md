@@ -10,7 +10,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-026 | Prop toasts show their own `SceneIcon` instead of an emoji; mower + dog line rotation | `ui` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code), 2026-12-03 | `t-026-toast-icons` | inline |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
