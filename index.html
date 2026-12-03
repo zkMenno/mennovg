@@ -100,7 +100,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 14px;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
         background: radial-gradient(circle at 50% 38%, #fdf9f1 0%, #f3ead9 58%, #e8dcc6 100%);
         color: #2a221c;
         font-family: var(--font-body, Georgia, 'Times New Roman', serif);
@@ -111,11 +113,28 @@
         transform: scale(1.02);
         pointer-events: none;
       }
-      .boot-icon {
-        width: 82px;
-        height: 82px;
-        animation: boot-float 2.8s ease-in-out infinite;
+      /* Chip-to-roots seedling mark (paper cutout, inline SVG). */
+      .boot-mark {
+        width: 96px;
+        height: 112px;
+        margin-bottom: 2px;
+        overflow: visible;
+        filter: drop-shadow(0 2px 0 rgba(60, 42, 30, 0.16));
       }
+      .boot-mark .leaf {
+        transform-box: fill-box;
+        animation: boot-leaf-unfold 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+      }
+      .boot-mark .leaf-l { transform-origin: 100% 100%; --leaf-closed: rotate(58deg) scale(0.35); }
+      .boot-mark .leaf-r { transform-origin: 0% 100%; --leaf-closed: rotate(-58deg) scale(0.35); }
+      .boot-mark .pulse {
+        stroke-dasharray: 0.14 1.2;
+        stroke-dashoffset: 0.14;
+        animation: boot-pulse 2.6s ease-in-out infinite;
+      }
+      .boot-mark .pulse:nth-of-type(2) { animation-delay: 0.45s; }
+      .boot-mark .pulse:nth-of-type(3) { animation-delay: 0.9s; }
+      .boot-mark .pulse:nth-of-type(4) { animation-delay: 1.35s; }
       .boot-title {
         margin: 0;
         font-family: var(--font-display, Georgia, serif);
@@ -124,58 +143,166 @@
         letter-spacing: 0.02em;
         color: #2a221c;
       }
-      .boot-status {
-        margin: -6px 0 4px;
-        font-size: 0.95rem;
+      .boot-tagline {
+        margin: -4px 0 0;
+        max-width: 40ch;
+        font-size: 1.02rem;
+        line-height: 1.4;
+        color: #3c3128;
+      }
+      /* Five lines, 1.5 s each, CSS only (the CSP blocks inline scripts). */
+      .boot-rotator {
+        position: relative;
+        width: min(300px, 86vw);
+        height: 1.4em;
+        margin: 0 0 4px;
+        font-size: 0.9rem;
         color: #65574b;
         letter-spacing: 0.01em;
       }
-      .boot-track {
-        width: 210px;
-        height: 5px;
-        border-radius: 999px;
-        background: rgba(74, 58, 43, 0.14);
+      .boot-rotator span {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        animation: boot-rotate 7.5s linear infinite;
+      }
+      .boot-rotator span:nth-child(2) { animation-delay: 1.5s; }
+      .boot-rotator span:nth-child(3) { animation-delay: 3s; }
+      .boot-rotator span:nth-child(4) { animation-delay: 4.5s; }
+      .boot-rotator span:nth-child(5) { animation-delay: 6s; }
+      /* Kept for screen readers; the 3D scene still writes its own status text here. */
+      .boot-status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
         overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .boot-track {
+        position: relative;
+        width: 220px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(74, 58, 43, 0.13);
       }
       .boot-bar {
-        width: 38%;
+        position: relative;
+        width: 4%;
         height: 100%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #b85f41, #d87b48);
-        animation: boot-indeterminate 1.4s ease-in-out infinite;
+        background: linear-gradient(90deg, #3b6ea8, #4f8f7a 55%, #6fa05a);
+        animation: boot-creep 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+      /* Tiny leaf riding the leading edge. */
+      .boot-bar::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -5px;
+        width: 9px;
+        height: 9px;
+        margin-top: -8px;
+        background: #6fa05a;
+        border-radius: 0 80% 0 80%;
+        transform: rotate(8deg);
+        box-shadow: inset -1px 1px 0 rgba(255, 255, 255, 0.35);
       }
       .boot-bar.has-progress {
         animation: none;
         transition: width 0.25s ease-out;
       }
-      @keyframes boot-float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-4px); }
+      @keyframes boot-leaf-unfold {
+        from { transform: var(--leaf-closed); opacity: 0.4; }
+        to { transform: none; opacity: 1; }
       }
-      @keyframes boot-indeterminate {
-        0% { transform: translateX(-110%); }
-        100% { transform: translateX(300%); }
+      @keyframes boot-pulse {
+        0% { stroke-dashoffset: 0.14; opacity: 0; }
+        12% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { stroke-dashoffset: -1.05; opacity: 0; }
+      }
+      @keyframes boot-rotate {
+        0% { opacity: 0; transform: translateY(4px); }
+        4%, 17% { opacity: 1; transform: none; }
+        20%, 100% { opacity: 0; transform: translateY(-3px); }
+      }
+      @keyframes boot-rotate-fade {
+        0%, 19.9% { opacity: 1; }
+        20%, 100% { opacity: 0; }
+      }
+      /* Visual only: real progress takes over as soon as the scene reports it. */
+      @keyframes boot-creep {
+        from { width: 4%; }
+        to { width: 36%; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .boot-icon, .boot-bar { animation: none; }
+        .boot-mark .leaf, .boot-bar { animation: none; }
+        .boot-mark .pulse { display: none; }
+        .boot-bar:not(.has-progress) { width: 18%; }
+        .boot-rotator span { animation-name: boot-rotate-fade; }
         #boot-loader { transition: opacity 0.2s ease; transform: none; }
       }
     </style>
   </head>
   <body>
     <div id="boot-loader" role="status" aria-live="polite">
-      <svg class="boot-icon" viewBox="0 0 84 84" fill="none" aria-hidden="true">
-        <circle cx="62" cy="20" r="9" fill="#f0bc5e" opacity="0.92" />
-        <ellipse cx="42" cy="70" rx="30" ry="6" fill="#92b664" opacity="0.55" />
-        <rect x="20" y="42" width="44" height="26" rx="2" fill="#754c2e" stroke="#3c2a1e" stroke-width="2" />
-        <path d="M13 44L42 22L71 44H13Z" fill="#d8703f" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round" />
-        <rect x="52" y="24" width="6" height="12" rx="1" fill="#a65a43" stroke="#3c2a1e" stroke-width="1.6" />
-        <rect x="37" y="51" width="10" height="17" rx="1.5" fill="#5e7457" stroke="#3c2a1e" stroke-width="1.6" />
-        <rect x="24" y="50" width="9" height="9" rx="1" fill="#ffe8a8" stroke="#f3ead8" stroke-width="1.8" />
-        <rect x="51" y="50" width="9" height="9" rx="1" fill="#ffe8a8" stroke="#f3ead8" stroke-width="1.8" />
+      <svg class="boot-mark" viewBox="0 0 96 112" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="boot-trace" x1="0" y1="64" x2="0" y2="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#3b6ea8" />
+            <stop offset="0.45" stop-color="#5c7356" />
+            <stop offset="1" stop-color="#8a6a48" />
+          </linearGradient>
+        </defs>
+        <path d="M10 70 C30 66 66 66 86 70 C90 84 88 100 82 110 H14 C8 100 6 84 10 70Z" fill="#e2d2b2" />
+        <g stroke="url(#boot-trace)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M38 64 V74 L30 82 C26 86 24 92 20 99" />
+          <path d="M45 64 V80 C45 88 41 95 37 105" />
+          <path d="M51 64 V78 C51 88 55 96 58 106" />
+          <path d="M58 64 V72 L66 80 C70 84 74 90 78 97" />
+          <path d="M30 82 C28 90 30 96 27 103" stroke-width="1.8" />
+          <path d="M66 80 C68 88 66 94 69 101" stroke-width="1.8" />
+        </g>
+        <g fill="#3b6ea8">
+          <circle cx="38" cy="74" r="1.9" />
+          <circle cx="58" cy="72" r="1.9" />
+          <circle cx="45" cy="80" r="1.6" />
+          <circle cx="51" cy="78" r="1.6" />
+        </g>
+        <g stroke="#f4fbe6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path class="pulse" pathLength="1" d="M38 64 V74 L30 82 C26 86 24 92 20 99" />
+          <path class="pulse" pathLength="1" d="M45 64 V80 C45 88 41 95 37 105" />
+          <path class="pulse" pathLength="1" d="M51 64 V78 C51 88 55 96 58 106" />
+          <path class="pulse" pathLength="1" d="M58 64 V72 L66 80 C70 84 74 90 78 97" />
+        </g>
+        <g fill="#5c7356">
+          <rect x="25" y="37" width="6" height="3" rx="1" />
+          <rect x="25" y="46" width="6" height="3" rx="1" />
+          <rect x="25" y="55" width="6" height="3" rx="1" />
+          <rect x="65" y="37" width="6" height="3" rx="1" />
+          <rect x="65" y="46" width="6" height="3" rx="1" />
+          <rect x="65" y="55" width="6" height="3" rx="1" />
+        </g>
+        <rect x="32" y="32" width="36" height="34" rx="4" fill="#3c2a1e" opacity="0.18" />
+        <rect x="30" y="30" width="36" height="34" rx="4" fill="#3f5a4a" stroke="#2f4337" stroke-width="1.6" />
+        <rect x="39" y="38.5" width="18" height="17" rx="2.5" fill="#8ab6e8" stroke="#f3ead9" stroke-width="1.4" />
+        <path d="M43 47 H53 M48 42.5 V51.5" stroke="#3b6ea8" stroke-width="1.4" stroke-linecap="round" />
+        <path d="M48 30 C48 25 47.5 21 48 16" stroke="#5c7356" stroke-width="2.4" stroke-linecap="round" />
+        <path class="leaf leaf-l" d="M48 17 C40 17.5 33 13 30.5 5.5 C39 4 46 9 48 17Z" fill="#7aa95f" stroke="#4f7a45" stroke-width="1.3" stroke-linejoin="round" />
+        <path class="leaf leaf-r" d="M48 19 C56 19.5 63.5 15 66 7.5 C57 5.5 50 11 48 19Z" fill="#92bf6c" stroke="#4f7a45" stroke-width="1.3" stroke-linejoin="round" />
       </svg>
       <p class="boot-title">Menno van Ginkel</p>
-      <p id="boot-status" class="boot-status">Loading studio…</p>
+      <p class="boot-tagline">Loading the solarpunk future I’m building…</p>
+      <p class="boot-rotator" aria-hidden="true">
+        <span>Charging from the sun…</span>
+        <span>Waking the agents…</span>
+        <span>Planting the food forest…</span>
+        <span>Checking the sandbox…</span>
+        <span>Compiling the canopy…</span>
+      </p>
+      <p id="boot-status" class="boot-status">Loading the solarpunk future I’m building…</p>
       <div class="boot-track">
         <div id="boot-bar" class="boot-bar"></div>
       </div>
