@@ -72,7 +72,6 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         flannel
         pantsColor="#3d5578"
         hairColor="#9e7b52"
-        holdingMug
         hasGlasses
         hasBeard
         buttonUp

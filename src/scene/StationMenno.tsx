@@ -122,6 +122,23 @@ export function StationMenno({
               <meshToonMaterial color="#302e2c" gradientMap={grad} />
             </mesh>
 
+            {/* Coffee mug on the desk (no longer in Menno's hand) */}
+            <group position={[-0.55, 0.84, 0.27]} rotation={[0, 0.5, 0]}>
+              <mesh position={[0, 0.06, 0]} castShadow>
+                <cylinderGeometry args={[0.058, 0.052, 0.12, 14]} />
+                <meshToonMaterial color="#f5ede0" gradientMap={grad} />
+                <Outlines thickness={0.01} color={INK_OUTLINE} />
+              </mesh>
+              <mesh position={[0, 0.113, 0]}>
+                <cylinderGeometry args={[0.05, 0.05, 0.012, 12]} />
+                <meshToonMaterial color="#4b2f1f" gradientMap={grad} />
+              </mesh>
+              <mesh position={[0.066, 0.062, 0]} castShadow>
+                <torusGeometry args={[0.03, 0.009, 8, 14]} />
+                <meshToonMaterial color="#f5ede0" gradientMap={grad} />
+              </mesh>
+            </group>
+
             {/* Brass architect desk lamp */}
             <group position={[-0.84, 0.84, -0.16]}>
               <mesh position={[0, 0.02, 0]} castShadow>

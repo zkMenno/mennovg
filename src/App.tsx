@@ -154,7 +154,8 @@ export function App() {
             camera={{
               position: EXTERIOR_CAMERA.position,
               fov: 38,
-              near: 0.1,
+              // 0.5 (was 0.1) gives the depth buffer ~5x more precision; OrbitControls never gets closer than 3.2.
+              near: 0.5,
               far: 170,
             }}
           >
