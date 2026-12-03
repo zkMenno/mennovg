@@ -31,6 +31,8 @@ Single source of truth for agents working on Menno's personal website (`zkMenno/
 - **Soundscape & SFX:** Opt-in (muted by default) Web Audio API ambient soundscape (`src/scene/soundscape.ts`, toggled in `Hud.tsx`) with daytime breeze + birdsong, nighttime crickets synced to `timeState.hours`, and soft point-and-click SFX (lamp click, dog chime, dice clatter, station tap). Zero external audio files (100% CSP-safe).
 - **Typography (decided 3 Dec 2026):** Headings in Aladin, body in Mate, self-hosted as woff2 in `src/assets/fonts/` (`src/fonts.css`, SIL OFL licences kept alongside, CSP-safe). No font switcher.
 - **UI Container:** Centered **tactile field-tablet popup window** (`src/components/DetailDrawer.tsx`) with click-outside and `Esc` to close (not a fixed sidebar).
+- **Slides tab (DungeonTracker, GardenLayer):** `src/components/SlideDeck.tsx` + `src/data/decks.ts`. Three slides per project exported from each project's Figma section "Portfolio website slides" as SVG (16:9 and 4:3, Day and Night) into `src/assets/slides/`, minified with svgo (floatPrecision 1, screenshots re-encoded to WebP). Tooltips are focusable hotspots over the slide; their text mirrors the Figma "Tooltip:" annotations. Keep tooltips only where they add something the card doesn't already say. Re-export and re-minify when the Figma slides change.
+- **About Me sidebar:** big accent "Get in touch" button (mailto); footer links in the order Resume, LinkedIn, GitHub, none highlighted.
 
 ## 4. Stations & Content Rules
 1. **About Me (`me`)** — Menno's desk corner with his likeness (round gold-bridge glasses, sandy-brown pulled-back man bun only, trimmed beard, flannel + jeans, hands free) beside his oak desk, with his coffee mug on the desk and Second Brain monitor.

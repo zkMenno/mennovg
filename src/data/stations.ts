@@ -123,16 +123,11 @@ export const STATIONS: Record<StationId, StationData> = {
     ],
     links: [
       {
-        label: 'LinkedIn',
-        href: 'https://www.linkedin.com/in/mennovg/',
-        primary: true,
-        external: true,
-      },
-      {
         label: 'Resume',
         href: 'https://docs.google.com/document/d/1ATlf-6SjqPYJw80JMXzw02fpAdhrwMg0YyeET9B5_L8/edit?tab=t.0#heading=h.jk4v1648ih6h',
         external: true,
       },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mennovg/', external: true },
       { label: 'GitHub', href: 'https://github.com/zkMenno', external: true },
     ],
     camera: {
