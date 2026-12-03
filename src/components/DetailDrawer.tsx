@@ -50,7 +50,7 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
       onClick={onClose}
     >
       <aside
-        className={`tablet-modal tablet-modal--wide ${showDeck ? 'tablet-modal--deck' : ''} ${station ? 'tablet-modal--open' : ''}`}
+        className={`tablet-modal tablet-modal--wide ${station ? 'tablet-modal--open' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={station ? `${station.title} details` : 'Station details'}
