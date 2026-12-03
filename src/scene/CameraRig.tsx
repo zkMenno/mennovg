@@ -17,7 +17,8 @@ interface CameraRigProps {
   onDragChange?: (dragging: boolean) => void;
 }
 
-const GLIDE_DURATION = 0.68;
+/** Seconds the camera takes to glide to a view; the tablet popup waits for it (App.tsx). */
+export const GLIDE_DURATION = 0.68;
 
 export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);

@@ -19,6 +19,8 @@ export interface PaperCharacterLook {
   flannel?: boolean;
   patagonia?: boolean;
   buttonUp?: boolean;
+  /** Draw the back of the standee: back of the head, no face (seated players seen from behind). */
+  back?: boolean;
 }
 
 const spriteCache = new Map<string, THREE.CanvasTexture>();
@@ -440,6 +442,11 @@ function drawCharacterArt(
   ctx.ellipse(cx, headY, headRx, headRy, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  if (look.back) {
+    drawBackOfHead(ctx, cx, headY, headRx, headRy, hairStyle, hair, hairDark, hairLight);
+    return;
+  }
+
   // Clip face details cleanly inside the head contour!
   ctx.save();
   ctx.clip();
@@ -631,6 +638,58 @@ function drawPatagoniaStripes(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.fillRect(x, y + 24, w, 10);
   ctx.fillStyle = '#385573';
   ctx.fillRect(x, y + 34, w, 5);
+}
+
+/**
+ * Back of the head for the reverse side of a seated standee: hair covers the skull down to a
+ * skin-coloured nape (buzz cuts stay see-through), with the same ink outline as the front.
+ */
+function drawBackOfHead(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  headY: number,
+  headRx: number,
+  headRy: number,
+  hairStyle: NonNullable<PaperCharacterLook['hairStyle']>,
+  hair: string,
+  hairDark: string,
+  hairLight: string,
+) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, headY, headRx, headRy, 0, 0, Math.PI * 2);
+  ctx.clip();
+  const grad = ctx.createLinearGradient(cx - headRx, headY - headRy, cx + headRx, headY + headRy);
+  grad.addColorStop(0, hairLight);
+  grad.addColorStop(0.55, hair);
+  grad.addColorStop(1, hairDark);
+  ctx.globalAlpha = hairStyle === 'buzz' ? 0.55 : 1;
+  ctx.fillStyle = grad;
+  // Hairline at the nape: a soft curve across the lower part of the head.
+  const nape = headY + headRy * (hairStyle === 'buzz' ? 0.5 : 0.62);
+  ctx.beginPath();
+  ctx.moveTo(cx - headRx - 4, headY - headRy - 4);
+  ctx.lineTo(cx + headRx + 4, headY - headRy - 4);
+  ctx.lineTo(cx + headRx + 4, nape - 10);
+  ctx.quadraticCurveTo(cx, nape + 22, cx - headRx - 4, nape - 10);
+  ctx.closePath();
+  ctx.fill();
+  // A few strands so it reads as hair, not a helmet.
+  ctx.globalAlpha = hairStyle === 'buzz' ? 0.25 : 0.5;
+  ctx.strokeStyle = hairDark;
+  ctx.lineWidth = 4;
+  for (const dx of [-36, -12, 12, 36]) {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * 0.4, headY - headRy * 0.7);
+    ctx.quadraticCurveTo(cx + dx * 1.1, headY, cx + dx * 0.9, nape - 6);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.ellipse(cx, headY, headRx, headRy, 0, 0, Math.PI * 2);
+  ctx.stroke();
 }
 
 function drawBackHair(

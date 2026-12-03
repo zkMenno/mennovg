@@ -12,7 +12,7 @@ import { PerformanceGovernor, QualityTier } from './PerformanceGovernor';
 import { SkyDome } from './SkyDome';
 import { StationFx } from './StationFx';
 import { sceneBus } from './sceneBus';
-import { FIXED_HOURS, CYCLE_SECONDS, hourDelta, localHours, nightFactor, timeState } from './timeOfDay';
+import { FIXED_HOURS, CYCLE_SECONDS, localHours, nightFactor, timeState } from './timeOfDay';
 import { Room } from './Room';
 import { SolarpunkProperty } from './SolarpunkProperty';
 import { StationDnD } from './StationDnD';
@@ -69,8 +69,10 @@ function TimeDriver() {
       return;
     }
     const target = mode === 'auto' ? localHours() : FIXED_HOURS[mode];
-    const d = hourDelta(timeState.hours, target);
-    if (Math.abs(d) < 0.005) {
+    // Always run forward (clockwise on the wall clock), even when the target hour is earlier.
+    const d = (((target - timeState.hours) % 24) + 24) % 24;
+    // A hair past the target (float drift) counts as arrived, not as a 24-hour lap.
+    if (d < 0.005 || d > 23.99) {
       timeState.hours = (target + 24) % 24;
       return;
     }

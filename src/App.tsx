@@ -6,6 +6,7 @@ import { LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfD
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
+import { GLIDE_DURATION } from './scene/CameraRig';
 import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
 import { soundscape } from './scene/soundscape';
 import { soundEffects } from './scene/soundEffects';
@@ -296,6 +297,18 @@ export function App() {
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
 
+  // The camera zooms to the station first; the tablet only opens once it has landed.
+  const [drawerStation, setDrawerStation] = useState<StationId | null>(null);
+  useEffect(() => {
+    if (!activeStation) {
+      setDrawerStation(null);
+      return;
+    }
+    setDrawerStation(null);
+    const t = window.setTimeout(() => setDrawerStation(activeStation), GLIDE_DURATION * 1000 + 60);
+    return () => window.clearTimeout(t);
+  }, [activeStation]);
+
   const cursorClass = isDragging
     ? 'cursor-grabbing'
     : panHeld
@@ -365,10 +378,10 @@ export function App() {
         </div>
       )}
 
-      {activeStation && (
+      {drawerStation && (
         <Suspense fallback={null}>
           <DetailDrawer
-            stationId={activeStation}
+            stationId={drawerStation}
             evening={evening}
             onClose={() => selectView('overview')}
           />

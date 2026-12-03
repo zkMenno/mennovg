@@ -91,6 +91,9 @@ export function StationWrapper({
     [],
   );
 
+  // The D&D table pin sits below its prop, so its stem points up.
+  const arrowTop = id === 'dnd';
+
   return (
     <group
       onClick={(e) => {
@@ -111,52 +114,48 @@ export function StationWrapper({
       {children}
 
       {showPin && (
-        <Html
-          position={station.labelPosition}
-          center
-          zIndexRange={[10, 0]}
-        >
-          <button
-            type="button"
-            className={`scene-pin ${active ? 'scene-pin--active' : ''} ${
-              isHovering ? 'scene-pin--hover' : ''
-            } ${station.pinBadge?.featured ? 'scene-pin--featured' : ''} ${
-              id === 'dnd' ? 'scene-pin--arrow-top' : ''
-            }`}
-            aria-label={`${station.hoverVerb} (${station.navLabel})`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(id);
-            }}
-            onPointerEnter={() => setSource('pin', true)}
-            onPointerLeave={() => setSource('pin', false)}
-            onFocus={() => setSource('pin', true)}
-            onBlur={() => setSource('pin', false)}
-          >
-            <PinIcon icon={station.pinIcon} />
-            {/* Both labels share one grid cell, so the pin keeps the width of the
-                longer one and never resizes under the cursor. */}
-            <span className="scene-pin__labels">
-              <span className="scene-pin__text scene-pin__text--default">
-                {station.hoverVerb}
-              </span>
-              <span className="scene-pin__text scene-pin__text--hover" aria-hidden="true">
-                {station.navLabel}
-              </span>
-            </span>
-            {station.pinBadge && (
-              <span
-                className={`scene-pin__badge ${
-                  station.pinBadge.featured ? 'scene-pin__badge--featured' : ''
-                }`}
-              >
-                {station.pinBadge.featured && (
-                  <span className="scene-pin__dot" aria-hidden="true" />
+        <Html position={station.labelPosition} zIndexRange={[10, 0]}>
+          {/* Anchored at the stem tip (not centred), so the pin grows away from its prop
+              when the description opens instead of sliding over it. */}
+          <div className={`scene-pin-anchor ${arrowTop ? 'scene-pin-anchor--top' : ''}`}>
+            <button
+              type="button"
+              className={`scene-pin ${active ? 'scene-pin--active' : ''} ${
+                isHovering ? 'scene-pin--hover' : ''
+              } ${station.pinBadge?.featured ? 'scene-pin--featured' : ''} ${
+                arrowTop ? 'scene-pin--arrow-top' : ''
+              }`}
+              aria-label={`${station.hoverVerb}: ${station.pinDescription}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect(id);
+              }}
+              onPointerEnter={() => setSource('pin', true)}
+              onPointerLeave={() => setSource('pin', false)}
+              onFocus={() => setSource('pin', true)}
+              onBlur={() => setSource('pin', false)}
+            >
+              <span className="scene-pin__row">
+                <PinIcon icon={station.pinIcon} />
+                <span className="scene-pin__text">{station.hoverVerb}</span>
+                {station.pinBadge && (
+                  <span
+                    className={`scene-pin__badge ${
+                      station.pinBadge.featured ? 'scene-pin__badge--featured' : ''
+                    }`}
+                  >
+                    {station.pinBadge.featured && (
+                      <span className="scene-pin__dot" aria-hidden="true" />
+                    )}
+                    {station.pinBadge.label}
+                  </span>
                 )}
-                {station.pinBadge.label}
               </span>
-            )}
-          </button>
+              <span className="scene-pin__more" aria-hidden="true">
+                <span className="scene-pin__desc">{station.pinDescription}</span>
+              </span>
+            </button>
+          </div>
         </Html>
       )}
     </group>

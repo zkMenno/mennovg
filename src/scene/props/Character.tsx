@@ -48,6 +48,22 @@ const _parentQuat = new THREE.Quaternion();
 const _invParentQuat = new THREE.Quaternion();
 const _targetQuat = new THREE.Quaternion();
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
+const _camLocal = new THREE.Vector3();
+
+/** Most a seated standee turns away from its chair (keeps it clear of the backrest). */
+const SEATED_MAX_TURN = THREE.MathUtils.degToRad(60);
+const HALF_PI = Math.PI / 2;
+
+/**
+ * Seated standee turn for a camera at angle `a` (radians) from the side being looked at.
+ * Turns with the camera up to 60°, then eases back to flat (edge-on) at 90°, where the
+ * other side takes over. Continuous, so the paper never snaps.
+ */
+function seatedTurn(a: number): number {
+  const mag = Math.abs(a);
+  const turn = mag <= SEATED_MAX_TURN ? mag : SEATED_MAX_TURN * Math.max(0, (HALF_PI - mag) / (HALF_PI - SEATED_MAX_TURN));
+  return Math.sign(a) * turn;
+}
 
 /**
  * Paper Mario × Studio Ghibli 2.5D illustrated cardstock character standee.
@@ -132,6 +148,11 @@ export function Character({
   );
 
   const texture = useMemo(() => getPaperCharacterTexture(look), [look]);
+  // Seated players are seen from both sides of the table, so they get a real back side.
+  const backTexture = useMemo(
+    () => (seated ? getPaperCharacterTexture({ ...look, back: true }) : null),
+    [look, seated],
+  );
 
   // Paper standee dimensions: 512x768 standing / 512x530 seated (identical pixel-to-meter scale)
   const canvasH = seated ? 530 : 768;
@@ -155,7 +176,14 @@ export function Character({
     const bb = billboardRef.current;
     if (root && bb) {
       if (seated) {
-        bb.quaternion.identity();
+        // Camera direction in the chair's frame: +Z is the face side, -Z the back side.
+        _camLocal.copy(camera.position);
+        root.worldToLocal(_camLocal);
+        const a = Math.atan2(_camLocal.x, _camLocal.z);
+        // Looking at the back: measure from the back normal instead, so the back turns to us.
+        const fromSide = Math.abs(a) <= HALF_PI ? a : a - Math.sign(a) * Math.PI;
+        const target = seatedTurn(fromSide);
+        bb.rotation.set(0, THREE.MathUtils.lerp(bb.rotation.y, target, 1 - Math.exp(-dt * 10)), 0);
       } else {
         root.getWorldPosition(_worldPos);
 
@@ -222,7 +250,8 @@ export function Character({
     <group ref={rootRef} position={position} rotation={rotation} scale={scale}>
       <group ref={billboardRef}>
         <group ref={paperRef} position={[0, baseY, 0]}>
-          {/* Illustrated Paper Mario cardstock standee (DoubleSide mirrors cleanly on 180° flip) */}
+          {/* Illustrated Paper Mario cardstock standee (DoubleSide mirrors cleanly on 180° flip).
+              Seated standees use the front art on the front face and the back-of-head art on the back. */}
           <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
             <planeGeometry args={[width, height]} />
             <meshStandardMaterial
@@ -230,9 +259,22 @@ export function Character({
               alphaTest={0.45}
               roughness={0.86}
               metalness={0.0}
-              side={THREE.DoubleSide}
+              side={backTexture ? THREE.FrontSide : THREE.DoubleSide}
+              shadowSide={THREE.DoubleSide}
             />
           </mesh>
+          {backTexture && (
+            <mesh position={[0, height / 2, 0]} receiveShadow>
+              <planeGeometry args={[width, height]} />
+              <meshStandardMaterial
+                map={backTexture}
+                alphaTest={0.45}
+                roughness={0.86}
+                metalness={0.0}
+                side={THREE.BackSide}
+              />
+            </mesh>
+          )}
         </group>
       </group>
     </group>

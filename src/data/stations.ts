@@ -35,7 +35,10 @@ export type StationPinIcon =
 export interface StationData {
   id: StationId;
   navLabel: string;
+  /** Short action shown on the scene pin and the cursor tip. */
   hoverVerb: string;
+  /** One sentence the scene pin expands to on hover or keyboard focus. */
+  pinDescription: string;
   pinIcon: StationPinIcon;
   /** Optional pill shown on the 3D scene pin & bottom nav to highlight recent flagship builds. */
   pinBadge?: { label: string; featured?: boolean };
@@ -79,6 +82,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'me',
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
+    pinDescription: 'Who I am, how I build with AI agents, and how to reach me.',
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About — Builder Desk',
@@ -129,6 +133,7 @@ export const STATIONS: Record<StationId, StationData> = {
       },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mennovg/', external: true },
       { label: 'GitHub', href: 'https://github.com/zkMenno', external: true },
+      { label: 'Substack', href: 'https://substack.com/@zkmenno', external: true },
     ],
     camera: {
       position: [1.5, 2.8, 5.7],
@@ -139,7 +144,8 @@ export const STATIONS: Record<StationId, StationData> = {
   garden: {
     id: 'garden',
     navLabel: 'GardenLayer',
-    hoverVerb: 'Inspect Permaculture Plan',
+    hoverVerb: 'Plan your garden',
+    pinDescription: 'GardenLayer: draw your land on a real map and plan every bed, row and tree.',
     pinIcon: { kind: 'image', src: gardenMark },
     pinBadge: { label: 'Recent Build', featured: true },
     tag: 'Recent Build — Live Web App',
@@ -165,8 +171,7 @@ export const STATIONS: Record<StationId, StationData> = {
     ],
     stack: ['SvelteKit', 'Svelte 5', 'TypeScript', 'PostgreSQL + PostGIS', 'MapLibre GL', 'Figma + Claude Design'],
     links: [
-      { label: 'Open GardenLayer', href: 'https://app.gardenlayer.com', primary: true, external: true },
-      { label: 'View on GitHub', href: 'https://github.com/zkMenno/GardenLayer', external: true },
+      { label: 'Visit GardenLayer', href: 'https://app.gardenlayer.com', primary: true, external: true },
     ],
     camera: {
       position: [1.3, 3.85, 2.1],
@@ -177,7 +182,8 @@ export const STATIONS: Record<StationId, StationData> = {
   dnd: {
     id: 'dnd',
     navLabel: 'DungeonTracker',
-    hoverVerb: 'Join the D&D Table',
+    hoverVerb: 'Join the Beta',
+    pinDescription: 'Dungeon Tracker: live character sheets, a DM screen and a shared battle map for D&D 5e.',
     pinIcon: { kind: 'image', src: dtMark },
     pinBadge: { label: 'Recent Build', featured: true },
     tag: 'Recent Build — Live Web App',
@@ -216,6 +222,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'ev',
     navLabel: 'EV Shortlist',
     hoverVerb: 'Inspect Whiteboard',
+    pinDescription: 'EV Shortlist: find a used electric car that fits your trips, with real range and prices.',
     pinIcon: { kind: 'ev' },
     pinBadge: { label: 'Prototype', featured: false },
     tag: 'In Progress — Phase 0 Prototype',
