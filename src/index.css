@@ -468,6 +468,36 @@ body,
 }
 
 /* === Point-and-click Action Toast & Prop Speech Bubble === */
+.cursor-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(42, 34, 28, 0.92);
+  color: #fdf8ef;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 22px rgba(24, 18, 12, 0.28);
+  border: 1px solid rgba(255, 226, 154, 0.42);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  z-index: 26;
+  white-space: nowrap;
+  will-change: transform;
+  animation: cursor-tip-pop 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes cursor-tip-pop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .action-toast {
   position: fixed;
   bottom: 84px;
