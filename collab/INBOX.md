@@ -18,6 +18,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
   - `T-008` (`scene` dog): sleep animation & sleep SFX only when still and lying down + remove dog status label (`src/scene/Dog.tsx`, `sceneBus.ts`, 1-line check in `App.tsx`)
   - `T-009` (`scene` interior): make the Studio interior more office / studio and less homey (`Room.tsx`, `StationMenno.tsx`, `Atmosphere.tsx`, `LivingRoomScene.tsx`)
   - `T-012` (`content`): add more emojis and warm builder vibe throughout the info panes (`src/data/stations.ts`, `src/data/projects.ts`)
+- **Standing toast voice rule (applies to every Builder touching props):** Give all interactive prop toasts dry builder humor / personality (like `"The 3D printer goes brrr"`, `"The swarm of agents is still building — haven't escaped their sandbox yet."`, `"The garden gnome is building something. Nobody knows what."`). Never say `"Easter Egg"`, `"Easter Egg found!"`, or `"Secret"` anywhere.
 - **Action needed:** Builders can claim any lane in parallel on `t-NNN-short-slug` branches. Update `collab/BOARD.md` (`Now`) when claiming, run `npm run build`, and post handoff here for cross-model review. Hold live `AppInfra` deploy until the batch is ready to ship together. (Next wave after batch ships: `T-011` 60 fps performance pass.)
 
 ---
