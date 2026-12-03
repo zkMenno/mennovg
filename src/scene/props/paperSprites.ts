@@ -53,7 +53,7 @@ export function getPaperCharacterTexture(look: PaperCharacterLook): THREE.Canvas
   if (cached) return cached;
 
   const W = 512;
-  const H = 768;
+  const H = look.seated ? 530 : 768;
 
   // 1. Draw the character art onto an offscreen canvas
   const art = document.createElement('canvas');
@@ -151,43 +151,52 @@ function drawCharacterArt(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Anchor coordinates (feet near y = 735 when standing; knees/hips nicely framed when seated)
-  const headY = seated ? 250 : 210;
+  // Anchor coordinates (feet near y = 735 when standing; tucked seated lap near y = 504 on 530px seated canvas)
+  const headY = seated ? 178 : 210;
   const headRx = isFem ? 76 : 80;
   const headRy = isFem ? 84 : 88;
-  const torsoTop = headY + headRy + 12;
+  const torsoTop = headY + headRy + (seated ? 10 : 12);
   const torsoW = isFem ? 136 : 154;
-  const torsoH = seated ? 215 : 225;
+  const torsoH = seated ? 174 : 225;
 
   // --- 1. BACK HAIR LAYER (behind neck & shoulders) ---
   drawBackHair(ctx, cx, headY, headRx, headRy, hairStyle, hair, hairDark, hairLight);
 
   // --- 2. LEGS & BOOTS ---
   if (seated) {
-    // Cozy seated legs tucked neatly forward
-    const hipY = torsoTop + torsoH - 22;
-    ctx.fillStyle = pants;
+    // Compact seated lap / thighs resting flush on the wooden chair seat (no dangling legs clipping through seat!)
+    const hipY = torsoTop + torsoH - 24;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 7;
 
-    // Left & right seated thighs/knees
+    // Seated hip base connecting both thighs cleanly
+    ctx.fillStyle = pantsDark;
+    ctx.beginPath();
+    ctx.roundRect(cx - 64, hipY + 8, 128, 66, 26);
+    ctx.fill();
+    ctx.stroke();
+
+    // Left & right foreshortened seated knees resting on the chair cushion
     for (const dir of [-1, 1]) {
       const lx = cx + dir * 36;
-      const legGrad = ctx.createLinearGradient(lx - 28, hipY, lx + 28, hipY + 150);
-      legGrad.addColorStop(0, pants);
+      const legGrad = ctx.createLinearGradient(lx - 26, hipY, lx + 26, hipY + 76);
+      legGrad.addColorStop(0, shade(pants, 14));
+      legGrad.addColorStop(0.55, pants);
       legGrad.addColorStop(1, pantsDark);
       ctx.fillStyle = legGrad;
       ctx.beginPath();
-      ctx.roundRect(lx - 26, hipY, 52, 130, 24);
+      ctx.roundRect(lx - 28, hipY + 2, 56, 74, 24);
       ctx.fill();
       ctx.stroke();
 
-      // Cute storybook shoe
-      ctx.fillStyle = '#533c2e';
+      // Subtle highlight arc on top of knee
+      ctx.strokeStyle = 'rgba(255, 248, 232, 0.22)';
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.ellipse(lx + dir * 6, hipY + 132, 30, 17, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(lx, hipY + 28, 15, Math.PI * 1.15, Math.PI * 1.85);
       ctx.stroke();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 7;
     }
   } else {
     // Standing full-body legs & boots
@@ -222,15 +231,16 @@ function drawCharacterArt(
   }
 
   // --- 3. ARMS (behind torso edge slightly, relaxed or friendly pose) ---
+  const sleeveH = seated ? 114 : 138;
   for (const dir of [-1, 1]) {
     ctx.save();
     const sx = cx + dir * (torsoW * 0.48);
-    const sy = torsoTop + 26;
+    const sy = torsoTop + 24;
     ctx.translate(sx, sy);
-    ctx.rotate(dir * (seated ? -0.22 : -0.14));
+    ctx.rotate(dir * (seated ? -0.1 : -0.14));
 
     // Sleeve
-    const sleeveGrad = ctx.createLinearGradient(-22, 0, 22, 140);
+    const sleeveGrad = ctx.createLinearGradient(-22, 0, 22, sleeveH);
     sleeveGrad.addColorStop(0, shirtLight);
     sleeveGrad.addColorStop(0.5, shirt);
     sleeveGrad.addColorStop(1, shirtDark);
@@ -238,7 +248,7 @@ function drawCharacterArt(
     ctx.strokeStyle = INK;
     ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.roundRect(-23, -6, 46, 138, 22);
+    ctx.roundRect(-23, -6, 46, sleeveH, 22);
     ctx.fill();
     ctx.stroke();
 
@@ -246,14 +256,14 @@ function drawCharacterArt(
     if (look.flannel) {
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(-20, -3, 40, 132, 20);
+      ctx.roundRect(-20, -3, 40, sleeveH - 6, 20);
       ctx.clip();
-      drawPlaidLines(ctx, -24, -6, 48, 140, shirt);
+      drawPlaidLines(ctx, -24, -6, 48, sleeveH + 2, shirt);
       ctx.restore();
     } else if (look.patagonia) {
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(-20, -3, 40, 132, 20);
+      ctx.roundRect(-20, -3, 40, sleeveH - 6, 20);
       ctx.clip();
       drawPatagoniaStripes(ctx, -24, 18, 48);
       ctx.restore();
@@ -262,7 +272,7 @@ function drawCharacterArt(
     // Hand
     ctx.fillStyle = skin;
     ctx.beginPath();
-    ctx.ellipse(0, 138, 19, 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, sleeveH, 19, 20, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
