@@ -74,7 +74,7 @@ export function Hud({
       <header className="hud-header">
         <div className="hud-brand">
           <h1 className="hud-brand__title">menno.</h1>
-          <span className="hud-brand__sub">Builder · Portfolio &amp; Projects</span>
+          <span className="hud-brand__sub">Solarpunk Maker Studio</span>
         </div>
 
         <div className="hud-actions">
@@ -132,8 +132,8 @@ export function Hud({
         <aside className="hud-shortcuts" aria-label="Keyboard shortcuts">
           <ul>
             <li><kbd>Space</kbd> + drag <span>Pan the view</span></li>
-            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Move around the studio</span></li>
-            <li><kbd>E</kbd> <span>Open the nearest project</span></li>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Walk around the studio</span></li>
+            <li><kbd>E</kbd> <span>Open the nearest workbench</span></li>
             <li><kbd>F</kbd> <span>Toggle studio / exterior view</span></li>
             <li><kbd>N</kbd> <span>Cycle time of day</span></li>
             <li><kbd>Esc</kbd> <span>Close / back to studio</span></li>
@@ -144,8 +144,8 @@ export function Hud({
       {showHint && (isExterior || viewMode === 'overview') && (
         <p className="hud-hint" aria-live="polite">
           {isExterior
-            ? 'Click the studio to explore Menno’s projects'
-            : 'Click a station to open a project · WASD to move · ? for shortcuts'}
+            ? 'Click the studio to explore Menno’s workspace & projects'
+            : 'Click a workbench to open a project · WASD to walk the studio · ? for shortcuts'}
         </p>
       )}
     </>
