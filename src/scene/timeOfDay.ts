@@ -10,8 +10,11 @@ export type LightingMode = 'cycle' | 'auto' | 'day' | 'evening';
  */
 export const CYCLE_SECONDS = 90;
 
+/** Always open on a bright sunlit morning (08:30) so visitors see daytime, garden play, and sunset in order. */
+export const START_HOUR = 8.5;
+
 export const timeState = {
-  hours: localHours(),
+  hours: START_HOUR,
   mode: 'cycle' as LightingMode,
 };
 
