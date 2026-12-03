@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-022 | Prop toasts close via X / Esc only, one at a time, slide + fade, icon slot; R in shortcuts; new loading screen mark | `ui` | Claude Opus 5.5 (Claude Code) | Gemini | `t-022-toast-close`, [`brief`](tasks/T-022-toast-close.md) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |

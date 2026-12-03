@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-022` Toast close + loading screen (`t-022-toast-close`, in review)
+- Prop toasts: no auto-close, X (44 px) or Esc closes, one at a time, slide + fade (reduced motion: fade), optional `icon` in toast state.
+- R "Reset view" added to the shortcuts panel (the T-017 flag).
+- Loading screen (Menno's item 7): chip-to-roots seedling mark, new tagline, CSS-only rotating status lines, blue-to-green bar with leaf.
+- Files touched: `src/App.tsx`, `src/components/Hud.tsx`, `src/index.css`, `index.html`, `collab/*`.
+- Deviation: `#boot-status` visually hidden instead of removed, because the scene lane still writes to it.
 ## 2026-12-03 - `T-016` Tablet shell polish (`t-016-tablet-shell` @ `fc27f4e`, in review)
 - Title row with project + slide name and branded open-app buttons (own mark, colours, font; Beta on DT and GL); tabs moved above the slide; arrows in the side margins; paper mat frame; blue tablet accent (`--tablet-accent`).
 - Light/Dark switch, full-screen expand/collapse icons, "?" badges on every hotspot, wider paper tooltips, 4:3 slide with tappable hotspots on phones.

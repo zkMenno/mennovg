@@ -574,10 +574,122 @@ body,
   border-color: rgba(255, 236, 179, 0.45);
 }
 
+/* Scene prop toasts (T-022): stay open until X or Esc, one at a time. */
+.action-toast--message {
+  /* The toast is dark in both themes, so the ring uses the light tablet accent (evening --tablet-accent). */
+  --toast-focus: #8ab6e8;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 44px 11px 14px;
+  text-align: left;
+  pointer-events: auto;
+  /* `translate` (not transform) so the slide does not fight the inline positioning transform. */
+  animation: prop-toast-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.action-toast--message.action-toast--closing {
+  pointer-events: none;
+  animation: prop-toast-out 0.15s ease-in both;
+}
+
+/* Reserved slot for a 20 to 24 px icon at the start of the toast (rendered in a later task). */
+.action-toast__icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.action-toast__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.action-toast__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.82;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-toast__close:hover {
+  opacity: 1;
+  background: rgba(255, 248, 232, 0.12);
+}
+
+.action-toast__close:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--toast-focus);
+  outline-offset: -4px;
+}
+
+@keyframes prop-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes prop-toast-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes prop-toast-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes prop-toast-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cursor-tooltip,
   .action-toast {
     animation: none;
+  }
+
+  .action-toast--message {
+    animation: prop-toast-fade-in 0.2s ease-out both;
+  }
+
+  .action-toast--message.action-toast--closing {
+    animation: prop-toast-fade-out 0.15s ease-in both;
   }
 }
 
