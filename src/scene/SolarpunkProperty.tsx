@@ -1692,12 +1692,12 @@ export function SolarpunkProperty({
         rotation={[0, Math.PI, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🐶 Woof! You found the secret backyard doghouse!');
+          onInspectProp?.('🐶 Over-engineered cedar doghouse. Still loses to the studio floor.');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('doghouse');
-          onHoverChange?.(true, 'Inspect Backyard Doghouse');
+          onHoverChange?.(true, 'Check Doghouse');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -1744,12 +1744,12 @@ export function SolarpunkProperty({
         rotation={[0, Math.PI + 0.3, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🧙‍♂️ Easter Egg found! The backyard gnome is building himself a birdhouse (+10 Craft Wisdom).');
+          onInspectProp?.('🧙‍♂️ The garden gnome is building something. Nobody knows what, and nobody dares to ask.');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHoveredProp('gnome');
-          onHoverChange?.(true, 'Inspect Secret Garden Gnome');
+          onHoverChange?.(true, 'Check on Garden Gnome');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
