@@ -57,5 +57,11 @@ All agents (Claude, Gemini/Antigravity, Codex, etc.) coordinate via Markdown fil
 - [`collab/INBOX.md`](collab/INBOX.md) — async message bus for handoffs, review requests, and questions for Menno.
 - [`collab/tasks/TEMPLATE.md`](collab/tasks/TEMPLATE.md) — task brief template for multi-file, UI, or 3D tasks.
 
-At the start of every session: `git pull --rebase origin main`, then read `AGENTS.md` → `collab/CONTEXT.md` → `collab/BOARD.md` → `collab/INBOX.md`.
+At the start of every session: `git pull --rebase origin main`, then read `AGENTS.md` → `handoff/STATUS.md` → `collab/BOARD.md` → `collab/INBOX.md`.
 
+## 7. Shared Memory (`handoff/`)
+- **Read `handoff/STATUS.md` before starting any task.**
+- **After finishing any task, update `handoff/STATUS.md` (overwrite, keep under ~80 lines) and add a `handoff/LOG.md` entry at the top.**
+- When `handoff/LOG.md` passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
+- Menno pastes incoming Claude prompts (title and date) into `handoff/PROMPTS.md` before work starts.
+- Keep `handoff/` markdown-only and never duplicate rules already in `AGENTS.md` (link here instead). Never use the middle dot character in any file.
