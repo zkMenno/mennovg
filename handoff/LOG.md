@@ -46,6 +46,11 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Dog roams the walkway centre and naps on the lawn from 14:00, clear of all path lights. Robot mower and car are clickable with new toasts. Charger sits beside the car and opens a 4-row mini dashboard on click. No panel on the car roof.
 - Files touched: `src/scene/lineOfSight.ts` (new), `sceneBus.ts`, `LivingRoomScene.tsx`, `StationWrapper.tsx`, `Dog.tsx`, `SolarpunkProperty.tsx`, `props/RobotMower.tsx`, `src/App.tsx`, `collab/*`.
 - Deviations: one line in `App.tsx` (ui lane). Gnome/doghouse from behind not verified headless.
+## 2026-12-03 - `T-023` (branch t-019-scene-icons) Paper-cutout scene icons for talking props (`5edd251`, in review)
+- Added `SceneIcon` (14 icons, 32 grid, PaperIcon palette, edge and shadow) for future toast speakers; drawing only, no wiring.
+- Added dev-only `/?icons` sheet (3 sizes, light and dark toast backgrounds, PaperIcon comparison); stripped from production builds.
+- Deviation: 1 small block in `src/main.tsx` for the preview mount (flagged in `collab/INBOX.md`).
+- Files touched: `src/components/SceneIcon.tsx`, `src/components/SceneIconPreview.tsx`, `src/main.tsx`, `collab/*`.
 
 ## 2026-12-03 - `T-015` Self-hosted `/admin` (TOTP login, inline text editing, favicon/OG resizer, SEO server)
 - Built zero-dependency Node 22 server (`server/index.mjs`, `server/totp.mjs`, `server/totp-setup.mjs`) with RFC 6238 6-digit TOTP login, IP rate limiting, signed `HttpOnly` session cookies, atomic JSON content persistence, PNG upload validation, and live server-injected SEO/OG/favicon/JSON-LD + dynamic `/llms.txt`.
