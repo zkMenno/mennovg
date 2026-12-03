@@ -15,10 +15,10 @@ interface CodingTvProps {
 }
 
 const TASKS = [
-  { label: 'GardenLayer · PostGIS layers', done: true },
-  { label: 'DungeonTracker · Offline 5e sync', done: true },
-  { label: 'EV-Shortlist · Pipeline schema', done: true },
-  { label: 'mennovg · Studio 3D scene', done: false },
+  { label: 'GardenLayer: PostGIS layers', done: true },
+  { label: 'DungeonTracker: Offline 5e sync', done: true },
+  { label: 'EV-Shortlist: Pipeline schema', done: true },
+  { label: 'mennovg: Studio 3D scene', done: false },
 ];
 
 const LOG_LINES = [
@@ -53,7 +53,7 @@ function drawCodingScreen(ctx: CanvasRenderingContext2D, w: number, h: number, p
   // Header title & live badge
   ctx.fillStyle = '#e8dfd1';
   ctx.font = 'bold 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('AI CODING HUB  ·  CLAUDE + GEMINI', 96, 29);
+  ctx.fillText('AI CODING HUB — CLAUDE + GEMINI', 96, 29);
 
   ctx.fillStyle = '#6eb883';
   ctx.beginPath();

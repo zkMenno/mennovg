@@ -4,11 +4,8 @@ import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { createPaperWoodTexture, PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
-<<<<<<< HEAD
 import { soundEffects } from '../soundEffects';
-=======
 import { sceneBus } from '../sceneBus';
->>>>>>> origin/main
 import { HoverGlow } from './HoverGlow';
 
 interface Printer3DProps {
