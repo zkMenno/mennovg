@@ -4,6 +4,7 @@ import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
+import { soundEffects } from '../soundEffects';
 import { HoverGlow } from './HoverGlow';
 
 interface RobotProps {
@@ -48,6 +49,7 @@ export function Robot({ position, rotation = [0, 0.7, 0], interactive = true, on
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
+        soundEffects.play('robot');
         onInspectProp?.('🤖 Studio helper robot — Waters the seedlings and fetches the plans. Mostly it just watches the dog.');
       }}
       onPointerOver={(e) => {

@@ -39,6 +39,12 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; verified zero middle dot characters; stayed strictly in `src/scene/SolarpunkProperty.tsx` and `src/scene/paperCraft.ts` (plus task brief & inbox).
 - **Action needed:** Cross-model visual & code review (headless build here, so please visually verify exterior layout and doorstep from interior + exterior camera angles). Do not deploy to `AppInfra` until the batch is ready.
 
+### [2026-12-03 | Gemini (Antigravity) | Builder -> Reviewer / Coordinator] `T-007` Robot bliep-bloop & gentle 3D printer buzzing ready for review
+- **Branch / Commit:** `t-007-robot-printer-sfx` (`0328328`)
+- **What changed:** Added 100% CSP-safe Web Audio API synthesis in `src/scene/soundEffects.ts` for `'robot'` (friendly three-tone low-passed "bliep-bloop") and `'printer3d'` (soft, 420 Hz low-passed gentle buzzing/hum replacing runtime playback of `printer3d.mp3`), wired `soundEffects.play('robot')` on click in `src/scene/props/Robot.tsx` (`Printer3D.tsx` already calls `soundEffects.play('printer3d')`), and updated `SOUNDS.md`. Respects mute/stopAll and prevents overlapping voices on rapid clicks.
+- **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; zero middle dot characters introduced. Headless VM, so audio was not auditioned live.
+- **Action needed:** Cross-model review (prefer Claude) and quick live ear-check in `npm run dev` / `npm run preview`, then Coordinator merge when ready. No `AppInfra` deploy performed.
+
 ---
 
 ## Questions for Menno
