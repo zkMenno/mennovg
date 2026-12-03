@@ -15,6 +15,7 @@ interface CharacterProps {
   scale?: number;
   bobOffset?: number;
   hasGlasses?: boolean;
+  glassesStyle?: 'round' | 'rect';
   hasBeard?: boolean;
   hairStyle?: 'short' | 'side-sweep' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
   /** Slimmer shoulders and torso for female figures. */
@@ -65,6 +66,7 @@ export function Character({
   scale = 1,
   bobOffset = 0,
   hasGlasses = false,
+  glassesStyle = 'round',
   hasBeard = false,
   hairStyle = 'short',
   buttonUp = false,
@@ -96,6 +98,7 @@ export function Character({
       skinColor,
       seated,
       hasGlasses,
+      glassesStyle,
       hasBeard,
       beardColor,
       hairStyle,
@@ -114,6 +117,7 @@ export function Character({
       skinColor,
       seated,
       hasGlasses,
+      glassesStyle,
       hasBeard,
       beardColor,
       hairStyle,

@@ -153,7 +153,7 @@ export const STATIONS: Record<StationId, StationData> = {
       position: [1.3, 3.85, 2.1],
       target: [-1.85, 1.05, -1.7],
     },
-    labelPosition: [-2.05, 2.55, -1.75],
+    labelPosition: [-2.05, 1.85, -1.5],
   },
   dnd: {
     id: 'dnd',

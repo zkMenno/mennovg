@@ -28,13 +28,16 @@ export function StationGarden({
   const grad = useMemo(() => getToonGradient(), []);
   const oakTex = useMemo(() => createOakBeamTexture(), []);
   const permacultureTex = useMemo(() => createPermacultureTexture(), []);
-  const lightRef = useRef<THREE.PointLight>(null);
+  const lightRef0 = useRef<THREE.PointLight>(null);
+  const lightRef1 = useRef<THREE.PointLight>(null);
   const bulbMat0 = useRef<THREE.MeshStandardMaterial>(null);
   const bulbMat1 = useRef<THREE.MeshStandardMaterial>(null);
 
   useFrame(() => {
     const fade = duskFade(timeState.hours, 0.38, 0.66);
-    if (lightRef.current) lightRef.current.intensity = fade * 4.5;
+    // Each pendant lights its own pool on the island at dusk.
+    if (lightRef0.current) lightRef0.current.intensity = fade * 2.8;
+    if (lightRef1.current) lightRef1.current.intensity = fade * 2.8;
     const emissive = 0.5 + fade * 1.9;
     if (bulbMat0.current) bulbMat0.current.emissiveIntensity = emissive;
     if (bulbMat1.current) bulbMat1.current.emissiveIntensity = emissive;
@@ -162,16 +165,18 @@ export function StationGarden({
           </group>
         ))}
 
-        {duskActive && (
-          <pointLight
-            ref={lightRef}
-            position={[0, 2.65, 0]}
-            color="#ffcb7d"
-            intensity={0}
-            distance={7}
-            decay={2}
-          />
-        )}
+        {duskActive &&
+          [-0.75, 0.75].map((x, idx) => (
+            <pointLight
+              key={idx}
+              ref={idx === 0 ? lightRef0 : lightRef1}
+              position={[x, 2.8, 0]}
+              color="#ffcb7d"
+              intensity={0}
+              distance={5}
+              decay={2}
+            />
+          ))}
       </group>
     </StationWrapper>
   );
