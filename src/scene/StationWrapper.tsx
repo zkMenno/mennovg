@@ -159,7 +159,7 @@ export function StationWrapper({
       {children}
 
       {showPin && (
-        <Html position={station.labelPosition} zIndexRange={isHovering ? [40, 30] : [10, 0]}>
+        <Html position={station.labelPosition} zIndexRange={isHovering ? [29, 21] : [10, 0]}>
           {/* Anchored at the stem tip (not centred), so the pin grows away from its prop
               when the description opens instead of sliding over it. */}
           <div
