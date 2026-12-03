@@ -27,6 +27,18 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; zero middle dot characters introduced. Headless build only (not visually verified in browser).
 - **Action needed:** Cross-model Reviewer (Claude preferred) to review diff and visually verify desktop + mobile toast positioning and uncluttered viewport; Coordinator to merge with batch and deploy to `AppInfra` together.
 
+### [2026-12-03 | Gemini (Antigravity) | Builder -> Reviewer / Coordinator] `T-006` Exterior layout & doorstep fix ready for review
+- **Branch / Commit:** `t-006-exterior-layout` (`e1248b4`)
+- **What changed:**
+  - Aligned EV + Solar Carport in front of the terrace (`CARPORT_POS = [-8.15, 7.85]`, `rotation={[0, 0, 0]}`) with charging cable and live Solar/V2H indicator intact.
+  - Removed the secret backyard `greenwall` prop and its hover/click handlers.
+  - Replaced the round rainwater barrel with a paper-craft 1 m3 square `IbcWaterTank` (`IBC_POS = [6.58, -2.35]`) plus `createPaperIbcTexture()` in `src/scene/paperCraft.ts`.
+  - Moved the barrel sauna closer to the Studio (`SAUNA_POS = [8.7, -0.5]`), keeping clear of eaves, bench, IBC tank, pond, and orchard trees.
+  - Fixed the "View Exterior" front doorstep z-fighting/clipping by starting the flagstone walkway cleanly in front of the doorstep (`z = 5.54` / `5.60`) and giving the doorstep mat (`y = -0.286`) and stone step (`y = -0.280..-0.100`, `z = 4.78..5.52`) `>= 6 mm` clearance from meadow, walkway, Studio floor slab, and front wall plinth.
+  - Updated `MeadowGrassTufts` exclusion zones for `CARPORT_POS`, `IBC_POS`, and `SAUNA_POS`.
+- **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; verified zero middle dot characters; stayed strictly in `src/scene/SolarpunkProperty.tsx` and `src/scene/paperCraft.ts` (plus task brief & inbox).
+- **Action needed:** Cross-model visual & code review (headless build here, so please visually verify exterior layout and doorstep from interior + exterior camera angles). Do not deploy to `AppInfra` until the batch is ready.
+
 ---
 
 ## Questions for Menno
