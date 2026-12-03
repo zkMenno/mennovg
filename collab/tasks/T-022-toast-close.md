@@ -3,7 +3,7 @@
 - **Status:** `in-review`
 - **Lane:** `ui` (plus `index.html` boot loader, also `ui`)
 - **Owner:** `Claude Opus 5.5 (Claude Code)`, `2026-12-03`
-- **Branch:** `t-022-toast-close`
+- **Branch:** `t-022-toast-close` @ `9baa2ed`
 - **Files changed:** `src/App.tsx`, `src/components/Hud.tsx`, `src/index.css`, `index.html`
 
 ## Goal
