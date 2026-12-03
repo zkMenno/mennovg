@@ -9,5 +9,17 @@ export default defineConfig({
   plugins: [react(), ...(isSingleFile ? [viteSingleFile()] : [])],
   build: {
     target: 'es2020',
+    rollupOptions: isSingleFile
+      ? undefined
+      : {
+          output: {
+            manualChunks: {
+              'react-vendor': ['react', 'react-dom'],
+              three: ['three'],
+              'r3f-drei': ['@react-three/fiber', '@react-three/drei'],
+              postprocessing: ['@react-three/postprocessing', 'postprocessing'],
+            },
+          },
+        },
   },
 });

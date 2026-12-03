@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { StationId } from '../data/stations';
-import { createBattlematTexture, createDmCrestTexture } from './textures';
+import { createBattlematTexture, createDmCrestTexture, createOakBeamTexture } from './textures';
 import { Character } from './props/Character';
 import { HoverGlow } from './props/HoverGlow';
 import { StationWrapper } from './StationWrapper';
@@ -33,12 +33,10 @@ function DiningChair({
       <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.46, 0.05, 0.46]} />
         <meshToonMaterial color="#a6794d" gradientMap={grad} />
-        <Outlines thickness={0.012} color={INK_OUTLINE} />
       </mesh>
       <mesh position={[0, 0.78, -0.21]} castShadow>
         <boxGeometry args={[0.44, 0.56, 0.045]} />
         <meshToonMaterial color="#916640" gradientMap={grad} />
-        <Outlines thickness={0.012} color={INK_OUTLINE} />
       </mesh>
       {[
         [-0.19, 0.23, -0.19],
@@ -46,8 +44,8 @@ function DiningChair({
         [-0.19, 0.23, 0.19],
         [0.19, 0.23, 0.19],
       ].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]} castShadow>
-          <cylinderGeometry args={[0.022, 0.018, 0.46, 8]} />
+        <mesh key={i} position={p as [number, number, number]}>
+          <cylinderGeometry args={[0.022, 0.018, 0.46, 6]} />
           <meshToonMaterial color="#825a37" gradientMap={grad} />
         </mesh>
       ))}
@@ -65,17 +63,14 @@ export function StationDnD({
   onInspectProp,
 }: StationDnDProps) {
   const grad = useMemo(() => getToonGradient(), []);
+  const oakTex = useMemo(() => createOakBeamTexture(), []);
   const battlematTex = useMemo(() => createBattlematTexture(), []);
   const dmCrestTex = useMemo(() => createDmCrestTexture(), []);
   const candleLightRef = useRef<THREE.PointLight>(null);
   const [d20Hovered, setD20Hovered] = useState(false);
 
   useFrame(({ clock }) => {
-    if (!candleLightRef.current) return;
-    if (!evening) {
-      candleLightRef.current.intensity = 0;
-      return;
-    }
+    if (!evening || !candleLightRef.current) return;
     const t = clock.getElapsedTime();
     candleLightRef.current.intensity = 2.6 + Math.sin(t * 7.5) * 0.28 + Math.cos(t * 13) * 0.15;
   });
@@ -90,10 +85,10 @@ export function StationDnD({
         onHoverChange={onHoverChange}
       >
       <group position={[1.95, 0, 1.45]}>
-        {/* Solid farmhouse walnut tabletop */}
+        {/* Solid farmhouse walnut tabletop with hand-planed wood grain */}
         <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
           <boxGeometry args={[2.55, 0.09, 1.48]} />
-          <meshToonMaterial color="#8c623d" gradientMap={grad} />
+          <meshStandardMaterial map={oakTex} color="#9e7248" roughness={0.76} />
           <Outlines thickness={0.016} color={INK_OUTLINE} />
         </mesh>
 
@@ -103,11 +98,10 @@ export function StationDnD({
             <mesh castShadow>
               <boxGeometry args={[0.1, 0.76, 1.1]} />
               <meshToonMaterial color="#734e30" gradientMap={grad} />
-              <Outlines thickness={0.014} color={INK_OUTLINE} />
             </mesh>
           </group>
         ))}
-        <mesh position={[0, 0.22, 0]} castShadow>
+        <mesh position={[0, 0.22, 0]}>
           <boxGeometry args={[1.9, 0.08, 0.1]} />
           <meshToonMaterial color="#734e30" gradientMap={grad} />
         </mesh>
@@ -127,9 +121,9 @@ export function StationDnD({
           { pos: [0.22, 0.91, 0.02], color: '#a8382f', boss: true },
         ].map((token, i) => (
           <group key={i} position={token.pos as [number, number, number]}>
-            <mesh castShadow>
+            <mesh>
               <cylinderGeometry
-                args={[token.boss ? 0.048 : 0.032, token.boss ? 0.055 : 0.036, token.boss ? 0.12 : 0.08, 10]}
+                args={[token.boss ? 0.048 : 0.032, token.boss ? 0.055 : 0.036, token.boss ? 0.12 : 0.08, 8]}
               />
               <meshToonMaterial color={token.color} gradientMap={grad} />
             </mesh>
@@ -143,7 +137,7 @@ export function StationDnD({
           [-0.55, 0.85, -0.5, '#e3ad42'],
           [0.24, 0.85, -0.48, '#5ea369'],
         ].map(([x, y, z, color], i) => (
-          <mesh key={i} position={[x as number, y as number, z as number]} castShadow>
+          <mesh key={i} position={[x as number, y as number, z as number]}>
             <icosahedronGeometry args={[0.032, 0]} />
             <meshToonMaterial color={color as string} gradientMap={grad} />
           </mesh>
@@ -199,14 +193,16 @@ export function StationDnD({
               emissiveIntensity={evening ? 3.0 : 1.1}
             />
           </mesh>
-          <pointLight
-            ref={candleLightRef}
-            position={[0, 0.26, 0]}
-            color="#ffae52"
-            intensity={evening ? 2.6 : 0}
-            distance={5}
-            decay={2}
-          />
+          {evening && (
+            <pointLight
+              ref={candleLightRef}
+              position={[0, 0.26, 0]}
+              color="#ffae52"
+              intensity={2.6}
+              distance={5}
+              decay={2}
+            />
+          )}
         </group>
 
         {/* 1 DM */}

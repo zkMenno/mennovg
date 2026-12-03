@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Outlines } from '@react-three/drei';
+import { createFoliageTexture } from '../textures';
 import { getToonGradient, INK_OUTLINE } from '../toon';
 
 interface PlantProps {
@@ -16,6 +17,7 @@ export function Plant({
   potColor = '#cf6d49',
 }: PlantProps) {
   const grad = useMemo(() => getToonGradient(), []);
+  const foliageTex = useMemo(() => createFoliageTexture(), []);
   const leaves = useMemo(() => {
     if (variant === 'table') {
       return [
@@ -39,19 +41,18 @@ export function Plant({
   if (variant === 'table') {
     return (
       <group position={position} scale={scale}>
-        <mesh position={[0, 0.09, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.11, 0.08, 0.18, 14]} />
+        <mesh position={[0, 0.09, 0]} receiveShadow>
+          <cylinderGeometry args={[0.11, 0.08, 0.18, 12]} />
           <meshToonMaterial color={potColor} gradientMap={grad} />
-          <Outlines thickness={0.012} color={INK_OUTLINE} />
         </mesh>
         <mesh position={[0, 0.17, 0]}>
-          <cylinderGeometry args={[0.095, 0.095, 0.02, 12]} />
+          <cylinderGeometry args={[0.095, 0.095, 0.02, 10]} />
           <meshToonMaterial color="#59402f" gradientMap={grad} />
         </mesh>
         {leaves.map((leaf, i) => (
-          <mesh key={i} position={leaf.pos} rotation={leaf.rot} castShadow>
+          <mesh key={i} position={leaf.pos} rotation={leaf.rot}>
             <dodecahedronGeometry args={[leaf.s, 0]} />
-            <meshToonMaterial color={i % 2 === 0 ? '#5ea045' : '#7cb852'} gradientMap={grad} />
+            <meshToonMaterial map={foliageTex} color={i % 2 === 0 ? '#5ea045' : '#7cb852'} gradientMap={grad} />
           </mesh>
         ))}
       </group>
@@ -61,27 +62,26 @@ export function Plant({
   return (
     <group position={position} scale={scale}>
       <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.28, 0.21, 0.48, 18]} />
+        <cylinderGeometry args={[0.28, 0.21, 0.48, 14]} />
         <meshToonMaterial color={potColor} gradientMap={grad} />
-        <Outlines thickness={0.016} color={INK_OUTLINE} />
+        <Outlines thickness={0.015} color={INK_OUTLINE} />
       </mesh>
-      <mesh position={[0, 0.46, 0]} castShadow>
-        <cylinderGeometry args={[0.3, 0.29, 0.06, 18]} />
+      <mesh position={[0, 0.46, 0]}>
+        <cylinderGeometry args={[0.3, 0.29, 0.06, 14]} />
         <meshToonMaterial color={potColor} gradientMap={grad} />
       </mesh>
       <mesh position={[0, 0.46, 0]}>
-        <cylinderGeometry args={[0.26, 0.26, 0.03, 16]} />
+        <cylinderGeometry args={[0.26, 0.26, 0.03, 12]} />
         <meshToonMaterial color="#59402f" gradientMap={grad} />
       </mesh>
-      <mesh position={[0, 0.66, 0]} rotation={[0.06, 0, -0.08]} castShadow>
-        <cylinderGeometry args={[0.022, 0.035, 0.45, 8]} />
+      <mesh position={[0, 0.66, 0]} rotation={[0.06, 0, -0.08]}>
+        <cylinderGeometry args={[0.022, 0.035, 0.45, 7]} />
         <meshToonMaterial color="#6e5038" gradientMap={grad} />
       </mesh>
       {leaves.map((leaf, i) => (
         <mesh key={i} position={leaf.pos} rotation={leaf.rot} scale={[1.1, 0.48, 1.35]} castShadow>
           <dodecahedronGeometry args={[leaf.s, 0]} />
-          <meshToonMaterial color={i % 2 === 0 ? '#559642' : '#78b44f'} gradientMap={grad} />
-          <Outlines thickness={0.014} color={INK_OUTLINE} />
+          <meshToonMaterial map={foliageTex} color={i % 2 === 0 ? '#559642' : '#78b44f'} gradientMap={grad} />
         </mesh>
       ))}
     </group>

@@ -8,6 +8,7 @@ import { Atmosphere } from './Atmosphere';
 import { CameraRig } from './CameraRig';
 import { Clouds } from './Clouds';
 import { Dog } from './Dog';
+import { PerformanceGovernor, QualityTier } from './PerformanceGovernor';
 import { SkyDome } from './SkyDome';
 import { StationFx } from './StationFx';
 import { sceneBus } from './sceneBus';
@@ -23,6 +24,8 @@ interface LivingRoomSceneProps {
   viewMode: ViewMode;
   evening: boolean;
   resetNonce: number;
+  qualityTier: QualityTier;
+  onQualityTierChange: (tier: QualityTier) => void;
   onSelectView: (mode: ViewMode) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onDragChange?: (dragging: boolean) => void;
@@ -30,28 +33,28 @@ interface LivingRoomSceneProps {
   onSceneReady?: () => void;
 }
 
-const DAY_SKY = new THREE.Color('#c8e4f2');
-const DUSK_SKY = new THREE.Color('#e29d76');
-const NIGHT_SKY = new THREE.Color('#1a2230');
+const DAY_SKY = new THREE.Color('#bce0f2');
+const DUSK_SKY = new THREE.Color('#e89e74');
+const NIGHT_SKY = new THREE.Color('#162033');
 
-const DAY_FOG = new THREE.Color('#d8ecf4');
-const DUSK_FOG = new THREE.Color('#e6a985');
-const NIGHT_FOG = new THREE.Color('#1a2230');
+const DAY_FOG = new THREE.Color('#d7edf7');
+const DUSK_FOG = new THREE.Color('#f0ae80');
+const NIGHT_FOG = new THREE.Color('#162033');
 
-const DAY_SUN = new THREE.Color('#fff0d4');
-const DUSK_SUN = new THREE.Color('#ff9d5c');
-const NIGHT_MOON = new THREE.Color('#9db6e0');
+const DAY_SUN = new THREE.Color('#fff1d0');
+const DUSK_SUN = new THREE.Color('#ff9854');
+const NIGHT_MOON = new THREE.Color('#9db8e6');
 
-const DAY_HEMI_SKY = new THREE.Color('#eaf5ff');
-const NIGHT_HEMI_SKY = new THREE.Color('#4b5f85');
-const DAY_HEMI_GND = new THREE.Color('#9cbd67');
-const NIGHT_HEMI_GND = new THREE.Color('#222b24');
+const DAY_HEMI_SKY = new THREE.Color('#e6f4ff');
+const NIGHT_HEMI_SKY = new THREE.Color('#475c85');
+const DAY_HEMI_GND = new THREE.Color('#98be60');
+const NIGHT_HEMI_GND = new THREE.Color('#1f2a24');
 
-const DAY_AMB = new THREE.Color('#fff7e8');
-const NIGHT_AMB = new THREE.Color('#8ba2c7');
+const DAY_AMB = new THREE.Color('#fff6e5');
+const NIGHT_AMB = new THREE.Color('#86a0c8');
 
-const DAY_FILL = new THREE.Color('#ffe8c8');
-const NIGHT_FILL = new THREE.Color('#f7b97c');
+const DAY_FILL = new THREE.Color('#ffe6c2');
+const NIGHT_FILL = new THREE.Color('#f5b474');
 
 /** Advances the simulated clock: gentle pace in Day-cycle mode, smooth ease-out in static/Auto modes. */
 function TimeDriver() {
@@ -68,15 +71,14 @@ function TimeDriver() {
       timeState.hours = (target + 24) % 24;
       return;
     }
-    // Smooth exponential ease-out (~2.2 s across dusk instead of an abrupt linear jump)
     const step = d * (1 - Math.exp(-dt * 2.1));
     timeState.hours = (timeState.hours + step + 24) % 24;
   });
   return null;
 }
 
-/** Smoothly animates sky, fog, golden-hour light & calm grounded shadows. */
-function DayNightLighting({ evening: _evening }: { evening: boolean }) {
+/** Smoothly animates sky, fog, golden-hour light & crisp grounded shadows. */
+function DayNightLighting({ qualityTier }: { qualityTier: QualityTier }) {
   const { scene } = useThree();
 
   const hemiRef = useRef<THREE.HemisphereLight>(null);
@@ -93,14 +95,14 @@ function DayNightLighting({ evening: _evening }: { evening: boolean }) {
   const tmpSun = useRef(new THREE.Color());
   const cloudShade = useRef(0);
 
+  const shadowMapSize = qualityTier === 'high' ? 2048 : 1024;
+
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.1);
     const hours = timeState.hours;
     const e = clock.getElapsedTime();
-    // Subtle cloud softness (very gentle so it never flickers)
     cloudShade.current = Math.max(0, Math.sin(e * 0.16) * Math.sin(e * 0.06 + 1.3));
 
-    // Smoothly damp nightFactor so light, sky, and fog never step or snap
     const rawT = nightFactor(hours);
     smoothNight.current = THREE.MathUtils.lerp(
       smoothNight.current,
@@ -109,7 +111,6 @@ function DayNightLighting({ evening: _evening }: { evening: boolean }) {
     );
     const t = smoothNight.current;
 
-    // 3-stop sky & fog interpolation (Day -> golden sunset at 0.5 -> night)
     if (t < 0.5) {
       const k = t * 2;
       tmpSky.current.copy(DAY_SKY).lerp(DUSK_SKY, k);
@@ -131,10 +132,8 @@ function DayNightLighting({ evening: _evening }: { evening: boolean }) {
 
     if (sunRef.current) {
       sunRef.current.color.copy(tmpSun.current);
-      // Dip directional intensity gently through dusk so shadow angle stays completely calm
-      sunRef.current.intensity = THREE.MathUtils.lerp(1.85, 0.48, t) * (1 - cloudShade.current * 0.16);
+      sunRef.current.intensity = THREE.MathUtils.lerp(1.92, 0.5, t) * (1 - cloudShade.current * 0.14);
 
-      // Gentle, grounded sun/moon drift on the sunlit window side (never whips 180° across the room)
       const gentleArc = Math.sin(((hours - 6) / 12) * Math.PI);
       const dayShiftX = -12 + Math.cos(((hours - 6) / 12) * Math.PI) * -3.5;
       const dayShiftY = 12.5 + Math.max(gentleArc, 0) * 4.0;
@@ -149,7 +148,7 @@ function DayNightLighting({ evening: _evening }: { evening: boolean }) {
     if (hemiRef.current) {
       hemiRef.current.color.copy(DAY_HEMI_SKY).lerp(NIGHT_HEMI_SKY, t);
       hemiRef.current.groundColor.copy(DAY_HEMI_GND).lerp(NIGHT_HEMI_GND, t);
-      hemiRef.current.intensity = THREE.MathUtils.lerp(0.96, 0.52, t);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(1.02, 0.54, t);
     }
     if (ambRef.current) {
       ambRef.current.color.copy(DAY_AMB).lerp(NIGHT_AMB, t);
@@ -157,36 +156,35 @@ function DayNightLighting({ evening: _evening }: { evening: boolean }) {
     }
     if (fillRef.current) {
       fillRef.current.color.copy(DAY_FILL).lerp(NIGHT_FILL, t);
-      fillRef.current.intensity = THREE.MathUtils.lerp(0.42, 0.24, t);
+      fillRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.24, t);
     }
   });
 
   return (
     <>
-      {/* Static initial args so React never re-mounts background/fog on theme flip */}
-      <color attach="background" args={['#c8e4f2']} />
-      <fog attach="fog" args={['#d8ecf4', 40, 120]} />
-      <hemisphereLight ref={hemiRef} args={['#eaf5ff', '#9cbd67', 0.96]} />
-      <ambientLight ref={ambRef} intensity={0.36} color="#fff7e8" />
+      <color attach="background" args={['#bce0f2']} />
+      <fog attach="fog" args={['#d7edf7', 38, 118]} />
+      <hemisphereLight ref={hemiRef} args={['#e6f4ff', '#98be60', 1.02]} />
+      <ambientLight ref={ambRef} intensity={0.36} color="#fff6e5" />
       <directionalLight
         ref={sunRef}
         position={[-12, 15.5, 10]}
-        intensity={1.85}
-        color="#fff0d4"
+        intensity={1.92}
+        color="#fff1d0"
         castShadow
-        shadow-mapSize-width={4096}
-        shadow-mapSize-height={4096}
-        shadow-radius={6}
-        shadow-normalBias={0.02}
+        shadow-mapSize-width={shadowMapSize}
+        shadow-mapSize-height={shadowMapSize}
+        shadow-radius={4}
+        shadow-normalBias={0.025}
         shadow-camera-near={1}
-        shadow-camera-far={44}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={18}
-        shadow-camera-bottom={-18}
-        shadow-bias={-0.0005}
+        shadow-camera-far={42}
+        shadow-camera-left={-14.5}
+        shadow-camera-right={14.5}
+        shadow-camera-top={14.5}
+        shadow-camera-bottom={-14.5}
+        shadow-bias={-0.0004}
       />
-      <directionalLight ref={fillRef} position={[10, 8, 10]} intensity={0.42} color="#ffe8c8" />
+      <directionalLight ref={fillRef} position={[10, 8, 10]} intensity={0.45} color="#ffe6c2" />
     </>
   );
 }
@@ -226,6 +224,8 @@ export function LivingRoomScene({
   viewMode,
   evening,
   resetNonce,
+  qualityTier,
+  onQualityTierChange,
   onSelectView,
   onHoverChange,
   onDragChange,
@@ -240,19 +240,20 @@ export function LivingRoomScene({
   return (
     <>
       <SceneReadyWatcher onReady={onSceneReady} />
+      <PerformanceGovernor tier={qualityTier} onTierChange={onQualityTierChange} />
       <TimeDriver />
       <SkyDome />
-      <DayNightLighting evening={evening} />
+      <DayNightLighting qualityTier={qualityTier} />
       <Clouds />
 
       {/* 100% CSP-safe procedural IBL bounce light for rich painterly shading */}
-      <Environment resolution={256} frames={1} environmentIntensity={evening ? 0.35 : 0.65}>
-        <Lightformer form="ring" intensity={1.8} position={[-10, 12, 8]} scale={10} color="#fff2d6" />
-        <Lightformer form="rect" intensity={1.1} position={[12, 8, -8]} scale={[14, 8, 1]} color="#d6ebff" />
-        <Lightformer form="rect" intensity={0.6} position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#8fb35a" />
+      <Environment resolution={128} frames={1} environmentIntensity={evening ? 0.35 : 0.68}>
+        <Lightformer form="ring" intensity={1.9} position={[-10, 12, 8]} scale={10} color="#fff2d6" />
+        <Lightformer form="rect" intensity={1.15} position={[12, 8, -8]} scale={[14, 8, 1]} color="#d2ebff" />
+        <Lightformer form="rect" intensity={0.65} position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#8fb558" />
       </Environment>
 
-      {/* Rural wind turbine, Ghibli clouds, motes/fireflies, vines, string lights & clickable cat */}
+      {/* Rural wind turbine, feathered sunbeams, fireflies, vines, string lights & clickable cat */}
       <Atmosphere
         evening={evening}
         showInteriorProps={!isExterior}
@@ -260,7 +261,7 @@ export function LivingRoomScene({
         onInspectProp={onInspectProp}
       />
 
-      {/* Rural Solarpunk homestead & clickable outdoor props + solar garden lights */}
+      {/* Rural Solarpunk homestead & clickable outdoor props + painterly water & meadow */}
       <SolarpunkProperty
         isExterior={isExterior}
         evening={evening}
@@ -272,17 +273,19 @@ export function LivingRoomScene({
       {/* Interior farmhouse living room & 4 interactive stations */}
       <group>
         <Room evening={evening} />
-        {/* Soft baked ambient occlusion contact shadows grounding furniture & characters */}
-        <ContactShadows
-          position={[0, 0.012, 0]}
-          opacity={0.34}
-          scale={12.5}
-          blur={2.1}
-          far={2.6}
-          frames={1}
-          resolution={512}
-          color="#3a2818"
-        />
+        {/* Soft baked ambient occlusion contact shadows (fast 256px 1-frame bake) */}
+        {qualityTier !== 'low' && (
+          <ContactShadows
+            position={[0, 0.012, 0]}
+            opacity={0.34}
+            scale={12.5}
+            blur={2.2}
+            far={2.5}
+            frames={1}
+            resolution={256}
+            color="#3a2818"
+          />
+        )}
         <StationFx />
         <Dog interactive={!isExterior} onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
         <StationMenno
@@ -323,15 +326,17 @@ export function LivingRoomScene({
         onDragChange={onDragChange}
       />
 
-      {/* Subtle warm Studio Ghibli glow on lamps, candle, sunlit window & fireflies */}
-      <EffectComposer multisampling={0}>
-        <Bloom
-          mipmapBlur
-          luminanceThreshold={1.08}
-          intensity={evening ? 0.52 : 0.36}
-          radius={0.62}
-        />
-      </EffectComposer>
+      {/* Half-res warm Studio Ghibli bloom on high tier (4x faster than full-res; bypassed on medium/low) */}
+      {qualityTier === 'high' && (
+        <EffectComposer multisampling={0} resolutionScale={0.5}>
+          <Bloom
+            mipmapBlur
+            luminanceThreshold={1.04}
+            intensity={evening ? 0.54 : 0.34}
+            radius={0.62}
+          />
+        </EffectComposer>
+      )}
     </>
   );
 }

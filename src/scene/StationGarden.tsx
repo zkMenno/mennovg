@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Outlines } from '@react-three/drei';
 import { StationId } from '../data/stations';
-import { createPermacultureTexture } from './textures';
+import { createOakBeamTexture, createPermacultureTexture } from './textures';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
 import { getToonGradient, INK_OUTLINE } from './toon';
@@ -23,6 +23,7 @@ export function StationGarden({
   onHoverChange,
 }: StationGardenProps) {
   const grad = useMemo(() => getToonGradient(), []);
+  const oakTex = useMemo(() => createOakBeamTexture(), []);
   const permacultureTex = useMemo(() => createPermacultureTexture(), []);
 
   return (
@@ -55,10 +56,10 @@ export function StationGarden({
           </group>
         ))}
 
-        {/* Thick butcher-block oak countertop with overhang */}
+        {/* Thick butcher-block oak countertop with hand-planed wood grain */}
         <mesh position={[0, 1.0, 0.04]} castShadow receiveShadow>
           <boxGeometry args={[3.1, 0.1, 1.72]} />
-          <meshToonMaterial color="#c49460" gradientMap={grad} />
+          <meshStandardMaterial map={oakTex} color="#d6aa76" roughness={0.74} />
           <Outlines thickness={0.016} color={INK_OUTLINE} />
         </mesh>
 
@@ -73,18 +74,16 @@ export function StationGarden({
         </mesh>
 
         {/* Rolled blueprint edge / paper curl */}
-        <mesh position={[-1.14, 1.08, 0.05]} rotation={[Math.PI / 2, 0, 0.03]} castShadow>
-          <cylinderGeometry args={[0.04, 0.04, 1.32, 12]} />
+        <mesh position={[-1.14, 1.08, 0.05]} rotation={[Math.PI / 2, 0, 0.03]}>
+          <cylinderGeometry args={[0.04, 0.04, 1.32, 10]} />
           <meshToonMaterial color="#f4ebda" gradientMap={grad} />
-          <Outlines thickness={0.01} color={INK_OUTLINE} />
         </mesh>
 
         {/* Terracotta cup with colored drafting pencils */}
         <group position={[1.15, 1.05, -0.38]}>
-          <mesh position={[0, 0.08, 0]} castShadow>
-            <cylinderGeometry args={[0.065, 0.055, 0.16, 12]} />
+          <mesh position={[0, 0.08, 0]}>
+            <cylinderGeometry args={[0.065, 0.055, 0.16, 10]} />
             <meshToonMaterial color="#cf6d49" gradientMap={grad} />
-            <Outlines thickness={0.01} color={INK_OUTLINE} />
           </mesh>
           {[
             { pos: [-0.02, 0.16, 0.01], rot: [0.15, 0, 0.18], color: '#5f9a4b' },
@@ -95,7 +94,6 @@ export function StationGarden({
               key={i}
               position={p.pos as [number, number, number]}
               rotation={p.rot as [number, number, number]}
-              castShadow
             >
               <cylinderGeometry args={[0.008, 0.008, 0.22, 6]} />
               <meshToonMaterial color={p.color} gradientMap={grad} />
@@ -110,9 +108,8 @@ export function StationGarden({
         {[-0.72, 0.72].map((x, i) => (
           <group key={i} position={[x, 0, 1.06]}>
             <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[0.24, 0.22, 0.06, 18]} />
+              <cylinderGeometry args={[0.24, 0.22, 0.06, 14]} />
               <meshToonMaterial color="#d4ae76" gradientMap={grad} />
-              <Outlines thickness={0.013} color={INK_OUTLINE} />
             </mesh>
             {[
               [-0.14, 0.34, -0.14],
@@ -120,8 +117,8 @@ export function StationGarden({
               [-0.14, 0.34, 0.14],
               [0.14, 0.34, 0.14],
             ].map((leg, j) => (
-              <mesh key={j} position={leg as [number, number, number]} castShadow>
-                <cylinderGeometry args={[0.018, 0.015, 0.68, 8]} />
+              <mesh key={j} position={leg as [number, number, number]}>
+                <cylinderGeometry args={[0.018, 0.015, 0.68, 6]} />
                 <meshToonMaterial color="#2e2b29" gradientMap={grad} />
               </mesh>
             ))}
@@ -132,15 +129,15 @@ export function StationGarden({
         {[-0.75, 0.75].map((x, idx) => (
           <group key={idx} position={[x, 2.95, 0]}>
             <mesh position={[0, 0.65, 0]}>
-              <cylinderGeometry args={[0.012, 0.012, 1.3, 8]} />
+              <cylinderGeometry args={[0.012, 0.012, 1.3, 6]} />
               <meshToonMaterial color="#2a2725" gradientMap={grad} />
             </mesh>
-            <mesh castShadow>
-              <coneGeometry args={[0.26, 0.22, 18, 1, true]} />
+            <mesh>
+              <coneGeometry args={[0.26, 0.22, 14, 1, true]} />
               <meshToonMaterial color="#2e2b29" gradientMap={grad} side={2} />
             </mesh>
             <mesh position={[0, -0.04, 0]}>
-              <sphereGeometry args={[0.065, 12, 12]} />
+              <sphereGeometry args={[0.065, 10, 10]} />
               <meshStandardMaterial
                 color="#fff3d1"
                 emissive="#ffca72"
@@ -150,13 +147,15 @@ export function StationGarden({
           </group>
         ))}
 
-        <pointLight
-          position={[0, 2.65, 0]}
-          color="#ffcb7d"
-          intensity={evening ? 4.5 : 0}
-          distance={7}
-          decay={2}
-        />
+        {evening && (
+          <pointLight
+            position={[0, 2.65, 0]}
+            color="#ffcb7d"
+            intensity={4.5}
+            distance={7}
+            decay={2}
+          />
+        )}
       </group>
     </StationWrapper>
   );
