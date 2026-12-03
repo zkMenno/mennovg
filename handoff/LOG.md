@@ -9,6 +9,12 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Cat on a floor cushion under the 3D printer; robot to the back-left corner of the load view with the statement plant (new `tall` variant) and accent plant; GardenLayer pin now covers nothing.
 - Files touched: `src/scene/props/{paperSprites.ts,Character.tsx,Plant.tsx}`, `src/scene/{paperCraft.ts,WalkingMenno.tsx,StationDnD.tsx,Atmosphere.tsx,LivingRoomScene.tsx,Room.tsx}`, `collab/*`.
 - Deviations: none in strings; cat toast copy still says "felt cabinet pad" (flagged for T-020).
+## 2026-12-03 - `T-022` Toast close + loading screen (`t-022-toast-close`, in review)
+- Prop toasts: no auto-close, X (44 px) or Esc closes, one at a time, slide + fade (reduced motion: fade), optional `icon` in toast state.
+- R "Reset view" added to the shortcuts panel (the T-017 flag).
+- Loading screen (Menno's item 7): chip-to-roots seedling mark, new tagline, CSS-only rotating status lines, blue-to-green bar with leaf.
+- Files touched: `src/App.tsx`, `src/components/Hud.tsx`, `src/index.css`, `index.html`, `collab/*`.
+- Deviation: `#boot-status` visually hidden instead of removed, because the scene lane still writes to it.
 ## 2026-12-03 - `T-019` Menno feedback batch #1-#9 (Claude, direct on `main`; Gemini out of agent time)
 - #1 Charger: no hover pill, only the dashboard card, now with a 24 h mini chart (solar bars, V2H bars, battery line, now marker).
 - #2 Doghouse moved to the right side (old IBC spot); 3 IBC tanks along the back wall. #4 2 x 5 solar panels on the front roof slope (lift with the shell).
