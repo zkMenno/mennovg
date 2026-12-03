@@ -19,6 +19,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama, ACES tone mapping, soft 4096 shadows, self-hosted Aladin headings and Mate body fonts. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
+- **In review:** `T-020` (`t-020-copy-pass` @ `88daa0c`): copy pass, locked pin and toast lines, no em dashes in visible strings. Not deployed.
 - **In review:** `T-017` (`t-017-studio-camera`): DM faces the load camera, bigger DT logo on the mat, map-mode tablet, TV day counter toast, reset camera button + R. Not deployed.
 - **In review:** `T-018` (`scene`) exterior hover line of sight + garden props on `t-018-exterior-hover` (needs cross-model review).
 - **Next up on [collab/BOARD.md](../collab/BOARD.md):**
