@@ -25,18 +25,15 @@ export function HoverGlow({
   active,
   radius = 0.55,
   y = 0.03,
-  lightY = 0.85,
-  lightDistance = 2.6,
   offset = [0, 0],
 }: HoverGlowProps) {
   const ringRef = useRef<THREE.Mesh>(null);
   const discRef = useRef<THREE.Mesh>(null);
-  const lightRef = useRef<THREE.PointLight>(null);
   const fade = useRef(0);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.1);
-    fade.current = THREE.MathUtils.lerp(fade.current, active ? 1 : 0, 1 - Math.exp(-dt * 14));
+    fade.current = THREE.MathUtils.lerp(fade.current, active ? 1 : 0, 1 - Math.exp(-dt * 16));
     const f = fade.current;
     const pulse = 1 + Math.sin(clock.getElapsedTime() * 5.2) * 0.05;
 
@@ -44,16 +41,13 @@ export function HoverGlow({
       ringRef.current.visible = f > 0.01;
       ringRef.current.scale.setScalar(0.86 + f * 0.14 * pulse);
       const mat = ringRef.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = f * 0.85;
+      mat.opacity = f * 0.9;
     }
     if (discRef.current) {
       discRef.current.visible = f > 0.01;
       discRef.current.scale.setScalar(0.86 + f * 0.14 * pulse);
       const mat = discRef.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = f * 0.22;
-    }
-    if (lightRef.current) {
-      lightRef.current.intensity = f * 2.8;
+      mat.opacity = f * 0.28;
     }
   });
 
@@ -79,14 +73,6 @@ export function HoverGlow({
           side={THREE.DoubleSide}
         />
       </mesh>
-      <pointLight
-        ref={lightRef}
-        position={[0, lightY, 0]}
-        color="#ffe6a3"
-        intensity={0}
-        distance={lightDistance}
-        decay={2}
-      />
     </group>
   );
 }

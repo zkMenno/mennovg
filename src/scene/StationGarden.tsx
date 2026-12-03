@@ -156,15 +156,13 @@ export function StationGarden({
           </group>
         ))}
 
-        {evening && (
-          <pointLight
-            position={[0, 2.65, 0]}
-            color="#ffcb7d"
-            intensity={4.5}
-            distance={7}
-            decay={2}
-          />
-        )}
+        <pointLight
+          position={[0, 2.65, 0]}
+          color="#ffcb7d"
+          intensity={evening ? 4.5 : 0}
+          distance={7}
+          decay={2}
+        />
       </group>
     </StationWrapper>
   );
