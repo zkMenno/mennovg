@@ -103,7 +103,7 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   });
   consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {
     kind: 'prop',
-    message: '🖨️ 3D Printer — Prototyping enclosures, tabletop minis & custom hardware mounts.',
+    message: '🖨️ The 3D printer goes brrr',
     sfx: 'printer3d',
   });
   consider(Math.hypot(0.12 - x, -4.22 - z), 1.55, {

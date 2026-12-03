@@ -66,7 +66,7 @@ export function Printer3D({
         e.stopPropagation();
         soundEffects.play('printer3d');
         sceneBus.visitPrinterNonce += 1;
-        onInspectProp?.('🖨️ 3D Printer — Prototyping enclosures, tabletop minis & custom hardware mounts.');
+        onInspectProp?.('🖨️ The 3D printer goes brrr');
       }}
       onPointerOver={(e) => {
         if (!interactive) return;
