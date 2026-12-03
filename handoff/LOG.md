@@ -3,6 +3,13 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-016` Tablet shell polish (`t-016-tablet-shell` @ `fc27f4e`, in review)
+- Title row with project + slide name and branded open-app buttons (own mark, colours, font; Beta on DT and GL); tabs moved above the slide; arrows in the side margins; paper mat frame; blue tablet accent (`--tablet-accent`).
+- Light/Dark switch, full-screen expand/collapse icons, "?" badges on every hotspot, wider paper tooltips, 4:3 slide with tappable hotspots on phones.
+- Interruptible, direction-aware slide transitions and tablet open/close animation; reduced motion = fades only.
+- Files touched: `src/components/SlideDeck.tsx`, `src/components/DetailDrawer.tsx`, `src/App.tsx`, `src/index.css`, `src/assets/logos/ev-shortlist-mark.svg`, `src/assets/fonts/*-button.woff2` + OFL files, `collab/*`.
+- Deviations: brand fonts/marks are new `src/assets/` files (content lane); EV button points at GitHub until `stations.ts` gets a live URL. Details in `collab/INBOX.md`.
+
 ## 2026-12-03 - `T-015` Self-hosted `/admin` (TOTP login, inline text editing, favicon/OG resizer, SEO server)
 - Built zero-dependency Node 22 server (`server/index.mjs`, `server/totp.mjs`, `server/totp-setup.mjs`) with RFC 6238 6-digit TOTP login, IP rate limiting, signed `HttpOnly` session cookies, atomic JSON content persistence, PNG upload validation, and live server-injected SEO/OG/favicon/JSON-LD + dynamic `/llms.txt`.
 - Built frontend `/admin` login modal, Admin Bar, `InlineEditable` edit buttons across About Me, and SEO/Favicon/OG image Canvas resizer (`1200x630` OG, `32x32` + `180x180` favicons).

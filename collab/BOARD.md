@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-016 | Tablet shell polish (side arrows, title row, slide frame, blue accent, branded open-app buttons, Light/Dark switch, sliding transitions, hotspot "?" badges, open/close animation) | `ui` | Claude Opus 5.5 (Claude Code) | Gemini (cross-model) | `t-016-tablet-shell` @ `fc27f4e` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
