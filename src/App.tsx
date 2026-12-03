@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Hud } from './components/Hud';
 import { AdminOverlay } from './admin/AdminOverlay';
@@ -16,6 +17,8 @@ import { nearestInteractable } from './scene/WalkingMenno';
 
 /** Must match the close transition on .tablet-backdrop--closing in index.css. */
 const TABLET_CLOSE_MS = 180;
+/** Must match the exit animation on .action-toast--closing in index.css. */
+const PROP_TOAST_EXIT_MS = 150;
 
 const DetailDrawer = lazy(() =>
   import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
@@ -25,6 +28,10 @@ interface PropToastState {
   id: number;
   message: string;
   anchor: { x: number; y: number } | null;
+  /** Reserved for a 20 to 24 px icon at the start of the toast (later task replaces the emoji). Not rendered yet. */
+  icon?: ReactNode;
+  /** True while the exit animation plays, before the toast unmounts. */
+  closing?: boolean;
 }
 
 export function App() {
@@ -50,6 +57,7 @@ export function App() {
 
   const userInteractedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+  const propToastOpenRef = useRef(false);
   const toastSeqRef = useRef(0);
   const pointerRef = useRef({ x: -999, y: -999, hasMoved: false });
   const lastPointerTapRef = useRef<{ x: number; y: number; time: number } | null>(null);
@@ -90,6 +98,18 @@ export function App() {
     tx = Math.max(pad, Math.min(tx, window.innerWidth - toastW - pad));
     ty = Math.max(pad, Math.min(ty, window.innerHeight - toastH - pad));
     el.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+  }, []);
+
+  propToastOpenRef.current = !!propToast && !propToast.closing;
+
+  // Scene toasts never auto-close (T-022): only the X button or Esc dismisses them.
+  const closePropToast = useCallback(() => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setPropToast((prev) => (prev && !prev.closing ? { ...prev, closing: true } : prev));
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setPropToast((prev) => (prev?.closing ? null : prev));
+    }, PROP_TOAST_EXIT_MS);
   }, []);
 
   useEffect(() => {
@@ -295,10 +315,11 @@ export function App() {
           anchor = { x: rect.left + rect.width / 2, y: rect.bottom };
         }
       }
+      // Only ever one toast: a new prop replaces the current one (no auto-close).
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
       toastSeqRef.current += 1;
       setPropToast({ id: toastSeqRef.current, message, anchor });
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-      toastTimerRef.current = window.setTimeout(() => setPropToast(null), 3800);
     },
     [],
   );
@@ -366,6 +387,11 @@ export function App() {
       const drawerOpen = inside && mode !== 'overview';
 
       if (e.key === 'Escape') {
+        // Esc closes an open toast first, without also leaving the current view.
+        if (propToastOpenRef.current) {
+          closePropToast();
+          return;
+        }
         setShowShortcuts(false);
         setViewMode((prev) => (prev === 'exterior' ? 'exterior' : 'overview'));
         return;
@@ -428,10 +454,18 @@ export function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [selectView, cycleLighting, handleInspectProp, resetCamera]);
+  }, [selectView, cycleLighting, handleInspectProp, resetCamera, closePropToast]);
 
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
+
+  // A station's tablet hides the toast; drop it so a stale toast does not reappear when the tablet closes.
+  useEffect(() => {
+    if (!activeStation) return;
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = null;
+    setPropToast(null);
+  }, [activeStation]);
 
   // The camera zooms to the station first; the tablet only opens once it has landed.
   const [drawerStation, setDrawerStation] = useState<StationId | null>(null);
@@ -537,10 +571,24 @@ export function App() {
         <div
           key={propToast.id}
           ref={propToastRef}
-          className={`action-toast action-toast--message${propToast.anchor ? '' : ' action-toast--centered'}`}
-          role="status"
+          className={`action-toast action-toast--message${propToast.anchor ? '' : ' action-toast--centered'}${
+            propToast.closing ? ' action-toast--closing' : ''
+          }`}
         >
-          {propToast.message}
+          <span className="action-toast__text" role="status">
+            {propToast.message}
+          </span>
+          <button
+            type="button"
+            className="action-toast__close"
+            aria-label="Close message"
+            title="Close (Esc)"
+            onClick={closePropToast}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+            </svg>
+          </button>
         </div>
       )}
 

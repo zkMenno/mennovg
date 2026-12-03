@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-022` Toast close + loading screen (`t-022-toast-close`, in review)
+- Prop toasts: no auto-close, X (44 px) or Esc closes, one at a time, slide + fade (reduced motion: fade), optional `icon` in toast state.
+- R "Reset view" added to the shortcuts panel (the T-017 flag).
+- Loading screen (Menno's item 7): chip-to-roots seedling mark, new tagline, CSS-only rotating status lines, blue-to-green bar with leaf.
+- Files touched: `src/App.tsx`, `src/components/Hud.tsx`, `src/index.css`, `index.html`, `collab/*`.
+- Deviation: `#boot-status` visually hidden instead of removed, because the scene lane still writes to it.
 ## 2026-12-03 - `T-019` Menno feedback batch #1-#9 (Claude, direct on `main`; Gemini out of agent time)
 - #1 Charger: no hover pill, only the dashboard card, now with a 24 h mini chart (solar bars, V2H bars, battery line, now marker).
 - #2 Doghouse moved to the right side (old IBC spot); 3 IBC tanks along the back wall. #4 2 x 5 solar panels on the front roof slope (lift with the shell).
