@@ -942,12 +942,25 @@ export function SolarpunkProperty({
   const bollardMatsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const evPortLedRef = useRef<THREE.MeshStandardMaterial>(null);
   const evWallboxLedRef = useRef<THREE.MeshStandardMaterial>(null);
+  const shellRef = useRef<THREE.Group>(null);
+  const shellLift = useRef(isExterior ? 0 : 1);
 
   const [hoveredProp, setHoveredProp] = useState<
     'house' | 'door' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | null
   >(null);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const targetLift = isExterior ? 0 : 1;
+    shellLift.current = THREE.MathUtils.lerp(shellLift.current, targetLift, 1 - Math.exp(-dt * 9));
+    if (shellRef.current) {
+      const k = shellLift.current;
+      shellRef.current.visible = k < 0.96;
+      shellRef.current.position.y = k * k * 4.2;
+      const s = 1 - k * 0.04;
+      shellRef.current.scale.set(s, s, s);
+    }
+
     const h = timeState.hours;
     const t = clock.getElapsedTime();
     // Staggered solar garden sensors: path lights come on first, then pond, then greenhouse
@@ -1712,8 +1725,8 @@ export function SolarpunkProperty({
 
           return (
             <>
-              {/* Cutaway shell: front wall, right wall, gables & roof cleanly hide when inside */}
-              <group visible={isExterior}>
+              {/* Cutaway shell: front wall, right wall, gables & roof lift smoothly away when inside */}
+              <group ref={shellRef}>
                 {/* Front wall (real openings so you can peek inside) */}
                 <group position={[0, 2.15, 4.7]}>
                   <mesh geometry={walls.front} castShadow receiveShadow>
