@@ -150,7 +150,7 @@ export const STATIONS: Record<StationId, StationData> = {
     tag: 'Recent Build · Live Web App',
     title: 'GardenLayer',
     subtitle: 'Multi-user garden & permaculture site planner',
-    status: 'Live in Production',
+    status: 'Live · Public Beta',
     logo: {
       light: gardenLogoLight,
       dark: gardenLogoDark,
@@ -189,7 +189,7 @@ export const STATIONS: Record<StationId, StationData> = {
     tag: 'Recent Build · Live Web App',
     title: 'DungeonTracker',
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
-    status: 'Live in Production',
+    status: 'Live · Public Beta',
     logo: {
       light: dtLogoLight,
       dark: dtLogoDark,
