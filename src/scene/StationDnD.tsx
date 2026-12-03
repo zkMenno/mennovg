@@ -8,6 +8,7 @@ import { Character } from './props/Character';
 import { HoverGlow } from './props/HoverGlow';
 import { StationWrapper } from './StationWrapper';
 import { TablePlayer } from './TablePlayer';
+import { TableTablet } from './props/TableTablet';
 import { soundscape } from './soundscape';
 import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
@@ -110,19 +111,19 @@ export function StationDnD({
           <meshToonMaterial color="#734e30" gradientMap={grad} />
         </mesh>
 
-        {/* Dungeon battlemat in the center */}
-        <mesh position={[-0.18, 0.832, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        {/* Dungeon battlemat, shifted toward the open (camera) end so the DT logo cartouche stays in view */}
+        <mesh position={[0.18, 0.832, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[1.42, 0.94]} />
           <meshToonMaterial map={battlematTex} gradientMap={grad} />
         </mesh>
 
         {/* Miniature hero & monster tokens */}
         {[
-          { pos: [-0.45, 0.88, -0.14], color: '#4e85b3' },
-          { pos: [-0.32, 0.88, 0.1], color: '#d46c49' },
-          { pos: [-0.52, 0.88, 0.18], color: '#6ba353' },
-          { pos: [-0.15, 0.88, -0.05], color: '#e0ad48' },
-          { pos: [0.22, 0.91, 0.02], color: '#a8382f', boss: true },
+          { pos: [0.45, 0.88, -0.14], color: '#4e85b3' },
+          { pos: [0.32, 0.88, 0.1], color: '#d46c49' },
+          { pos: [0.52, 0.88, 0.18], color: '#6ba353' },
+          { pos: [0.15, 0.88, -0.05], color: '#e0ad48' },
+          { pos: [-0.22, 0.91, 0.02], color: '#a8382f', boss: true },
         ].map((token, i) => (
           <group key={i} position={token.pos as [number, number, number]}>
             <mesh>
@@ -160,23 +161,23 @@ export function StationDnD({
           </mesh>
         ))}
 
-        {/* 3-panel DM Screen */}
-        <group position={[0.88, 0.98, 0]}>
+        {/* 3-panel DM Screen at the far end; the gold crest faces the players and the default camera */}
+        <group position={[-0.88, 0.98, 0]}>
           <mesh castShadow>
             <boxGeometry args={[0.03, 0.3, 0.54]} />
             <meshToonMaterial color="#422f24" gradientMap={grad} />
             <Outlines thickness={0.012} color={INK_OUTLINE} />
           </mesh>
-          <mesh position={[-0.017, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <mesh position={[0.017, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
             <planeGeometry args={[0.48, 0.26]} />
             <meshStandardMaterial map={dmCrestTex} roughness={0.45} metalness={0.2} />
           </mesh>
-          <mesh position={[0.1, 0, -0.38]} rotation={[0, -0.55, 0]} castShadow>
+          <mesh position={[-0.1, 0, -0.38]} rotation={[0, 0.55, 0]} castShadow>
             <boxGeometry args={[0.03, 0.3, 0.3]} />
             <meshToonMaterial color="#422f24" gradientMap={grad} />
             <Outlines thickness={0.012} color={INK_OUTLINE} />
           </mesh>
-          <mesh position={[0.1, 0, 0.38]} rotation={[0, 0.55, 0]} castShadow>
+          <mesh position={[-0.1, 0, 0.38]} rotation={[0, -0.55, 0]} castShadow>
             <boxGeometry args={[0.03, 0.3, 0.3]} />
             <meshToonMaterial color="#422f24" gradientMap={grad} />
             <Outlines thickness={0.012} color={INK_OUTLINE} />
@@ -184,7 +185,7 @@ export function StationDnD({
         </group>
 
         {/* Warm tabletop candle */}
-        <group position={[0.56, 0.83, -0.34]}>
+        <group position={[-0.56, 0.83, -0.34]}>
           <mesh position={[0, 0.06, 0]} castShadow>
             <cylinderGeometry args={[0.035, 0.038, 0.12, 10]} />
             <meshToonMaterial color="#f8eedc" gradientMap={grad} />
@@ -210,11 +211,14 @@ export function StationDnD({
           )}
         </group>
 
-        {/* 1 DM */}
-        <DiningChair position={[1.52, 0, 0]} rotation={[0, -Math.PI / 2, 0]} />
+        {/* Map-mode tablet lying on the open end of the table (Dungeon Tracker battle map) */}
+        <TableTablet position={[1.08, 0.825, 0.0]} rotationY={0.5} />
+
+        {/* 1 DM on the far end of the table, facing the players and the default camera */}
+        <DiningChair position={[-1.52, 0, 0]} rotation={[0, Math.PI / 2, 0]} />
         <Character
-          position={[1.45, 0, 0]}
-          rotation={[0, -Math.PI / 2, 0]}
+          position={[-1.45, 0, 0]}
+          rotation={[0, Math.PI / 2, 0]}
           shirtColor="#594363"
           pantsColor="#312c36"
           hairColor="#3d2c22"

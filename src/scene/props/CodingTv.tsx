@@ -132,6 +132,17 @@ function drawCodingScreen(ctx: CanvasRenderingContext2D, w: number, h: number, p
   }
 }
 
+/** Day 1 of the agent swarm build: 8 Nov 2026 (local time). */
+const SWARM_START = { year: 2026, monthIndex: 10, day: 8 };
+
+/** Days the swarm has been building, counting 8 Nov 2026 as day 1, in the visitor's local time. */
+function swarmDay(now: Date = new Date()): number {
+  const start = new Date(SWARM_START.year, SWARM_START.monthIndex, SWARM_START.day);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // Round, so a DST shift (23 h or 25 h day) never skips or repeats a day.
+  return Math.max(1, Math.round((today.getTime() - start.getTime()) / 86_400_000) + 1);
+}
+
 /**
  * Wall-mounted studio TV behind Menno's desk showing live AI coding progress
  * via a 100% CSP-safe procedural canvas texture.
@@ -184,7 +195,7 @@ export function CodingTv({
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
-        onInspectProp?.("📺 The swarm of agents is still building — haven't escaped their sandbox yet.");
+        onInspectProp?.(`📺 Day ${swarmDay()}: the agent swarm is still building. No sandbox escape so far.`);
       }}
       onPointerOver={(e) => {
         if (!interactive) return;
