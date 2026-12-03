@@ -13,6 +13,10 @@
   --accent: #b85f41;
   --accent-hover: #9f4f34;
   --accent-text: #fdf9f4;
+  /* Tablet shell accent (T-016): calm blue, used for every accent inside the project tablet. */
+  --tablet-accent: #3b6ea8;
+  --tablet-accent-hover: #2f5a8c;
+  --tablet-accent-text: #f7fbff;
   --sage: #5c7356;
   --shadow: 0 14px 36px rgba(46, 34, 22, 0.14);
 }
@@ -27,6 +31,9 @@
   --accent: #e8946e;
   --accent-hover: #f2a480;
   --accent-text: #1b1612;
+  --tablet-accent: #8ab6e8;
+  --tablet-accent-hover: #a6c8ef;
+  --tablet-accent-text: #0f1a26;
   --sage: #a2cc98;
   --shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
 }
@@ -1663,7 +1670,7 @@ body,
 
 .overview-shot.is-active {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(184, 95, 65, 0.22);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .overview-shot__img {
@@ -2352,7 +2359,7 @@ body,
   }
   30%,
   60% {
-    border-color: rgba(184, 95, 65, 0.65);
+    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
   }
 }
 
@@ -2360,7 +2367,7 @@ body,
 .deck__spot.is-active,
 .deck__spot:focus-visible {
   border-color: var(--accent);
-  background: rgba(184, 95, 65, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   outline: none;
 }
 
@@ -2541,7 +2548,7 @@ body,
   transform: translateY(-1px);
 }
 
-/* The live app is the main call to action: same orange as "Get in touch", bigger. */
+/* Legacy live-app style (unused since T-016's branded buttons). */
 .project-link--live {
   padding: 7px 20px 7px 8px;
   font-family: var(--font-display);
@@ -2550,12 +2557,12 @@ body,
   background: var(--accent);
   border-color: transparent;
   color: var(--accent-text);
-  box-shadow: 0 8px 20px rgba(184, 95, 65, 0.35);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .project-link--live:hover {
   background: var(--accent-hover);
-  box-shadow: 0 10px 24px rgba(184, 95, 65, 0.42);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 42%, transparent);
 }
 
 .project-link:focus-visible {
@@ -2981,4 +2988,531 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   border-color: #c86437;
   color: #fffaf2;
   font-weight: 600;
+}
+
+/* ============================================================
+   T-016 Tablet shell: title row, side arrows, slide frame, blue accent,
+   branded open-app buttons, Light/Dark switch, hotspot badges, motion
+   ============================================================ */
+
+/* Brand fonts for the open-app buttons only: subset to the button labels, SIL OFL
+   (src/assets/fonts/OFL-AlegreyaSC.txt, OFL-Fraunces.txt, OFL-Bitter.txt). */
+@font-face {
+  font-family: 'DT Alegreya SC';
+  src: url('./assets/fonts/alegreya-sc-700-button.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'GL Fraunces';
+  src: url('./assets/fonts/fraunces-900-button.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'EV Bitter';
+  src: url('./assets/fonts/bitter-800-button.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+/* Every accent inside the tablet (tabs, focus rings, buttons, hotspots) reads the blue. */
+.tablet-modal {
+  --accent: var(--tablet-accent);
+  --accent-hover: var(--tablet-accent-hover);
+  --accent-text: var(--tablet-accent-text);
+}
+
+/* --- Open / close: fade + rise 12 px + scale 0.96 to 1. CSS transitions, so they reverse
+       from wherever they are when interrupted. Origin is set inline when opened from a pin. --- */
+.tablet-backdrop {
+  transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tablet-backdrop--closing {
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+.tablet-modal {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tablet-backdrop--closing .tablet-modal {
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+.tablet-modal.tablet-modal--open {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Title row: project name + current slide on the left, the app and code on the right. --- */
+.tablet-body--deck .tablet-scroll {
+  padding: 20px 24px 14px;
+  gap: 12px;
+}
+.tablet-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+.tablet-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--text);
+}
+.tablet-title__divider {
+  width: 1.5px;
+  height: 1.1em;
+  background: var(--border);
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  flex: none;
+}
+.tablet-title__slide {
+  color: var(--text-muted);
+  font-size: 1.4rem;
+}
+.tablet-tabs__links {
+  padding-bottom: 0;
+}
+
+/* --- Tab row (where the arrows used to be) + tools. --- */
+.deck__bar {
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.deck__tabs {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.deck__tabs::-webkit-scrollbar {
+  display: none;
+}
+.deck__tabs .tablet-tab {
+  white-space: nowrap;
+}
+.deck__tools {
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 7px;
+  flex: none;
+}
+.deck__tool--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+}
+.deck__tool:focus-visible,
+.deck__arrow:focus-visible,
+.deck__switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Light / Dark switch (swaps the slide images). */
+.deck__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.deck__switch:hover {
+  border-color: var(--accent);
+}
+.deck__switch-text {
+  transition: color 0.2s ease;
+}
+.deck__switch-text.is-on {
+  color: var(--text);
+  font-weight: 700;
+}
+.deck__switch-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  transition: background-color 0.2s ease;
+}
+.deck__switch[aria-checked='true'] .deck__switch-track {
+  background: var(--accent);
+}
+.deck__switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 1px 3px rgba(20, 14, 8, 0.3);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deck__switch[aria-checked='true'] .deck__switch-thumb {
+  transform: translateX(14px);
+}
+
+/* --- Stage: arrows in the side margins, vertically centred on the slide. --- */
+.deck__stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.deck__arrow {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(30, 20, 10, 0.12);
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+.deck__arrow:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.deck__arrow:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.deck__arrow:disabled {
+  opacity: 0.3;
+}
+
+/* Paper mat around the slide: thin edge, cream mat, soft drop shadow. Spread shadows don't
+   take layout space; SlideDeck reserves room for them. */
+.deck__frame {
+  position: relative;
+  flex: none;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(42, 33, 25, 0.16),
+    0 0 0 7px #fffcf5,
+    0 0 0 8px rgba(42, 33, 25, 0.12),
+    0 16px 34px rgba(30, 20, 10, 0.2);
+}
+.theme-evening .deck__frame {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 0 7px #222a37,
+    0 0 0 8px rgba(255, 255, 255, 0.08),
+    0 16px 34px rgba(0, 0, 0, 0.45);
+}
+.deck__track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.deck__layer {
+  position: absolute;
+  inset: 0;
+}
+.deck__img {
+  animation: none;
+}
+.deck__img--fade {
+  animation: deck-fade 0.28s ease;
+}
+
+/* --- Hotspots: "?" badge in the top-right corner of every card. --- */
+.deck__spot {
+  z-index: 1;
+}
+.deck__spot-q {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1.5px solid #fffcf5;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: 0 2px 5px rgba(20, 14, 8, 0.25);
+  opacity: 0.88;
+  pointer-events: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.deck__spot:hover .deck__spot-q,
+.deck__spot.is-active .deck__spot-q,
+.deck__spot:focus-visible .deck__spot-q {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* --- Tooltips: paper card, ~20% wider, label + text. --- */
+.deck__tip,
+.theme-evening .deck__tip {
+  z-index: 4;
+  display: grid;
+  gap: 4px;
+  padding: 13px 16px 14px;
+  border-radius: 12px;
+  background: #fffcf5;
+  color: #2a221c;
+  border: 1px solid rgba(60, 45, 30, 0.16);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 2px 0 rgba(60, 45, 30, 0.06),
+    0 14px 30px rgba(30, 20, 10, 0.24);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  animation: deck-tip-in 0.16s ease-out;
+}
+.theme-evening .deck__tip {
+  background: #1d2430;
+  color: #f1ebe1;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+.deck__tip-label {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.08rem;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.theme-day .deck__tip-label {
+  color: var(--tablet-accent-hover);
+}
+@keyframes deck-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Phone: 4:3 slide on top with bigger "?" targets, notes underneath. --- */
+.deck--phone .deck__viewport {
+  display: block;
+}
+.deck--phone .deck__stage {
+  display: block;
+}
+.deck--phone .deck__frame {
+  box-shadow: 0 0 0 1px rgba(42, 33, 25, 0.16), 0 8px 20px rgba(30, 20, 10, 0.16);
+}
+.deck--phone .deck__spot-q {
+  width: 24px;
+  height: 24px;
+  top: -8px;
+  right: -8px;
+  font-size: 13px;
+}
+.deck--phone .deck__spot-q::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.deck--phone .deck__bar {
+  flex-wrap: wrap;
+}
+.deck--phone .deck__tools {
+  margin-left: auto;
+}
+
+/* --- Branded open-app buttons: each project's own mark, colours and font. --- */
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 16px 5px 5px;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 1.08rem;
+  line-height: 1;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.brand-btn:hover {
+  transform: translateY(-1px);
+}
+.brand-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.brand-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.brand-btn__mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.brand-btn__mark img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.brand-btn__beta {
+  padding: 4px 8px 5px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.brand-btn__arrow {
+  font-family: var(--font-body);
+  opacity: 0.7;
+}
+
+/* DungeonTracker: chart-paper card, brass edge, Alegreya SC (brand tokens from Figma). */
+.brand-btn--dt {
+  background: #fbf7ec;
+  color: #2a2119;
+  border: 1.5px solid #83580d;
+  font-family: 'DT Alegreya SC', var(--font-display);
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(131, 88, 13, 0.22);
+}
+.brand-btn--dt .brand-btn__mark {
+  background: #ece2cc;
+}
+.brand-btn--dt .brand-btn__beta {
+  background: #1e4e68;
+  color: #fbf7ec;
+}
+.brand-btn--dt:hover {
+  box-shadow: 0 8px 20px rgba(131, 88, 13, 0.3);
+}
+
+/* GardenLayer: sun-yellow with the ink outline and offset shadow of its cards, Fraunces Black. */
+.brand-btn--gl {
+  background: #f2c230;
+  color: #12301f;
+  border: 2px solid #12301f;
+  font-family: 'GL Fraunces', var(--font-display);
+  font-weight: 900;
+  box-shadow: 0 3px 0 #12301f;
+}
+.brand-btn--gl .brand-btn__mark {
+  background: #fff4d6;
+}
+.brand-btn--gl .brand-btn__beta {
+  background: #12301f;
+  color: #fff4d6;
+}
+.brand-btn--gl:hover {
+  box-shadow: 0 4px 0 #12301f;
+}
+
+/* EV Shortlist: brand blue with the white plug mark chip, Bitter ExtraBold. */
+.brand-btn--ev {
+  background: #3b78ae;
+  color: #ffffff;
+  border: 1.5px solid #2f6494;
+  font-family: 'EV Bitter', var(--font-display);
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(59, 120, 174, 0.3);
+}
+.brand-btn--ev .brand-btn__mark {
+  background: #ffffff;
+}
+.brand-btn--ev .brand-btn__mark img {
+  width: 26px;
+  height: 20px;
+}
+.brand-btn--ev:hover {
+  box-shadow: 0 8px 20px rgba(59, 120, 174, 0.4);
+}
+
+@media (max-width: 760px) {
+  .tablet-title {
+    font-size: 1.4rem;
+    gap: 10px;
+  }
+  .tablet-title__slide {
+    font-size: 1.15rem;
+  }
+  .deck__tool-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tablet-modal,
+  .tablet-modal.tablet-modal--open {
+    transform: none;
+  }
+  .deck__tip,
+  .deck__img--fade {
+    animation: none;
+  }
+  .deck__switch-thumb,
+  .brand-btn,
+  .deck__arrow {
+    transition: none;
+  }
+}
+
+/* T-016 phone fit: the branded button and tabs must fit a 390 px screen. */
+@media (max-width: 520px) {
+  .tablet-body--deck .tablet-scroll {
+    padding: 14px 14px 12px;
+  }
+  .brand-btn {
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    font-size: 0.94rem;
+    max-width: 100%;
+  }
+  .brand-btn__mark {
+    width: 30px;
+    height: 30px;
+  }
+  .brand-btn__mark img {
+    width: 21px;
+    height: 21px;
+  }
+  .brand-btn__arrow {
+    display: none;
+  }
+  .tablet-tabs__links {
+    flex-wrap: wrap;
+  }
+  .deck__tabs .tablet-tab {
+    padding: 9px 9px 11px;
+    font-size: 0.84rem;
+  }
 }
