@@ -54,7 +54,7 @@ Single source of truth for agents working on Menno's personal website (`zkMenno/
 
 ## 6. Multi-Agent & Multi-Model Collaboration
 All agents (Claude, Gemini/Antigravity, Codex, etc.) coordinate via Markdown files in `collab/`:
-- [`collab/WORKFLOW.md`](collab/WORKFLOW.md) — roles (Coordinator, Builder, Reviewer), lanes (`scene`, `ui`, `content`, `collab`), branch/handoff steps, and cross-model review rule.
+- [`collab/WORKFLOW.md`](collab/WORKFLOW.md) — roles (Coordinator, Builder, Reviewer), lanes (`scene`, `ui`, `content`, `collab`), branch/handoff steps, and the ship-without-separate-review rule.
 - [`collab/CONTEXT.md`](collab/CONTEXT.md) — live state (`menno.vg` vs `main`), recent decisions, and technical gotchas.
 - [`collab/BOARD.md`](collab/BOARD.md) — active task board (`Now`, `In Review`, `Next`, `Blocked`, `Done`).
 - [`collab/INBOX.md`](collab/INBOX.md) — async message bus for handoffs, review requests, and questions for Menno.
