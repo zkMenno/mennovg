@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef185fc` ([brief](tasks/T-027-poster-menno-desk.md)) |
+| T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md)) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |

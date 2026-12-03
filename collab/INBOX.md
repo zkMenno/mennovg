@@ -11,7 +11,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ## Open Messages
 
 ### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] `T-027` evals poster + desk target ready to merge
-- **Branch / Commit:** `t-027-poster-menno-desk` @ `ef185fc` ([brief](tasks/T-027-poster-menno-desk.md))
+- **Branch / Commit:** `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md))
 - **What changed:** pegboard replaced by a paper-cutout "This week's evals" bar chart poster (`props/EvalsPoster.tsx`, canvas texture, no numbers, no winner). Talk to Menno hover/click is the desk only (Menno and the cabinet moved out of the station group, invisible desk hit box). Pin lower-left, clear of the dog and GardenLayer; card 396 px so the description is 2 lines. GardenLayer pin covers nothing, not moved.
 - **Cross-lane flag:** `src/data/stations.ts` (`me.labelPosition` only) and `src/index.css` (new `.scene-pin--wide` block only). No toast strings/icons, `decks.ts` or `SlideDeck.tsx` touched.
 - **Verified:** `npm run build` passes; headless screenshots in [`tasks/T-027/`](tasks/T-027/) (load view before/after, hover desk, hover cat, poster close-up).
