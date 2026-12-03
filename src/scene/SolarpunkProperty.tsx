@@ -10,6 +10,7 @@ import {
 } from './textures';
 import { duskFade, evEnergyState, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
+import { soundEffects } from './soundEffects';
 import { HoverGlow } from './props/HoverGlow';
 import { Gnome } from './props/Gnome';
 import {
@@ -813,7 +814,7 @@ function EvChargeBadge() {
           <span className="ev-badge__kw">{kwText}</span>
         </div>
         <div className="ev-badge__flow">
-          {isSolar ? '☀️ Solar panels → EV battery' : '🏡 V2H · EV battery → Cottage'}
+          {isSolar ? '☀️ Solar panels → EV battery' : '⚡ V2H: EV battery → Studio'}
         </div>
       </div>
     </Html>
@@ -821,7 +822,7 @@ function EvChargeBadge() {
 }
 
 /**
- * Rural Solarpunk homestead surrounding Menno's living room.
+ * Rural Solarpunk grounds surrounding Menno's studio.
  * Features clickable greenhouse, EV charger (Solar / V2H cycle), beehive, raised beds, instanced orchard & painterly meadow.
  */
 export function SolarpunkProperty({
@@ -981,7 +982,7 @@ export function SolarpunkProperty({
       mat.emissiveIntensity = 0.2 + f * 2.4;
     }
 
-    // EV wallbox & charge-port LED: emerald green (Solar -> EV) by day, warm amber (V2H -> Cottage) at night
+    // EV wallbox & charge-port LED: emerald green (Solar -> EV) by day, warm amber (V2H -> Studio) at night
     const ev = evEnergyState(h);
     const targetCol = ev.mode === 'solar' ? EV_SOLAR_COL : EV_V2H_COL;
     const pulse = 1.15 + Math.sin(t * (ev.mode === 'solar' ? 3.2 : 1.8)) * 0.35;
@@ -1202,7 +1203,7 @@ export function SolarpunkProperty({
             );
           } else {
             onInspectProp?.(
-              `🏡 V2H active: powering the cottage at −${Math.abs(ev.kw).toFixed(1)} kW from the EV battery (${ev.socPct}% — recharges at sunrise).`,
+              `⚡ V2H active: powering the studio at −${Math.abs(ev.kw).toFixed(1)} kW from the EV battery (${ev.socPct}% — recharges at sunrise).`,
             );
           }
         }}
@@ -1212,7 +1213,7 @@ export function SolarpunkProperty({
           const ev = evEnergyState(timeState.hours);
           onHoverChange?.(
             true,
-            ev.mode === 'solar' ? 'Check Solar EV Charger' : 'Check V2H Home Battery',
+            ev.mode === 'solar' ? 'Check Solar EV Charger' : 'Check Studio Battery',
           );
         }}
         onPointerOut={(e) => {
@@ -1457,6 +1458,7 @@ export function SolarpunkProperty({
         position={[12.6, -0.28, -6.6]}
         onClick={(e) => {
           e.stopPropagation();
+          soundEffects.play('beehive');
           onInspectProp?.('🐝 Backyard Beehive — Pollinating the apple & pear guilds all summer long.');
         }}
         onPointerOver={(e) => {
@@ -1631,7 +1633,7 @@ export function SolarpunkProperty({
       <Forest evening={evening} />
       <SunflowerField position={[16, -0.28, 3.6]} evening={evening} />
 
-      {/* === Timber cottage (cutaway hides roof + front/right walls when inside) === */}
+      {/* === Timber studio (cutaway hides roof + front/right walls when inside) === */}
       <group
         onClick={(e) => {
           if (!isExterior) return;

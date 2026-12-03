@@ -76,7 +76,7 @@ export type NearbyTarget =
   | { kind: 'station'; id: StationId }
   | { kind: 'dog' }
   | { kind: 'door' }
-  | { kind: 'prop'; message: string; sfx: 'click' | 'dog' };
+  | { kind: 'prop'; message: string; sfx: 'click' | 'dog' | 'printer3d' };
 
 /** Nearest interactive workbench or studio prop within reach (for Spacebar / E interaction). */
 export function nearestInteractable(x: number, z: number): NearbyTarget | null {
@@ -104,7 +104,7 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {
     kind: 'prop',
     message: '🖨️ 3D Printer — Prototyping enclosures, tabletop minis & custom hardware mounts.',
-    sfx: 'click',
+    sfx: 'printer3d',
   });
   consider(Math.hypot(0.12 - x, -4.22 - z), 1.55, {
     kind: 'prop',

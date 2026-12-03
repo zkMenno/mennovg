@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { HoverGlow } from './props/HoverGlow';
 import { getPaperDogTexture } from './props/paperSprites';
 import { sceneBus } from './sceneBus';
-import { soundscape } from './soundscape';
+import { soundEffects } from './soundEffects';
 import { timeState } from './timeOfDay';
 import { stepAlongPath } from './walker';
 
@@ -249,10 +249,11 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
+        // Play synchronously inside the tap/click gesture so mobile Safari & Chrome respond with zero delay
+        soundEffects.play(evening ? 'dog-sleepy' : 'dog-bark');
         // Menno walks over first (even out to the yard!), then kneels & pets the dog
         sceneBus.petDogCallback = () => {
           petUntil.current = performance.now() + 2600;
-          soundscape.playSfx('dog');
           const list = isSleeping
             ? NIGHT_RESPONSES
             : sceneBus.dogOutdoors

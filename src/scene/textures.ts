@@ -360,7 +360,7 @@ export function createPermacultureTexture(): THREE.CanvasTexture {
     }
     ctx.fillStyle = '#5f6f58';
     ctx.font = '15px sans-serif';
-    ctx.fillText('PERMACULTURE SITE PLAN · 1:200', 680, 658);
+    ctx.fillText('PERMACULTURE SITE PLAN — 1:200', 680, 658);
   };
 
   drawTitleBlock();
@@ -535,13 +535,13 @@ export function createEVMonitorTexture(): THREE.CanvasTexture {
   ctx.strokeRect(710, 17, 282, 34);
   ctx.fillStyle = '#7ce2b3';
   ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('PHASE 0 · 40 MODELS · 7 SOURCES', 724, 39);
+  ctx.fillText('PHASE 0 — 40 MODELS, 7 SOURCES', 724, 39);
 
   // Summary metric cards
   const metrics = [
-    ['Real-World Range', 'Mild · Winter · Hwy', '#57c995'],
+    ['Real-World Range', 'Mild / Winter / Hwy', '#57c995'],
     ['Fast Charging', 'km / 10 min', '#5aa9e6'],
-    ['Used Prices', 'NL · DE · FR · BE · UK', '#e5a952'],
+    ['Used Prices', 'NL / DE / FR / BE / UK', '#e5a952'],
   ];
   metrics.forEach(([title, sub, accent], i) => {
     const x = 32 + i * 326;
@@ -675,7 +675,7 @@ export function createSecondBrainMonitorTexture(): THREE.CanvasTexture {
   ctx.fill();
   ctx.fillStyle = '#f2ede4';
   ctx.font = 'bold 21px sans-serif';
-  ctx.fillText('Second Brain · Agentic Knowledge Base', 62, 37);
+  ctx.fillText('Second Brain — Agentic Knowledge Base', 62, 37);
 
   // Left sidebar notes list
   ctx.fillStyle = '#1c222b';
@@ -772,7 +772,7 @@ export function createEVWhiteboardTexture(): THREE.CanvasTexture {
   const stickies: Array<[number, number, string, string, string]> = [
     [640, 34, '#fde28a', 'PHASE 0', '40 Seed Models'],
     [820, 42, '#a7e8c4', 'DATA', '7 Open Sources'],
-    [810, 210, '#fbc4ab', 'MARKETS', 'NL·DE·FR·BE·UK'],
+    [810, 210, '#fbc4ab', 'MARKETS', 'NL/DE/FR/BE/UK'],
     [820, 380, '#bde0fe', 'RULE #1', 'Every # traced!'],
   ];
   for (const [sx, sy, bg, title, body] of stickies) {

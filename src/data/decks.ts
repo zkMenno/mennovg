@@ -62,7 +62,7 @@ const DUNGEON_TRACKER: Deck = {
       title: 'What it is',
       lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline.',
       hotspots: [
-        h('Menno decides & tests · AI writes code', HEADER_TIP, [904, 28, 264, 36], [758, 27, 238, 34]),
+        h('Menno decides & tests; AI writes code', HEADER_TIP, [904, 28, 264, 36], [758, 27, 238, 34]),
         h('Character sheet', 'The sheet engine is plain JavaScript. Saves, rolls and moves sync live to everyone at the table.', [32, 224, 728, 128], [28, 185, 315, 413]),
         h('DM screen', 'The DM runs the fight from one screen: party, enemies, the Monster book, a journal and the campaign picture.', [32, 366, 728, 128], [355, 185, 315, 413]),
         h('Map mode', 'Map mode turns a tablet on the table into a shared battle map.', [32, 507, 728, 128], [681, 185, 315, 413]),

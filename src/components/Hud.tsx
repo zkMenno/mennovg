@@ -37,9 +37,9 @@ function LightingToggle({
 
   const lightLabel =
     lightingMode === 'cycle'
-      ? `🔄 Day cycle · ${clock}`
+      ? `🔄 Day cycle (${clock})`
       : lightingMode === 'auto'
-        ? `🕒 Auto · ${clock}`
+        ? `🕒 Auto (${clock})`
         : lightingMode === 'day'
           ? '☀️ Afternoon'
           : '🌙 Evening';
@@ -49,7 +49,7 @@ function LightingToggle({
       type="button"
       className="hud-btn hud-btn--toggle"
       onClick={onCycleLighting}
-      title="Cycle lighting: Day cycle (24 h in 96 s · 15 min/s) → Auto (your local time) → Afternoon → Evening"
+      title="Cycle lighting: Day cycle (24 h in 96 s, 15 min/s) → Auto (your local time) → Afternoon → Evening"
     >
       {lightLabel}
     </button>
@@ -84,7 +84,7 @@ export function Hud({
             className="hud-btn"
             onClick={onToggleSound}
             aria-pressed={soundOn}
-            title={soundOn ? 'Turn ambient nature sounds & effects off' : 'Turn ambient nature sounds & effects on'}
+            title={soundOn ? 'Mute sound effects & ambient audio' : 'Unmute sound effects & ambient audio'}
           >
             {soundOn ? '🔊 Sound' : '🔇 Sound'}
           </button>
@@ -163,7 +163,7 @@ export function Hud({
         <p className="hud-hint" aria-live="polite">
           {isExterior
             ? 'Click the studio to explore Menno’s workspace & projects'
-            : 'WASD to walk · Space to interact · ? for shortcuts'}
+            : 'WASD to walk, Space to interact, ? for shortcuts'}
         </p>
       )}
     </>

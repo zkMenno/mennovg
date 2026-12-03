@@ -77,17 +77,17 @@ export function hourDelta(a: number, b: number): number {
 
 export interface EvEnergyState {
   mode: 'solar' | 'v2h';
-  /** Positive kW when charging from solar, negative kW when feeding the cottage via V2H. */
+  /** Positive kW when charging from solar, negative kW when feeding the studio via V2H. */
   kw: number;
   /** Continuous 24h battery state of charge (56% at dawn -> 92% at dusk -> 56% at dawn). */
   socPct: number;
 }
 
 /**
- * Realistic 24-hour Solarpunk EV ↔ Cottage energy loop:
+ * Realistic 24-hour Solarpunk EV ↔ Studio energy loop:
  * - Daytime (06:00–18:00): carport solar panels charge the EV (peaking at +7.4 kW at noon),
  *   smoothly raising the battery from 56% at dawn to 92% at sunset.
- * - Nighttime (18:00–06:00): Vehicle-to-Home (V2H) powers the cottage (−2.2 kW evening load
+ * - Nighttime (18:00–06:00): Vehicle-to-Home (V2H) powers the studio (−2.2 kW evening load
  *   tapering to −0.9 kW overnight baseload), cycling the battery back down to 56% by sunrise.
  */
 export function evEnergyState(hours: number): EvEnergyState {
