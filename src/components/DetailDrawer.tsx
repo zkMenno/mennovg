@@ -30,7 +30,7 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
 
   useEffect(() => setTab('overview'), [stationId]);
 
-  const hasSidebar = Boolean(project?.gallery && project.gallery.items.length > 0);
+  const hasMediaSidebar = Boolean(project?.gallery && project.gallery.items.length > 0);
 
   return (
     <div
@@ -39,9 +39,7 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
       onClick={onClose}
     >
       <aside
-        className={`tablet-modal ${hasSidebar ? 'tablet-modal--wide' : 'tablet-modal--focused'} ${
-          station ? 'tablet-modal--open' : ''
-        }`}
+        className={`tablet-modal tablet-modal--wide ${station ? 'tablet-modal--open' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={station ? `${station.title} details` : 'Station details'}
@@ -57,9 +55,9 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
 
         {station && (
           <div className="tablet-screen">
-            <div className={`tablet-body ${hasSidebar ? 'tablet-body--split' : ''}`}>
+            <div className="tablet-body tablet-body--split">
               <div className="tablet-scroll">
-                <Header station={station} evening={evening} />
+                <Header station={station} evening={evening} hidePhoto={!hasMediaSidebar} />
 
                 {project && (
                   <div className="tablet-tabs" role="tablist" aria-label={`${station.title} sections`}>
@@ -87,20 +85,24 @@ export function DetailDrawer({ stationId, evening, onClose }: DetailDrawerProps)
                   aria-labelledby={project ? `tab-${tab}` : undefined}
                   key={`${station.id}-${tab}`}
                 >
-                  {(!project || tab === 'overview') && <Overview station={station} project={project} />}
+                  {(!project || tab === 'overview') && (
+                    <Overview station={station} project={project} compact={!hasMediaSidebar} />
+                  )}
                   {project && tab === 'process' && <Process project={project} />}
                   {project && tab === 'design' && <Design project={project} />}
                   {project && tab === 'tech' && <Tech project={project} />}
                 </div>
               </div>
 
-              {hasSidebar && project?.gallery && (
+              {hasMediaSidebar && project?.gallery ? (
                 <MediaSidebar
                   key={station.id}
                   title={station.title}
                   defaultDevice={project.gallery.defaultDevice}
                   items={project.gallery.items}
                 />
+              ) : (
+                <AboutSidebar station={station} />
               )}
             </div>
 
@@ -214,11 +216,53 @@ function MediaSidebar({
   );
 }
 
-function Header({ station, evening }: { station: StationData; evening: boolean }) {
+function AboutSidebar({ station }: { station: StationData }) {
+  return (
+    <aside className="tablet-sidebar tablet-sidebar--about" aria-label={`${station.title} profile snapshot`}>
+      {station.photo && (
+        <div className="about-profile">
+          <img
+            src={station.photo.src}
+            alt={station.photo.alt}
+            className="about-profile__photo"
+            width={116}
+            height={116}
+          />
+          <span className="tablet-status">{station.status}</span>
+        </div>
+      )}
+
+      <dl className="drawer__stats drawer__stats--sidebar">
+        {station.stats.map((stat) => (
+          <div key={stat.label} className="drawer__stat">
+            <dt>{stat.label}</dt>
+            <dd>{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="drawer__section">
+        <h3>Focus &amp; Stack</h3>
+        <Chips items={station.stack} />
+      </section>
+    </aside>
+  );
+}
+
+function Header({
+  station,
+  evening,
+  hidePhoto = false,
+}: {
+  station: StationData;
+  evening: boolean;
+  hidePhoto?: boolean;
+}) {
+  const showPhoto = Boolean(station.photo && !hidePhoto);
   return (
     <div className="tablet-header">
-      <div className={station.photo ? 'tablet-header__id' : undefined}>
-        {station.photo && (
+      <div className={showPhoto ? 'tablet-header__id' : undefined}>
+        {showPhoto && station.photo && (
           <img src={station.photo.src} alt={station.photo.alt} className="tablet-photo" width={72} height={72} />
         )}
         <div>
@@ -234,24 +278,34 @@ function Header({ station, evening }: { station: StationData; evening: boolean }
           <p className="drawer__subtitle">{station.subtitle}</p>
         </div>
       </div>
-      <span className="tablet-status">{station.status}</span>
+      {!hidePhoto && <span className="tablet-status">{station.status}</span>}
     </div>
   );
 }
 
-function Overview({ station, project }: { station: StationData; project?: ProjectDetails }) {
+function Overview({
+  station,
+  project,
+  compact = false,
+}: {
+  station: StationData;
+  project?: ProjectDetails;
+  compact?: boolean;
+}) {
   return (
     <>
       <p className="drawer__desc">{station.description}</p>
 
-      <dl className="drawer__stats">
-        {station.stats.map((stat) => (
-          <div key={stat.label} className="drawer__stat">
-            <dt>{stat.label}</dt>
-            <dd>{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {!compact && (
+        <dl className="drawer__stats">
+          {station.stats.map((stat) => (
+            <div key={stat.label} className="drawer__stat">
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <section className="drawer__section">
         <h3>Highlights</h3>
@@ -262,8 +316,7 @@ function Overview({ station, project }: { station: StationData; project?: Projec
         </ul>
       </section>
 
-      {/* The About Me page has no Tech tab, so it keeps its focus chips here. */}
-      {!project && (
+      {!project && !compact && (
         <section className="drawer__section">
           <h3>Focus &amp; Stack</h3>
           <Chips items={station.stack} />
