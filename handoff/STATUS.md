@@ -12,6 +12,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
+- **`T-027`** evals poster + Talk to Menno desk target: branch `t-027-poster-menno-desk` @ `ef185fc`, ready to merge (not deployed).
 - **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; wire `SceneIcon` into prop toasts (replaces the emoji, `.action-toast__icon` slot is ready); `T-002`, `T-003` housekeeping.
 - **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`); `LivingRoomScene.tsx` still writes "Loading projects" into the now hidden `#boot-status`; EV open-app button points at GitHub until a live URL is set.
 
