@@ -3,6 +3,14 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+
+## 2026-12-03 - Coordinator: wave 2 merge + waves 1+2 deploy (Claude)
+- Merged `T-020`, `T-021`, `T-022`, `T-023` (icons, renumbered from branch `t-019-scene-icons`) to `main` with `--no-ff`; build green after each. Docs conflicts kept both sides; charger hover kept main's empty verb.
+- Fixes: last visible em dash (`SceneErrorBoundary.tsx`), hovered pins drew over the tablet (`zIndexRange [29, 21]`).
+- Screenshots in `collab/reviews/wave-2/`. Deployed via `AppInfra` #231 (`c86f9c8`).
+- Found menno.vg hanging on the loader since `AppInfra` #229 (fallback served as 502); fix in `AppInfra` #232, waiting on Menno.
+- Deviation: plan changed mid-task (no cross-model review, deploy now), per Menno.
+
 ## 2026-12-03 - `T-021` Character faces + studio layout (`t-021-characters-layout` @ `b241e98`, in review)
 - Menno: flat jaw shadow + mustache; DM: solid hair-colour full beard + mustache; stubble dots gone on both (`beardStyle`).
 - Green-shirt player: warm blonde, messy swept-up fringe with an off-centre part (`swept-fringe`).
