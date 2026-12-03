@@ -25,16 +25,19 @@ interface CharacterProps {
   earrings?: boolean;
   /** Plaid flannel print on the shirt (uses shirtColor as the base). */
   flannel?: boolean;
+  /** Sand-colored Patagonia-style shirt with coastal-blue stripe accents & chest pocket. */
+  patagonia?: boolean;
   /** Collared button-up shirt with a button placket and rolled sleeves. */
   buttonUp?: boolean;
   /**
    * Live motion read every frame (no re-render): `walk` 0–1 bounces & tilts,
-   * `wave` 0–1 does a joyful Paper Mario greeting bounce.
+   * `wave` 0–1 does a joyful Paper Mario greeting bounce,
+   * `pet` 0–1 crouches & leans forward in a BotW-style petting motion.
    */
-  motion?: MutableRefObject<{ walk: number; wave: number }>;
+  motion?: MutableRefObject<{ walk: number; wave: number; pet?: number }>;
 }
 
-export type CharacterMotion = { walk: number; wave: number };
+export type CharacterMotion = { walk: number; wave: number; pet?: number };
 
 const _worldPos = new THREE.Vector3();
 const _prevWorldPos = new THREE.Vector3();
@@ -72,6 +75,7 @@ export function Character({
   beardColor = '#7d6145',
   earrings = false,
   flannel = false,
+  patagonia = false,
 }: CharacterProps) {
   const { camera } = useThree();
   const rootRef = useRef<THREE.Group>(null);
@@ -100,6 +104,7 @@ export function Character({
       hatColor,
       earrings,
       flannel,
+      patagonia,
       buttonUp,
     }),
     [
@@ -117,6 +122,7 @@ export function Character({
       hatColor,
       earrings,
       flannel,
+      patagonia,
       buttonUp,
     ],
   );
@@ -133,6 +139,7 @@ export function Character({
     const t = clock.getElapsedTime() + bobOffset;
     const walk = motion?.current.walk ?? 0;
     const wave = motion?.current.wave ?? 0;
+    const pet = motion?.current.pet ?? 0;
     walkPhase.current += dt * 10.5 * walk;
     const ph = walkPhase.current;
 
@@ -168,7 +175,7 @@ export function Character({
       bb.quaternion.copy(_invParentQuat).multiply(_targetQuat);
     }
 
-    // 2. Classic Paper Mario flip + bouncy walk + joyful wave animation
+    // 2. Classic Paper Mario flip + bouncy walk + joyful wave + BotW-style crouching dog pet
     const paper = paperRef.current;
     if (paper) {
       const targetFlip = facingSign.current < 0 ? Math.PI : 0;
@@ -179,19 +186,23 @@ export function Character({
       );
       paper.rotation.y = flipAngle.current;
 
-      // Walk hop + playful side-to-side tilt; wave = joyful double-bounce & friendly tilt
       const walkHop = Math.abs(Math.sin(ph)) * 0.085 * walk;
       const walkTilt = Math.sin(ph) * 0.11 * walk;
       const waveHop = Math.abs(Math.sin(t * 7.5)) * 0.075 * wave;
       const waveTilt = Math.sin(t * 7.5) * 0.1 * wave;
-      const idleSway = Math.sin(t * 1.6) * 0.018 * (1 - walk);
+      const idleSway = Math.sin(t * 1.6) * 0.018 * (1 - walk) * (1 - pet);
 
-      paper.position.y = baseY + walkHop + waveHop;
-      paper.rotation.z = walkTilt + waveTilt + idleSway;
+      // BotW / TotK crouching petting motion: kneel down gently, lean toward the dog & rhythmic pet bob
+      const petCrouch = -0.18 * pet + Math.sin(t * 9.5) * 0.03 * pet;
+      const petLean = (-0.2 + Math.sin(t * 9.5) * 0.085) * pet;
 
-      // Subtle paper squash-and-stretch breathing & bounce
-      const stretch = 1 + Math.sin(t * 2.0) * 0.012 + (walkHop + waveHop) * 0.35;
-      const squash = 1 / Math.sqrt(stretch);
+      paper.position.y = baseY + walkHop + waveHop + petCrouch;
+      paper.rotation.z = walkTilt + waveTilt + idleSway + petLean;
+
+      // Subtle paper squash-and-stretch (crouches wider/shorter while kneeling to pet)
+      const stretch =
+        1 + Math.sin(t * 2.0) * 0.012 + (walkHop + waveHop) * 0.35 - 0.14 * pet;
+      const squash = 1 / Math.sqrt(Math.max(0.65, stretch));
       paper.scale.set(squash, stretch, 1);
     }
   });
