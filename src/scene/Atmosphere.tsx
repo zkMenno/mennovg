@@ -15,7 +15,7 @@ interface AtmosphereProps {
  * Dreamy Ghibli + Stray atmosphere + Rural Wind Turbine + Clickable Cat:
  * - Regular sleek 3-blade wind turbine turning peacefully in the rural background
  * - Puffy sunlit cumulus clouds drifting across the sky
- * - Gently floating golden dust motes (day) / fireflies (evening)
+ * - Blinking fireflies in the garden (evening only)
  * - Draped hanging vines across the exposed oak beams
  * - Warm Edison string lights along the back oak beam
  * - Interactive sleeping orange cat on the boho pouf (click to pet!)
@@ -34,18 +34,24 @@ export function Atmosphere({
   const [catHovered, setCatHovered] = useState(false);
   const [catPurrUntil, setCatPurrUntil] = useState(0);
 
-  const motes = useMemo(
-    () =>
-      Array.from({ length: 24 }).map((_, i) => ({
-        x: ((i * 2.37) % 12) - 6,
-        y: 0.7 + ((i * 1.13) % 3.4),
-        z: ((i * 1.91) % 10) - 5,
-        speed: 0.45 + (i % 5) * 0.14,
-        phase: i * 1.3,
-        size: 0.025 + (i % 3) * 0.012,
-      })),
-    [],
-  );
+  // Fireflies live outdoors, never inside the house or over the terrace.
+  const motes = useMemo(() => {
+    const out: { x: number; y: number; z: number; speed: number; phase: number; size: number }[] = [];
+    for (let i = 0; out.length < 30 && i < 400; i++) {
+      const x = ((i * 4.37) % 24) - 12;
+      const z = ((i * 3.91) % 22) - 9;
+      if (x > -9.4 && x < 6 && z > -5.2 && z < 5.2) continue;
+      out.push({
+        x,
+        z,
+        y: 0.35 + ((i * 1.13) % 1.9),
+        speed: 0.35 + (i % 5) * 0.12,
+        phase: i * 1.7,
+        size: 0.028 + (i % 3) * 0.01,
+      });
+    }
+    return out;
+  }, []);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -57,6 +63,9 @@ export function Atmosphere({
         const m = motes[i];
         child.position.y = m.y + Math.sin(t * m.speed + m.phase) * 0.24;
         child.position.x = m.x + Math.cos(t * m.speed * 0.7 + m.phase) * 0.18;
+        // Blink: mostly dark, short soft pulses.
+        const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+        mat.opacity = 0.08 + 0.92 * Math.pow(Math.max(0, Math.sin(t * m.speed * 2.2 + m.phase)), 3);
       });
     }
     if (catRef.current) {
@@ -119,16 +128,12 @@ export function Atmosphere({
 
       {/* Clouds now live in Clouds.tsx (drifting, tinted by time of day). */}
 
-      {/* === Floating Sunlit Motes / Evening Fireflies === */}
-      <group ref={motesRef}>
+      {/* === Evening fireflies (garden only, hidden in daylight) === */}
+      <group ref={motesRef} visible={evening}>
         {motes.map((m, i) => (
           <mesh key={i} position={[m.x, m.y, m.z]}>
             <sphereGeometry args={[m.size, 6, 6]} />
-            <meshBasicMaterial
-              color={evening ? '#ffe07d' : '#fff7cc'}
-              transparent
-              opacity={evening ? 0.92 : 0.55}
-            />
+            <meshBasicMaterial color="#e4f27c" transparent opacity={0.6} depthWrite={false} />
           </mesh>
         ))}
       </group>

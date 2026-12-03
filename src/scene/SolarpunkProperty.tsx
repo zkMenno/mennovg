@@ -250,11 +250,11 @@ function CountryRoad({ evening }: { evening: boolean }) {
   const grad = useMemo(() => getToonGradient(), []);
   const geoms = useMemo(
     () => ({
-      verge: ribbonGeometry(4.0, 0, -0.278),
-      asphalt: ribbonGeometry(3.2, 0, -0.274),
-      edgeL: ribbonGeometry(0.08, 1.38, -0.27),
-      edgeR: ribbonGeometry(0.08, -1.38, -0.27),
-      centre: ribbonGeometry(0.1, 0, -0.27, true),
+      verge: ribbonGeometry(4.0, 0, -0.284),
+      asphalt: ribbonGeometry(3.2, 0, -0.276),
+      edgeL: ribbonGeometry(0.08, 1.38, -0.268),
+      edgeR: ribbonGeometry(0.08, -1.38, -0.268),
+      centre: ribbonGeometry(0.1, 0, -0.268, true),
     }),
     [],
   );
@@ -265,16 +265,16 @@ function CountryRoad({ evening }: { evening: boolean }) {
         <meshToonMaterial color={evening ? '#5f5a4d' : '#cdbb94'} gradientMap={grad} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={geoms.asphalt} receiveShadow>
-        <meshToonMaterial color={evening ? '#3c3d40' : '#5d5f63'} gradientMap={grad} side={THREE.DoubleSide} />
+        <meshToonMaterial color={evening ? '#3c3d40' : '#5d5f63'} gradientMap={grad} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
       </mesh>
       <mesh geometry={geoms.edgeL}>
-        <meshBasicMaterial color={paint} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={paint} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
       <mesh geometry={geoms.edgeR}>
-        <meshBasicMaterial color={paint} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={paint} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
       <mesh geometry={geoms.centre}>
-        <meshBasicMaterial color={evening ? '#d8b860' : '#f2cf5b'} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={evening ? '#d8b860' : '#f2cf5b'} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
     </group>
   );
@@ -698,12 +698,13 @@ export function SolarpunkProperty({
   }, []);
   // Walls as extruded shapes with real holes for the door and windows.
   const walls = useMemo(() => {
-    const wallWithHoles = (w: number, h: number, holes: [number, number, number, number][]) => {
+    const wallWithHoles = (w: number, h: number, holes: [number, number, number, number][], trimStart = 0) => {
+      // trimStart shortens the -x end so corner walls butt instead of overlapping (overlap = z-fighting).
       const shape = new THREE.Shape();
-      shape.moveTo(-w / 2, -h / 2);
+      shape.moveTo(-w / 2 + trimStart, -h / 2);
       shape.lineTo(w / 2, -h / 2);
       shape.lineTo(w / 2, h / 2);
-      shape.lineTo(-w / 2, h / 2);
+      shape.lineTo(-w / 2 + trimStart, h / 2);
       shape.closePath();
       holes.forEach(([cx, cy, hw, hh]) => {
         const p = new THREE.Path();
@@ -729,7 +730,7 @@ export function SolarpunkProperty({
       right: wallWithHoles(8.84, 4.45, [
         [-0.6, -0.55, 3.4, 2.4],
         [2.85, -0.1, 1.4, 1.35],
-      ]),
+      ], 0.24),
     };
   }, []);
   const gableGeom = useMemo(() => {
@@ -792,8 +793,9 @@ export function SolarpunkProperty({
       <CountryRoad evening={evening} />
 
       {/* Warm stone & wooden-plank garden walkway */}
-      <mesh position={[-0.6, -0.27, 8.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[2.1, 9.8]} />
+      {/* Ends at the road verge (z ≈ 12.9) instead of overlapping the lane. */}
+      <mesh position={[-0.6, -0.27, 8.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[2.1, 8.9]} />
         <meshToonMaterial color="#e0c7a0" gradientMap={grad} />
       </mesh>
       {/* Stepping stones branching to the herb spiral & pond */}
@@ -1363,13 +1365,14 @@ export function SolarpunkProperty({
           }) => {
             const [w, h] = size;
             const bar = 0.09;
+            const inset = 0.004; // bars overlap the opening slightly: no coplanar faces with the wall's hole edges
             return (
               <group position={position} rotation={[0, rotationY, 0]}>
                 {[
-                  { p: [0, h / 2 + bar / 2, 0], s: [w + bar * 2, bar, 0.3] },
-                  { p: [0, -h / 2 - bar / 2, 0], s: [w + bar * 2, bar, 0.3] },
-                  { p: [-w / 2 - bar / 2, 0, 0], s: [bar, h, 0.3] },
-                  { p: [w / 2 + bar / 2, 0, 0], s: [bar, h, 0.3] },
+                  { p: [0, h / 2 + bar / 2 - inset, 0], s: [w + bar * 2, bar, 0.3] },
+                  { p: [0, -h / 2 - bar / 2 + inset, 0], s: [w + bar * 2, bar, 0.3] },
+                  { p: [-w / 2 - bar / 2 + inset, 0, 0], s: [bar, h, 0.3] },
+                  { p: [w / 2 + bar / 2 - inset, 0, 0], s: [bar, h, 0.3] },
                 ].map((f, i) => (
                   <mesh key={i} position={f.p as [number, number, number]}>
                     <boxGeometry args={f.s as [number, number, number]} />
@@ -1444,8 +1447,8 @@ export function SolarpunkProperty({
                     <meshToonMaterial map={house.gable} gradientMap={grad} />
                     <Outlines {...outline} />
                   </mesh>
-                  <mesh position={[0, -1.95, 0.05]}>
-                    <boxGeometry args={[8.9, 0.56, 0.3]} />
+                  <mesh position={[0.225, -1.95, 0.05]}>
+                    <boxGeometry args={[8.65, 0.56, 0.3]} />
                     <meshToonMaterial color="#9f988c" gradientMap={grad} />
                   </mesh>
                   {/* Sliding bay door: two glass leaves, one slid half open */}
@@ -1524,12 +1527,12 @@ export function SolarpunkProperty({
 
               {/* Left wall (behind the terrace) */}
               <group position={[-5.3, 2.15, 0]}>
-                <mesh castShadow receiveShadow>
-                  <boxGeometry args={[0.24, 4.45, 8.84]} />
+                <mesh position={[0, 0, -0.12]} castShadow receiveShadow>
+                  <boxGeometry args={[0.24, 4.45, 8.6]} />
                   <meshToonMaterial map={house.side} gradientMap={grad} />
                   <Outlines {...outline} />
                 </mesh>
-                <Window position={[-0.12, -0.1, 0.6]} size={[1.9, 1.35]} rotationY={-Math.PI / 2} />
+                <Window position={[-0.135, -0.1, 0.6]} size={[1.9, 1.35]} rotationY={-Math.PI / 2} />
                 {/* Terrace door */}
                 <mesh position={[-0.13, -0.92, -2.2]}>
                   <boxGeometry args={[0.06, 2.42, 1.3]} />
@@ -1539,8 +1542,8 @@ export function SolarpunkProperty({
               </group>
 
               {/* Back wall */}
-              <mesh position={[0, 2.15, -4.46]} castShadow receiveShadow>
-                <boxGeometry args={[10.6, 4.45, 0.24]} />
+              <mesh position={[-0.01, 2.15, -4.46]} castShadow receiveShadow>
+                <boxGeometry args={[10.58, 4.45, 0.24]} />
                 <meshToonMaterial map={house.front} gradientMap={grad} />
                 <Outlines {...outline} />
               </mesh>

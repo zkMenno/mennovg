@@ -9,6 +9,7 @@ import {
   createWoodFloorTexture,
 } from './textures';
 import { Plant } from './props/Plant';
+import { WoodBurner } from './props/WoodBurner';
 import { INK_OUTLINE } from './toon';
 
 interface RoomProps {
@@ -157,8 +158,11 @@ export function Room({ evening }: RoomProps) {
         <Plant position={[0.72, 0.035, 0]} variant="table" scale={0.85} potColor="#b56548" />
       </group>
 
-      {/* Framed boho botanical print on the back wall (between island & office) */}
-      <group position={[0.35, 2.52, -4.16]}>
+      {/* Wood burner on the back wall, between the kitchen island and the whiteboard */}
+      <WoodBurner position={[0.12, 0, -3.82]} evening={evening} />
+
+      {/* Framed boho botanical print on the back wall (shifted left to make room for the stove flue) */}
+      <group position={[-0.55, 2.52, -4.16]}>
         <mesh castShadow>
           <boxGeometry args={[0.96, 1.22, 0.06]} />
           <meshStandardMaterial color="#876342" roughness={0.78} />

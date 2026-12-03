@@ -160,7 +160,7 @@ function PinIcon({ icon }: { icon: StationPinIcon }) {
   // EV Shortlist: a charging plug with a spark, drawn inline (no external assets).
   return (
     <span className="scene-pin__icon scene-pin__icon--ev" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none">
         <path
           d="M9 3v4M15 3v4M7 7h10v3.5a5 5 0 0 1-10 0V7Z"
           stroke="currentColor"
