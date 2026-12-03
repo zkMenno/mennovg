@@ -1889,3 +1889,153 @@ export function createPaperDoorTexture(): THREE.CanvasTexture {
     return tex;
   });
 }
+
+// ============================================================================
+// Phase (e): Interior pass — cut-paper houseplants & trailing beam vines
+// ============================================================================
+
+/**
+ * Cut-paper indoor houseplant (fiddle-leaf fig or tabletop fern/herb)
+ * with cream cardstock border, botanical ink veins, and cotton-paper grain.
+ */
+export function createPaperHouseplantTexture(variant: 'fiddle' | 'table'): THREE.CanvasTexture {
+  return cached(`paper_houseplant_${variant}`, () => {
+    const W = 256;
+    const H = variant === 'fiddle' ? 320 : 224;
+    const [art, ctx] = makeCanvas(W, H);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (variant === 'fiddle') {
+      // Slender walnut stem
+      ctx.strokeStyle = PAPER_PALETTE.walnutDeep;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(128, H - 18);
+      ctx.quadraticCurveTo(122, H * 0.55, 130, 86);
+      ctx.stroke();
+
+      // 6 broad fiddle-shaped sage leaves radiating upward
+      const leaves: [number, number, number, number, string][] = [
+        [82, 188, -0.7, 1.0, PAPER_PALETTE.sageDeep],
+        [172, 178, 0.72, 0.96, PAPER_PALETTE.sage],
+        [76, 128, -0.45, 1.04, PAPER_PALETTE.sage],
+        [176, 122, 0.5, 1.0, PAPER_PALETTE.sageMid],
+        [108, 80, -0.22, 0.92, PAPER_PALETTE.sageLight],
+        [152, 74, 0.24, 0.88, PAPER_PALETTE.sageLight],
+      ];
+      for (const [lx, ly, rot, s, col] of leaves) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(rot);
+        ctx.scale(s, s);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = PAPER_PALETTE.ink;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 38, 52, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Central midrib & veins
+        ctx.strokeStyle = rgbaColor(PAPER_PALETTE.linenBright, 0.45);
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 42);
+        ctx.lineTo(0, -38);
+        ctx.moveTo(0, 12);
+        ctx.lineTo(-22, -4);
+        ctx.moveTo(0, 12);
+        ctx.lineTo(22, -4);
+        ctx.moveTo(0, -10);
+        ctx.lineTo(-18, -24);
+        ctx.moveTo(0, -10);
+        ctx.lineTo(18, -24);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      // Compact tabletop rosette of sage/fern leaves
+      const fronds: [number, number, number, string][] = [
+        [128, 198, -0.82, PAPER_PALETTE.sageDeep],
+        [128, 198, -0.44, PAPER_PALETTE.sage],
+        [128, 198, -0.1, PAPER_PALETTE.sageLight],
+        [128, 198, 0.24, PAPER_PALETTE.sageMid],
+        [128, 198, 0.58, PAPER_PALETTE.sage],
+        [128, 198, 0.88, PAPER_PALETTE.sageDeep],
+      ];
+      for (const [bx, by, rot, col] of fronds) {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(rot);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = PAPER_PALETTE.ink;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(0, -64, 24, 62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = rgbaColor(PAPER_PALETTE.linenBright, 0.4);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -12);
+        ctx.lineTo(0, -108);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    return wrapCutout(art, { borderPx: 8, rimPx: 11, deckleAmp: 1.6, seed: variant === 'fiddle' ? 3501 : 3529 });
+  });
+}
+
+/**
+ * Draped cut-paper trailing pothos/ivy vine strip for the interior oak ceiling beams.
+ */
+export function createPaperVineTexture(): THREE.CanvasTexture {
+  return cached('paper_beam_vine', () => {
+    const W = 160;
+    const H = 384;
+    const [art, ctx] = makeCanvas(W, H);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Graceful sinuous stem from top beam down
+    ctx.strokeStyle = PAPER_PALETTE.sageDeep;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(80, 18);
+    ctx.bezierCurveTo(64, 110, 98, 220, 76, 354);
+    ctx.stroke();
+
+    // Alternating heart-shaped cut-paper leaves along the trailing stem
+    const greens = [PAPER_PALETTE.sage, PAPER_PALETTE.sageLight, PAPER_PALETTE.sageMid, PAPER_PALETTE.sageDeep];
+    for (let i = 0; i < 8; i++) {
+      const t = (i + 0.4) / 8;
+      const y = 36 + t * 310;
+      const dir = i % 2 === 0 ? -1 : 1;
+      const x = 80 + Math.sin(t * 4.5) * 10 + dir * 24;
+      const s = 1 - t * 0.25;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(dir * 0.55);
+      ctx.scale(s, s);
+      ctx.fillStyle = greens[i % greens.length];
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 22, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = rgbaColor(PAPER_PALETTE.linenBright, 0.4);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-12, 0);
+      ctx.lineTo(12, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    return wrapCutout(art, { borderPx: 6, rimPx: 9, deckleAmp: 1.4, seed: 3601 });
+  });
+}

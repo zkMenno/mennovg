@@ -2,7 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, Outlines } from '@react-three/drei';
 import * as THREE from 'three';
-import { createFoliageTexture, createSunbeamTexture } from './textures';
+import { createSunbeamTexture } from './textures';
+import { createPaperVineTexture, prefersReducedMotion } from './paperCraft';
 import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
@@ -38,11 +39,11 @@ export function Atmosphere({
   onInspectProp,
 }: AtmosphereProps) {
   const grad = useMemo(() => getToonGradient(), []);
-  const foliageTex = useMemo(() => createFoliageTexture(), []);
+  const vineTex = useMemo(() => createPaperVineTexture(), []);
   const sunbeamTex = useMemo(() => createSunbeamTexture(), []);
+  const reducedMotion = useMemo(() => prefersReducedMotion(), []);
 
   const firefliesRef = useRef<THREE.InstancedMesh>(null);
-  const vinesRef = useRef<THREE.InstancedMesh>(null);
   const bulbsRef = useRef<THREE.InstancedMesh>(null);
   const bulbsMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const sunbeamMat0 = useRef<THREE.MeshBasicMaterial>(null);
@@ -75,33 +76,6 @@ export function Atmosphere({
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  // Populate instanced hanging vines once
-  useLayoutEffect(() => {
-    const mesh = vinesRef.current;
-    if (!mesh) return;
-    const cA = new THREE.Color('#66a847');
-    const cB = new THREE.Color('#8ac457');
-    const cC = new THREE.Color('#4f8c3d');
-    let idx = 0;
-    VINE_ANCHORS.forEach(([ax, ay, az, len], vIdx) => {
-      for (let j = 0; j < 6; j++) {
-        const dy = -(j * (len / 6));
-        const sway = Math.sin(j * 1.1 + vIdx) * 0.08;
-        const s = 0.11 - j * 0.008;
-        dummy.position.set(ax + sway, ay + dy, az + Math.cos(j + vIdx) * 0.05);
-        dummy.rotation.set(0.3, j * 0.9, sway * 2);
-        dummy.scale.setScalar(s);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(idx, dummy.matrix);
-        mesh.setColorAt(idx, j % 3 === 0 ? cA : j % 3 === 1 ? cB : cC);
-        idx++;
-      }
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [dummy]);
-
   // Populate instanced Edison bulbs once
   useLayoutEffect(() => {
     const mesh = bulbsRef.current;
@@ -123,7 +97,7 @@ export function Atmosphere({
     const t = clock.getElapsedTime();
     const hours = timeState.hours;
 
-    if (turbineBladesRef.current) {
+    if (turbineBladesRef.current && !reducedMotion) {
       turbineBladesRef.current.rotation.z = -t * 0.95;
     }
 
@@ -240,11 +214,25 @@ export function Atmosphere({
         <meshBasicMaterial color="#e8fa84" toneMapped={false} />
       </instancedMesh>
 
-      {/* === Draped Hanging Vines over the Oak Ceiling Beams (1 draw call) === */}
-      <instancedMesh ref={vinesRef} args={[undefined, undefined, VINE_ANCHORS.length * 6]}>
-        <dodecahedronGeometry args={[1, 0]} />
-        <meshToonMaterial map={foliageTex} color="#ffffff" gradientMap={grad} />
-      </instancedMesh>
+      {/* === Draped Cut-Paper Trailing Vines over the Oak Ceiling Beams === */}
+      {VINE_ANCHORS.map(([ax, ay, az, len], i) => {
+        const onLeftBeam = ax < -4.5;
+        return (
+          <mesh
+            key={i}
+            position={[ax, ay - len * 0.45, az]}
+            rotation={[0, onLeftBeam ? Math.PI / 2 : 0.12 * (i % 2 ? 1 : -1), 0]}
+          >
+            <planeGeometry args={[0.48, len]} />
+            <meshStandardMaterial
+              map={vineTex}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        );
+      })}
 
       {/* === Warm Edison String Lights Draped Along Back Oak Beam (1 draw call) === */}
       <instancedMesh ref={bulbsRef} args={[undefined, undefined, 11]}>
