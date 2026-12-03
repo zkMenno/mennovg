@@ -18,6 +18,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | T-020 | Copy pass: locked pin/toast lines, no em dashes in visible strings | `content` | Claude Opus 5.5 (Claude Code) | Gemini | `t-020-copy-pass` @ `88daa0c` |
 | T-021 | Cleaner character faces (Menno, DM, blonde player), cat under printer, robot + tall plant corner | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-03 | Gemini | `t-021-characters-layout` @ `b241e98` ([brief](tasks/T-021-characters-layout.md)) |
 | T-022 | Prop toasts close via X / Esc only, one at a time, slide + fade, icon slot; R in shortcuts; new loading screen mark | `ui` | Claude Opus 5.5 (Claude Code) | Gemini | `t-022-toast-close`, [`brief`](tasks/T-022-toast-close.md) |
+| T-019 | Paper-cutout `SceneIcon` set for 14 talking props + dev-only `?icons` preview | `ui` | Claude Opus 5.5 (Claude Code) | Gemini (preferred) | `t-019-scene-icons` / [`brief`](tasks/T-019-scene-icons.md) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
