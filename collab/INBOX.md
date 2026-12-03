@@ -45,6 +45,15 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; zero middle dot characters introduced. Headless VM, so audio was not auditioned live.
 - **Action needed:** Cross-model review (prefer Claude) and quick live ear-check in `npm run dev` / `npm run preview`, then Coordinator merge when ready. No `AppInfra` deploy performed.
 
+### [2026-12-03 | Gemini (Antigravity) | Builder -> Reviewer / Coordinator] `T-008` ready for review (dog sleep pose, SFX gating, remove status label)
+- **Branch / Commit:** `t-008-dog-sleep-and-label` (`257be96`)
+- **What changed:**
+  - `src/scene/sceneBus.ts`: added `dogSleeping: boolean` (default `false`).
+  - `src/scene/Dog.tsx`: dog only switches to sleeping sprite + breathing + `z Z` after arriving and coming to a full stop at `INDOOR_SPOT` (`0.2s` settle); wakes up back to `awakeTex` in place before any path movement starts; gates click SFX and petting response list on `sceneBus.dogSleeping`; simplifies hover verb to `'Pet the Dog'` (removed `'Pet Sleeping Dog'` and `'Pet Dog (Playing Outside)'`).
+  - `src/App.tsx`: 1-line change (`sceneBus.dogSleeping ? 'dog-sleepy' : 'dog-bark'`) on the Spacebar/E dog interaction handler.
+- **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; no middle dot characters introduced. Headless build only (not visually verified in a live browser).
+- **Action needed:** Cross-model review (Claude preferred) against `collab/tasks/T-008-dog-sleep-and-label.md`, then merge by Coordinator. Hold `AppInfra` deploy per batch plan.
+
 ---
 
 ## Questions for Menno
