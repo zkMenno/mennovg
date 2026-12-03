@@ -42,6 +42,7 @@ import {
   PAPER_PALETTE,
   prefersReducedMotion,
 } from './paperCraft';
+import type { SceneIconName } from '../components/SceneIcon';
 
 /**
  * Sleek, sculpted blue fastback EV (replaces the old boxy GLB):
@@ -192,7 +193,7 @@ interface SolarpunkPropertyProps {
   onEnterHouse: () => void;
   onExitHouse: () => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 /** Clone a shared tiling texture with its own repeat (one clone per surface size). */
@@ -1557,7 +1558,7 @@ export function SolarpunkProperty({
         position={[DOME_POS[0], -0.28, DOME_POS[1]]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🌱 Geodesic greenhouse. Heirloom tomatoes, figs and spring seedlings at a steady 24°C.');
+          onInspectProp?.('Geodesic greenhouse. Heirloom tomatoes, figs and spring seedlings at a steady 24°C.', 'greenhouse');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -1631,7 +1632,7 @@ export function SolarpunkProperty({
         <group
           onClick={(e) => {
             e.stopPropagation();
-            onInspectProp?.('🚗 I love the smell of fresh self-driving data in the morning.');
+            onInspectProp?.('I love the smell of fresh self-driving data in the morning.', 'car');
             openEvDash();
           }}
           onPointerOver={(e) => {
@@ -1846,7 +1847,7 @@ export function SolarpunkProperty({
         rotation={[0, -0.35, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🧖 Wood-fired cedar barrel sauna, for cold evenings after a dip in the lake.');
+          onInspectProp?.('Wood-fired cedar barrel sauna, for cold evenings after a dip in the lake.', 'sauna');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -1884,7 +1885,7 @@ export function SolarpunkProperty({
         onClick={(e) => {
           e.stopPropagation();
           soundEffects.play('beehive');
-          onInspectProp?.('🐝 Backyard beehive. Pollinates the apple and pear guilds all summer.');
+          onInspectProp?.('Backyard beehive. Pollinates the apple and pear guilds all summer.', 'beehive');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -1928,7 +1929,7 @@ export function SolarpunkProperty({
         rotation={[0, Math.PI / 2, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🐶 Over-engineered cedar doghouse. Still loses to the studio floor.');
+          onInspectProp?.('Over-engineered cedar doghouse. Still loses to the studio floor.', 'doghouse');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -1980,7 +1981,7 @@ export function SolarpunkProperty({
         rotation={[0, Math.PI + 0.3, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🧙‍♂️ The garden gnome is building something. Nobody knows what, and nobody dares to ask.');
+          onInspectProp?.('The garden gnome is building something. Nobody knows what, and nobody dares to ask.', 'gnome');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();

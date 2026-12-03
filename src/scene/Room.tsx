@@ -13,6 +13,7 @@ import { WallClock } from './props/WallClock';
 import { CodingTv } from './props/CodingTv';
 import { nightFactor, timeState } from './timeOfDay';
 import { INK_OUTLINE } from './toon';
+import type { SceneIconName } from '../components/SceneIcon';
 
 const WIN_DAY = new THREE.Color('#fff6e0');
 const WIN_DUSK = new THREE.Color('#ffbe78');
@@ -162,7 +163,7 @@ interface RoomProps {
   duskActive: boolean;
   interactive?: boolean;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 export function Room({ evening, duskActive, interactive = true, onHoverChange, onInspectProp }: RoomProps) {
