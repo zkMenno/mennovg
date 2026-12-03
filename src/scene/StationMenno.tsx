@@ -11,6 +11,7 @@ import { createOakBeamTexture, createSecondBrainMonitorTexture } from './texture
 import { soundscape } from './soundscape';
 import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
+import type { SceneIconName } from '../components/SceneIcon';
 
 interface StationMennoProps {
   active: boolean;
@@ -19,7 +20,7 @@ interface StationMennoProps {
   duskActive: boolean;
   onSelect: (id: StationId) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 /**
@@ -339,7 +340,8 @@ export function StationMenno({
           setLampOverride(next);
           soundscape.playSfx('lamp');
           onInspectProp?.(
-            next ? '💡 Studio task floor lamp on: warm glow over the desk' : '💡 Studio task floor lamp off',
+            next ? 'Studio task floor lamp on: warm glow over the desk' : 'Studio task floor lamp off',
+            'solar-charger',
           );
         }}
         onPointerOver={(e) => {

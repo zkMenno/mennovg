@@ -7,13 +7,14 @@ import { INK_OUTLINE } from '../toon';
 import { soundEffects } from '../soundEffects';
 import { sceneBus } from '../sceneBus';
 import { HoverGlow } from './HoverGlow';
+import type { SceneIconName } from '../../components/SceneIcon';
 
 interface Printer3DProps {
   position: [number, number, number];
   rotation?: [number, number, number];
   interactive?: boolean;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 /**
@@ -66,7 +67,7 @@ export function Printer3D({
         e.stopPropagation();
         soundEffects.play('printer3d');
         sceneBus.visitPrinterNonce += 1;
-        onInspectProp?.('🖨️ The 3D printer goes brrr');
+        onInspectProp?.('The 3D printer goes brrr', 'printer-3d');
       }}
       onPointerOver={(e) => {
         if (!interactive) return;
