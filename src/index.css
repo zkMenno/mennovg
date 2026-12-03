@@ -1798,3 +1798,24 @@ body,
   font-size: 0.76rem;
   color: var(--text-muted);
 }
+
+.dog-zzz {
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.14em;
+  color: #f6ead4;
+  text-shadow: 0 2px 6px rgba(15, 22, 36, 0.75);
+  animation: dog-zzz-float 2.6s ease-in-out infinite;
+}
+
+@keyframes dog-zzz-float {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(3px) scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-6px) scale(1.06);
+  }
+}

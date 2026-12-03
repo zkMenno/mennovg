@@ -71,11 +71,12 @@ export function WalkingMenno({ origin }: { origin: [number, number, number] }) {
         shirtColor="#9a4a32"
         flannel
         pantsColor="#3d5578"
-        hairColor="#9e7b52"
+        hairColor="#6f4c34"
+        beardColor="#5b3e2b"
         hasGlasses
         hasBeard
         buttonUp
-        hairStyle="japanese-bun"
+        hairStyle="side-sweep"
         scale={1.12}
         bobOffset={0}
       />

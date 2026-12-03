@@ -9,7 +9,7 @@ export interface PaperCharacterLook {
   hasGlasses?: boolean;
   hasBeard?: boolean;
   beardColor?: string;
-  hairStyle?: 'short' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
+  hairStyle?: 'short' | 'side-sweep' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
   figure?: 'masc' | 'fem';
   hat?: 'cap' | 'beanie';
   hatColor?: string;
@@ -662,8 +662,40 @@ function drawFrontHair(
   ctx.strokeStyle = INK;
   ctx.lineWidth = 7;
 
-  if (style === 'japanese-bun') {
-    // Menno's swept-back sandy-brown hair with warm crown volume & soft side sweep
+  if (style === 'side-sweep') {
+    // Shorter textured chestnut-brown hair swept naturally to the right side (matching Menno's photo)
+    const g = ctx.createLinearGradient(cx - rx, headY - ry - 18, cx + rx, headY - 8);
+    g.addColorStop(0, hairLight);
+    g.addColorStop(0.55, hair);
+    g.addColorStop(1, hairDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    // Tapered left temple -> fuller top sweep -> casual tousled right-side fringe -> short right temple
+    ctx.moveTo(cx - rx - 1, headY - 6);
+    ctx.quadraticCurveTo(cx - rx - 5, headY - ry - 12, cx - 18, headY - ry - 18);
+    ctx.quadraticCurveTo(cx + 38, headY - ry - 22, cx + rx + 12, headY - 34);
+    ctx.quadraticCurveTo(cx + rx + 6, headY - 8, cx + rx - 4, headY - 12);
+    // Natural feathered swept fringe line across the forehead
+    ctx.quadraticCurveTo(cx + 42, headY - 38, cx + 10, headY - 46);
+    ctx.quadraticCurveTo(cx - 26, headY - 52, cx - rx + 10, headY - 26);
+    ctx.lineTo(cx - rx - 1, headY - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Soft textured highlight strands sweeping right
+    ctx.strokeStyle = hairLight;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 44, headY - ry + 2);
+    ctx.quadraticCurveTo(cx + 4, headY - ry - 10, cx + 52, headY - 48);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 22, headY - ry + 14);
+    ctx.quadraticCurveTo(cx + 22, headY - ry + 4, cx + 64, headY - 34);
+    ctx.stroke();
+  } else if (style === 'japanese-bun') {
+    // Swept-back hair with warm crown volume
     const g = ctx.createLinearGradient(cx - rx, headY - ry, cx + rx, headY - 20);
     g.addColorStop(0, hairLight);
     g.addColorStop(0.55, hair);
@@ -679,7 +711,6 @@ function drawFrontHair(
     ctx.fill();
     ctx.stroke();
 
-    // Soft natural sideburn taper & hair strands
     ctx.strokeStyle = hairLight;
     ctx.lineWidth = 4.5;
     ctx.beginPath();
@@ -703,7 +734,6 @@ function drawFrontHair(
       ctx.fill();
       ctx.stroke();
     }
-    // Glossy warm curl highlights on crown
     ctx.strokeStyle = hairLight;
     ctx.lineWidth = 4;
     for (const [bx, by, r] of bangs.slice(0, 4)) {
@@ -712,7 +742,6 @@ function drawFrontHair(
       ctx.stroke();
     }
   } else if (style === 'buzz') {
-    // Clean soft buzz-cut cap
     ctx.fillStyle = hair;
     ctx.beginPath();
     ctx.ellipse(cx, headY - 26, rx - 1, ry * 0.72, 0, Math.PI * 1.04, Math.PI * 1.96);
@@ -721,7 +750,6 @@ function drawFrontHair(
     ctx.fill();
     ctx.stroke();
   } else if (style === 'ponytail' || style === 'bob' || style === 'long') {
-    // Soft parted bangs framing the face
     const g = ctx.createLinearGradient(cx - rx, headY - ry, cx + rx, headY - 10);
     g.addColorStop(0, hairLight);
     g.addColorStop(0.5, hair);
@@ -737,7 +765,6 @@ function drawFrontHair(
     ctx.fill();
     ctx.stroke();
   } else {
-    // Tousled short storybook hair
     const g = ctx.createLinearGradient(cx - rx, headY - ry, cx + rx, headY - 10);
     g.addColorStop(0, hairLight);
     g.addColorStop(0.55, hair);
@@ -756,4 +783,279 @@ function drawFrontHair(
     ctx.fill();
     ctx.stroke();
   }
+}
+
+/**
+ * Paper Mario × Studio Ghibli 2D golden farm dog standee with die-cut cream border.
+ * Supports day/night cycle: awake & happy by day, curled up peacefully asleep at night!
+ */
+export function getPaperDogTexture(sleeping: boolean): THREE.CanvasTexture {
+  const key = sleeping ? '__dog_sleeping__' : '__dog_awake__';
+  const cached = spriteCache.get(key);
+  if (cached) return cached;
+
+  const W = 512;
+  const H = 448;
+  const art = document.createElement('canvas');
+  art.width = W;
+  art.height = H;
+  const ctx = art.getContext('2d')!;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const fur = '#e0ab58';
+  const furLight = '#f4cb7d';
+  const furDark = '#be8538';
+  const cream = '#f9ebd0';
+  const collar = '#c95342';
+
+  if (!sleeping) {
+    // === DAYTIME: Happy perky golden farm dog ===
+    // Wagging fluffy tail (left)
+    ctx.fillStyle = furLight;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(126, 260);
+    ctx.quadraticCurveTo(56, 210, 74, 152);
+    ctx.quadraticCurveTo(106, 154, 142, 232);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Back legs
+    ctx.fillStyle = furDark;
+    ctx.beginPath();
+    ctx.roundRect(134, 308, 42, 102, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    // Warm golden torso
+    const bodyGrad = ctx.createLinearGradient(120, 210, 320, 355);
+    bodyGrad.addColorStop(0, furLight);
+    bodyGrad.addColorStop(0.55, fur);
+    bodyGrad.addColorStop(1, furDark);
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(230, 286, 114, 72, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Fluffy cream chest ruff
+    ctx.fillStyle = cream;
+    ctx.beginPath();
+    ctx.ellipse(314, 276, 44, 52, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Front & back foreground legs
+    ctx.fillStyle = fur;
+    ctx.beginPath();
+    ctx.roundRect(166, 314, 44, 102, 20);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(274, 310, 44, 106, 20);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = furLight;
+    ctx.beginPath();
+    ctx.roundRect(310, 316, 42, 100, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    // Red Solarpunk bandana / collar with gold tag
+    ctx.fillStyle = collar;
+    ctx.beginPath();
+    ctx.moveTo(278, 224);
+    ctx.quadraticCurveTo(324, 250, 368, 232);
+    ctx.lineTo(334, 278);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f2c752';
+    ctx.beginPath();
+    ctx.arc(334, 266, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Happy head
+    const headGrad = ctx.createRadialGradient(334, 152, 14, 344, 174, 82);
+    headGrad.addColorStop(0, furLight);
+    headGrad.addColorStop(0.7, fur);
+    headGrad.addColorStop(1, furDark);
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.ellipse(342, 176, 72, 66, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute snout
+    ctx.fillStyle = cream;
+    ctx.beginPath();
+    ctx.ellipse(404, 194, 38, 26, 0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Floppy warm ear
+    ctx.fillStyle = furDark;
+    ctx.beginPath();
+    ctx.ellipse(286, 186, 28, 52, 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Shiny button nose
+    ctx.fillStyle = '#332218';
+    ctx.beginPath();
+    ctx.ellipse(432, 186, 15, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.arc(428, 182, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bright happy eye + catchlight
+    ctx.fillStyle = '#2d1f18';
+    ctx.beginPath();
+    ctx.ellipse(364, 162, 8.5, 10.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath();
+    ctx.arc(361.5, 158.5, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Happy doggy smile + little pink tongue
+    ctx.fillStyle = '#eb848a';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.ellipse(408, 218, 11, 14, 0.15, 0, Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(386, 206);
+    ctx.quadraticCurveTo(404, 218, 422, 204);
+    ctx.stroke();
+  } else {
+    // === NIGHTTIME: Curled-up sleeping golden farm dog on a cozy cushion ===
+    // Soft sage-linen dog bed cushion
+    ctx.fillStyle = '#7c9472';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(256, 366, 184, 52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#96ae8b';
+    ctx.beginPath();
+    ctx.ellipse(256, 356, 156, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Curled warm golden body
+    const curlGrad = ctx.createRadialGradient(232, 274, 24, 246, 314, 145);
+    curlGrad.addColorStop(0, furLight);
+    curlGrad.addColorStop(0.65, fur);
+    curlGrad.addColorStop(1, furDark);
+    ctx.fillStyle = curlGrad;
+    ctx.beginPath();
+    ctx.ellipse(240, 314, 134, 72, -0.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Fluffy tail curled cozily around front
+    ctx.fillStyle = furLight;
+    ctx.beginPath();
+    ctx.ellipse(158, 344, 62, 28, 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Red collar peek
+    ctx.fillStyle = collar;
+    ctx.beginPath();
+    ctx.ellipse(308, 306, 22, 34, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Resting head tucked onto paws
+    ctx.fillStyle = fur;
+    ctx.beginPath();
+    ctx.ellipse(336, 318, 66, 54, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tucked paws under chin
+    ctx.fillStyle = cream;
+    ctx.beginPath();
+    ctx.ellipse(362, 362, 34, 18, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Floppy ear resting peacefully
+    ctx.fillStyle = furDark;
+    ctx.beginPath();
+    ctx.ellipse(294, 326, 26, 40, 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Button nose
+    ctx.fillStyle = '#332218';
+    ctx.beginPath();
+    ctx.ellipse(396, 332, 13, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Peaceful closed sleeping eye arc (happy U-curve)
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.arc(352, 312, 13, 0.25, Math.PI - 0.25);
+    ctx.stroke();
+
+    // Soft rosy sleeping cheek
+    ctx.fillStyle = 'rgba(232, 128, 108, 0.32)';
+    ctx.beginPath();
+    ctx.arc(348, 330, 14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Wrap with the exact same Paper Mario die-cut cream cardstock border
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  const octx = out.getContext('2d')!;
+
+  const silPaper = document.createElement('canvas');
+  silPaper.width = W;
+  silPaper.height = H;
+  const sp = silPaper.getContext('2d')!;
+  sp.drawImage(art, 0, 0);
+  sp.globalCompositeOperation = 'source-in';
+  sp.fillStyle = PAPER_BORDER;
+  sp.fillRect(0, 0, W, H);
+
+  const silEdge = document.createElement('canvas');
+  silEdge.width = W;
+  silEdge.height = H;
+  const se = silEdge.getContext('2d')!;
+  se.drawImage(art, 0, 0);
+  se.globalCompositeOperation = 'source-in';
+  se.fillStyle = PAPER_EDGE;
+  se.fillRect(0, 0, W, H);
+
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    octx.drawImage(silEdge, Math.cos(a) * 12, Math.sin(a) * 12);
+  }
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    octx.drawImage(silPaper, Math.cos(a) * 9, Math.sin(a) * 9);
+  }
+  octx.drawImage(silPaper, 0, 0);
+  octx.drawImage(art, 0, 0);
+
+  const tex = new THREE.CanvasTexture(out);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  spriteCache.set(key, tex);
+  return tex;
 }

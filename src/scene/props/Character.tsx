@@ -16,7 +16,7 @@ interface CharacterProps {
   bobOffset?: number;
   hasGlasses?: boolean;
   hasBeard?: boolean;
-  hairStyle?: 'short' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
+  hairStyle?: 'short' | 'side-sweep' | 'japanese-bun' | 'curly' | 'long' | 'ponytail' | 'bob' | 'buzz';
   /** Slimmer shoulders and torso for female figures. */
   figure?: 'masc' | 'fem';
   hat?: 'cap' | 'beanie';
