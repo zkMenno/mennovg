@@ -10,7 +10,8 @@ import { stepAlongPath, turnToward, WALK_SPEED } from './walker';
 const SPOTS: Record<StationId, { pos: [number, number]; face: number }> = {
   me: { pos: [-1.75, 2.0], face: 0.35 },
   garden: { pos: [-1.35, -0.05], face: Math.PI },
-  dnd: { pos: [0.3, 1.45], face: Math.PI / 2 },
+  // Front-left corner beside the DM (the DM now sits on the far end at x ~0.5), looking at the table.
+  dnd: { pos: [0.25, 2.5], face: 2.12 },
   ev: { pos: [2.05, -1.85], face: Math.PI },
 };
 
@@ -35,7 +36,8 @@ const FLOOR = { minX: -5.1, maxX: 5.1, minZ: -4.0, maxZ: 4.1 };
 const BLOCKERS: { minX: number; maxX: number; minZ: number; maxZ: number }[] = [
   { minX: -3.45, maxX: -0.65, minZ: -2.45, maxZ: -1.05 }, // kitchen island
   { minX: 1.32, maxX: 3.6, minZ: -3.75, maxZ: -2.75 }, // EV whiteboard
-  { minX: 0.62, maxX: 3.65, minZ: 0.25, maxZ: 2.75 }, // D&D table, chairs and DM
+  { minX: 0.62, maxX: 3.35, minZ: 0.25, maxZ: 2.75 }, // D&D table and player chairs
+  { minX: 0.15, maxX: 0.75, minZ: 1.05, maxZ: 1.9 }, // DM and chair (far end of the table)
   { minX: -3.78, maxX: -2.72, minZ: 0.65, maxZ: 2.55 }, // oak desk
   { minX: 4.05, maxX: 5.35, minZ: -4.4, maxZ: -3.05 }, // 3D printer maker stand (back-right corner)
   { minX: -0.55, maxX: 0.8, minZ: -4.6, maxZ: -3.65 }, // wood burner & slate hearth
