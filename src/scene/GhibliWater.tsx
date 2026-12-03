@@ -75,27 +75,33 @@ const FRAG = /* glsl */ `
   }
 `;
 
-const DAY_SHALLOW = new THREE.Color('#78d1d4');
-const DAY_DEEP = new THREE.Color('#3b8db8');
-const DAY_SPARKLE = new THREE.Color('#fff9e2');
-const DAY_FOAM = new THREE.Color('#f4f9f5');
+const DAY_SHALLOW = new THREE.Color('#9CC4D0');
+const DAY_DEEP = new THREE.Color('#3F6F80');
+const DAY_SPARKLE = new THREE.Color('#F0C869');
+const DAY_FOAM = new THREE.Color('#F8F3EA');
 
-const DUSK_SHALLOW = new THREE.Color('#c69288');
-const DUSK_DEEP = new THREE.Color('#4c6085');
-const DUSK_SPARKLE = new THREE.Color('#ffd394');
-const DUSK_FOAM = new THREE.Color('#f2d6c4');
+const DUSK_SHALLOW = new THREE.Color('#C89B8B');
+const DUSK_DEEP = new THREE.Color('#3C5468');
+const DUSK_SPARKLE = new THREE.Color('#F0C869');
+const DUSK_FOAM = new THREE.Color('#F8F3EA');
 
-const NIGHT_SHALLOW = new THREE.Color('#2d526e');
-const NIGHT_DEEP = new THREE.Color('#192c46');
-const NIGHT_SPARKLE = new THREE.Color('#bfd6f6');
-const NIGHT_FOAM = new THREE.Color('#6a829e');
+const NIGHT_SHALLOW = new THREE.Color('#2B4554');
+const NIGHT_DEEP = new THREE.Color('#181D26');
+const NIGHT_SPARKLE = new THREE.Color('#9CC4D0');
+const NIGHT_FOAM = new THREE.Color('#6A808E');
 
 /**
- * Custom painterly Studio Ghibli water material (zero textures, 1 draw call).
- * Syncs smoothly to `timeState.hours` with zero React re-renders.
+ * Custom painterly water material synced to menno.vg brand lake & linen tones
+ * and `timeState.hours` with zero React re-renders.
  */
 export function GhibliWaterMaterial({ circular = true }: { circular?: boolean }) {
   const smoothNight = useRef(nightFactor(timeState.hours));
+  const reducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false),
+    [],
+  );
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -111,7 +117,9 @@ export function GhibliWaterMaterial({ circular = true }: { circular?: boolean })
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.1);
-    uniforms.uTime.value = clock.getElapsedTime();
+    if (!reducedMotion) {
+      uniforms.uTime.value = clock.getElapsedTime();
+    }
     const rawT = nightFactor(timeState.hours);
     smoothNight.current = THREE.MathUtils.lerp(
       smoothNight.current,

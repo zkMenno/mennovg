@@ -868,3 +868,476 @@ export function createPaperHillBandTexture(bandIndex: 0 | 1 | 2 | 3, evening: bo
     return tex;
   });
 }
+
+// ============================================================================
+// Phase (b): Ground, paths, water edges, pond rocks, reeds & lily pads
+// ============================================================================
+
+/**
+ * Seamless tiled cut-paper collage meadow texture (512×512).
+ * Layered torn-edge sage/linen paper patches with subtle paper-edge highlights,
+ * cotton-rag grain, delicate ink grass stitches, and brand-accent wildflowers.
+ */
+export function createPaperMeadowTexture(): THREE.CanvasTexture {
+  return cached('paper_meadow_collage', () => {
+    const S = 512;
+    const [canvas, ctx] = makeCanvas(S, S);
+    const rnd = seededRng(1101);
+
+    // Base sunlit sage-paper sheet
+    ctx.fillStyle = '#89AD74';
+    ctx.fillRect(0, 0, S, S);
+
+    // Overlapping torn-paper collage patches (tiled seamlessly across wrap boundaries)
+    const patchColors = ['#99BC84', '#7C9E69', '#A2CC98', '#70925F', '#8EB37A'];
+    for (let i = 0; i < 48; i++) {
+      const cx = rnd() * S;
+      const cy = rnd() * S;
+      const rx = 28 + rnd() * 64;
+      const ry = 22 + rnd() * 52;
+      const rot = rnd() * Math.PI;
+      const col = patchColors[Math.floor(rnd() * patchColors.length)];
+
+      // Draw at (cx, cy) and wrap offsets so tile edges never show seams
+      for (const ox of [-S, 0, S]) {
+        for (const oy of [-S, 0, S]) {
+          if (cx + ox + rx < 0 || cx + ox - rx > S || cy + oy + ry < 0 || cy + oy - ry > S) continue;
+          ctx.save();
+          ctx.translate(cx + ox, cy + oy);
+          ctx.rotate(rot);
+
+          // Soft paper drop shadow
+          ctx.fillStyle = 'rgba(42, 34, 28, 0.08)';
+          ctx.beginPath();
+          ctx.ellipse(3, 4, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Deckled cream paper rim
+          ctx.fillStyle = 'rgba(248, 243, 234, 0.24)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx + 2, ry + 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Cut-paper patch body
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.62;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Fine ink botanical grass-stitch strokes
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 420; i++) {
+      const x = rnd() * S;
+      const y = rnd() * S;
+      const h = 5 + rnd() * 8;
+      ctx.strokeStyle =
+        rnd() > 0.45 ? 'rgba(248, 243, 234, 0.34)' : rgbaColor(PAPER_PALETTE.sageDeep, 0.34);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rnd() - 0.5) * 4, y - h);
+      ctx.stroke();
+    }
+
+    // Tiny paper-punched brand wildflowers (linen, sun, terracotta)
+    const blooms = [PAPER_PALETTE.linenBright, PAPER_PALETTE.sunLight, PAPER_PALETTE.terracotta];
+    for (let i = 0; i < 85; i++) {
+      const x = rnd() * S;
+      const y = rnd() * S;
+      const r = 1.6 + rnd() * 1.4;
+      ctx.fillStyle = blooms[Math.floor(rnd() * blooms.length)];
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    addPaperGrain(ctx, S, S, 1117, 0.85);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(14, 14);
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Cut-paper sandstone & moss flagstone walkway texture (512×512).
+ */
+export function createPaperFlagstoneTexture(): THREE.CanvasTexture {
+  return cached('paper_flagstone', () => {
+    const S = 512;
+    const [canvas, ctx] = makeCanvas(S, S);
+    const rnd = seededRng(1203);
+
+    // Mossy sage-paper mortar backing
+    ctx.fillStyle = '#6E825E';
+    ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 120; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(162, 204, 152, 0.25)' : 'rgba(62, 82, 59, 0.28)';
+      ctx.beginPath();
+      ctx.arc(rnd() * S, rnd() * S, 6 + rnd() * 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Hand-cut cream/linen & warm sandstone cardstock flagstones
+    const tones = ['#F2EAE0', '#EAE0CE', '#F8F3EA', '#E0D3BC', '#ECE2D0'];
+    const rows = 6;
+    const cols = 4;
+    const rw = S / cols;
+    const rh = S / rows;
+
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * (rw * 0.45);
+      for (let c = -1; c <= cols; c++) {
+        const x = c * rw + offset + 6;
+        const y = r * rh + 6;
+        const w = rw - 12 + (rnd() - 0.5) * 5;
+        const h = rh - 12 + (rnd() - 0.5) * 5;
+
+        // Cast paper shadow onto moss
+        ctx.fillStyle = 'rgba(42, 34, 28, 0.26)';
+        ctx.beginPath();
+        ctx.roundRect(x + 3, y + 4, w, h, 12);
+        ctx.fill();
+
+        // Crisp linen cut-paper border
+        ctx.fillStyle = PAPER_PALETTE.linenBright;
+        ctx.beginPath();
+        ctx.roundRect(x - 2, y - 2, w + 4, h + 4, 13);
+        ctx.fill();
+
+        // Stone paper face + ink outline
+        ctx.fillStyle = tones[Math.floor(rnd() * tones.length)];
+        ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.55);
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 11);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    addPaperGrain(ctx, S, S, 1221, 0.9);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 4);
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Single hand-cut stepping stone with cream deckled border, ink rim & paper grain.
+ */
+export function createPaperSteppingStoneTexture(): THREE.CanvasTexture {
+  return cached('paper_stepping_stone', () => {
+    const [art, ctx] = makeCanvas(256, 256);
+    const cx = 128;
+    const cy = 128;
+
+    traceScallopedCrown(ctx, cx, cy, 88, 76, 6, 1255, 0.09);
+    const grad = ctx.createLinearGradient(40, 40, 210, 210);
+    grad.addColorStop(0, PAPER_PALETTE.linenBright);
+    grad.addColorStop(0.6, '#E6D9C3');
+    grad.addColorStop(1, '#CFC0A6');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Subtle stone texture stipples
+    const rnd = seededRng(1260);
+    for (let i = 0; i < 24; i++) {
+      ctx.fillStyle = rgbaColor(PAPER_PALETTE.ink, 0.12);
+      ctx.beginPath();
+      ctx.arc(cx + (rnd() - 0.5) * 110, cy + (rnd() - 0.5) * 90, 1.5 + rnd() * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    return wrapCutout(art, { borderPx: 8, rimPx: 11, deckleAmp: 1.6, seed: 1270 });
+  });
+}
+
+/**
+ * Textured craft-paper road verge and charcoal-ink paper road surface.
+ */
+export function createPaperRoadTextures(evening: boolean): {
+  verge: THREE.CanvasTexture;
+  asphalt: THREE.CanvasTexture;
+} {
+  const mode = evening ? 'eve' : 'day';
+  const verge = cached(`paper_road_verge_${mode}`, () => {
+    const [c, ctx] = makeCanvas(256, 256);
+    ctx.fillStyle = evening ? '#4A463E' : '#D9CCB3';
+    ctx.fillRect(0, 0, 256, 256);
+    const rnd = seededRng(1301);
+    for (let i = 0; i < 180; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(248, 243, 234, 0.2)' : 'rgba(86, 51, 28, 0.14)';
+      ctx.beginPath();
+      ctx.arc(rnd() * 256, rnd() * 256, 1.5 + rnd() * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    addPaperGrain(ctx, 256, 256, 1309, 0.9);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 30);
+    tex.needsUpdate = true;
+    return tex;
+  });
+
+  const asphalt = cached(`paper_road_asphalt_${mode}`, () => {
+    const [c, ctx] = makeCanvas(256, 256);
+    ctx.fillStyle = evening ? '#282C33' : '#4E4B47';
+    ctx.fillRect(0, 0, 256, 256);
+    const rnd = seededRng(1321);
+    for (let i = 0; i < 260; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(248, 243, 234, 0.08)' : 'rgba(24, 29, 38, 0.16)';
+      ctx.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 4, 2 + rnd() * 4);
+    }
+    addPaperGrain(ctx, 256, 256, 1333, 0.7);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 30);
+    tex.needsUpdate = true;
+    return tex;
+  });
+
+  return { verge, asphalt };
+}
+
+/**
+ * Torn-paper sandy-linen shoreline texture for the lake, river, and pond rim.
+ */
+export function createPaperShoreTexture(evening: boolean): THREE.CanvasTexture {
+  return cached(`paper_shore_${evening ? 'eve' : 'day'}`, () => {
+    const [c, ctx] = makeCanvas(256, 256);
+    ctx.fillStyle = evening ? '#4F4D44' : '#E5D7B8';
+    ctx.fillRect(0, 0, 256, 256);
+
+    const rnd = seededRng(1401);
+    for (let i = 0; i < 80; i++) {
+      ctx.fillStyle =
+        rnd() > 0.5 ? 'rgba(253, 249, 244, 0.25)' : 'rgba(122, 75, 43, 0.12)';
+      ctx.beginPath();
+      ctx.ellipse(rnd() * 256, rnd() * 256, 8 + rnd() * 18, 4 + rnd() * 10, rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    addPaperGrain(ctx, 256, 256, 1415, 0.95);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Layered cut-paper river boulder / pond stone cutout (replaces chunky dodecahedrons).
+ */
+export function createPaperRockTexture(variant: 0 | 1): THREE.CanvasTexture {
+  return cached(`paper_rock_${variant}`, () => {
+    const [art, ctx] = makeCanvas(256, 192);
+    const cx = 128;
+    const cy = 114;
+
+    ctx.beginPath();
+    if (variant === 0) {
+      ctx.moveTo(34, 152);
+      ctx.quadraticCurveTo(32, 82, 84, 58);
+      ctx.quadraticCurveTo(138, 42, 186, 68);
+      ctx.quadraticCurveTo(224, 96, 218, 152);
+      ctx.quadraticCurveTo(128, 162, 34, 152);
+    } else {
+      ctx.moveTo(42, 154);
+      ctx.quadraticCurveTo(46, 94, 98, 72);
+      ctx.quadraticCurveTo(154, 54, 206, 88);
+      ctx.quadraticCurveTo(222, 122, 210, 154);
+      ctx.quadraticCurveTo(126, 160, 42, 154);
+    }
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(50, 50, 210, 160);
+    grad.addColorStop(0, '#EAE3D6');
+    grad.addColorStop(0.55, '#CFC6B6');
+    grad.addColorStop(1, '#A99F90');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Faceted ink shading lines & little moss patch
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(42, 34, 28, 0.13)';
+    ctx.beginPath();
+    ctx.moveTo(148, 48);
+    ctx.lineTo(230, 162);
+    ctx.lineTo(116, 162);
+    ctx.closePath();
+    ctx.fill();
+
+    // Small sage moss cap on one side
+    ctx.fillStyle = rgbaColor(PAPER_PALETTE.sage, 0.55);
+    ctx.beginPath();
+    ctx.ellipse(cx - 38, cy - 34, 34, 14, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    return wrapCutout(art, { borderPx: 7, rimPx: 10, deckleAmp: 1.5, seed: 1500 + variant * 19 });
+  });
+}
+
+/**
+ * Upright cut-paper pond cattails & reeds for the water edge.
+ */
+export function createPaperReedTexture(): THREE.CanvasTexture {
+  return cached('paper_reeds', () => {
+    const [art, ctx] = makeCanvas(256, 320);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Slender sage reed blades
+    const blades: [number, number, number, string][] = [
+      [128, 298, -0.36, PAPER_PALETTE.sageDeep],
+      [128, 298, -0.14, PAPER_PALETTE.sage],
+      [128, 298, 0.12, PAPER_PALETTE.sageMid],
+      [128, 298, 0.34, PAPER_PALETTE.sage],
+    ];
+    for (const [bx, by, tilt, col] of blades) {
+      const len = 185 + Math.abs(tilt) * 40;
+      const tx = bx + Math.sin(tilt) * len;
+      const ty = by - Math.cos(tilt) * len;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(bx - 8, by);
+      ctx.quadraticCurveTo(bx + Math.sin(tilt * 0.5) * len * 0.5 - 6, by - len * 0.55, tx, ty);
+      ctx.quadraticCurveTo(bx + Math.sin(tilt * 0.5) * len * 0.5 + 6, by - len * 0.55, bx + 8, by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Two velvety walnut cattail heads
+    for (const [cx, cy, tilt] of [
+      [96, 114, -0.18],
+      [162, 134, 0.16],
+    ] as const) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      ctx.strokeStyle = PAPER_PALETTE.sageDeep;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 18);
+      ctx.lineTo(0, 175);
+      ctx.stroke();
+
+      ctx.fillStyle = PAPER_PALETTE.walnutDeep;
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.roundRect(-10, -28, 20, 56, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    return wrapCutout(art, { borderPx: 7, rimPx: 10, deckleAmp: 1.5, seed: 1555 });
+  });
+}
+
+/**
+ * Cut-paper floating lily pad with notched silhouette, ink veins, cream cut border,
+ * and optional cream/sun paper water-lily blossom.
+ */
+export function createPaperLilyPadTexture(withBlossom: boolean): THREE.CanvasTexture {
+  return cached(`paper_lilypad_${withBlossom ? 'flower' : 'plain'}`, () => {
+    const [art, ctx] = makeCanvas(256, 256);
+    const cx = 128;
+    const cy = 128;
+    const r = 90;
+
+    // Notched pad silhouette
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, 0.25, Math.PI * 2 - 0.25);
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(cx - 18, cy - 18, 10, cx, cy, r);
+    grad.addColorStop(0, PAPER_PALETTE.sageLight);
+    grad.addColorStop(0.7, PAPER_PALETTE.sage);
+    grad.addColorStop(1, PAPER_PALETTE.sageDeep);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Radial ink veins
+    ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.3);
+    ctx.lineWidth = 2.4;
+    for (let i = 0; i < 7; i++) {
+      const a = 0.65 + (i / 6) * (Math.PI * 2 - 1.3);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * (r * 0.8), cy + Math.sin(a) * (r * 0.8));
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+
+    if (withBlossom) {
+      const bx = cx - 10;
+      const by = cy - 8;
+      for (let p = 0; p < 7; p++) {
+        const a = (p / 7) * Math.PI * 2;
+        ctx.save();
+        ctx.translate(bx + Math.cos(a) * 20, by + Math.sin(a) * 20);
+        ctx.rotate(a);
+        ctx.fillStyle = p % 2 === 0 ? PAPER_PALETTE.linenBright : '#F4D8CE';
+        ctx.strokeStyle = PAPER_PALETTE.ink;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = PAPER_PALETTE.sunLight;
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    return wrapCutout(art, { borderPx: 7, rimPx: 10, deckleAmp: 1.4, seed: withBlossom ? 1601 : 1615 });
+  });
+}

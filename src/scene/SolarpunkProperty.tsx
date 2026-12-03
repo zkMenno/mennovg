@@ -6,9 +6,7 @@ import evModelUrl from '../assets/models/ev.glb';
 import { GhibliWaterMaterial } from './GhibliWater';
 import {
   createBrickChimneyTexture,
-  createFlagstoneTexture,
   createFoliageTexture,
-  createMeadowGrassTexture,
   createOakBeamTexture,
   createStorybookFloraTexture,
   createTerracottaRoofTexture,
@@ -21,8 +19,16 @@ import {
   createPaperBroadleafTextures,
   createPaperBushTexture,
   createPaperConiferTextures,
+  createPaperFlagstoneTexture,
   createPaperHillBandTexture,
+  createPaperLilyPadTexture,
+  createPaperMeadowTexture,
   createPaperOrchardTextures,
+  createPaperReedTexture,
+  createPaperRoadTextures,
+  createPaperRockTexture,
+  createPaperShoreTexture,
+  createPaperSteppingStoneTexture,
   createPaperSunflowerTextures,
   PAPER_PALETTE,
   prefersReducedMotion,
@@ -367,9 +373,11 @@ function ribbonGeometry(width: number, offset: number, y: number, dash = false):
   const xs: number[] = [];
   for (let x = -125; x <= 125; x += 0.5) xs.push(x);
   const positions: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
   const pts = xs.map((x) => new THREE.Vector2(x, roadZ(x)));
   pts.forEach((pt, i) => {
+    const t = i / (pts.length - 1);
     const prev = pts[Math.max(0, i - 1)];
     const next = pts[Math.min(pts.length - 1, i + 1)];
     const dir = new THREE.Vector2().subVectors(next, prev).normalize();
@@ -377,6 +385,7 @@ function ribbonGeometry(width: number, offset: number, y: number, dash = false):
     const c = pt.clone().addScaledVector(n, offset);
     positions.push(c.x + n.x * (width / 2), y, c.y + n.y * (width / 2));
     positions.push(c.x - n.x * (width / 2), y, c.y - n.y * (width / 2));
+    uvs.push(0, t, 1, t);
     if (i < pts.length - 1 && (!dash || Math.floor(i / 2) % 2 === 0)) {
       const a = i * 2;
       indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
@@ -384,16 +393,17 @@ function ribbonGeometry(width: number, offset: number, y: number, dash = false):
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(indices);
   g.computeVertexNormals();
   return g;
 }
 
 function CountryRoad({ evening }: { evening: boolean }) {
-  const grad = useMemo(() => getToonGradient(), []);
+  const roadTex = useMemo(() => createPaperRoadTextures(evening), [evening]);
   const geoms = useMemo(
     () => ({
-      verge: ribbonGeometry(4.0, 0, -0.284),
+      verge: ribbonGeometry(4.1, 0, -0.284),
       asphalt: ribbonGeometry(3.2, 0, -0.276),
       edgeL: ribbonGeometry(0.08, 1.38, -0.268),
       edgeR: ribbonGeometry(0.08, -1.38, -0.268),
@@ -401,14 +411,21 @@ function CountryRoad({ evening }: { evening: boolean }) {
     }),
     [],
   );
-  const paint = evening ? '#d9d4c6' : '#f7f3e8';
+  const paint = evening ? '#C6C0B4' : PAPER_PALETTE.linen;
   return (
     <group>
       <mesh geometry={geoms.verge} receiveShadow>
-        <meshToonMaterial color={evening ? '#5f5a4d' : '#cdbb94'} gradientMap={grad} side={THREE.DoubleSide} />
+        <meshStandardMaterial map={roadTex.verge} roughness={0.96} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={geoms.asphalt} receiveShadow>
-        <meshToonMaterial color={evening ? '#3c3d40' : '#5d5f63'} gradientMap={grad} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
+        <meshStandardMaterial
+          map={roadTex.asphalt}
+          roughness={0.94}
+          side={THREE.DoubleSide}
+          polygonOffset
+          polygonOffsetFactor={-1}
+          polygonOffsetUnits={-1}
+        />
       </mesh>
       <mesh geometry={geoms.edgeL}>
         <meshBasicMaterial color={paint} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
@@ -417,7 +434,7 @@ function CountryRoad({ evening }: { evening: boolean }) {
         <meshBasicMaterial color={paint} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
       <mesh geometry={geoms.centre}>
-        <meshBasicMaterial color={evening ? '#d8b860' : '#f2cf5b'} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+        <meshBasicMaterial color={evening ? '#B89B54' : PAPER_PALETTE.sunLight} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
     </group>
   );
@@ -657,10 +674,10 @@ const PAPER_HILL_BANDS: { idx: 0 | 1 | 2 | 3; radius: number; height: number; th
 
 /** Lake, river (with Studio Ghibli painterly water shader) and 4 receding cut-paper hill bands. */
 function Landscape({ evening }: { evening: boolean }) {
-  const grad = useMemo(() => getToonGradient(), []);
+  const oakTex = useMemo(() => createOakBeamTexture(), []);
+  const shoreTex = useMemo(() => createPaperShoreTexture(evening), [evening]);
   const river = useMemo(() => pathRibbon(RIVER_SAMPLES, (t) => 1.6 + t * 2.2, -0.272), []);
   const riverBank = useMemo(() => pathRibbon(RIVER_SAMPLES, (t) => 2.8 + t * 2.6, -0.276), []);
-  const shore = evening ? '#5b5848' : '#e0cf9c';
 
   const bandTextures = useMemo(
     () => PAPER_HILL_BANDS.map((b) => createPaperHillBandTexture(b.idx, evening)),
@@ -669,23 +686,28 @@ function Landscape({ evening }: { evening: boolean }) {
 
   return (
     <group>
-      {/* Lake with sandy shore & painterly water */}
-      <mesh position={[LAKE.x, -0.278, LAKE.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.rx + 1.4, LAKE.rz + 1.4, 1]}>
-        <circleGeometry args={[1, 40]} />
-        <meshToonMaterial color={shore} gradientMap={grad} />
+      {/* Lake with layered cream paper edge, sandy craft-paper shore & brand lake water */}
+      <mesh position={[LAKE.x, -0.282, LAKE.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.rx + 1.65, LAKE.rz + 1.65, 1]}>
+        <circleGeometry args={[1, 44]} />
+        <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+      </mesh>
+      <mesh position={[LAKE.x, -0.278, LAKE.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.rx + 1.35, LAKE.rz + 1.35, 1]}>
+        <circleGeometry args={[1, 44]} />
+        <meshStandardMaterial map={shoreTex} roughness={0.95} />
       </mesh>
       <mesh position={[LAKE.x, -0.27, LAKE.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.rx, LAKE.rz, 1]}>
-        <circleGeometry args={[1, 40]} />
+        <circleGeometry args={[1, 44]} />
         <GhibliWaterMaterial circular />
       </mesh>
-      {/* A little jetty */}
-      <mesh position={[LAKE.x + 3, -0.12, LAKE.z + LAKE.rz - 0.6]}>
+      {/* Walnut craft-paper jetty */}
+      <mesh position={[LAKE.x + 3, -0.12, LAKE.z + LAKE.rz - 0.6]} castShadow>
         <boxGeometry args={[1.1, 0.1, 3.2]} />
-        <meshToonMaterial color="#9b7a55" gradientMap={grad} />
+        <meshStandardMaterial map={oakTex} color={PAPER_PALETTE.walnut} roughness={0.9} />
+        <Outlines thickness={0.015} color={INK_OUTLINE} />
       </mesh>
       {/* River */}
       <mesh geometry={riverBank}>
-        <meshToonMaterial color={shore} gradientMap={grad} side={THREE.DoubleSide} />
+        <meshStandardMaterial map={shoreTex} roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={river}>
         <GhibliWaterMaterial circular={false} />
@@ -955,7 +977,15 @@ export function SolarpunkProperty({
   const grad = useMemo(() => getToonGradient(), []);
   const oakTex = useMemo(() => createOakBeamTexture(), []);
   const foliageTex = useMemo(() => createFoliageTexture(), []);
-  const flagstoneTex = useMemo(() => createFlagstoneTexture(), []);
+  const flagstoneTex = useMemo(() => createPaperFlagstoneTexture(), []);
+  const steppingStoneTex = useMemo(() => createPaperSteppingStoneTexture(), []);
+  const pondShoreTex = useMemo(() => createPaperShoreTexture(evening), [evening]);
+  const rockTex = useMemo(() => [createPaperRockTexture(0), createPaperRockTexture(1)], []);
+  const reedTex = useMemo(() => createPaperReedTexture(), []);
+  const lilyTex = useMemo(
+    () => ({ blossom: createPaperLilyPadTexture(true), plain: createPaperLilyPadTexture(false) }),
+    [],
+  );
   const brickTex = useMemo(() => createBrickChimneyTexture(), []);
   const bushTex = useMemo(
     () => ({
@@ -1039,7 +1069,7 @@ export function SolarpunkProperty({
     shape.closePath();
     return new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false });
   }, []);
-  const meadowTex = useMemo(() => createMeadowGrassTexture(), []);
+  const meadowTex = useMemo(() => createPaperMeadowTexture(), []);
 
   const gardenLight1Ref = useRef<THREE.PointLight>(null);
   const gardenLight2Ref = useRef<THREE.PointLight>(null);
@@ -1091,32 +1121,41 @@ export function SolarpunkProperty({
 
   return (
     <group>
-      {/* === Surrounding Sunlit Painterly Studio Ghibli Meadow === */}
+      {/* === Surrounding Layered Cut-Paper Meadow Collage === */}
       <mesh position={[0, -0.3, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[130, 56]} />
-        <meshToonMaterial map={meadowTex} color={evening ? '#465d41' : '#ffffff'} gradientMap={grad} />
+        <meshStandardMaterial map={meadowTex} color={evening ? '#4E6056' : '#ffffff'} roughness={0.96} />
       </mesh>
       <MeadowGrassTufts evening={evening} />
 
       {/* Curvy country lane with edge lines and a dashed centre line */}
       <CountryRoad evening={evening} />
 
-      {/* Warm hand-painted sandstone & moss flagstone garden walkway */}
+      {/* Layered cut-paper flagstone garden walkway with cream deckled border mat */}
       {/* Ends at the road verge (z ≈ 12.9) instead of overlapping the lane. */}
+      <mesh position={[-0.6, -0.276, 8.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[2.24, 9.04]} />
+        <meshStandardMaterial color={evening ? '#626C73' : PAPER_PALETTE.linen} roughness={0.96} />
+      </mesh>
       <mesh position={[-0.6, -0.27, 8.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[2.1, 8.9]} />
-        <meshStandardMaterial map={flagstoneTex} color={evening ? '#88908a' : '#ffffff'} roughness={0.92} />
+        <meshStandardMaterial map={flagstoneTex} color={evening ? '#7D8A92' : '#ffffff'} roughness={0.94} />
       </mesh>
-      {/* Stepping stones branching to the herb spiral & pond */}
+      {/* Cut-paper stepping stones branching to the herb spiral & pond */}
       {[
-        [1.1, -0.265, 5.4],
-        [2.4, -0.265, 5.2],
-        [4.1, -0.265, 5.0],
-        [5.4, -0.265, 4.7],
+        [1.1, -0.266, 5.4],
+        [2.4, -0.266, 5.2],
+        [4.1, -0.266, 5.0],
+        [5.4, -0.266, 4.7],
       ].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]} rotation={[-Math.PI / 2, 0, i * 0.4]}>
-          <circleGeometry args={[0.38, 10]} />
-          <meshToonMaterial color="#dfd4c0" gradientMap={grad} />
+        <mesh key={i} position={p as [number, number, number]} rotation={[-Math.PI / 2, 0, i * 0.65]} receiveShadow>
+          <planeGeometry args={[0.88, 0.88]} />
+          <meshStandardMaterial
+            map={steppingStoneTex}
+            color={evening ? '#849098' : '#ffffff'}
+            alphaTest={0.45}
+            roughness={0.94}
+          />
         </mesh>
       ))}
 
@@ -1395,29 +1434,76 @@ export function SolarpunkProperty({
         </mesh>
       </group>
 
-      {/* === Sparkling Garden Pond (Studio Ghibli water shader) === */}
+      {/* === Sparkling Cut-Paper Garden Pond (shore rim, paper rocks, cattails & lily pads) === */}
       <group position={[7.8, -0.26, 4.4]}>
+        {/* Outer cream linen paper rim + sandy craft-paper bank */}
+        <mesh position={[0, -0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[2.38, 32]} />
+          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+        </mesh>
+        <mesh position={[0, -0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[2.24, 32]} />
+          <meshStandardMaterial map={pondShoreTex} roughness={0.95} />
+        </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0.2]}>
-          <circleGeometry args={[2.1, 24]} />
+          <circleGeometry args={[2.06, 32]} />
           <GhibliWaterMaterial circular />
         </mesh>
-        {[0, 0.7, 1.4, 2.1, 2.9, 3.8, 4.6, 5.4].map((a, i) => (
-          <mesh
-            key={i}
-            position={[Math.cos(a) * 2.05, 0.1, Math.sin(a) * 2.05]}
-            scale={[1.2, 0.55, 0.9]}
-          >
-            <dodecahedronGeometry args={[0.3, 0]} />
-            <meshToonMaterial color="#c8c0b2" gradientMap={grad} />
+        {/* 8 layered cut-paper river rocks around the bank */}
+        {[0, 0.72, 1.42, 2.15, 2.92, 3.78, 4.58, 5.42].map((a, i) => {
+          const rx = Math.cos(a) * 2.12;
+          const rz = Math.sin(a) * 2.12;
+          const s = 0.76 + (i % 3) * 0.14;
+          const tex = rockTex[i % 2];
+          const tint = evening ? '#82909A' : '#ffffff';
+          return (
+            <group key={i} position={[rx, 0.24 * s, rz]} rotation={[0, 0.78 + (i % 3 - 1) * 0.25, 0]}>
+              <mesh position={[0, 0, -0.05]} castShadow receiveShadow>
+                <planeGeometry args={[0.92 * s, 0.68 * s]} />
+                <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
+              </mesh>
+              <mesh position={[0.04, -0.03, 0.06]} rotation={[0, 0.24, 0]} castShadow receiveShadow>
+                <planeGeometry args={[0.72 * s, 0.54 * s]} />
+                <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
+              </mesh>
+            </group>
+          );
+        })}
+        {/* 3 upright cut-paper cattail & reed tufts along the back/side edges */}
+        {[
+          [-1.55, 0.52, -1.45, 0.65],
+          [1.62, 0.56, -1.32, 0.95],
+          [-1.85, 0.48, 0.95, 0.55],
+        ].map(([x, y, z, rot], i) => (
+          <mesh key={`reed-${i}`} position={[x, y, z]} rotation={[0, rot, 0]} castShadow>
+            <planeGeometry args={[0.92, 1.15]} />
+            <meshStandardMaterial
+              map={reedTex}
+              color={evening ? '#7D8E98' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
           </mesh>
         ))}
-        <mesh position={[-0.4, 0.03, 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.32, 12]} />
-          <meshToonMaterial color="#5da346" gradientMap={grad} />
+        {/* Cut-paper floating lily pads (one with cream/sun water-lily blossom) */}
+        <mesh position={[-0.42, 0.025, 0.35]} rotation={[-Math.PI / 2, 0, 0.4]}>
+          <planeGeometry args={[0.78, 0.78]} />
+          <meshStandardMaterial
+            map={lilyTex.blossom}
+            color={evening ? '#8496A0' : '#ffffff'}
+            alphaTest={0.45}
+            roughness={0.92}
+          />
         </mesh>
-        <mesh position={[0.55, 0.03, -0.4]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.25, 12]} />
-          <meshToonMaterial color="#6db54f" gradientMap={grad} />
+        <mesh position={[0.58, 0.025, -0.42]} rotation={[-Math.PI / 2, 0, 2.1]}>
+          <planeGeometry args={[0.62, 0.62]} />
+          <meshStandardMaterial
+            map={lilyTex.plain}
+            color={evening ? '#8496A0' : '#ffffff'}
+            alphaTest={0.45}
+            roughness={0.92}
+          />
         </mesh>
       </group>
 
