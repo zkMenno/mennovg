@@ -442,24 +442,26 @@ export function createBattlematTexture(): THREE.CanvasTexture {
   // Underground stream in lower-left
   ctx.fillStyle = 'rgba(82, 136, 160, 0.45)';
   ctx.beginPath();
-  ctx.moveTo(64, 416);
-  ctx.bezierCurveTo(180, 355, 295, 445, 415, 390);
-  ctx.lineTo(415, 445);
-  ctx.bezierCurveTo(295, 495, 180, 405, 64, 468);
+  ctx.moveTo(40, 392);
+  ctx.bezierCurveTo(110, 345, 190, 420, 268, 378);
+  ctx.lineTo(268, 430);
+  ctx.bezierCurveTo(190, 470, 110, 395, 40, 444);
   ctx.closePath();
   ctx.fill();
 
-  // Official DungeonTracker horizontal light-mode crest in lower-right parchment cartouche
+  // Official DungeonTracker horizontal light-mode logo in a wide lower-right parchment cartouche,
+  // sized to read from the default Studio camera (T-017).
   const drawMatLogo = (logoImg?: HTMLImageElement) => {
-    ctx.fillStyle = 'rgba(246, 237, 217, 0.94)';
-    ctx.fillRect(468, 434, 276, 56);
+    const box = { x: 292, y: 408, w: 456, h: 88 };
+    ctx.fillStyle = 'rgba(250, 243, 226, 0.97)';
+    ctx.fillRect(box.x, box.y, box.w, box.h);
     ctx.strokeStyle = '#6f4e37';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(468, 434, 276, 56);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(box.x, box.y, box.w, box.h);
     if (logoImg && logoImg.naturalWidth > 0) {
-      const targetW = 246;
+      const targetW = 424;
       const targetH = (logoImg.naturalHeight / logoImg.naturalWidth) * targetW;
-      ctx.drawImage(logoImg, 483, 462 - targetH / 2, targetW, targetH);
+      ctx.drawImage(logoImg, box.x + (box.w - targetW) / 2, box.y + box.h / 2 - targetH / 2, targetW, targetH);
     }
   };
 

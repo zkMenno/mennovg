@@ -27,6 +27,7 @@ interface LivingRoomSceneProps {
   evening: boolean;
   duskActive: boolean;
   resetNonce: number;
+  cameraResetNonce?: number;
   qualityTier: QualityTier;
   onQualityTierChange: (tier: QualityTier) => void;
   onSelectView: (mode: ViewMode) => void;
@@ -230,6 +231,7 @@ export function LivingRoomScene({
   evening,
   duskActive,
   resetNonce,
+  cameraResetNonce,
   qualityTier,
   onQualityTierChange,
   onSelectView,
@@ -358,6 +360,7 @@ export function LivingRoomScene({
       <CameraRig
         viewMode={viewMode}
         resetNonce={resetNonce}
+        cameraResetNonce={cameraResetNonce}
         onDragChange={onDragChange}
       />
 

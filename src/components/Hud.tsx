@@ -12,6 +12,7 @@ interface HudProps {
   onToggleSound: () => void;
   showShortcuts: boolean;
   onToggleShortcuts: () => void;
+  onResetCamera: () => void;
 }
 
 /** Isolated clock button so ticking time never re-renders App or the 3D Canvas. */
@@ -64,6 +65,7 @@ export function Hud({
   onToggleSound,
   showShortcuts,
   onToggleShortcuts,
+  onResetCamera,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
 
@@ -72,7 +74,16 @@ export function Hud({
       <header className="hud-header">
         {/* The visible brand badge was removed (Menno, 3 Dec 2026); the page keeps its heading. */}
         <h1 className="sr-only">menno. Solarpunk Maker Studio</h1>
-        <span aria-hidden="true" />
+        {/* Always-visible reset camera button (T-017), top-left corner, clear of the scene pins. */}
+        <button
+          type="button"
+          className="hud-btn"
+          style={{ pointerEvents: 'auto' }}
+          onClick={onResetCamera}
+          title="Reset the camera to the default view (R)"
+        >
+          ↺ Reset view
+        </button>
 
         <div className="hud-actions">
           <LightingToggle lightingMode={lightingMode} onCycleLighting={onCycleLighting} />
