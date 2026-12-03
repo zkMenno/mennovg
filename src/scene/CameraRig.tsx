@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
+import { sceneBus } from './sceneBus';
 import {
   EXTERIOR_CAMERA,
   OVERVIEW_CAMERA,
@@ -38,6 +39,11 @@ export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps
   }, [viewMode, resetNonce]);
 
   useFrame((_, delta) => {
+    // Hold Space: left-drag pans instead of orbiting.
+    if (controlsRef.current) {
+      const left = sceneBus.panMode ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+      if (controlsRef.current.mouseButtons.LEFT !== left) controlsRef.current.mouseButtons.LEFT = left;
+    }
     if (!isAnimating.current || !controlsRef.current) return;
 
     const speed = viewMode === 'exterior' ? 3.2 : 3.8;
