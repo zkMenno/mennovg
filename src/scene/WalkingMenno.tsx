@@ -5,6 +5,7 @@ import type { StationId } from '../data/stations';
 import { Character, CharacterMotion } from './props/Character';
 import { focusedStation, sceneBus } from './sceneBus';
 import { stepAlongPath, turnToward, WALK_SPEED } from './walker';
+import type { SceneIconName } from '../components/SceneIcon';
 
 /** Where Menno stands at each station, in world coordinates, and which way he faces. */
 const SPOTS: Record<StationId, { pos: [number, number]; face: number }> = {
@@ -80,7 +81,7 @@ export type NearbyTarget =
   | { kind: 'station'; id: StationId }
   | { kind: 'dog' }
   | { kind: 'door' }
-  | { kind: 'prop'; message: string; sfx: 'click' | 'dog' | 'printer3d' };
+  | { kind: 'prop'; message: string; icon: SceneIconName; sfx: 'click' | 'dog' | 'printer3d' };
 
 /** Nearest interactive workbench or studio prop within reach (for Spacebar / E interaction). */
 export function nearestInteractable(x: number, z: number): NearbyTarget | null {
@@ -102,17 +103,20 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   consider(Math.hypot(sceneBus.dogPos[0] - x, sceneBus.dogPos[1] - z), 1.45, { kind: 'dog' });
   consider(Math.hypot(4.82 - x, -2.6 - z), 1.25, {
     kind: 'prop',
-    message: '😼 The only mouse I ever caught was charging upside down. *purr*',
+    message: 'The only mouse I ever caught was charging upside down. *purr*',
+    icon: 'cat',
     sfx: 'dog',
   });
   consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {
     kind: 'prop',
-    message: '🖨️ The 3D printer goes brrr',
+    message: 'The 3D printer goes brrr',
+    icon: 'printer-3d',
     sfx: 'printer3d',
   });
   consider(Math.hypot(0.12 - x, -4.22 - z), 1.55, {
     kind: 'prop',
-    message: '🔥 Cast-iron wood burner, crackling away on oak logs.',
+    message: 'Cast-iron wood burner, crackling away on oak logs.',
+    icon: 'sauna',
     sfx: 'click',
   });
   consider(Math.hypot(-0.6 - x, 4.05 - z), 1.15, { kind: 'door' });

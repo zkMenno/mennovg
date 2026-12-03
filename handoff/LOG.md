@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 - `T-026` Toast icons + mower lines (`t-026-toast-icons`, ready to merge)
+- Prop toasts lose their emoji and show their own paper `SceneIcon` (22 px, centred on the first line).
+- `onInspectProp(message, icon?: SceneIconName)` through the scene; `App.tsx` renders the icon.
+- Robot mower rotates 5 lines in order; dog lines rotate per state (garden, studio, asleep).
+- Files touched: `src/App.tsx`, `src/index.css`, toast strings + prop types in `src/scene/**`, `collab/*`, `handoff/*`.
+- Deviations: lamp uses `solar-charger`, wood burner uses `sauna` (no own icon); charger dashboard emoji left (not toasts).
+
 ## 2026-12-03 - Coordinator: wave 2 merge + waves 1+2 deploy (Claude)
 - Merged `T-020`, `T-021`, `T-022`, `T-023` (icons, renumbered from branch `t-019-scene-icons`) to `main` with `--no-ff`; build green after each. Docs conflicts kept both sides; charger hover kept main's empty verb.
 - Fixes: last visible em dash (`SceneErrorBoundary.tsx`), hovered pins drew over the tablet (`zIndexRange [29, 21]`).

@@ -7,12 +7,13 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 ## Current state
 - **Live (`https://menno.vg`):** files from `mennovg` `main` @ `1a377dc` deployed via `AppInfra` PR #231 (`c86f9c8`, 2026-12-03 23:45). Waves 1 and 2 are in.
 - **Live problem:** since `AppInfra` #229 menno.vg proxies to the `mennovg:3000` admin container, which is not running. Caddy's fallback serves the static files with status 502 and browsers refuse module scripts with a 502, so the site hangs on its loading screen. Fix: `AppInfra` PR #232 (fallback answers 200), waiting on Menno's merge. Longer term: set the admin secrets and start the container (`T-015`).
-- **On `main` and deployed:** `T-016` tablet shell, `T-017` studio camera, `T-018` exterior hover, `T-019` (`ebfc927`) Menno feedback #1-#9, `T-020` copy pass, `T-021` faces + layout, `T-022` toast close + phone HUD + loading screen, `T-023` scene icons (dev-only `?icons` sheet; toast wiring still to do), hovered pins below the tablet.
+- **On `main` and deployed:** `T-016` tablet shell, `T-017` studio camera, `T-018` exterior hover, `T-019` (`ebfc927`) Menno feedback #1-#9, `T-020` copy pass, `T-021` faces + layout, `T-022` toast close + phone HUD + loading screen, `T-023` scene icons (dev-only `?icons` sheet), hovered pins below the tablet.
+- **Ready to merge:** `T-026` (`t-026-toast-icons`): prop toasts show their own `SceneIcon` instead of an emoji, mower line rotation, per-state dog rotation.
 - **Review rule:** no cross-model reviews on mennovg (Menno, 3 Dec); ship after a self-check (build + screenshots).
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
-- **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; wire `SceneIcon` into prop toasts (replaces the emoji, `.action-toast__icon` slot is ready); `T-002`, `T-003` housekeeping.
+- **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; `T-002`, `T-003` housekeeping.
 - **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`); `LivingRoomScene.tsx` still writes "Loading projects" into the now hidden `#boot-status`; EV open-app button points at GitHub until a live URL is set.
 
 ## Open questions (Menno / Claude)

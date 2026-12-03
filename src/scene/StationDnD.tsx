@@ -12,6 +12,7 @@ import { TableTablet } from './props/TableTablet';
 import { soundscape } from './soundscape';
 import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
+import type { SceneIconName } from '../components/SceneIcon';
 
 interface StationDnDProps {
   active: boolean;
@@ -19,7 +20,7 @@ interface StationDnDProps {
   duskActive: boolean;
   onSelect: (id: StationId) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 function DiningChair({
@@ -318,7 +319,7 @@ export function StationDnD({
                 : roll === 1
                   ? '. Critical miss.'
                   : '';
-            onInspectProp?.(`🎲 Rolled a d20: ${roll}${flair}`);
+            onInspectProp?.(`Rolled a d20: ${roll}${flair}`, 'd20');
           }}
           onPointerOver={(e) => {
             if (!showPin) return;

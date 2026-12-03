@@ -4,6 +4,7 @@ import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
+import type { SceneIconName } from '../../components/SceneIcon';
 
 interface CodingTvProps {
   position: [number, number, number];
@@ -11,7 +12,7 @@ interface CodingTvProps {
   evening?: boolean;
   interactive?: boolean;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 const TASKS = [
@@ -195,7 +196,7 @@ export function CodingTv({
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
-        onInspectProp?.(`📺 Day ${swarmDay()}: the agent swarm is still building. No sandbox escape so far.`);
+        onInspectProp?.(`Day ${swarmDay()}: the agent swarm is still building. No sandbox escape so far.`, 'tv');
       }}
       onPointerOver={(e) => {
         if (!interactive) return;

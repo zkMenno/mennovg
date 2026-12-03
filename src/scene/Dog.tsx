@@ -8,12 +8,13 @@ import { sceneBus } from './sceneBus';
 import { soundEffects } from './soundEffects';
 import { timeState } from './timeOfDay';
 import { stepAlongPath } from './walker';
+import type { SceneIconName } from '../components/SceneIcon';
 
 interface DogProps {
   interactive: boolean;
   evening: boolean;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 const INDOOR_SPOT: [number, number] = [-0.35, 3.35];
@@ -42,27 +43,27 @@ const SLEEP_SETTLE_SEC = 0.2;
 const DOG_HOVER_VERB = 'Pet the dog';
 
 const DAY_RESPONSES = [
-  '🐕 Barked at the robot mower again. Pretty sure it\'s plotting world domination.',
-  '🐕 Pull request for more pets: auto-approved.',
-  '🐕 I\'m aligned with whichever intelligence gives the best pets.',
-  '🐕 Roll a d20 to see where you get to pet me. Nat 20: belly rubs.',
-  '🐕 The humanoid in the corner deserves a Fields Medal.',
+  'Barked at the robot mower again. Pretty sure it\'s plotting world domination.',
+  'Pull request for more pets: auto-approved.',
+  'I\'m aligned with whichever intelligence gives the best pets.',
+  'Roll a d20 to see where you get to pet me. Nat 20: belly rubs.',
+  'The humanoid in the corner deserves a Fields Medal.',
 ];
 
 const OUTDOOR_RESPONSES = [
-  '🐕 They call it a Passivhaus. Clearly they\'ve never met me.',
-  '🐕 Guarding the food forest from squirrels. Squirrels lead 3–0.',
-  '🐕 Just buried a bone under the apple tree. Technically, that\'s agroforestry.',
-  '🐕 Watched the bees for an hour. Decided they\'re in charge.',
-  '🐕 Zoomies paused for pets. Zoomies resume shortly.',
+  'They call it a Passivhaus. Clearly they\'ve never met me.',
+  'Guarding the food forest from squirrels. Squirrels lead 3–0.',
+  'Just buried a bone under the apple tree. Technically, that\'s agroforestry.',
+  'Watched the bees for an hour. Decided they\'re in charge.',
+  'Zoomies paused for pets. Zoomies resume shortly.',
 ];
 
 const NIGHT_RESPONSES = [
-  '🐕 Low-power mode. Waking up for treats only.',
-  '🐕 That 3D-printed toy should be ready by morning. Can\'t wait!',
-  '🐕 Off to Dungeons & Dreams. Tonight I\'m the Dog Master.',
-  '🐕 Hit my daily token limit. Resets at sunrise.',
-  '🐕 Ate 14 biscuits in parallel today. Now compacting context.',
+  'Low-power mode. Waking up for treats only.',
+  'That 3D-printed toy should be ready by morning. Can\'t wait!',
+  'Off to Dungeons & Dreams. Tonight I\'m the Dog Master.',
+  'Hit my daily token limit. Resets at sunrise.',
+  'Ate 14 biscuits in parallel today. Now compacting context.',
 ];
 
 const _worldPos = new THREE.Vector3();
@@ -99,7 +100,7 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
   const { camera } = useThree();
   const [hovered, setHovered] = useState(false);
   const petUntil = useRef(0);
-  const petCount = useRef(0);
+  const petCount = useRef({ garden: 0, studio: 0, asleep: 0 });
 
   const rootRef = useRef<THREE.Group>(null);
   const billboardRef = useRef<THREE.Group>(null);
@@ -323,12 +324,11 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
         // Menno walks over first (even out to the yard!), then kneels & pets the dog
         sceneBus.petDogCallback = () => {
           petUntil.current = performance.now() + 2600;
-          const list = sceneBus.dogSleeping
-            ? NIGHT_RESPONSES
-            : sceneBus.dogOutdoors
-              ? OUTDOOR_RESPONSES
-              : DAY_RESPONSES;
-          onInspectProp?.(list[petCount.current++ % list.length]);
+          // One counter per state: lines rotate in order, so a state never repeats its previous line.
+          const state = sceneBus.dogSleeping ? 'asleep' : sceneBus.dogOutdoors ? 'garden' : 'studio';
+          const list = state === 'asleep' ? NIGHT_RESPONSES : state === 'garden' ? OUTDOOR_RESPONSES : DAY_RESPONSES;
+          const n = petCount.current[state]++;
+          onInspectProp?.(list[n % list.length], 'dog');
         };
         sceneBus.petDogNonce += 1;
       }}

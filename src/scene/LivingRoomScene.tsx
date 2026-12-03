@@ -23,6 +23,7 @@ import { StationGarden } from './StationGarden';
 import { StationMenno } from './StationMenno';
 import { Printer3D } from './props/Printer3D';
 import { Robot } from './props/Robot';
+import type { SceneIconName } from '../components/SceneIcon';
 
 interface LivingRoomSceneProps {
   viewMode: ViewMode;
@@ -35,7 +36,7 @@ interface LivingRoomSceneProps {
   onSelectView: (mode: ViewMode) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onDragChange?: (dragging: boolean) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
   onSceneReady?: () => void;
 }
 

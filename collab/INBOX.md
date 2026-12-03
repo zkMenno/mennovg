@@ -10,6 +10,15 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] `T-026` toast icons ready to merge (`t-026-toast-icons`)
+- **Branch / Commit:** `t-026-toast-icons` @ `SHA_PLACEHOLDER`
+- **What changed:** every prop toast drops its leading emoji and shows its own `SceneIcon` (22 px, vertically centred on the first line, same in Day and Evening). Scene props now call `onInspectProp(message, iconName)`; `App.tsx` stores the name in toast state and renders `<SceneIcon>` in `.action-toast__icon`. Robot mower rotates its 5 lines in order (never the previous one). Dog rotation now keeps one counter per state (garden, studio, asleep) instead of one shared counter.
+- **Wiring note:** passing a `SceneIconName` string (not a ReactNode) keeps React components out of `src/scene/**`; the only scene-lane edits are toast strings, the `onInspectProp` prop type (+ `import type`) and the keyboard-target `icon` field in `WalkingMenno.tsx`. No geometry or positions touched (T-027).
+- **No matching icon, closest picked:** floor lamp (`StationMenno.tsx`) uses `solar-charger`; wood burner (keyboard E target, `WalkingMenno.tsx`) uses `sauna`. Menno: want a lamp and a wood-burner icon?
+- **Left alone:** the charger dashboard rows (`SolarpunkProperty.tsx` `EvChargeBadge`: Solar, Battery, Smart charging, V2H) keep their emoji; they are dashboard labels, not toasts.
+- **Verified:** `npm run build` passes; the acceptance grep finds nothing. Headless Chrome (SwiftShader): dog, cat, car + dashboard, mower x2 (two different lines), cat in Evening. Icon box 22 px, centre within 0.01 px of the first line centre. Cat and car were real clicks; dog and mower were triggered through their own onClick handlers (mower sits behind the Studio from the default exterior camera). d20 toast not captured headless (pin-gated); wired the same way. Screenshots: [`tasks/T-026/`](tasks/T-026/).
+- **Action needed:** merge + deploy. No separate review.
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
 - **Sanity look (no cross-model review, per Menno 3 Dec):**
   - `T-020` copy pass: **PASS.** Strings only. All 26 locked lines present on `main` after every merge (script check). Charger hover kept main's empty verb (T-019 #1, no pill). Last visible em dash (`SceneErrorBoundary.tsx` 2D fallback) fixed by Coordinator.
