@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Outlines } from '@react-three/drei';
 import { StationId } from '../data/stations';
 import { WalkingMenno } from './WalkingMenno';
+import { HoverGlow } from './props/HoverGlow';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
 import { createSecondBrainMonitorTexture } from './textures';
@@ -206,24 +207,37 @@ export function StationMenno({
           onHoverChange?.(false);
         }}
       >
+        <HoverGlow active={lampHovered} radius={0.5} y={0.025} lightY={1.5} lightDistance={2.8} />
         <mesh position={[0, 0.03, 0]} castShadow>
           <cylinderGeometry args={[0.24, 0.26, 0.06, 16]} />
-          <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
-          <Outlines thickness={lampHovered ? 0.022 : 0.012} color={lampHovered ? '#f7d58b' : INK_OUTLINE} />
+          <meshStandardMaterial
+            color="#cfa052"
+            emissive="#ffdc88"
+            emissiveIntensity={lampHovered ? 0.4 : 0}
+            metalness={0.72}
+            roughness={0.32}
+          />
+          <Outlines thickness={lampHovered ? 0.032 : 0.012} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
         </mesh>
         <mesh position={[0, 0.96, 0]} castShadow>
           <cylinderGeometry args={[0.024, 0.028, 1.86, 10]} />
-          <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
+          <meshStandardMaterial
+            color="#cfa052"
+            emissive="#ffdc88"
+            emissiveIntensity={lampHovered ? 0.35 : 0}
+            metalness={0.72}
+            roughness={0.32}
+          />
         </mesh>
         <mesh position={[0, 1.94, 0]} castShadow>
           <cylinderGeometry args={[0.22, 0.34, 0.44, 16]} />
           <meshStandardMaterial
             color="#f7ecd6"
             emissive="#ffca78"
-            emissiveIntensity={isLampLit ? 1.15 : 0.08}
+            emissiveIntensity={isLampLit ? (lampHovered ? 1.55 : 1.15) : lampHovered ? 0.55 : 0.08}
             roughness={0.85}
           />
-          <Outlines thickness={lampHovered ? 0.024 : 0.014} color={lampHovered ? '#ffe29a' : INK_OUTLINE} />
+          <Outlines thickness={lampHovered ? 0.034 : 0.014} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
         </mesh>
         {isLampLit && (
           <pointLight

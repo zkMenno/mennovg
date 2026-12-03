@@ -1,10 +1,11 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
 import { StationId } from '../data/stations';
 import { createBattlematTexture, createDmCrestTexture } from './textures';
 import { Character } from './props/Character';
+import { HoverGlow } from './props/HoverGlow';
 import { StationWrapper } from './StationWrapper';
 import { TablePlayer } from './TablePlayer';
 import { getToonGradient, INK_OUTLINE } from './toon';
@@ -66,6 +67,7 @@ export function StationDnD({
   const battlematTex = useMemo(() => createBattlematTexture(), []);
   const dmCrestTex = useMemo(() => createDmCrestTexture(), []);
   const candleLightRef = useRef<THREE.PointLight>(null);
+  const [d20Hovered, setD20Hovered] = useState(false);
 
   useFrame(({ clock }) => {
     if (!candleLightRef.current) return;
@@ -290,35 +292,45 @@ export function StationDnD({
       </StationWrapper>
 
       {/* Interactive oversized lucky d20 on the front-left corner of the D&D table (click to roll!) */}
-      <mesh
-        position={[0.85, 0.87, 2.02]}
-        castShadow
-        onClick={(e) => {
-          if (!showPin) return;
-          e.stopPropagation();
-          const roll = Math.floor(Math.random() * 20) + 1;
-          const flair =
-            roll === 20
-              ? ' — CRITICAL HIT!'
-              : roll === 1
-                ? ' — Critical miss!'
-                : '';
-          onInspectProp?.(`🎲 Rolled a d20: ${roll}${flair}`);
-        }}
-        onPointerOver={(e) => {
-          if (!showPin) return;
-          e.stopPropagation();
-          onHoverChange?.(true, 'Roll Lucky d20');
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          onHoverChange?.(false);
-        }}
-      >
-        <icosahedronGeometry args={[0.075, 0]} />
-        <meshToonMaterial color="#d44d4d" gradientMap={grad} />
-        <Outlines thickness={0.015} color="#ffe29a" />
-      </mesh>
+      <group position={[0.85, 0.87, 2.02]}>
+        <HoverGlow active={d20Hovered} radius={0.22} y={-0.035} lightY={0.28} lightDistance={1.4} />
+        <mesh
+          castShadow
+          scale={d20Hovered ? 1.18 : 1}
+          onClick={(e) => {
+            if (!showPin) return;
+            e.stopPropagation();
+            const roll = Math.floor(Math.random() * 20) + 1;
+            const flair =
+              roll === 20
+                ? ' — CRITICAL HIT!'
+                : roll === 1
+                  ? ' — Critical miss!'
+                  : '';
+            onInspectProp?.(`🎲 Rolled a d20: ${roll}${flair}`);
+          }}
+          onPointerOver={(e) => {
+            if (!showPin) return;
+            e.stopPropagation();
+            setD20Hovered(true);
+            onHoverChange?.(true, 'Roll Lucky d20');
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setD20Hovered(false);
+            onHoverChange?.(false);
+          }}
+        >
+          <icosahedronGeometry args={[0.075, 0]} />
+          <meshStandardMaterial
+            color="#d44d4d"
+            emissive="#ff9970"
+            emissiveIntensity={d20Hovered ? 0.65 : 0.08}
+            roughness={0.35}
+          />
+          <Outlines thickness={d20Hovered ? 0.028 : 0.015} color={d20Hovered ? '#fff2ba' : '#ffe29a'} />
+        </mesh>
+      </group>
     </group>
   );
 }
