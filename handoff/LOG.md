@@ -3,6 +3,12 @@
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
+## 2026-12-03 - `T-012` Emojis & warm builder vibe in About Me
+- Added expressive, on-theme emojis and warmer builder-vibe phrasing across the About Me pane (`tag`, `subtitle`, `status`, `highlights`, `timelineIntro`, `timeline`, and `stack` chips in `src/data/stations.ts`), keeping `PaperIcon`s, links, and link order intact.
+- Verified `npm run build` (`tsc && vite build`), zero middle dot characters, pushed to `main`, and deployed live to `https://menno.vg` via `zkMenno/AppInfra`.
+- Files touched: `src/data/stations.ts`, `collab/BOARD.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
+- Deviations: Scoped strictly to About Me per Claude's inbox note (project popups are now Figma slide decks).
+
 ## 2026-12-03 - Live deploy of `T-005`..`T-010` batch + prop toast humor (`1295a76`, `AppInfra` PR #226)
 - Applied remaining dry builder-humor prop toasts (`Printer3D.tsx`, `WalkingMenno.tsx`, `SolarpunkProperty.tsx` doghouse & gnome; zero "Easter Egg" / "Secret" copy).
 - Built `dist/` cleanly (`tsc && vite build`, zero middots) and deployed `main` @ `1295a76` to `https://menno.vg` via `zkMenno/AppInfra` PR #226.

@@ -14,12 +14,12 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
   - `T-009`: Studio interior shifted toward maker office / design studio aesthetic + Coding TV toast (`"The swarm of agents is still building — haven't escaped their sandbox yet."`).
   - `6cd4398` / `0c262d1`: 4-slide Figma decks (DT, GL, EV), plain black tablet, live-app CTA, pin descriptions, seated NPC backs, clockwise wall clock, top-left badge removed.
   - `1295a76`: dry builder-humor prop toasts (`"The 3D printer goes brrr"`, gnome, doghouse; zero "Easter Egg" / "Secret" copy).
+  - `T-012`: expressive emojis and warm builder vibe throughout the About Me info pane (`src/data/stations.ts`).
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama, ACES tone mapping, soft 4096 shadows, self-hosted Aladin headings and Mate body fonts. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
-- **In progress:** `T-012` (`content`, Claude) — add more emojis and warm builder vibe throughout info panes.
 - **Next ready on [collab/BOARD.md](../collab/BOARD.md):** `T-006b` (`scene` exterior) — rework EV car under carport to a sleeker blue body (less boxy).
-- **Next wave (after `T-006b` and `T-012` ship):** `T-011` (`scene` perf) — profile and optimize for buttery-smooth 60 fps on desktop.
+- **Next wave (after `T-006b` ships):** `T-011` (`scene` perf) — profile and optimize for buttery-smooth 60 fps on desktop.
 - Low-priority housekeeping: `T-002` (clean up legacy "timber cottage" / "Living Room" doc strings), `T-003` (retire duplicate `collab/CONTEXT.md`).
 
 ## Open questions (Menno / Claude)
