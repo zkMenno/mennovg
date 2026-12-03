@@ -269,6 +269,7 @@ export function LivingRoomScene({
         evening={evening}
         duskActive={duskActive}
         onEnterHouse={() => onSelectView('overview')}
+        onExitHouse={() => onSelectView('exterior')}
         onHoverChange={onHoverChange}
         onInspectProp={onInspectProp}
       />

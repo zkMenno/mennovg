@@ -11,7 +11,8 @@ interface HudProps {
   onSelectView: (mode: ViewMode) => void;
   onCycleLighting: () => void;
   onToggleSound: () => void;
-  onResetView: () => void;
+  showShortcuts: boolean;
+  onToggleShortcuts: () => void;
 }
 
 /** Isolated clock button so ticking time never re-renders App or the 3D Canvas. */
@@ -63,7 +64,8 @@ export function Hud({
   onSelectView,
   onCycleLighting,
   onToggleSound,
-  onResetView,
+  showShortcuts,
+  onToggleShortcuts,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
 
@@ -76,14 +78,6 @@ export function Hud({
         </div>
 
         <div className="hud-actions">
-          <button
-            type="button"
-            className="hud-btn"
-            onClick={onResetView}
-            title="Switch between Exterior and Living Room"
-          >
-            {isExterior ? 'Enter House' : 'Step Outside'}
-          </button>
           <LightingToggle lightingMode={lightingMode} onCycleLighting={onCycleLighting} />
           <button
             type="button"
@@ -93,6 +87,15 @@ export function Hud({
             title={soundOn ? 'Turn ambient nature sounds & effects off' : 'Turn ambient nature sounds & effects on'}
           >
             {soundOn ? '🔊 Sound' : '🔇 Sound'}
+          </button>
+          <button
+            type="button"
+            className="hud-btn"
+            onClick={onToggleShortcuts}
+            aria-expanded={showShortcuts}
+            title="Keyboard shortcuts (?)"
+          >
+            ⌨︎
           </button>
           <ContactMenu />
         </div>
@@ -125,11 +128,24 @@ export function Hud({
         ))}
       </nav>
 
+      {showShortcuts && (
+        <aside className="hud-shortcuts" aria-label="Keyboard shortcuts">
+          <ul>
+            <li><kbd>Space</kbd> + drag <span>Pan the view</span></li>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Walk Menno around the room</span></li>
+            <li><kbd>E</kbd> <span>Use the station Menno stands at</span></li>
+            <li><kbd>F</kbd> <span>Front door: step in / out</span></li>
+            <li><kbd>N</kbd> <span>Cycle time of day</span></li>
+            <li><kbd>Esc</kbd> <span>Close / back to the room</span></li>
+          </ul>
+        </aside>
+      )}
+
       {showHint && (isExterior || viewMode === 'overview') && (
         <p className="hud-hint" aria-live="polite">
           {isExterior
-            ? 'Welcome to the property · Click the farmhouse to step inside'
-            : 'Drag to orbit · Scroll to zoom · Click stations or props to explore'}
+            ? 'Welcome to the property · Click the front door to step inside'
+            : 'Drag to orbit · WASD to walk · Press ? for shortcuts'}
         </p>
       )}
     </>

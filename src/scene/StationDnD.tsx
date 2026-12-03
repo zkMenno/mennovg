@@ -225,6 +225,7 @@ export function StationDnD({
           beardColor="#4a3628"
           seated
           hasGlasses
+          glassesStyle="rect"
           bobOffset={0.4}
         />
 

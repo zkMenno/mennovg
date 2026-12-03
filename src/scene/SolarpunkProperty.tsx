@@ -16,6 +16,7 @@ import {
 import { duskFade, evEnergyState, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 import { HoverGlow } from './props/HoverGlow';
+import { Gnome } from './props/Gnome';
 
 function SculptedEvMesh() {
   const { scene } = useGLTF(evModelUrl);
@@ -39,6 +40,7 @@ interface SolarpunkPropertyProps {
   evening: boolean;
   duskActive: boolean;
   onEnterHouse: () => void;
+  onExitHouse: () => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onInspectProp?: (message: string) => void;
 }
@@ -874,6 +876,7 @@ export function SolarpunkProperty({
   evening,
   duskActive,
   onEnterHouse,
+  onExitHouse,
   onHoverChange,
   onInspectProp,
 }: SolarpunkPropertyProps) {
@@ -966,7 +969,7 @@ export function SolarpunkProperty({
   const evWallboxLedRef = useRef<THREE.MeshStandardMaterial>(null);
 
   const [hoveredProp, setHoveredProp] = useState<
-    'house' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | null
+    'house' | 'door' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | null
   >(null);
 
   useFrame(({ clock }) => {
@@ -1108,7 +1111,7 @@ export function SolarpunkProperty({
           />
           <pointLight
             ref={greenhouseLightRef}
-            position={[12.6, 1.35, -6.6]}
+            position={[10.4, 1.35, -0.8]}
             color="#ffd285"
             intensity={0}
             distance={8}
@@ -1134,7 +1137,7 @@ export function SolarpunkProperty({
 
       {/* === Clickable Geodesic Glass Greenhouse Dome (off to the side) === */}
       <group
-        position={[12.6, -0.28, -6.6]}
+        position={[10.4, -0.28, -0.8]}
         onClick={(e) => {
           e.stopPropagation();
           onInspectProp?.('🌱 Geodesic Greenhouse — Heirloom tomatoes, figs & spring seedlings thriving at 24°C.');
@@ -1348,7 +1351,7 @@ export function SolarpunkProperty({
 
       {/* === Clickable Wooden Beehive === */}
       <group
-        position={[8.1, -0.28, 0.9]}
+        position={[12.6, -0.28, -6.6]}
         onClick={(e) => {
           e.stopPropagation();
           onInspectProp?.('🐝 Backyard Beehive — Pollinating the apple & pear guilds all summer long.');
@@ -1491,13 +1494,13 @@ export function SolarpunkProperty({
         </mesh>
       </group>
 
-      {/* 3. Hidden Permaculture Garden Gnome + Wooden Compost Bin */}
+      {/* 3. Hidden Garden Gnome building a birdhouse */}
       <group
         position={[-3.4, -0.28, -5.2]}
         rotation={[0, Math.PI + 0.3, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('🧙‍♂️ Easter Egg found! Backyard Permaculture Gnome (+10 Compost Wisdom).');
+          onInspectProp?.('🧙‍♂️ Easter Egg found! The backyard gnome is building himself a birdhouse (+10 Craft Wisdom).');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -1510,40 +1513,9 @@ export function SolarpunkProperty({
           onHoverChange?.(false);
         }}
       >
-        <HoverGlow active={hoveredProp === 'gnome'} radius={0.95} y={0.05} lightY={0.95} lightDistance={3.2} offset={[-0.25, 0.1]} />
-        {/* Slatted wooden compost bin */}
-        <mesh position={[-0.75, 0.44, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.95, 0.88, 0.9]} />
-          <meshToonMaterial color="#9c6e44" gradientMap={grad} />
-          <Outlines thickness={0.015} color={INK_OUTLINE} />
-        </mesh>
-        {/* Cute little garden gnome */}
-        <group position={[0.15, 0, 0.18]}>
-          {/* Sage tunic body */}
-          <mesh position={[0, 0.24, 0]} castShadow>
-            <cylinderGeometry args={[0.14, 0.19, 0.44, 10]} />
-            <meshToonMaterial color="#4f7c52" gradientMap={grad} />
-            <Outlines
-              thickness={hoveredProp === 'gnome' ? 0.025 : 0.012}
-              color={hoveredProp === 'gnome' ? '#ffe29a' : INK_OUTLINE}
-            />
-          </mesh>
-          {/* Face & fluffy white beard */}
-          <mesh position={[0, 0.5, 0]}>
-            <sphereGeometry args={[0.11, 10, 10]} />
-            <meshToonMaterial color="#f2cca8" gradientMap={grad} />
-          </mesh>
-          <mesh position={[0, 0.42, 0.08]}>
-            <coneGeometry args={[0.1, 0.22, 8]} />
-            <meshToonMaterial color="#f7f4ec" gradientMap={grad} />
-          </mesh>
-          {/* Pointy red gnome hat */}
-          <mesh position={[0, 0.72, -0.02]} rotation={[-0.15, 0, 0]} castShadow>
-            <coneGeometry args={[0.14, 0.36, 10]} />
-            <meshToonMaterial color="#cf483b" gradientMap={grad} />
-            <Outlines thickness={0.012} color={INK_OUTLINE} />
-          </mesh>
-        </group>
+        <HoverGlow active={hoveredProp === 'gnome'} radius={0.85} y={0.05} lightY={0.95} lightDistance={3.2} offset={[0.15, 0.2]} />
+        {/* Gnome building himself a birdhouse; waves when you point at him */}
+        <Gnome hovered={hoveredProp === 'gnome'} />
       </group>
 
       {/* === Lake, river and distant hills === */}
@@ -1756,9 +1728,34 @@ export function SolarpunkProperty({
               </group>
 
               {/* Permanent exterior structure: front doorstep, left & back walls, and covered terrace */}
-              <mesh position={[-0.6, -0.14, 4.75]} receiveShadow>
+              {/* Front doorstep: click to switch between outside and the living room */}
+              <mesh
+                position={[-0.6, -0.14, 4.75]}
+                receiveShadow
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isExterior) onEnterHouse();
+                  else onExitHouse();
+                  setHoveredProp(null);
+                  onHoverChange?.(false);
+                }}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  setHoveredProp('door');
+                  onHoverChange?.(true, isExterior ? 'Enter Living Room' : 'Step Outside');
+                }}
+                onPointerOut={(e) => {
+                  e.stopPropagation();
+                  setHoveredProp(null);
+                  onHoverChange?.(false);
+                }}
+              >
                 <boxGeometry args={[1.9, 0.28, 0.7]} />
-                <meshToonMaterial color="#b8b0a2" gradientMap={grad} />
+                <meshToonMaterial color={hoveredProp === 'door' ? '#cfc6b6' : '#b8b0a2'} gradientMap={grad} />
+                <Outlines
+                  thickness={hoveredProp === 'door' ? 0.03 : 0.012}
+                  color={hoveredProp === 'door' ? '#ffe29a' : INK_OUTLINE}
+                />
               </mesh>
 
               {/* Left wall (behind the terrace) */}

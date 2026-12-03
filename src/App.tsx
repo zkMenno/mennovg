@@ -8,6 +8,8 @@ import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
 import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
 import { soundscape } from './scene/soundscape';
+import { sceneBus } from './scene/sceneBus';
+import { nearestStation } from './scene/WalkingMenno';
 
 const DetailDrawer = lazy(() =>
   import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
@@ -134,22 +136,91 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [sceneReady]);
 
+  const viewModeRef = useRef(viewMode);
+  viewModeRef.current = viewMode;
+  const [panHeld, setPanHeld] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  // Keyboard shortcuts: Space = pan, WASD/arrows = walk Menno, E = use station,
+  // F = front door (in/out), N = cycle time of day, ? = show this list, Esc = back.
   useEffect(() => {
+    const MOVE: Record<string, string> = {
+      w: 'w', a: 'a', s: 's', d: 'd',
+      arrowup: 'w', arrowleft: 'a', arrowdown: 's', arrowright: 'd',
+    };
+    const typing = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    };
     const onKeyDown = (e: KeyboardEvent) => {
+      if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const mode = viewModeRef.current;
+      const inside = mode !== 'exterior';
+      const drawerOpen = inside && mode !== 'overview';
+
       if (e.key === 'Escape') {
+        setShowShortcuts(false);
         setViewMode((prev) => (prev === 'exterior' ? 'exterior' : 'overview'));
+        return;
+      }
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) {
+          sceneBus.panMode = true;
+          setPanHeld(true);
+        }
+        return;
+      }
+      if (MOVE[key] && inside && !drawerOpen) {
+        e.preventDefault();
+        sceneBus.moveKeys.add(MOVE[key]);
+        setHasMoved(true);
+        return;
+      }
+      if (e.repeat) return;
+      if (key === 'e' && inside && !drawerOpen) {
+        const id = nearestStation(sceneBus.mennoPos.x, sceneBus.mennoPos.z);
+        if (id) selectView(id);
+      } else if (key === 'f') {
+        selectView(inside ? 'exterior' : 'overview');
+      } else if (key === 'n') {
+        cycleLighting();
+      } else if (e.key === '?') {
+        setShowShortcuts((v) => !v);
       }
     };
+    const onKeyUp = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (e.key === ' ') {
+        sceneBus.panMode = false;
+        setPanHeld(false);
+      }
+      if (MOVE[key]) sceneBus.moveKeys.delete(MOVE[key]);
+    };
+    const onBlur = () => {
+      sceneBus.moveKeys.clear();
+      sceneBus.panMode = false;
+      setPanHeld(false);
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [selectView, cycleLighting]);
 
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
 
   const cursorClass = isDragging
     ? 'cursor-grabbing'
-    : hoverVerb
+    : panHeld
+      ? 'cursor-grab'
+      : hoverVerb
       ? 'cursor-pointer'
       : 'cursor-grab';
 
@@ -198,7 +269,8 @@ export function App() {
         onSelectView={selectView}
         onCycleLighting={cycleLighting}
         onToggleSound={toggleSound}
-        onResetView={() => selectView(viewMode === 'exterior' ? 'overview' : 'exterior')}
+        showShortcuts={showShortcuts}
+        onToggleShortcuts={() => setShowShortcuts((v) => !v)}
       />
 
       {(propToast || hoverVerb) && !activeStation && (
