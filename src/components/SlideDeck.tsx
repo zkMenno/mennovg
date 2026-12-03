@@ -1,5 +1,5 @@
 import { CSSProperties, KeyboardEvent, PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Deck, Ratio, slideUrl } from '../data/decks';
+import { Deck, Ratio, Rect, slideUrl } from '../data/decks';
 
 const SIZE: Record<Ratio, [number, number]> = { '169': [1200, 675], '43': [1024, 768] };
 /** Below this stage width the slides are too small to read, so we show a text list instead. */
@@ -7,14 +7,29 @@ const PHONE_WIDTH = 560;
 const TIP_WIDTH = 280;
 
 /**
- * Interactive slide deck for a project popup: one Figma-exported SVG per slide, with focusable
+ * Interactive slide deck for a project popup: one Figma-exported WebP per slide, with focusable
  * hotspots over the cards that show their tooltip on hover, keyboard focus and tap.
  * Full screen fills the tablet's screen, not the page.
  * Picks the 4:3 layout when the stage is narrower than 1.5 : 1, the 16:9 layout otherwise.
+ * Pass `index` + `onIndexChange` when the popup's tabs pick the slide; the deck then hides its
+ * own title and dots and keeps only the arrows and tools.
  */
-export function SlideDeck({ deck, evening }: { deck: Deck; evening: boolean }) {
+export function SlideDeck({
+  deck,
+  evening,
+  index: controlledIndex,
+  onIndexChange,
+}: {
+  deck: Deck;
+  evening: boolean;
+  index?: number;
+  onIndexChange?: (i: number) => void;
+}) {
   const [full, setFull] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [ownIndex, setOwnIndex] = useState(0);
+  const controlled = controlledIndex !== undefined;
+  const index = controlled ? controlledIndex : ownIndex;
+  const setIndex = (i: number) => (controlled ? onIndexChange?.(i) : setOwnIndex(i));
   // Theme follows the scene when the deck opens, then stays put: the scene's day cycle is 90 s.
   const [night, setNight] = useState(evening);
   const body = (
@@ -26,6 +41,7 @@ export function SlideDeck({ deck, evening }: { deck: Deck; evening: boolean }) {
       setIndex={setIndex}
       night={night}
       setNight={setNight}
+      controlled={controlled}
     />
   );
   return body;
@@ -39,6 +55,7 @@ function DeckBody({
   setIndex,
   night,
   setNight,
+  controlled,
 }: {
   deck: Deck;
   full: boolean;
@@ -47,6 +64,7 @@ function DeckBody({
   setIndex: (i: number) => void;
   night: boolean;
   setNight: (fn: (n: boolean) => boolean) => void;
+  controlled: boolean;
 }) {
   const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -80,6 +98,11 @@ function DeckBody({
   const [W, H] = SIZE[ratio];
   const scale = box.w && box.h ? Math.min(box.w / W, box.h / H) : 0;
   const active = pinned ?? hovered;
+  // Hotspots that exist in this layout, biggest first so nested cards sit on top of their parent.
+  const spots = slide.hotspots
+    .map((spot) => ({ spot, rect: ratio === '169' ? spot.r169 : spot.r43 }))
+    .filter((s): s is { spot: (typeof slide.hotspots)[number]; rect: Rect } => Boolean(s.rect))
+    .sort((a, b) => b.rect[2] * b.rect[3] - a.rect[2] * a.rect[3]);
 
   // Warm the cache for the neighbouring slides so arrowing through feels instant.
   useEffect(() => {
@@ -140,28 +163,32 @@ function DeckBody({
       onKeyDown={onKeyDown}
     >
       <div className="deck__bar">
-        <p className="deck__title" aria-live="polite">
-          <span className="deck__count">
-            {index + 1} / {count}
-          </span>
-          {slide.title}
-        </p>
+        {!controlled && (
+          <p className="deck__title" aria-live="polite">
+            <span className="deck__count">
+              {index + 1} / {count}
+            </span>
+            {slide.title}
+          </p>
+        )}
         <div className="deck__nav">
         <button type="button" className="deck__arrow" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide">
           ←
         </button>
-        <div className="deck__dots">
-          {deck.slides.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`deck__dot ${i === index ? 'is-active' : ''}`}
-              onClick={() => go(i)}
-              aria-label={`Slide ${i + 1}: ${s.title}`}
-              aria-current={i === index ? 'true' : undefined}
-            />
-          ))}
-        </div>
+        {!controlled && (
+          <div className="deck__dots">
+            {deck.slides.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`deck__dot ${i === index ? 'is-active' : ''}`}
+                onClick={() => go(i)}
+                aria-label={`Slide ${i + 1}: ${s.title}`}
+                aria-current={i === index ? 'true' : undefined}
+              />
+            ))}
+          </div>
+        )}
         <button
           type="button"
           className="deck__arrow"
@@ -208,8 +235,8 @@ function DeckBody({
                 draggable={false}
               />
               <p className="sr-only">{slide.lead}</p>
-              {slide.hotspots.map((spot, i) => {
-                const [x, y, w, h] = ratio === '169' ? spot.r169 : spot.r43;
+              {spots.map(({ spot, rect }, i) => {
+                const [x, y, w, h] = rect;
                 const style: CSSProperties = {
                   left: x * scale,
                   top: y * scale,
@@ -248,11 +275,11 @@ function DeckBody({
                   />
                 );
               })}
-              {active !== null && (
+              {active !== null && spots[active] && (
                 <Tooltip
                   id={tipId}
-                  text={slide.hotspots[active].tip}
-                  rect={ratio === '169' ? slide.hotspots[active].r169 : slide.hotspots[active].r43}
+                  text={spots[active].spot.tip}
+                  rect={spots[active].rect}
                   scale={scale}
                   slideW={W * scale}
                   slideH={H * scale}
@@ -281,7 +308,7 @@ function Tooltip({
 }: {
   id: string;
   text: string;
-  rect: [number, number, number, number];
+  rect: Rect;
   scale: number;
   slideW: number;
   slideH: number;

@@ -72,10 +72,9 @@ export function Hud({
   return (
     <>
       <header className="hud-header">
-        <div className="hud-brand">
-          <h1 className="hud-brand__title">menno.</h1>
-          <span className="hud-brand__sub">Solarpunk Maker Studio</span>
-        </div>
+        {/* The visible brand badge was removed (Menno, 3 Dec 2026); the page keeps its heading. */}
+        <h1 className="sr-only">menno. Solarpunk Maker Studio</h1>
+        <span aria-hidden="true" />
 
         <div className="hud-actions">
           <LightingToggle lightingMode={lightingMode} onCycleLighting={onCycleLighting} />
