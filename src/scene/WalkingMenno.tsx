@@ -9,7 +9,7 @@ import { stepAlongPath, turnToward, WALK_SPEED } from './walker';
 /** Where Menno stands at each station, in world coordinates, and which way he faces. */
 const SPOTS: Record<StationId, { pos: [number, number]; face: number }> = {
   me: { pos: [-1.75, 2.0], face: 0.35 },
-  garden: { pos: [-1.35, -0.5], face: Math.PI },
+  garden: { pos: [-1.35, -0.05], face: Math.PI },
   dnd: { pos: [0.3, 1.45], face: Math.PI / 2 },
   ev: { pos: [2.05, -1.85], face: Math.PI },
 };
@@ -33,22 +33,91 @@ const BODY_RADIUS = 0.22;
 /** Walkable floor and furniture footprints (world x/z) for keyboard walking. */
 const FLOOR = { minX: -5.1, maxX: 5.1, minZ: -4.0, maxZ: 4.1 };
 const BLOCKERS: { minX: number; maxX: number; minZ: number; maxZ: number }[] = [
-  { minX: -3.4, maxX: -0.7, minZ: -2.4, maxZ: -0.62 }, // kitchen island + stools
-  { minX: 1.3, maxX: 3.6, minZ: -4.2, maxZ: -2.4 }, // EV whiteboard corner
-  { minX: 0.62, maxX: 3.5, minZ: 0.3, maxZ: 2.6 }, // D&D table, chairs and DM
-  { minX: -3.8, maxX: -2.65, minZ: 0.7, maxZ: 2.5 }, // oak desk
+  { minX: -3.45, maxX: -0.65, minZ: -2.45, maxZ: -1.05 }, // kitchen island
+  { minX: 1.32, maxX: 3.6, minZ: -3.75, maxZ: -2.75 }, // EV whiteboard
+  { minX: 0.62, maxX: 3.65, minZ: 0.25, maxZ: 2.75 }, // D&D table, chairs and DM
+  { minX: -3.78, maxX: -2.72, minZ: 0.65, maxZ: 2.55 }, // oak desk
   { minX: 4.05, maxX: 5.35, minZ: -4.4, maxZ: -3.05 }, // 3D printer maker stand (back-right corner)
+  { minX: -0.55, maxX: 0.8, minZ: -4.6, maxZ: -3.65 }, // wood burner & slate hearth
+];
+
+/** Freestanding circular furniture: stools, plant pots, pouf, desk chair, lamp, side & blueprint stands. */
+const CIRCLE_BLOCKERS: { x: number; z: number; r: number }[] = [
+  { x: -2.77, z: -0.69, r: 0.3 }, // kitchen bar stool (left)
+  { x: -1.33, z: -0.69, r: 0.3 }, // kitchen bar stool (right)
+  { x: 3.23, z: -2.23, r: 0.3 }, // EV drafting stool
+  { x: 1.0, z: -2.6, r: 0.4 }, // EV prototyping side stand
+  { x: -2.37, z: 1.68, r: 0.34 }, // cognac leather desk chair
+  { x: -1.85, z: 2.6, r: 0.36 }, // boho jute pouf (with sleeping cat)
+  { x: -4.25, z: 2.75, r: 0.3 }, // brass corner floor lamp
+  { x: -4.9, z: -3.9, r: 0.45 }, // back-left fiddle-leaf plant pot
+  { x: -4.85, z: 3.6, r: 0.38 }, // front-left accent plant pot
+  { x: -3.85, z: -4.12, r: 0.28 }, // architectural blueprint tube stand
 ];
 
 function walkable(x: number, z: number): boolean {
   if (x < FLOOR.minX || x > FLOOR.maxX || z < FLOOR.minZ || z > FLOOR.maxZ) return false;
-  return !BLOCKERS.some(
-    (b) => x > b.minX - BODY_RADIUS && x < b.maxX + BODY_RADIUS && z > b.minZ - BODY_RADIUS && z < b.maxZ + BODY_RADIUS,
-  );
+  if (
+    BLOCKERS.some(
+      (b) => x > b.minX - BODY_RADIUS && x < b.maxX + BODY_RADIUS && z > b.minZ - BODY_RADIUS && z < b.maxZ + BODY_RADIUS,
+    )
+  ) {
+    return false;
+  }
+  return !CIRCLE_BLOCKERS.some((c) => {
+    const minD = c.r + BODY_RADIUS;
+    const dx = x - c.x;
+    const dz = z - c.z;
+    return dx * dx + dz * dz < minD * minD;
+  });
 }
 
-/** Where Menno stands at each station (exported for the E-to-interact shortcut). */
-export function nearestStation(x: number, z: number, maxDist = 1.2): StationId | null {
+export type NearbyTarget =
+  | { kind: 'station'; id: StationId }
+  | { kind: 'dog' }
+  | { kind: 'door' }
+  | { kind: 'prop'; message: string; sfx: 'click' | 'dog' };
+
+/** Nearest interactive workbench or studio prop within reach (for Spacebar / E interaction). */
+export function nearestInteractable(x: number, z: number): NearbyTarget | null {
+  let best: NearbyTarget | null = null;
+  let bestD = Infinity;
+
+  const consider = (d: number, maxD: number, target: NearbyTarget) => {
+    if (d < maxD && d < bestD) {
+      bestD = d;
+      best = target;
+    }
+  };
+
+  for (const id of Object.keys(SPOTS) as StationId[]) {
+    const d = Math.hypot(SPOTS[id].pos[0] - x, SPOTS[id].pos[1] - z);
+    consider(d, 1.5, { kind: 'station', id });
+  }
+
+  consider(Math.hypot(sceneBus.dogPos[0] - x, sceneBus.dogPos[1] - z), 1.45, { kind: 'dog' });
+  consider(Math.hypot(-1.85 - x, 2.6 - z), 1.25, {
+    kind: 'prop',
+    message: '🐱 Purrrr… the studio cat stretches happily on the boho pouf.',
+    sfx: 'dog',
+  });
+  consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {
+    kind: 'prop',
+    message: '🖨️ 3D Printer — Prototyping enclosures, tabletop minis & custom hardware mounts.',
+    sfx: 'click',
+  });
+  consider(Math.hypot(0.12 - x, -4.22 - z), 1.55, {
+    kind: 'prop',
+    message: '🔥 Cast-iron wood burner — crackling oak logs keeping the studio cozy.',
+    sfx: 'click',
+  });
+  consider(Math.hypot(-0.6 - x, 4.05 - z), 1.15, { kind: 'door' });
+
+  return best;
+}
+
+/** Where Menno stands at each station (kept for compatibility). */
+export function nearestStation(x: number, z: number, maxDist = 1.5): StationId | null {
   let best: StationId | null = null;
   let bestD = maxDist;
   for (const id of Object.keys(SPOTS) as StationId[]) {
