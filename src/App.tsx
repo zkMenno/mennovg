@@ -36,6 +36,7 @@ export function App() {
   const [soundOn, setSoundOn] = useState<boolean>(() => !soundEffects.isMuted());
   const [hasMoved, setHasMoved] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
+  const [cameraResetNonce, setCameraResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [hoverVerb, setHoverVerb] = useState<string | null>(null);
   const [propToast, setPropToast] = useState<PropToastState | null>(null);
@@ -209,6 +210,15 @@ export function App() {
     }
   }, []);
 
+  // Reset camera (HUD button / R): glide back to the load view. Inside the Studio that is the
+  // overview (closing any open station); outside it is the exterior shot.
+  const resetCamera = useCallback(() => {
+    userInteractedRef.current = true;
+    setHasMoved(true);
+    setViewMode((prev) => (prev === 'exterior' ? 'exterior' : 'overview'));
+    setCameraResetNonce((n) => n + 1);
+  }, []);
+
   const handleHoverChange = useCallback((hovering: boolean, verb?: string) => {
     setHoverVerb((prev) => {
       if (hovering) return verb ?? 'Inspect';
@@ -333,6 +343,8 @@ export function App() {
         selectView(inside ? 'exterior' : 'overview');
       } else if (key === 'n') {
         cycleLighting();
+      } else if (key === 'r') {
+        resetCamera();
       } else if (e.key === '?') {
         setShowShortcuts((v) => !v);
       }
@@ -365,7 +377,7 @@ export function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [selectView, cycleLighting, handleInspectProp]);
+  }, [selectView, cycleLighting, handleInspectProp, resetCamera]);
 
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
@@ -437,6 +449,7 @@ export function App() {
               evening={evening}
               duskActive={duskActive}
               resetNonce={resetNonce}
+              cameraResetNonce={cameraResetNonce}
               qualityTier={qualityTier}
               onQualityTierChange={setQualityTier}
               onSelectView={selectView}
@@ -458,6 +471,7 @@ export function App() {
         onToggleSound={toggleSound}
         showShortcuts={showShortcuts}
         onToggleShortcuts={() => setShowShortcuts((v) => !v)}
+        onResetCamera={resetCamera}
       />
 
       {hoverVerb && !activeStation && !isDragging && pointerRef.current.hasMoved && (

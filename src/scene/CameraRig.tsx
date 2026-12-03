@@ -14,13 +14,22 @@ import {
 interface CameraRigProps {
   viewMode: ViewMode;
   resetNonce: number;
+  /** Bumped by the HUD reset button / R key: glide back to the current view's preset. */
+  cameraResetNonce?: number;
   onDragChange?: (dragging: boolean) => void;
 }
 
 /** Seconds the camera takes to glide to a view; the tablet popup waits for it (App.tsx). */
 export const GLIDE_DURATION = 0.68;
+/** Reset-camera glide (HUD button / R): ~600 ms, shorter under prefers-reduced-motion. */
+const RESET_GLIDE_DURATION = 0.6;
+const RESET_GLIDE_DURATION_REDUCED = 0.22;
 
-export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps) {
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+}
+
+export function CameraRig({ viewMode, resetNonce, cameraResetNonce = 0, onDragChange }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
 
@@ -32,6 +41,8 @@ export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps
   const isAnimating = useRef(false);
   const animElapsed = useRef(0);
   const animStartedAt = useRef(0);
+  const glideDuration = useRef(GLIDE_DURATION);
+  const lastCameraReset = useRef(cameraResetNonce);
 
   useEffect(() => {
     const preset =
@@ -52,10 +63,18 @@ export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps
 
     desiredPos.current.set(...preset.position);
     desiredTarget.current.set(...preset.target);
+    const isReset = cameraResetNonce !== lastCameraReset.current;
+    lastCameraReset.current = cameraResetNonce;
+    glideDuration.current = isReset
+      ? prefersReducedMotion()
+        ? RESET_GLIDE_DURATION_REDUCED
+        : RESET_GLIDE_DURATION
+      : GLIDE_DURATION;
+
     animElapsed.current = 0;
     animStartedAt.current = performance.now();
     isAnimating.current = true;
-  }, [viewMode, resetNonce, camera]);
+  }, [viewMode, resetNonce, cameraResetNonce, camera]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -69,7 +88,7 @@ export function CameraRig({ viewMode, resetNonce, onDragChange }: CameraRigProps
 
     const dt = Math.min(delta, 0.05);
     animElapsed.current += dt;
-    const rawT = Math.min(1, animElapsed.current / GLIDE_DURATION);
+    const rawT = Math.min(1, animElapsed.current / glideDuration.current);
     // Smooth ease-out cubic: brisk start, silky landing
     const ease = 1 - Math.pow(1 - rawT, 3);
 
