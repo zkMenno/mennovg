@@ -10,7 +10,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-025 | DT + GL decks rebuilt in Figma with locked content (5 slides, timeline, Menno badges, light/dark design, deeper tech stack), exported and wired; per-deck default theme | `content` + Figma (+ `SlideDeck.tsx` for `defaultTheme`) | Claude Opus 5.5 (Claude Code), 2026-12-03 | `t-025-project-slides` | [`T-025-project-slides.md`](tasks/T-025-project-slides.md) |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
