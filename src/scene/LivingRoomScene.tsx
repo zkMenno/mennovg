@@ -49,11 +49,10 @@ const NIGHT_AMB = new THREE.Color('#8ba2c7');
 const DAY_FILL = new THREE.Color('#ffe8c8');
 const NIGHT_FILL = new THREE.Color('#f7b97c');
 
-/** Advances the simulated clock: fast in Day-cycle mode, real time in Auto, eased to a fixed hour otherwise. */
+/** Advances the simulated clock: gentle pace in Day-cycle mode, smooth ease-out in static/Auto modes. */
 function TimeDriver() {
   useFrame((_, delta) => {
-    // Real elapsed time (capped at 1 s for tab switches), so slow devices keep the right pace.
-    const dt = Math.min(delta, 1);
+    const dt = Math.min(delta, 0.1);
     const mode = timeState.mode;
     if (mode === 'cycle') {
       timeState.hours = (timeState.hours + (dt * 24) / CYCLE_SECONDS) % 24;
@@ -61,14 +60,19 @@ function TimeDriver() {
     }
     const target = mode === 'auto' ? localHours() : FIXED_HOURS[mode];
     const d = hourDelta(timeState.hours, target);
-    const step = Math.sign(d) * Math.min(Math.abs(d), dt * 7); // ease through dusk, ~7 h per second
+    if (Math.abs(d) < 0.005) {
+      timeState.hours = (target + 24) % 24;
+      return;
+    }
+    // Smooth exponential ease-out (~2.2 s across dusk instead of an abrupt linear jump)
+    const step = d * (1 - Math.exp(-dt * 2.1));
     timeState.hours = (timeState.hours + step + 24) % 24;
   });
   return null;
 }
 
-/** Sky, fog, sun/moon arc and ambient light, all driven by the simulated hour. */
-function DayNightLighting({ evening }: { evening: boolean }) {
+/** Smoothly animates sky, fog, golden-hour light & calm grounded shadows. */
+function DayNightLighting({ evening: _evening }: { evening: boolean }) {
   const { scene } = useThree();
 
   const hemiRef = useRef<THREE.HemisphereLight>(null);
@@ -76,19 +80,32 @@ function DayNightLighting({ evening }: { evening: boolean }) {
   const sunRef = useRef<THREE.DirectionalLight>(null);
   const fillRef = useRef<THREE.DirectionalLight>(null);
 
+  const smoothNight = useRef(nightFactor(timeState.hours));
+  const smoothPos = useRef(new THREE.Vector3(-12, 15.5, 10));
+  const targetPos = useRef(new THREE.Vector3(-12, 15.5, 10));
+
   const tmpSky = useRef(new THREE.Color());
   const tmpFog = useRef(new THREE.Color());
   const tmpSun = useRef(new THREE.Color());
   const cloudShade = useRef(0);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.1);
     const hours = timeState.hours;
-    // Passing clouds now and then soften the sunlight.
     const e = clock.getElapsedTime();
-    cloudShade.current = Math.max(0, Math.sin(e * 0.21) * Math.sin(e * 0.077 + 1.3));
-    const t = nightFactor(hours);
+    // Subtle cloud softness (very gentle so it never flickers)
+    cloudShade.current = Math.max(0, Math.sin(e * 0.16) * Math.sin(e * 0.06 + 1.3));
 
-    // 3-stop sky & fog interpolation (Day -> golden sunrise/sunset at 0.5 -> night)
+    // Smoothly damp nightFactor so light, sky, and fog never step or snap
+    const rawT = nightFactor(hours);
+    smoothNight.current = THREE.MathUtils.lerp(
+      smoothNight.current,
+      rawT,
+      1 - Math.exp(-dt * 4.0),
+    );
+    const t = smoothNight.current;
+
+    // 3-stop sky & fog interpolation (Day -> golden sunset at 0.5 -> night)
     if (t < 0.5) {
       const k = t * 2;
       tmpSky.current.copy(DAY_SKY).lerp(DUSK_SKY, k);
@@ -110,16 +127,20 @@ function DayNightLighting({ evening }: { evening: boolean }) {
 
     if (sunRef.current) {
       sunRef.current.color.copy(tmpSun.current);
-      sunRef.current.intensity = THREE.MathUtils.lerp(1.85, 0.45, t) * (1 - cloudShade.current * 0.25);
-      // Sun travels east -> west across the day; the moon takes over at night.
-      const a = ((hours - 6) / 12) * Math.PI;
-      const sunX = -Math.cos(a) * 18;
-      const sunY = 3 + Math.max(Math.sin(a), 0) * 15;
-      sunRef.current.position.set(
-        THREE.MathUtils.lerp(sunX, -10, t),
-        THREE.MathUtils.lerp(sunY, 12, t),
-        THREE.MathUtils.lerp(9, 8, t),
+      // Dip directional intensity gently through dusk so shadow angle stays completely calm
+      sunRef.current.intensity = THREE.MathUtils.lerp(1.85, 0.48, t) * (1 - cloudShade.current * 0.16);
+
+      // Gentle, grounded sun/moon drift on the sunlit window side (never whips 180° across the room)
+      const gentleArc = Math.sin(((hours - 6) / 12) * Math.PI);
+      const dayShiftX = -12 + Math.cos(((hours - 6) / 12) * Math.PI) * -3.5;
+      const dayShiftY = 12.5 + Math.max(gentleArc, 0) * 4.0;
+      targetPos.current.set(
+        THREE.MathUtils.lerp(dayShiftX, -10.5, t),
+        THREE.MathUtils.lerp(dayShiftY, 13.0, t),
+        THREE.MathUtils.lerp(10.0, 8.5, t),
       );
+      smoothPos.current.lerp(targetPos.current, 1 - Math.exp(-dt * 2.5));
+      sunRef.current.position.copy(smoothPos.current);
     }
     if (hemiRef.current) {
       hemiRef.current.color.copy(DAY_HEMI_SKY).lerp(NIGHT_HEMI_SKY, t);
@@ -128,7 +149,7 @@ function DayNightLighting({ evening }: { evening: boolean }) {
     }
     if (ambRef.current) {
       ambRef.current.color.copy(DAY_AMB).lerp(NIGHT_AMB, t);
-      ambRef.current.intensity = THREE.MathUtils.lerp(0.36, 0.2, t);
+      ambRef.current.intensity = THREE.MathUtils.lerp(0.36, 0.22, t);
     }
     if (fillRef.current) {
       fillRef.current.color.copy(DAY_FILL).lerp(NIGHT_FILL, t);
@@ -138,13 +159,14 @@ function DayNightLighting({ evening }: { evening: boolean }) {
 
   return (
     <>
-      <color attach="background" args={[evening ? '#1a2230' : '#c8e4f2']} />
-      <fog attach="fog" args={[evening ? '#1a2230' : '#d8ecf4', 40, 120]} />
+      {/* Static initial args so React never re-mounts background/fog on theme flip */}
+      <color attach="background" args={['#c8e4f2']} />
+      <fog attach="fog" args={['#d8ecf4', 40, 120]} />
       <hemisphereLight ref={hemiRef} args={['#eaf5ff', '#9cbd67', 0.96]} />
       <ambientLight ref={ambRef} intensity={0.36} color="#fff7e8" />
       <directionalLight
         ref={sunRef}
-        position={[-12, 16, 10]}
+        position={[-12, 15.5, 10]}
         intensity={1.85}
         color="#fff0d4"
         castShadow
