@@ -1,11 +1,14 @@
 import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { StationId, ViewMode } from '../data/stations';
 import { Atmosphere } from './Atmosphere';
 import { CameraRig } from './CameraRig';
 import { Clouds } from './Clouds';
 import { Dog } from './Dog';
+import { SkyDome } from './SkyDome';
 import { StationFx } from './StationFx';
 import { sceneBus } from './sceneBus';
 import { FIXED_HOURS, CYCLE_SECONDS, hourDelta, localHours, nightFactor, timeState } from './timeOfDay';
@@ -204,8 +207,16 @@ export function LivingRoomScene({
   return (
     <>
       <TimeDriver />
+      <SkyDome />
       <DayNightLighting evening={evening} />
       <Clouds />
+
+      {/* 100% CSP-safe procedural IBL bounce light for rich painterly shading */}
+      <Environment resolution={256} frames={1} environmentIntensity={evening ? 0.35 : 0.65}>
+        <Lightformer form="ring" intensity={1.8} position={[-10, 12, 8]} scale={10} color="#fff2d6" />
+        <Lightformer form="rect" intensity={1.1} position={[12, 8, -8]} scale={[14, 8, 1]} color="#d6ebff" />
+        <Lightformer form="rect" intensity={0.6} position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#8fb35a" />
+      </Environment>
 
       {/* Rural wind turbine, Ghibli clouds, motes/fireflies, vines, string lights & clickable cat */}
       <Atmosphere
@@ -227,6 +238,17 @@ export function LivingRoomScene({
       {/* Interior farmhouse living room & 4 interactive stations */}
       <group>
         <Room evening={evening} />
+        {/* Soft baked ambient occlusion contact shadows grounding furniture & characters */}
+        <ContactShadows
+          position={[0, 0.012, 0]}
+          opacity={0.34}
+          scale={12.5}
+          blur={2.1}
+          far={2.6}
+          frames={1}
+          resolution={512}
+          color="#3a2818"
+        />
         <StationFx />
         <Dog interactive={!isExterior} onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
         <StationMenno
@@ -266,6 +288,16 @@ export function LivingRoomScene({
         resetNonce={resetNonce}
         onDragChange={onDragChange}
       />
+
+      {/* Subtle warm Studio Ghibli glow on lamps, candle, sunlit window & fireflies */}
+      <EffectComposer multisampling={0}>
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={1.08}
+          intensity={evening ? 0.52 : 0.36}
+          radius={0.62}
+        />
+      </EffectComposer>
     </>
   );
 }

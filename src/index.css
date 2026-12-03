@@ -646,7 +646,8 @@ body,
 .tablet-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 26px;
+  padding-top: 6px;
   animation: panel-in 0.22s ease;
 }
 
@@ -1135,7 +1136,7 @@ body,
 }
 
 .drawer__section h3 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 400;
@@ -1150,16 +1151,16 @@ body,
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 9px;
   font-size: 0.88rem;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text);
 }
 
 .drawer__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .drawer__chip {
@@ -1175,8 +1176,10 @@ body,
 .drawer__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
 }
 
 .drawer__link {
