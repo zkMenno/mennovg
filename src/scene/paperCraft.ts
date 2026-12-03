@@ -592,6 +592,253 @@ export function createPaperBroadleafTextures(evening: boolean): PaperTreeSet {
 }
 
 /**
+ * Single-layer cut-paper orchard fruit tree: walnut trunk + rich painterly canopy
+ * with painted depth & fruit clusters wrapped in one crisp cream paper border.
+ */
+export function createPaperOrchardTreeTexture(fruitColor: string, variantSeed: number): THREE.CanvasTexture {
+  return cached(`paper_orchard_single_${fruitColor}_${variantSeed}`, () => {
+    const [art, ctx] = makeCanvas(384, 512);
+    const cx = 192;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Forked walnut trunk anchored cleanly at bottom (y = 486)
+    const trunkGrad = ctx.createLinearGradient(156, 260, 228, 486);
+    trunkGrad.addColorStop(0, shadeColor(PAPER_PALETTE.walnut, 14));
+    trunkGrad.addColorStop(0.55, PAPER_PALETTE.walnut);
+    trunkGrad.addColorStop(1, PAPER_PALETTE.walnutDeep);
+    ctx.fillStyle = trunkGrad;
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(154, 486);
+    ctx.quadraticCurveTo(166, 412, 168, 326);
+    ctx.quadraticCurveTo(156, 286, 126, 252);
+    ctx.lineTo(142, 238);
+    ctx.quadraticCurveTo(174, 272, 186, 302);
+    ctx.quadraticCurveTo(202, 268, 238, 244);
+    ctx.lineTo(252, 258);
+    ctx.quadraticCurveTo(216, 290, 210, 328);
+    ctx.quadraticCurveTo(212, 412, 228, 486);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle ink bark grain
+    ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.42);
+    ctx.lineWidth = 2.6;
+    for (const [x0, y0, x1, y1] of [
+      [178, 328, 172, 464],
+      [196, 342, 202, 470],
+      [188, 372, 186, 434],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo((x0 + x1) * 0.5 + 4, (y0 + y1) * 0.5, x1, y1);
+      ctx.stroke();
+    }
+
+    // 2. Single rich painterly foliage crown with internal 2D depth shading
+    const cy = 196;
+    const rx = 148;
+    const ry = 138;
+    traceScallopedCrown(ctx, cx, cy, rx, ry, 9, variantSeed + 10, 0.15);
+    const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+    grad.addColorStop(0, PAPER_PALETTE.sageLight);
+    grad.addColorStop(0.52, PAPER_PALETTE.sage);
+    grad.addColorStop(1, PAPER_PALETTE.sageDeep);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    // Soft upper-left sunlit foliage puff painted directly inside the crown
+    const hiGrad = ctx.createRadialGradient(cx - 42, cy - 48, 14, cx - 28, cy - 30, 128);
+    hiGrad.addColorStop(0, rgbaColor(PAPER_PALETTE.sageLight, 0.72));
+    hiGrad.addColorStop(1, rgbaColor(PAPER_PALETTE.sageLight, 0));
+    ctx.fillStyle = hiGrad;
+    ctx.fillRect(0, 0, 384, 384);
+    paintLeafDetails(ctx, cx, cy, rx, ry, PAPER_PALETTE.sage, variantSeed + 29, 34);
+    ctx.restore();
+
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // 3. Painted fruit clusters
+    const rnd = seededRng(variantSeed + 55);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + rnd() * 0.55;
+      const rad = 34 + rnd() * 76;
+      const fx = cx + Math.cos(a) * rad * 0.96;
+      const fy = cy + Math.sin(a) * rad * 0.84;
+      const fr = 10 + rnd() * 4;
+      ctx.fillStyle = fruitColor;
+      ctx.strokeStyle = PAPER_PALETTE.ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 248, 232, 0.6)';
+      ctx.beginPath();
+      ctx.arc(fx - fr * 0.3, fy - fr * 0.3, fr * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    return wrapCutout(art, { borderPx: 8, rimPx: 11, deckleAmp: 1.8, seed: variantSeed + 310 });
+  });
+}
+
+/**
+ * Single-layer cut-paper forest conifer: tapered trunk + 3-tier illustrated evergreen
+ * boughs wrapped in one crisp cream paper border (no awkward multi-plane splitting).
+ */
+export function createPaperConiferTreeTexture(evening: boolean): THREE.CanvasTexture {
+  const mode = evening ? 'eve' : 'day';
+  return cached(`paper_pine_single_${mode}`, () => {
+    const [art, ctx] = makeCanvas(384, 576);
+    const cx = 192;
+    const rnd = seededRng(421);
+
+    // 1. Tapered pine trunk anchored at bottom (y = 548)
+    ctx.fillStyle = evening ? '#2B221D' : PAPER_PALETTE.walnutDeep;
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(166, 548);
+    ctx.lineTo(176, 360);
+    ctx.lineTo(208, 360);
+    ctx.lineTo(218, 548);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 2. Three overlapping jagged bough tiers painted on one crisp cutout
+    const tiers = [
+      { topY: 36, botY: 192, halfW: 76 },
+      { topY: 132, botY: 320, halfW: 118 },
+      { topY: 238, botY: 452, halfW: 152 },
+    ];
+    const baseColor = evening ? '#243B31' : PAPER_PALETTE.sage;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, tiers[0].topY);
+    for (const tier of tiers) {
+      ctx.lineTo(cx + tier.halfW * (0.95 + rnd() * 0.08), tier.botY);
+      ctx.lineTo(cx + tier.halfW * 0.45, tier.botY - 14);
+    }
+    ctx.quadraticCurveTo(cx, 468, cx - tiers[2].halfW * 0.45, tiers[2].botY - 14);
+    for (let i = tiers.length - 1; i >= 0; i--) {
+      const tier = tiers[i];
+      ctx.lineTo(cx - tier.halfW * (0.95 + rnd() * 0.08), tier.botY);
+      if (i > 0) {
+        ctx.lineTo(cx - tiers[i - 1].halfW * 0.45, tiers[i - 1].botY - 14);
+      }
+    }
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(cx - 140, 40, cx + 140, 460);
+    grad.addColorStop(0, shadeColor(baseColor, 22));
+    grad.addColorStop(0.55, baseColor);
+    grad.addColorStop(1, shadeColor(baseColor, -24));
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Subtle needle hatch strokes & inner tier shadow bands
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = rgbaColor(PAPER_PALETTE.ink, 0.24);
+    ctx.lineWidth = 2.8;
+    for (let i = 0; i < 42; i++) {
+      const y = 76 + rnd() * 365;
+      const spread = ((y - 36) / 420) * 130;
+      const x = cx + (rnd() - 0.5) * 2 * spread;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (x > cx ? 13 : -13), y + 15);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    return wrapCutout(art, {
+      borderPx: 8,
+      rimPx: 11,
+      deckleAmp: 1.8,
+      borderColor: evening ? '#7C8B96' : PAPER_PALETTE.linen,
+      rimColor: evening ? '#2B3540' : PAPER_PALETTE.paperEdge,
+      seed: 461,
+    });
+  });
+}
+
+/**
+ * Single-layer cut-paper forest broadleaf tree: forked walnut trunk + lush scalloped
+ * canopy with painted depth shading wrapped in one crisp cream paper border.
+ */
+export function createPaperBroadleafTreeTexture(evening: boolean): THREE.CanvasTexture {
+  const mode = evening ? 'eve' : 'day';
+  return cached(`paper_broad_single_${mode}`, () => {
+    const [art, ctx] = makeCanvas(384, 512);
+    const cx = 192;
+
+    // 1. Forked walnut trunk anchored at bottom (y = 486)
+    ctx.fillStyle = evening ? '#2D241E' : PAPER_PALETTE.walnut;
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(158, 486);
+    ctx.quadraticCurveTo(168, 412, 168, 322);
+    ctx.lineTo(142, 256);
+    ctx.lineTo(162, 248);
+    ctx.lineTo(186, 298);
+    ctx.lineTo(212, 250);
+    ctx.lineTo(230, 260);
+    ctx.lineTo(204, 326);
+    ctx.quadraticCurveTo(206, 412, 222, 486);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 2. Scalloped broadleaf crown with painted sunlit highlight & leaf strokes
+    const cy = 194;
+    const rx = 148;
+    const ry = 136;
+    const baseColor = evening ? '#273E32' : PAPER_PALETTE.sage;
+    traceScallopedCrown(ctx, cx, cy, rx, ry, 9, 537, 0.16);
+    const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+    grad.addColorStop(0, shadeColor(baseColor, 22));
+    grad.addColorStop(0.55, baseColor);
+    grad.addColorStop(1, shadeColor(baseColor, -24));
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    paintLeafDetails(ctx, cx, cy, rx, ry, baseColor, 568, 30);
+    ctx.restore();
+
+    ctx.strokeStyle = PAPER_PALETTE.ink;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    return wrapCutout(art, {
+      borderPx: 8,
+      rimPx: 11,
+      deckleAmp: 1.9,
+      borderColor: evening ? '#7C8B96' : PAPER_PALETTE.linen,
+      rimColor: evening ? '#2B3540' : PAPER_PALETTE.paperEdge,
+      seed: 590,
+    });
+  });
+}
+
+/**
  * Two-layer cut-paper sunflower (back leafy stem + front golden petal crown).
  */
 export function createPaperSunflowerTextures(): { back: THREE.CanvasTexture; front: THREE.CanvasTexture } {
