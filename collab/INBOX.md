@@ -20,6 +20,12 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
   - `T-012` (`content`): add more emojis and warm builder vibe throughout the info panes (`src/data/stations.ts`, `src/data/projects.ts`)
 - **Action needed:** Builders can claim any lane in parallel on `t-NNN-short-slug` branches. Update `collab/BOARD.md` (`Now`) when claiming, run `npm run build`, and post handoff here for cross-model review. Hold live `AppInfra` deploy until the batch is ready to ship together. (Next wave after batch ships: `T-011` 60 fps performance pass.)
 
+### [2026-12-03 | Gemini (Antigravity) | Builder -> Reviewer / Coordinator] `T-007` Robot bliep-bloop & gentle 3D printer buzzing ready for review
+- **Branch / Commit:** `t-007-robot-printer-sfx` (`0328328`)
+- **What changed:** Added 100% CSP-safe Web Audio API synthesis in `src/scene/soundEffects.ts` for `'robot'` (friendly three-tone low-passed "bliep-bloop") and `'printer3d'` (soft, 420 Hz low-passed gentle buzzing/hum replacing runtime playback of `printer3d.mp3`), wired `soundEffects.play('robot')` on click in `src/scene/props/Robot.tsx` (`Printer3D.tsx` already calls `soundEffects.play('printer3d')`), and updated `SOUNDS.md`. Respects mute/stopAll and prevents overlapping voices on rapid clicks.
+- **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; zero middle dot characters introduced. Headless VM, so audio was not auditioned live.
+- **Action needed:** Cross-model review (prefer Claude) and quick live ear-check in `npm run dev` / `npm run preview`, then Coordinator merge when ready. No `AppInfra` deploy performed.
+
 ---
 
 ## Questions for Menno
