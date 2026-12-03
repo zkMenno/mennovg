@@ -222,7 +222,7 @@ function roadZ(x: number): number {
  */
 function ribbonGeometry(width: number, offset: number, y: number, dash = false): THREE.BufferGeometry {
   const xs: number[] = [];
-  for (let x = -40; x <= 40; x += 0.5) xs.push(x);
+  for (let x = -125; x <= 125; x += 0.5) xs.push(x);
   const positions: number[] = [];
   const indices: number[] = [];
   const pts = xs.map((x) => new THREE.Vector2(x, roadZ(x)));
