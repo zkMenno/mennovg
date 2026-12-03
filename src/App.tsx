@@ -229,6 +229,12 @@ export function App() {
     );
   }, []);
 
+  const selectLighting = useCallback((mode: LightingMode) => {
+    // A manual pick always wins: no automatic switch to Auto later on.
+    autoAfterFirstCycleRef.current = false;
+    setLightingMode(mode);
+  }, []);
+
   const setSoundMode = useCallback((mode: SoundMode) => {
     writeSoundMode(mode);
     setSoundModeState(mode);
@@ -553,7 +559,7 @@ export function App() {
         soundMode={soundMode}
         soundPlaying={audioUnlocked && ambienceOn}
         showHint={!hasMoved}
-        onCycleLighting={cycleLighting}
+        onSetLightingMode={selectLighting}
         onSetSoundMode={setSoundMode}
         showShortcuts={showShortcuts}
         onToggleShortcuts={() => setShowShortcuts((v) => !v)}
