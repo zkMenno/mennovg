@@ -1998,6 +1998,69 @@ export function createPaperBarrelTexture(): THREE.CanvasTexture {
   });
 }
 
+/**
+ * Translucent cream/white 1 m3 IBC water tote plastic tank texture with subtle
+ * rainwater fill level, molded HDPE ribs, and liter graduation marks.
+ */
+export function createPaperIbcTexture(): THREE.CanvasTexture {
+  return cached('paper_ibc_tank', () => {
+    const S = 256;
+    const [c, ctx] = makeCanvas(S, S);
+
+    // Translucent milky-cream HDPE body (upper air space)
+    const bodyGrad = ctx.createLinearGradient(0, 0, 0, S);
+    bodyGrad.addColorStop(0, '#F6F2E8');
+    bodyGrad.addColorStop(0.36, '#EFEAE0');
+    bodyGrad.addColorStop(0.39, '#DCEAEF'); // subtle rainwater waterline (~62% full)
+    bodyGrad.addColorStop(0.42, '#C8DFE6');
+    bodyGrad.addColorStop(1, '#AED0DC');
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(0, 0, S, S);
+
+    // Subtle molded vertical & horizontal HDPE stiffening ribs
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    for (const rx of [42, 124, 206]) {
+      ctx.fillRect(rx, 14, 8, S - 28);
+    }
+    ctx.fillStyle = 'rgba(42, 34, 28, 0.08)';
+    for (const ry of [64, 128, 192]) {
+      ctx.fillRect(0, ry, S, 4);
+    }
+
+    // Soft ink waterline ripple
+    ctx.strokeStyle = rgbaColor(PAPER_PALETTE.lake, 0.45);
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, S * 0.39);
+    ctx.quadraticCurveTo(S * 0.25, S * 0.375, S * 0.5, S * 0.39);
+    ctx.quadraticCurveTo(S * 0.75, S * 0.405, S, S * 0.39);
+    ctx.stroke();
+
+    // Printed liter graduation scale on the side (200..1000 L)
+    ctx.fillStyle = rgbaColor(PAPER_PALETTE.ink, 0.55);
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'right';
+    const marks: [number, string][] = [
+      [34, '1000L'],
+      [78, '800L'],
+      [122, '600L'],
+      [166, '400L'],
+      [210, '200L'],
+    ];
+    for (const [my, label] of marks) {
+      ctx.fillRect(198, my, 18, 2);
+      ctx.fillText(label, 194, my + 4);
+    }
+
+    addPaperGrain(ctx, S, S, 2497, 0.7);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
 // ============================================================================
 // Phase (d): Cottage exterior shell — cladding, terracotta roof, brick, door
 // ============================================================================
