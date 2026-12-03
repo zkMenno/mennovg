@@ -63,8 +63,8 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
         'I don’t hand-write the code: I run multiple specialized agent hubs and act as the quality gate—handing engineering jobs to coding hubs and visual jobs to a dedicated Figma Designer Hub (via Figma MCP). A small set of Markdown files is the operating system for every session, so nothing depends on one chat’s memory.',
       steps: [
         {
-          title: 'Figma Designer Hub (MCP)',
-          detail: 'A dedicated designer hub connected via Figma MCP handles visual jobs—UI components, UX flow mockups, designed screens, slide decks and technical documentation decks—before code is written.',
+          title: 'Figma Designer Hub (MCP) & Visuals',
+          detail: 'A dedicated designer hub connected via Figma MCP handles UI components, UX flow mockups, designed screens, slide decks and technical docs. Artwork and imagery use Gemini / Nano Banana as the main generator, with Midjourney and open-source models via OpenRouter or Venice as backups.',
           file: 'DESIGN.md',
         },
         {
@@ -131,8 +131,8 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
         'GardenLayer stores people’s gardens, accounts and money, so work runs across multiple specialized hubs: a Figma Designer Hub (via Figma MCP) for UI elements, UX flows, slide decks and technical documentation decks, and a coding hub with three purpose-built subagents (spec, build, review).',
       steps: [
         {
-          title: 'Figma Designer Hub (MCP)',
-          detail: 'Hand out UI design elements, UX flow mockups, designed screens, slide decks and technical documentation decks to a dedicated designer hub connected via Figma MCP.',
+          title: 'Figma Designer Hub (MCP) & Visuals',
+          detail: 'Hand out UI design elements, UX flow mockups, designed screens, slide decks and technical documentation decks via Figma MCP. Visuals use Gemini / Nano Banana as the main generator, with Midjourney and open-source models via OpenRouter or Venice as backups.',
         },
         {
           title: 'Spec risky work first',
@@ -206,7 +206,7 @@ export const PROJECTS: Partial<Record<StationId, ProjectDetails>> = {
         },
         {
           title: 'Coordinator & Designer Hub',
-          detail: 'A coordinator conversation owns the board and task files, while the Figma Designer Hub (via MCP) handles UI components, UX flow mockups and documentation decks.',
+          detail: 'A coordinator conversation owns the board and task files, while the Figma Designer Hub (via MCP) handles UI components, UX flow mockups and documentation decks—using Gemini / Nano Banana as the main image generator, with Midjourney and open-source models via OpenRouter or Venice as backups.',
           file: 'BOARD.md',
         },
         {

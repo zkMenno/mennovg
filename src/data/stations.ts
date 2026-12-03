@@ -85,15 +85,16 @@ export const STATIONS: Record<StationId, StationData> = {
     ],
     highlights: [
       'Designs second-brain systems & agentic knowledge bases for organizations (structured memory, retrieval, and AI-assisted workflows)',
-      'Experienced with agentic MCP integrations across Figma, Google Workspace, GitHub, and custom tools',
-      'Co-creates full brand identities and UI systems with Claude across Claude Design and Figma',
+      'Runs multiple specialized agent hubs via MCP (coding hubs + a Figma Designer Hub for UI components, UX flows, slide decks & tech docs)',
+      'Uses Gemini / Nano Banana as the main image generator across AI workflows, with Midjourney and open-source models via OpenRouter or Venice as backups',
       'Self-hosts everything on a lean Hetzner Arm VPS stack (AppInfra + Caddy + Postgres)',
     ],
     stack: [
       'Second Brains',
       'Agentic Knowledge Bases',
       'MCP (Figma · Google Suite)',
-      'Claude Design + Figma',
+      'Gemini / Nano Banana',
+      'Midjourney · OpenRouter · Venice',
       'Self-Hosting',
     ],
     links: [
