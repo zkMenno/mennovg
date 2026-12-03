@@ -15,22 +15,21 @@ interface AtmosphereProps {
 }
 
 const VINE_ANCHORS: [number, number, number, number][] = [
-  [-4.1, 4.02, -4.28, 1.15],
-  [-1.3, 4.02, -4.28, 0.85],
-  [1.5, 4.02, -4.28, 1.05],
-  [4.2, 4.02, -4.28, 1.25],
-  [-5.32, 4.02, -1.7, 0.95],
-  [-5.32, 4.02, 2.7, 1.1],
+  [-4.45, 4.02, -4.28, 0.92],
+  [-5.32, 4.02, -1.35, 0.85],
+  [-5.32, 4.02, 2.55, 0.95],
 ];
 
+const TRACK_SPOT_X = [-4.0, -2.0, 0.0, 2.0, 4.0];
+
 /**
- * Dreamy Ghibli + Stray atmosphere + Rural Wind Turbine + Clickable Cat:
+ * Dreamy Ghibli + Solarpunk studio atmosphere + Rural Wind Turbines + Clickable Studio Cat:
  * - Three 3-blade wind turbines turning slowly on the far horizon hills
  * - Feathered golden sunbeam shafts slanting through the left window (fade out at dusk)
  * - Blinking fireflies in the garden (emerge gently after twilight, 1 instanced draw call)
- * - Draped hanging vines across the exposed oak beams
- * - Warm Edison string lights along the back oak beam (smooth dusk fade-in, 1 instanced draw call)
- * - Interactive sleeping orange cat on the boho pouf (click to pet!)
+ * - Trimmed Solarpunk trailing vines along the timber corner beams
+ * - Warm studio track spotlight lenses along the back ceiling rail (smooth dusk fade-in, 1 instanced draw call)
+ * - Interactive sleeping orange cat on the studio cabinet felt pad (click to pet!)
  */
 export function Atmosphere({
   evening,
@@ -75,19 +74,17 @@ export function Atmosphere({
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  // Populate instanced Edison bulbs once
+  // Populate instanced studio track spotlight lenses once (aligned to Room.tsx track cans)
   useLayoutEffect(() => {
     const mesh = bulbsRef.current;
     if (!mesh) return;
-    for (let i = 0; i < 11; i++) {
-      const x = -4.8 + i * 0.96;
-      const sag = -Math.sin((i / 10) * Math.PI) * 0.24;
-      dummy.position.set(x, 3.96 + sag, -4.22);
+    TRACK_SPOT_X.forEach((x, i) => {
+      dummy.position.set(x, 3.888, -4.272);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-    }
+    });
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
   }, [dummy]);
@@ -103,7 +100,7 @@ export function Atmosphere({
     if (sunbeamMat0.current) sunbeamMat0.current.opacity = 0.42 * sunbeamVis;
     if (sunbeamMat1.current) sunbeamMat1.current.opacity = 0.28 * sunbeamVis;
 
-    // Edison string lights warm up gently mid-dusk
+    // Studio track spotlights warm up gently mid-dusk
     const stringFade = duskFade(hours, 0.45, 0.78);
     if (bulbsMatRef.current) {
       bulbsMatRef.current.emissiveIntensity = 0.35 + stringFade * 2.25;
@@ -135,7 +132,7 @@ export function Atmosphere({
     if (catRef.current) {
       const purring = Date.now() < catPurrUntil;
       catRef.current.position.y =
-        0.42 + (purring ? Math.abs(Math.sin(t * 9)) * 0.055 : Math.sin(t * 1.6) * 0.008);
+        0.43 + (purring ? Math.abs(Math.sin(t * 9)) * 0.055 : Math.sin(t * 1.6) * 0.008);
     }
   });
 
@@ -189,7 +186,7 @@ export function Atmosphere({
         <meshBasicMaterial color="#e8fa84" toneMapped={false} />
       </instancedMesh>
 
-      {/* === Draped Cut-Paper Trailing Vines over the Oak Ceiling Beams === */}
+      {/* === Trimmed Cut-Paper Trailing Vines on the Timber Corner Beams === */}
       {VINE_ANCHORS.map(([ax, ay, az, len], i) => {
         const onLeftBeam = ax < -4.5;
         return (
@@ -209,9 +206,9 @@ export function Atmosphere({
         );
       })}
 
-      {/* === Warm Edison String Lights Draped Along Back Oak Beam (1 draw call) === */}
-      <instancedMesh ref={bulbsRef} args={[undefined, undefined, 11]}>
-        <sphereGeometry args={[0.042, 8, 8]} />
+      {/* === Warm Studio Track Spotlight Lenses Along Back Ceiling Rail (1 draw call) === */}
+      <instancedMesh ref={bulbsRef} args={[undefined, undefined, TRACK_SPOT_X.length]}>
+        <sphereGeometry args={[0.048, 8, 8]} />
         <meshStandardMaterial
           ref={bulbsMatRef}
           color="#fff1c4"
@@ -221,16 +218,16 @@ export function Atmosphere({
         />
       </instancedMesh>
 
-      {/* === Interactive Sleeping Orange Cat on the Boho Pouf (click to pet!) === */}
+      {/* === Interactive Sleeping Orange Cat on the Studio Supply Cabinet (click to pet!) === */}
       <group
         ref={catRef}
-        position={[-1.85, 0.42, 2.6]}
+        position={[-1.85, 0.43, 2.6]}
         rotation={[0, 0.65, 0]}
         onClick={(e) => {
           if (!showInteriorProps) return;
           e.stopPropagation();
           setCatPurrUntil(Date.now() + 2600);
-          onInspectProp?.('🐱 Purr~ The cat stretches happily on the woven pouf.');
+          onInspectProp?.('🐱 Purr~ The studio cat stretches happily on the felt cabinet pad.');
         }}
         onPointerOver={(e) => {
           if (!showInteriorProps) return;

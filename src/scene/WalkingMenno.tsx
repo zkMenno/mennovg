@@ -48,8 +48,8 @@ const CIRCLE_BLOCKERS: { x: number; z: number; r: number }[] = [
   { x: 3.23, z: -2.23, r: 0.3 }, // EV drafting stool
   { x: 1.0, z: -2.6, r: 0.4 }, // EV prototyping side stand
   { x: -2.37, z: 1.68, r: 0.34 }, // cognac leather desk chair
-  { x: -1.85, z: 2.6, r: 0.36 }, // boho jute pouf (with sleeping cat)
-  { x: -4.25, z: 2.75, r: 0.3 }, // brass corner floor lamp
+  { x: -1.85, z: 2.6, r: 0.36 }, // oak studio supply cabinet (with sleeping cat)
+  { x: -4.25, z: 2.75, r: 0.3 }, // studio architect floor lamp
   { x: -4.9, z: -3.9, r: 0.45 }, // back-left fiddle-leaf plant pot
   { x: -4.85, z: 3.6, r: 0.38 }, // front-left accent plant pot
   { x: -3.85, z: -4.12, r: 0.28 }, // architectural blueprint tube stand
@@ -98,7 +98,7 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   consider(Math.hypot(sceneBus.dogPos[0] - x, sceneBus.dogPos[1] - z), 1.45, { kind: 'dog' });
   consider(Math.hypot(-1.85 - x, 2.6 - z), 1.25, {
     kind: 'prop',
-    message: '🐱 Purrrr… the studio cat stretches happily on the boho pouf.',
+    message: '🐱 Purrrr… the studio cat stretches happily on the felt cabinet pad.',
     sfx: 'dog',
   });
   consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {

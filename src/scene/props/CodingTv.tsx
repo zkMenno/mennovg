@@ -184,7 +184,7 @@ export function CodingTv({
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
-        onInspectProp?.('📺 Agent Hub TV — Live AI coding progress across builds, tests & deploys.');
+        onInspectProp?.("📺 The swarm of agents is still building — haven't escaped their sandbox yet.");
       }}
       onPointerOver={(e) => {
         if (!interactive) return;

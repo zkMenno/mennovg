@@ -23,9 +23,10 @@ interface StationMennoProps {
 }
 
 /**
- * Menno's Desk Corner: oak & black-steel desk with Second Brain monitor, brass architect lamp,
- * Menno standing right beside his desk (glasses, Japanese man bun + loose hair, beard),
- * clickable brass floor lamp for dark mode, and the boho pouf (for the sleeping cat!).
+ * Menno's Studio Workstation: oak & black-steel desk with monitor riser, Second Brain ultrawide,
+ * reference tablet, glowing brass architect task lamp, Menno standing right beside his desk,
+ * clickable matte-black & brass studio floor lamp, and a rolling oak studio supply cabinet
+ * with a sage felt top pad (for the sleeping studio cat!).
  */
 export function StationMenno({
   active,
@@ -41,6 +42,7 @@ export function StationMenno({
   const monitorTex = useMemo(() => createSecondBrainMonitorTexture(), []);
   const lampLightRef = useRef<THREE.PointLight>(null);
   const shadeMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const deskBulbMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const lampFadeRef = useRef(evening ? 1 : 0);
   // null = follow smooth dusk fade; a click overrides until night/day flips.
   const [lampOverride, setLampOverride] = useState<boolean | null>(null);
@@ -50,8 +52,8 @@ export function StationMenno({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
-    const target =
-      lampOverride !== null ? (lampOverride ? 1 : 0) : duskFade(timeState.hours, 0.48, 0.74);
+    const dusk = duskFade(timeState.hours, 0.48, 0.74);
+    const target = lampOverride !== null ? (lampOverride ? 1 : 0) : dusk;
     lampFadeRef.current = THREE.MathUtils.lerp(lampFadeRef.current, target, 1 - Math.exp(-dt * 5.0));
     const f = lampFadeRef.current;
     if (lampLightRef.current) {
@@ -59,7 +61,10 @@ export function StationMenno({
     }
     if (shadeMatRef.current) {
       const hoverBoost = lampHovered ? 0.42 : 0;
-      shadeMatRef.current.emissiveIntensity = 0.08 + f * 1.1 + hoverBoost;
+      shadeMatRef.current.emissiveIntensity = 0.08 + f * 1.15 + hoverBoost;
+    }
+    if (deskBulbMatRef.current) {
+      deskBulbMatRef.current.emissiveIntensity = 0.18 + dusk * 1.45;
     }
   });
 
@@ -76,7 +81,7 @@ export function StationMenno({
           {/* Menno: walks to the station you point at, waves when you point at him */}
           <WalkingMenno origin={[-2.2, 0, 1.75]} />
 
-          {/* === Modern Oak & Black-Steel Desk (moved here near Menno!) === */}
+          {/* === Modern Oak & Black-Steel Studio Desk === */}
           <group position={[-1.05, 0, -0.15]} rotation={[0, Math.PI / 2, 0]}>
             {/* Desk top with hand-planed oak grain */}
             <mesh position={[0, 0.8, 0]} castShadow receiveShadow>
@@ -105,11 +110,25 @@ export function StationMenno({
             {/* Desk mat */}
             <mesh position={[-0.04, 0.844, 0.16]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
               <planeGeometry args={[1.1, 0.46]} />
-              <meshToonMaterial color="#3e3936" gradientMap={grad} />
+              <meshToonMaterial color="#36393b" gradientMap={grad} />
             </mesh>
 
+            {/* Oak & matte-black monitor riser shelf */}
+            <group position={[0, 0.84, -0.22]}>
+              <mesh position={[0, 0.055, 0]} castShadow receiveShadow>
+                <boxGeometry args={[0.96, 0.028, 0.28]} />
+                <meshStandardMaterial color="#b98a5b" roughness={0.76} />
+              </mesh>
+              {[-0.42, 0.42].map((rx, idx) => (
+                <mesh key={idx} position={[rx, 0.022, 0]} castShadow>
+                  <boxGeometry args={[0.032, 0.044, 0.24]} />
+                  <meshToonMaterial color="#2b2927" gradientMap={grad} />
+                </mesh>
+              ))}
+            </group>
+
             {/* Ultrawide Monitor showing Second Brain / Agentic Knowledge Base */}
-            <group position={[0, 1.32, -0.22]}>
+            <group position={[0, 1.38, -0.22]}>
               <mesh position={[0, -0.47, 0.04]} castShadow>
                 <boxGeometry args={[0.38, 0.025, 0.24]} />
                 <meshToonMaterial color="#2f2e2d" gradientMap={grad} />
@@ -131,6 +150,28 @@ export function StationMenno({
                   emissive="#ffffff"
                   emissiveIntensity={evening ? 0.92 : 0.45}
                   roughness={0.22}
+                />
+              </mesh>
+            </group>
+
+            {/* Angled studio reference tablet / sketchpad on aluminum stand */}
+            <group position={[0.72, 0.94, -0.04]} rotation={[0, -0.34, 0]}>
+              <mesh position={[0, -0.08, -0.03]} castShadow>
+                <boxGeometry args={[0.14, 0.02, 0.14]} />
+                <meshStandardMaterial color="#3c4044" metalness={0.5} roughness={0.4} />
+              </mesh>
+              <mesh rotation={[-0.36, 0, 0]} castShadow>
+                <boxGeometry args={[0.24, 0.31, 0.018]} />
+                <meshToonMaterial color="#2a2d30" gradientMap={grad} />
+                <Outlines thickness={0.008} color={INK_OUTLINE} />
+              </mesh>
+              <mesh position={[0, 0.004, 0.014]} rotation={[-0.36, 0, 0]}>
+                <planeGeometry args={[0.21, 0.27]} />
+                <meshStandardMaterial
+                  color="#f5efe2"
+                  emissive="#f5e6c8"
+                  emissiveIntensity={evening ? 0.42 : 0.12}
+                  roughness={0.35}
                 />
               </mesh>
             </group>
@@ -163,8 +204,24 @@ export function StationMenno({
               </mesh>
             </group>
 
-            {/* Brass architect desk lamp */}
-            <group position={[-0.84, 0.84, -0.16]}>
+            {/* Studio pen & stylus organizer cup */}
+            <group position={[-0.79, 0.84, 0.16]}>
+              <mesh position={[0, 0.055, 0]} castShadow>
+                <cylinderGeometry args={[0.044, 0.04, 0.11, 12]} />
+                <meshStandardMaterial color="#3b4246" roughness={0.6} metalness={0.3} />
+              </mesh>
+              <mesh position={[-0.012, 0.12, 0.008]} rotation={[0.14, 0, 0.12]}>
+                <cylinderGeometry args={[0.006, 0.006, 0.15, 6]} />
+                <meshStandardMaterial color="#d4a254" roughness={0.4} metalness={0.5} />
+              </mesh>
+              <mesh position={[0.014, 0.115, -0.01]} rotation={[-0.12, 0, -0.15]}>
+                <cylinderGeometry args={[0.006, 0.006, 0.14, 6]} />
+                <meshStandardMaterial color="#c86d4d" roughness={0.65} />
+              </mesh>
+            </group>
+
+            {/* Brass architect desk lamp with warm dusk bulb */}
+            <group position={[-0.84, 0.84, -0.18]}>
               <mesh position={[0, 0.02, 0]} castShadow>
                 <cylinderGeometry args={[0.1, 0.11, 0.04, 14]} />
                 <meshStandardMaterial color="#d1a256" metalness={0.72} roughness={0.32} />
@@ -175,15 +232,29 @@ export function StationMenno({
               </mesh>
               <mesh position={[0.14, 0.5, 0.04]} rotation={[0.35, 0, -0.65]} castShadow>
                 <coneGeometry args={[0.11, 0.17, 14]} />
-                <meshStandardMaterial color="#d1a256" metalness={0.7} roughness={0.34} />
+                <meshStandardMaterial color="#2c2b29" metalness={0.4} roughness={0.48} />
+              </mesh>
+              <mesh position={[0.18, 0.45, 0.06]}>
+                <sphereGeometry args={[0.04, 10, 10]} />
+                <meshStandardMaterial
+                  ref={deskBulbMatRef}
+                  color="#fff3d4"
+                  emissive="#ffc974"
+                  emissiveIntensity={0.18}
+                  roughness={0.3}
+                />
               </mesh>
             </group>
 
-            {/* Small desk succulent & notebooks */}
-            <Plant position={[0.84, 0.84, -0.16]} variant="table" scale={0.76} potColor="#efe7da" />
-            <mesh position={[0.78, 0.86, 0.22]} rotation={[0, -0.25, 0]} castShadow>
-              <boxGeometry args={[0.26, 0.04, 0.19]} />
+            {/* Small desk succulent & stacked studio grid notebooks */}
+            <Plant position={[0.92, 0.84, -0.26]} variant="table" scale={0.72} potColor="#efe7da" />
+            <mesh position={[0.78, 0.858, 0.24]} rotation={[0, -0.22, 0]} castShadow>
+              <boxGeometry args={[0.26, 0.032, 0.19]} />
               <meshToonMaterial color="#5d8354" gradientMap={grad} />
+            </mesh>
+            <mesh position={[0.77, 0.888, 0.23]} rotation={[0, -0.12, 0]} castShadow>
+              <boxGeometry args={[0.23, 0.024, 0.17]} />
+              <meshToonMaterial color="#e9dec9" gradientMap={grad} />
             </mesh>
 
             {/* Mid-century cognac leather desk chair */}
@@ -216,16 +287,49 @@ export function StationMenno({
             </group>
           </group>
 
-          {/* Woven boho jute pouf (where the sleeping orange cat curls up) */}
-          <mesh position={[0.35, 0.2, 0.85]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.36, 0.38, 0.38, 20]} />
-            <meshToonMaterial color="#d2ab74" gradientMap={grad} />
-            <Outlines thickness={0.014} color={INK_OUTLINE} />
-          </mesh>
+          {/* Compact oak & steel studio supply cabinet with sage felt top pad (cat naps here!) */}
+          <group position={[0.35, 0, 0.85]} rotation={[0, 0.22, 0]}>
+            {/* Matte-black caster feet */}
+            {[
+              [-0.22, 0.03, -0.18],
+              [0.22, 0.03, -0.18],
+              [-0.22, 0.03, 0.18],
+              [0.22, 0.03, 0.18],
+            ].map(([cx, cy, cz], idx) => (
+              <mesh key={idx} position={[cx, cy, cz]} castShadow>
+                <cylinderGeometry args={[0.026, 0.026, 0.06, 8]} />
+                <meshToonMaterial color="#2b2a29" gradientMap={grad} />
+              </mesh>
+            ))}
+            {/* Warm birch-oak cabinet carcass */}
+            <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.56, 0.32, 0.46]} />
+              <meshStandardMaterial color="#cfa574" roughness={0.78} />
+              <Outlines thickness={0.013} color={INK_OUTLINE} />
+            </mesh>
+            {/* Two clean drawer fronts with slim brass pulls */}
+            {[0.29, 0.15].map((dy, idx) => (
+              <group key={idx} position={[0, dy, 0.236]}>
+                <mesh castShadow>
+                  <boxGeometry args={[0.5, 0.115, 0.012]} />
+                  <meshStandardMaterial color="#dfd1b9" roughness={0.82} />
+                </mesh>
+                <mesh position={[0, 0.015, 0.014]}>
+                  <boxGeometry args={[0.14, 0.018, 0.016]} />
+                  <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
+                </mesh>
+              </group>
+            ))}
+            {/* Soft sage-felt top cushion pad (top at y = 0.41 for the sleeping cat) */}
+            <mesh position={[0, 0.395, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.52, 0.03, 0.42]} />
+              <meshToonMaterial color="#708771" gradientMap={grad} />
+            </mesh>
+          </group>
         </group>
       </StationWrapper>
 
-      {/* === Interactive Brass & Linen Floor Lamp in Menno's Desk Corner === */}
+      {/* === Interactive Matte-Black & Brass Studio Architect Floor Lamp === */}
       <group
         position={[-4.25, 0, 2.75]}
         onClick={(e) => {
@@ -235,7 +339,7 @@ export function StationMenno({
           setLampOverride(next);
           soundscape.playSfx('lamp');
           onInspectProp?.(
-            next ? '💡 Corner floor lamp on: warm glow over the desk' : '💡 Corner floor lamp off',
+            next ? '💡 Studio task floor lamp on: warm glow over the desk' : '💡 Studio task floor lamp off',
           );
         }}
         onPointerOver={(e) => {
@@ -251,38 +355,58 @@ export function StationMenno({
         }}
       >
         <HoverGlow active={lampHovered} radius={0.5} y={0.025} lightY={1.5} lightDistance={2.8} />
+        {/* Weighted matte-black studio base */}
         <mesh position={[0, 0.03, 0]} castShadow>
           <cylinderGeometry args={[0.24, 0.26, 0.06, 16]} />
           <meshStandardMaterial
-            color="#cfa052"
+            color="#2b2a29"
             emissive="#ffdc88"
-            emissiveIntensity={lampHovered ? 0.4 : 0}
-            metalness={0.72}
-            roughness={0.32}
+            emissiveIntensity={lampHovered ? 0.35 : 0}
+            metalness={0.45}
+            roughness={0.45}
           />
           <Outlines thickness={lampHovered ? 0.032 : 0.012} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
         </mesh>
+        {/* Slim matte-black stem with brushed-brass collar */}
         <mesh position={[0, 0.96, 0]} castShadow>
-          <cylinderGeometry args={[0.024, 0.028, 1.86, 10]} />
+          <cylinderGeometry args={[0.022, 0.026, 1.86, 10]} />
           <meshStandardMaterial
-            color="#cfa052"
+            color="#2b2a29"
             emissive="#ffdc88"
-            emissiveIntensity={lampHovered ? 0.35 : 0}
-            metalness={0.72}
-            roughness={0.32}
+            emissiveIntensity={lampHovered ? 0.25 : 0}
+            metalness={0.5}
+            roughness={0.42}
           />
         </mesh>
-        <mesh position={[0, 1.94, 0]} castShadow>
-          <cylinderGeometry args={[0.22, 0.34, 0.44, 16]} />
-          <meshStandardMaterial
-            ref={shadeMatRef}
-            color="#f7ecd6"
-            emissive="#ffca78"
-            emissiveIntensity={0.08}
-            roughness={0.85}
-          />
-          <Outlines thickness={lampHovered ? 0.034 : 0.014} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
+        {/* Brushed brass angled arm joint */}
+        <mesh position={[0.12, 1.92, -0.08]} rotation={[0.25, 0.55, -0.58]} castShadow>
+          <cylinderGeometry args={[0.018, 0.018, 0.38, 10]} />
+          <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
         </mesh>
+        {/* Matte-black conical studio task shade with warm glowing interior */}
+        <group position={[0.22, 1.96, -0.14]} rotation={[0.22, 0.55, -0.32]}>
+          <mesh castShadow>
+            <coneGeometry args={[0.24, 0.34, 16]} />
+            <meshStandardMaterial
+              color="#2b2a29"
+              emissive="#ffdc88"
+              emissiveIntensity={lampHovered ? 0.3 : 0}
+              metalness={0.45}
+              roughness={0.42}
+            />
+            <Outlines thickness={lampHovered ? 0.034 : 0.014} color={lampHovered ? '#fff0b3' : INK_OUTLINE} />
+          </mesh>
+          <mesh position={[0, -0.14, 0]}>
+            <sphereGeometry args={[0.11, 12, 12]} />
+            <meshStandardMaterial
+              ref={shadeMatRef}
+              color="#f8edd8"
+              emissive="#ffca78"
+              emissiveIntensity={0.08}
+              roughness={0.65}
+            />
+          </mesh>
+        </group>
         {(duskActive || isLampLit) && (
           <pointLight
             ref={lampLightRef}
