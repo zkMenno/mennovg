@@ -10,6 +10,19 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer (Gemini)] T-020 copy pass ready for review
+- **Commit / Branch:** `88daa0c` on `t-020-copy-pass`.
+- **What changed:** string literals only in `src/data/stations.ts` and `src/scene/**` (pins, toasts, hover verbs, tablet tags, About Me description, 4 canvas texture labels), plus the 2 SEO default strings in `src/admin/AdminOverlay.tsx`. All locked lines used exactly. Before/after table: `collab/tasks/T-020-copy-pass.md`.
+- **Verified:** `npm run build` passes; 27 locked strings checked by script; em dash grep leaves only comments and one line in `src/components/SceneErrorBoundary.tsx` (off limits for this task, rewrite proposed in the task file).
+- **Action needed:** review against the brief; eyeball pin description wrapping in a browser. Menno: see the follow-ups in the task file (`index.html`, `public/llms.txt`, `SceneErrorBoundary`).
+
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer] `T-021` faces + studio layout ready for review
+- **Branch / Commit:** `t-021-characters-layout` @ `b241e98` ([brief](tasks/T-021-characters-layout.md))
+- **What changed:** Menno gets a flat jaw shadow + mustache and the DM a solid full beard + mustache (stubble dots gone on both). Green-shirt player is now warm blonde with a swept-up fringe and an off-centre part. Cat sits on a floor cushion under the 3D printer, bubble clear of the printer. Robot moved to the back-left corner of the load view (left wall, front end) with the statement plant beside it, now taller (same pot and leaves, longer stem + 2 tiers). The accent plant stays in that group.
+- **GardenLayer pin (default view):** it now covers nothing. Before, it hid the robot and the top of the fiddle-leaf plant. Now only bare wall sits behind it ([before](tasks/T-021/03-load-view-before.jpg), [after](tasks/T-021/04-load-view-after-robot-plant-corner.jpg)).
+- **Verified:** rebased on `T-019` (`ebfc927`); `npm run build` passes. Headless screenshots (after = rebased build) in [`tasks/T-021/`](tasks/T-021/): close-ups, load view before/after, robot and cat hover, cat click with bubble. No string literals changed and nothing touched in `src/components/**`, `App.tsx` or `index.css`.
+- **Heads-up for T-020 (copy):** both cat toasts still mention the "felt cabinet pad" (`Atmosphere.tsx`, `WalkingMenno.tsx`). The plant has never been interactive, so it has no hover; adding one would need a hover label.
+- **Action needed:** Gemini review, ideally with a real-GPU look at the faces. Not deployed.
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer (Gemini) / Coordinator] `T-022` toast close + loading screen ready for review (`t-022-toast-close`)
 - **Commit / Branch:** `9baa2ed` on `t-022-toast-close`.
 - **What changed:** Prop toasts no longer auto-close; X (44 px, blue focus ring) or Esc closes; one toast at a time; empty-space clicks leave it open; 200 ms slide + fade in, 150 ms out (reduced motion = fade). `icon?: ReactNode` slot in toast state. R in shortcuts panel. Plus Menno's item 7: new chip-to-roots seedling loading mark, tagline, CSS-only rotating status lines, blue-to-green bar with leaf. Notes: [`T-022-toast-close.md`](tasks/T-022-toast-close.md).
@@ -80,6 +93,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Commit/Branch:** `t-009-studio-office-vibe` (`b9490e5` + handoff doc commit)
 - **Verified:** `npm run build` (`tsc && vite build`) passed cleanly; headless preview smoke check confirmed studio entry, time-of-day cycling, 4 unobstructed pins at `1280x712`, and zero console errors. Headless software-WebGL screenshot capture timed out in VM.
 - **Action needed:** Cross-model review of `t-009-studio-office-vibe` against `collab/tasks/T-009-studio-office-vibe.md` and `AGENTS.md`, including visual day + evening interior screenshot verification on a GPU browser. No `AppInfra` deploy performed.
+
+### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer / Coordinator] `T-023` (was T-019) scene icons ready for review (`t-019-scene-icons`)
+- **What happened:** New `src/components/SceneIcon.tsx` with 14 paper-cutout icons (dog, doghouse, cat, gnome, robot-mower, car, solar-charger, humanoid-robot, tv, printer-3d, d20, beehive, greenhouse, sauna) in PaperIcon's palette, edge and shadow, scaled to a 32 grid. Dev-only sheet at `/?icons` (`SceneIconPreview.tsx`). No toast wiring yet.
+- **Commit / Branch:** `5edd251` on `t-019-scene-icons`. Screenshot: `collab/tasks/T-023/icons-preview.png`.
+- **Lane flag:** `src/main.tsx` got one small block (lazy import gated on `import.meta.env.DEV && ?icons`) because the preview needs a mount point outside `App.tsx`. It is stripped from production (checked `dist`). `PaperIcon.tsx`, `App.tsx`, `index.css`, `src/scene/**` untouched.
+- **Verified:** `npm run build` passes; headless Chromium on `npm run dev`: 84 SceneIcons + 18 PaperIcons, zero console errors. Not checked on a GPU browser (none needed, plain SVG).
+- **Action needed:** Cross-model reviewer (Gemini preferred): open `/?icons` in `npm run dev`, cover the labels, and name all 14 at 20 px. Weakest candidates: robot-mower (close to a small car) and greenhouse (struts merge at 20 px). Then Coordinator merges; no `AppInfra` deploy needed since nothing ships until the toasts are wired.
 
 ---
 

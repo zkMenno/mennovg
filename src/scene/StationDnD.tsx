@@ -226,6 +226,7 @@ export function StationDnD({
           hat="beanie"
           hatColor="#7a3b34"
           hasBeard
+          beardStyle="full"
           beardColor="#4a3628"
           seated
           hasGlasses
@@ -260,9 +261,9 @@ export function StationDnD({
           look={{
             shirtColor: '#5e8d64',
             pantsColor: '#4a423b',
-            hairColor: '#17130f',
+            hairColor: '#e2b85c',
             skinColor: '#ecc49c',
-            hairStyle: 'short',
+            hairStyle: 'swept-fringe',
             hat: 'cap',
             hatColor: '#2f4a6b',
           }}
@@ -313,9 +314,9 @@ export function StationDnD({
             soundscape.playSfx('dice');
             const flair =
               roll === 20
-                ? ' — CRITICAL HIT!'
+                ? '. Critical hit!'
                 : roll === 1
-                  ? ' — Critical miss!'
+                  ? '. Critical miss.'
                   : '';
             onInspectProp?.(`🎲 Rolled a d20: ${roll}${flair}`);
           }}
@@ -323,7 +324,7 @@ export function StationDnD({
             if (!showPin) return;
             e.stopPropagation();
             setD20Hovered(true);
-            onHoverChange?.(true, 'Roll Lucky d20');
+            onHoverChange?.(true, 'Roll the lucky d20');
           }}
           onPointerOut={(e) => {
             e.stopPropagation();

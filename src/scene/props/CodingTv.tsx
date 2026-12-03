@@ -53,7 +53,7 @@ function drawCodingScreen(ctx: CanvasRenderingContext2D, w: number, h: number, p
   // Header title & live badge
   ctx.fillStyle = '#e8dfd1';
   ctx.font = 'bold 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('AI CODING HUB — CLAUDE + GEMINI', 96, 29);
+  ctx.fillText('AI CODING HUB: CLAUDE + GEMINI', 96, 29);
 
   ctx.fillStyle = '#6eb883';
   ctx.beginPath();
@@ -201,7 +201,7 @@ export function CodingTv({
         if (!interactive) return;
         e.stopPropagation();
         setHovered(true);
-        onHoverChange?.(true, 'Check AI Coding Monitor');
+        onHoverChange?.(true, 'Check the coding monitor');
       }}
       onPointerOut={(e) => {
         if (!interactive) return;

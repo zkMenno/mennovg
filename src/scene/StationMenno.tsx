@@ -346,7 +346,7 @@ export function StationMenno({
           if (!showPin) return;
           e.stopPropagation();
           setLampHovered(true);
-          onHoverChange?.(true, isLampLit ? 'Turn Lamp Off' : 'Turn Lamp On');
+          onHoverChange?.(true, isLampLit ? 'Turn the lamp off' : 'Turn the lamp on');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();

@@ -132,7 +132,7 @@ export function Atmosphere({
     if (catRef.current) {
       const purring = Date.now() < catPurrUntil;
       catRef.current.position.y =
-        0.43 + (purring ? Math.abs(Math.sin(t * 9)) * 0.055 : Math.sin(t * 1.6) * 0.008);
+        CAT_BASE_Y + (purring ? Math.abs(Math.sin(t * 9)) * 0.055 : Math.sin(t * 1.6) * 0.008);
     }
   });
 
@@ -218,22 +218,20 @@ export function Atmosphere({
         />
       </instancedMesh>
 
-      {/* === Interactive Sleeping Orange Cat on the Studio Supply Cabinet (click to pet!) === */}
+      {/* === Interactive sleeping orange cat on a floor cushion under the 3D printer (click to pet!) === */}
       <group
-        ref={catRef}
-        position={[-1.85, 0.43, 2.6]}
-        rotation={[0, 0.65, 0]}
+        position={CAT_POS}
         onClick={(e) => {
           if (!showInteriorProps) return;
           e.stopPropagation();
           setCatPurrUntil(Date.now() + 2600);
-          onInspectProp?.('🐱 Purr~ The studio cat stretches happily on the felt cabinet pad.');
+          onInspectProp?.('😼 The only mouse I ever caught was charging upside down. *purr*');
         }}
         onPointerOver={(e) => {
           if (!showInteriorProps) return;
           e.stopPropagation();
           setCatHovered(true);
-          onHoverChange?.(true, 'Pet the Cat');
+          onHoverChange?.(true, 'Pet the cat');
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
@@ -241,30 +239,42 @@ export function Atmosphere({
           onHoverChange?.(false);
         }}
       >
-        <mesh scale={[1.25, 0.72, 1.0]} castShadow>
-          <sphereGeometry args={[0.17, 14, 12]} />
-          <meshToonMaterial color="#d97b3b" gradientMap={grad} />
-          <Outlines thickness={catHovered ? 0.024 : 0.012} color={catHovered ? '#ffe29a' : INK_OUTLINE} />
+        {/* Round felt cushion, sunk 1 cm into the floor so its base is never coplanar with the floorboards */}
+        <mesh position={[0, 0.03, 0]} receiveShadow castShadow>
+          <cylinderGeometry args={[0.27, 0.29, 0.08, 20]} />
+          <meshToonMaterial color="#8fa37f" gradientMap={grad} />
+          <Outlines thickness={0.01} color={INK_OUTLINE} />
         </mesh>
-        <mesh position={[0.15, 0.05, 0.07]} castShadow>
-          <sphereGeometry args={[0.1, 12, 10]} />
-          <meshToonMaterial color="#e08646" gradientMap={grad} />
-          <Outlines thickness={catHovered ? 0.02 : 0.01} color={catHovered ? '#ffe29a' : INK_OUTLINE} />
+        <mesh position={[0, 0.072, 0]}>
+          <cylinderGeometry args={[0.21, 0.21, 0.008, 20]} />
+          <meshToonMaterial color="#a9b996" gradientMap={grad} />
         </mesh>
-        <mesh position={[0.17, 0.14, 0.02]} rotation={[0.15, 0, -0.2]}>
-          <coneGeometry args={[0.032, 0.075, 4]} />
-          <meshToonMaterial color="#d97b3b" gradientMap={grad} />
-        </mesh>
-        <mesh position={[0.17, 0.14, 0.12]} rotation={[-0.15, 0, -0.2]}>
-          <coneGeometry args={[0.032, 0.075, 4]} />
-          <meshToonMaterial color="#d97b3b" gradientMap={grad} />
-        </mesh>
-        <mesh position={[-0.12, 0.01, 0.14]} rotation={[0, 0.5, 0]}>
-          <capsuleGeometry args={[0.028, 0.18, 4, 8]} />
-          <meshToonMaterial color="#c96b2f" gradientMap={grad} />
-        </mesh>
+        <group ref={catRef} position={[0, CAT_BASE_Y, 0]} rotation={[0, 0.65, 0]}>
+          <mesh scale={[1.25, 0.72, 1.0]} castShadow>
+            <sphereGeometry args={[0.17, 14, 12]} />
+            <meshToonMaterial color="#d97b3b" gradientMap={grad} />
+            <Outlines thickness={catHovered ? 0.024 : 0.012} color={catHovered ? '#ffe29a' : INK_OUTLINE} />
+          </mesh>
+          <mesh position={[0.15, 0.05, 0.07]} castShadow>
+            <sphereGeometry args={[0.1, 12, 10]} />
+            <meshToonMaterial color="#e08646" gradientMap={grad} />
+            <Outlines thickness={catHovered ? 0.02 : 0.01} color={catHovered ? '#ffe29a' : INK_OUTLINE} />
+          </mesh>
+          <mesh position={[0.17, 0.14, 0.02]} rotation={[0.15, 0, -0.2]}>
+            <coneGeometry args={[0.032, 0.075, 4]} />
+            <meshToonMaterial color="#d97b3b" gradientMap={grad} />
+          </mesh>
+          <mesh position={[0.17, 0.14, 0.12]} rotation={[-0.15, 0, -0.2]}>
+            <coneGeometry args={[0.032, 0.075, 4]} />
+            <meshToonMaterial color="#d97b3b" gradientMap={grad} />
+          </mesh>
+          <mesh position={[-0.12, 0.01, 0.14]} rotation={[0, 0.5, 0]}>
+            <capsuleGeometry args={[0.028, 0.18, 4, 8]} />
+            <meshToonMaterial color="#c96b2f" gradientMap={grad} />
+          </mesh>
+        </group>
         {isPurring && (
-          <Html position={[0.1, 0.35, 0]} center distanceFactor={9}>
+          <Html position={[0.42, 0.34, 0.18]} center distanceFactor={9}>
             <div className="prop-bubble">Purr~ ♡</div>
           </Html>
         )}
@@ -272,6 +282,11 @@ export function Atmosphere({
     </group>
   );
 }
+
+/** Studio cat: on a floor cushion in front of the 3D printer stand (printer at [4.68, -3.72]). */
+const CAT_POS: [number, number, number] = [4.82, 0, -2.6];
+/** Cat body centre height when resting on the cushion (cushion top 0.07 + body half-height 0.12). */
+const CAT_BASE_Y = 0.19;
 
 /** Horizon turbines at r ≈ 60 m (behind the first hill band at 54 m, so their bases sit "on" the hills). */
 const TURBINES = [
