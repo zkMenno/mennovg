@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -29,6 +29,8 @@ const OUTDOOR_SPOTS: [number, number][] = [
 ];
 
 const DOG_TROT_SPEED = 1.65;
+const SLEEP_SETTLE_SEC = 0.2;
+const DOG_HOVER_VERB = 'Pet the Dog';
 
 const DAY_RESPONSES = [
   '🐕 Happy wiggles! The dog leans into the scratch and wags like crazy.',
@@ -81,7 +83,6 @@ function groundYForZ(z: number): number {
 export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogProps) {
   const { camera } = useThree();
   const [hovered, setHovered] = useState(false);
-  const [outdoorsUi, setOutdoorsUi] = useState(() => isOutdoorHour(timeState.hours));
   const petUntil = useRef(0);
   const petCount = useRef(0);
 
@@ -89,9 +90,15 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
   const billboardRef = useRef<THREE.Group>(null);
   const paperRef = useRef<THREE.Group>(null);
   const heartRef = useRef<THREE.Group>(null);
+  const materialRef = useRef<THREE.MeshStandardMaterial>(null);
 
-  const initOutdoor = isOutdoorHour(timeState.hours);
+  const initOutdoor = isOutdoorHour(timeState.hours) && !evening;
   const initSpot = initOutdoor ? OUTDOOR_SPOTS[0] : INDOOR_SPOT;
+  const initSleeping = evening && !initOutdoor;
+  const [sleepingUi, setSleepingUi] = useState(initSleeping);
+  const sleepingRef = useRef(initSleeping);
+  const stillAtBedSec = useRef(initSleeping ? SLEEP_SETTLE_SEC : 0);
+
   const pos = useMemo(() => new THREE.Vector3(initSpot[0], groundYForZ(initSpot[1]), initSpot[1]), []);
   const path = useRef<THREE.Vector3[]>([]);
   const wantOutdoors = useRef(initOutdoor);
@@ -103,9 +110,16 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
   const prevPosInit = useRef(false);
   const prevPos = useRef(new THREE.Vector3());
 
+  useEffect(() => {
+    sceneBus.dogSleeping = sleepingRef.current;
+    return () => {
+      sceneBus.dogSleeping = false;
+    };
+  }, []);
+
   const awakeTex = useMemo(() => getPaperDogTexture(false), []);
   const sleepTex = useMemo(() => getPaperDogTexture(true), []);
-  const isSleeping = evening && !outdoorsUi;
+  const isSleeping = evening && sleepingUi;
   const texture = isSleeping ? sleepTex : awakeTex;
 
   // 512x448 aspect ratio standee
@@ -142,6 +156,19 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
       }
     }
 
+    // Wake up in place before any movement starts so the sleeping sprite never moves.
+    const wakingUp = sleepingRef.current && (!evening || shouldBeOut || path.current.length > 0);
+    if (wakingUp) {
+      sleepingRef.current = false;
+      sceneBus.dogSleeping = false;
+      stillAtBedSec.current = 0;
+      if (materialRef.current && materialRef.current.map !== awakeTex) {
+        materialRef.current.map = awakeTex;
+        materialRef.current.needsUpdate = true;
+      }
+      setSleepingUi(false);
+    }
+
     // While outside (and not waiting for Menno to pet him), happily trot between sunny garden spots
     if (wantOutdoors.current && !sceneBus.dogWaitingForPet && path.current.length === 0 && t >= nextRoamAt.current) {
       outdoorIdx.current = (outdoorIdx.current + 1) % OUTDOOR_SPOTS.length;
@@ -151,7 +178,7 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     }
 
     let moving = false;
-    if (!sceneBus.dogWaitingForPet && path.current.length > 0) {
+    if (!wakingUp && !sceneBus.dogWaitingForPet && path.current.length > 0) {
       const heading = stepAlongPath(pos, path.current, DOG_TROT_SPEED, dt);
       moving = heading !== null;
     }
@@ -159,14 +186,32 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     const gy = groundYForZ(pos.z);
     pos.y = THREE.MathUtils.lerp(pos.y, gy, 1 - Math.exp(-dt * 12));
 
+    // Only switch to the sleeping pose once fully stopped at the indoor bed.
+    const distToBed = Math.hypot(pos.x - INDOOR_SPOT[0], pos.z - INDOOR_SPOT[1]);
+    const atIndoorBed = distToBed < 0.08 && path.current.length === 0 && !moving;
+    if (atIndoorBed) {
+      stillAtBedSec.current = Math.min(SLEEP_SETTLE_SEC, stillAtBedSec.current + dt);
+    } else {
+      stillAtBedSec.current = 0;
+    }
+    const sleepingNow = evening && !shouldBeOut && atIndoorBed && stillAtBedSec.current >= SLEEP_SETTLE_SEC;
+    if (sleepingNow !== sleepingRef.current) {
+      sleepingRef.current = sleepingNow;
+      sceneBus.dogSleeping = sleepingNow;
+      if (materialRef.current) {
+        const nextTex = sleepingNow ? sleepTex : awakeTex;
+        if (materialRef.current.map !== nextTex) {
+          materialRef.current.map = nextTex;
+          materialRef.current.needsUpdate = true;
+        }
+      }
+      setSleepingUi(sleepingNow);
+    }
+
     // Publish live dog coordinates so Menno can walk right up to him indoors or outside
     sceneBus.dogPos[0] = pos.x;
     sceneBus.dogPos[1] = pos.z;
-    const isNowOutside = pos.z > 4.9;
-    sceneBus.dogOutdoors = isNowOutside;
-    if (isNowOutside !== outdoorsUi) {
-      setOutdoorsUi(isNowOutside);
-    }
+    sceneBus.dogOutdoors = pos.z > 4.9;
 
     if (rootRef.current) {
       rootRef.current.position.set(pos.x, pos.y, pos.z);
@@ -206,7 +251,7 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
       flipAngle.current = THREE.MathUtils.lerp(flipAngle.current, targetFlip, 1 - Math.exp(-dt * 12));
       paperRef.current.rotation.y = flipAngle.current;
 
-      if (isSleeping && !moving) {
+      if (sleepingNow) {
         const breath = 1 + Math.sin(t * 1.4) * 0.032;
         const wiggle = petting ? Math.sin(t * 14) * 0.06 * Math.sin(p * Math.PI) : 0;
         paperRef.current.position.y = 0;
@@ -236,12 +281,6 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     }
   });
 
-  const hoverVerb = isSleeping
-    ? 'Pet Sleeping Dog'
-    : outdoorsUi
-      ? 'Pet Dog (Playing Outside)'
-      : 'Pet the Dog';
-
   return (
     <group
       ref={rootRef}
@@ -250,11 +289,11 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
         if (!interactive) return;
         e.stopPropagation();
         // Play synchronously inside the tap/click gesture so mobile Safari & Chrome respond with zero delay
-        soundEffects.play(evening ? 'dog-sleepy' : 'dog-bark');
+        soundEffects.play(sceneBus.dogSleeping ? 'dog-sleepy' : 'dog-bark');
         // Menno walks over first (even out to the yard!), then kneels & pets the dog
         sceneBus.petDogCallback = () => {
           petUntil.current = performance.now() + 2600;
-          const list = isSleeping
+          const list = sceneBus.dogSleeping
             ? NIGHT_RESPONSES
             : sceneBus.dogOutdoors
               ? OUTDOOR_RESPONSES
@@ -267,12 +306,12 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
         if (!interactive) return;
         e.stopPropagation();
         setHovered(true);
-        onHoverChange?.(true, hoverVerb);
+        onHoverChange?.(true, DOG_HOVER_VERB);
       }}
       onPointerOut={(e) => {
         e.stopPropagation();
         setHovered(false);
-        onHoverChange?.(false, hoverVerb);
+        onHoverChange?.(false, DOG_HOVER_VERB);
       }}
     >
       <HoverGlow active={hovered} radius={0.65} y={0.025} lightY={0.75} lightDistance={2.4} offset={[0, 0]} />
@@ -281,6 +320,7 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
           <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
             <planeGeometry args={[width, height]} />
             <meshStandardMaterial
+              ref={materialRef}
               map={texture}
               alphaTest={0.45}
               roughness={0.86}
