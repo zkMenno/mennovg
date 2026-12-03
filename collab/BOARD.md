@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-019 | Paper-cutout `SceneIcon` set for 14 talking props + dev-only `?icons` preview | `ui` | Claude Opus 5.5 (Claude Code) | Gemini (preferred) | `t-019-scene-icons` / [`brief`](tasks/T-019-scene-icons.md) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
