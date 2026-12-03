@@ -221,15 +221,15 @@ export function Character({
           <Outlines thickness={0.014} color={INK_OUTLINE} />
         </mesh>
 
-        {/* Hair — short cap or half-up Japanese man bun + loose shoulder-length hair in back */}
+        {/* Hair — clean pulled-back man bun only */}
         {hairStyle === 'japanese-bun' ? (
           <group>
             {/* Pulled-back crown hair */}
-            <mesh position={[0, 0.645, -0.028]} rotation={[-0.18, 0, 0]} castShadow>
-              <sphereGeometry args={[0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+            <mesh position={[0, 0.635, -0.024]} rotation={[-0.14, 0, 0]} castShadow>
+              <sphereGeometry args={[0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
               <meshToonMaterial color={hairColor} gradientMap={grad} />
             </mesh>
-            {/* Half-up Japanese top/back bun + hair tie */}
+            {/* Neat man bun + hair tie */}
             <mesh position={[0, 0.725, -0.135]} castShadow>
               <sphereGeometry args={[0.068, 12, 12]} />
               <meshToonMaterial color={hairColor} gradientMap={grad} />
@@ -238,21 +238,6 @@ export function Character({
             <mesh position={[0, 0.715, -0.105]} rotation={[0.45, 0, 0]}>
               <torusGeometry args={[0.044, 0.011, 8, 14]} />
               <meshToonMaterial color="#2f2a27" gradientMap={grad} />
-            </mesh>
-            {/* Loose shoulder-length hair flowing down the back */}
-            <mesh position={[0, 0.52, -0.145]} rotation={[0.18, 0, 0]} castShadow>
-              <capsuleGeometry args={[0.092, 0.17, 6, 12]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-              <Outlines thickness={0.011} color={INK_OUTLINE} />
-            </mesh>
-            {/* Side wisps tucked behind ears */}
-            <mesh position={[-0.125, 0.56, -0.06]} rotation={[0.15, 0, 0.14]}>
-              <capsuleGeometry args={[0.036, 0.12, 4, 8]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
-            </mesh>
-            <mesh position={[0.125, 0.56, -0.06]} rotation={[0.15, 0, -0.14]}>
-              <capsuleGeometry args={[0.036, 0.12, 4, 8]} />
-              <meshToonMaterial color={hairColor} gradientMap={grad} />
             </mesh>
           </group>
         ) : hairStyle === 'curly' ? (

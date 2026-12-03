@@ -114,7 +114,6 @@ export function StationWrapper({
         <Html
           position={station.labelPosition}
           center
-          distanceFactor={11}
           zIndexRange={[10, 0]}
         >
           <button
