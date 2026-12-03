@@ -10,6 +10,7 @@ import {
   createOakBeamTexture,
   createTerracottaRoofTexture,
 } from './textures';
+import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 import { HoverGlow } from './props/HoverGlow';
 
@@ -33,6 +34,7 @@ useGLTF.preload(evModelUrl);
 interface SolarpunkPropertyProps {
   isExterior: boolean;
   evening: boolean;
+  duskActive: boolean;
   onEnterHouse: () => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onInspectProp?: (message: string) => void;
@@ -852,6 +854,7 @@ function RaisedBed({
 export function SolarpunkProperty({
   isExterior,
   evening,
+  duskActive,
   onEnterHouse,
   onHoverChange,
   onInspectProp,
@@ -938,23 +941,31 @@ export function SolarpunkProperty({
   const gardenLight1Ref = useRef<THREE.PointLight>(null);
   const gardenLight2Ref = useRef<THREE.PointLight>(null);
   const greenhouseLightRef = useRef<THREE.PointLight>(null);
-  const nightGlowRef = useRef(evening ? 1 : 0);
+  const bollardMatsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
 
   const [hoveredProp, setHoveredProp] = useState<
     'house' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'greenwall' | 'gnome' | null
   >(null);
 
-  useFrame((_, delta) => {
-    if (!evening && nightGlowRef.current < 0.01) return;
-    nightGlowRef.current = THREE.MathUtils.lerp(
-      nightGlowRef.current,
-      evening ? 1 : 0,
-      1 - Math.exp(-Math.min(delta, 0.1) * 1.6),
-    );
-    const g = nightGlowRef.current;
-    if (gardenLight1Ref.current) gardenLight1Ref.current.intensity = g * 3.8;
-    if (gardenLight2Ref.current) gardenLight2Ref.current.intensity = g * 3.4;
-    if (greenhouseLightRef.current) greenhouseLightRef.current.intensity = g * 3.2;
+  useFrame(() => {
+    const h = timeState.hours;
+    // Staggered solar garden sensors: path lights come on first, then pond, then greenhouse
+    const fPath = duskFade(h, 0.52, 0.82);
+    const fPond = duskFade(h, 0.64, 0.9);
+    const fGreenhouse = duskFade(h, 0.74, 0.96);
+
+    if (gardenLight1Ref.current) gardenLight1Ref.current.intensity = fPath * 3.8;
+    if (gardenLight2Ref.current) gardenLight2Ref.current.intensity = fPond * 3.4;
+    if (greenhouseLightRef.current) greenhouseLightRef.current.intensity = fGreenhouse * 3.2;
+
+    // Slight per-bollard stagger so path lanterns wake up organically one by one
+    for (let i = 0; i < bollardMatsRef.current.length; i++) {
+      const mat = bollardMatsRef.current[i];
+      if (!mat) continue;
+      const offset = (i % 6) * 0.035;
+      const f = duskFade(h, 0.48 + offset, 0.78 + offset);
+      mat.emissiveIntensity = 0.2 + f * 2.4;
+    }
   });
 
   return (
@@ -1003,7 +1014,7 @@ export function SolarpunkProperty({
         </mesh>
       ))}
 
-      {/* === Warm Solar Garden Path Bollards (glow softly in Evening / Dark mode) === */}
+      {/* === Warm Solar Garden Path Bollards (fade on organically one by one at dusk) === */}
       {[
         [-1.85, -0.28, 5.8],
         [0.65, -0.28, 6.2],
@@ -1022,9 +1033,12 @@ export function SolarpunkProperty({
           <mesh position={[0, 0.52, 0]}>
             <cylinderGeometry args={[0.075, 0.065, 0.14, 10]} />
             <meshStandardMaterial
+              ref={(el) => {
+                bollardMatsRef.current[i] = el;
+              }}
               color="#fff1c4"
               emissive="#ffbc59"
-              emissiveIntensity={evening ? 2.6 : 0.22}
+              emissiveIntensity={0.2}
             />
           </mesh>
           {/* Tiny solar cap */}
@@ -1035,14 +1049,14 @@ export function SolarpunkProperty({
         </group>
       ))}
 
-      {/* Warm evening garden & greenhouse pools of light (unmounted in daylight so shaders skip them) */}
-      {evening && (
+      {/* Warm evening garden & greenhouse pools of light (mounted at dusk at intensity 0, then staggered fade-in) */}
+      {duskActive && (
         <>
           <pointLight
             ref={gardenLight1Ref}
             position={[-0.6, 1.1, 7.6]}
             color="#ffc56e"
-            intensity={3.6}
+            intensity={0}
             distance={10}
             decay={2}
           />
@@ -1050,7 +1064,7 @@ export function SolarpunkProperty({
             ref={gardenLight2Ref}
             position={[5.2, 1.1, 4.4]}
             color="#ffcb78"
-            intensity={3.2}
+            intensity={0}
             distance={9}
             decay={2}
           />
@@ -1058,7 +1072,7 @@ export function SolarpunkProperty({
             ref={greenhouseLightRef}
             position={[12.6, 1.35, -6.6]}
             color="#ffd285"
-            intensity={3.0}
+            intensity={0}
             distance={8}
             decay={2}
           />

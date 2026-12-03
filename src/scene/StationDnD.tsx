@@ -9,12 +9,13 @@ import { HoverGlow } from './props/HoverGlow';
 import { StationWrapper } from './StationWrapper';
 import { TablePlayer } from './TablePlayer';
 import { soundscape } from './soundscape';
+import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationDnDProps {
   active: boolean;
   showPin: boolean;
-  evening: boolean;
+  duskActive: boolean;
   onSelect: (id: StationId) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onInspectProp?: (message: string) => void;
@@ -57,7 +58,7 @@ function DiningChair({
 export function StationDnD({
   active,
   showPin,
-  evening,
+  duskActive,
   onSelect,
   onHoverChange,
   onInspectProp,
@@ -67,12 +68,15 @@ export function StationDnD({
   const battlematTex = useMemo(() => createBattlematTexture(), []);
   const dmCrestTex = useMemo(() => createDmCrestTexture(), []);
   const candleLightRef = useRef<THREE.PointLight>(null);
+  const flameMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const [d20Hovered, setD20Hovered] = useState(false);
 
   useFrame(({ clock }) => {
-    if (!evening || !candleLightRef.current) return;
+    const fade = duskFade(timeState.hours, 0.56, 0.8);
     const t = clock.getElapsedTime();
-    candleLightRef.current.intensity = 2.6 + Math.sin(t * 7.5) * 0.28 + Math.cos(t * 13) * 0.15;
+    const flicker = 1 + Math.sin(t * 7.5) * 0.1 + Math.cos(t * 13) * 0.05;
+    if (flameMatRef.current) flameMatRef.current.emissiveIntensity = (0.9 + fade * 2.1) * flicker;
+    if (candleLightRef.current) candleLightRef.current.intensity = fade * 2.7 * flicker;
   });
 
   return (
@@ -188,17 +192,18 @@ export function StationDnD({
           <mesh position={[0, 0.14, 0]}>
             <sphereGeometry args={[0.022, 8, 8]} />
             <meshStandardMaterial
+              ref={flameMatRef}
               color="#fff0b8"
               emissive="#ff9f38"
-              emissiveIntensity={evening ? 3.0 : 1.1}
+              emissiveIntensity={0.9}
             />
           </mesh>
-          {evening && (
+          {duskActive && (
             <pointLight
               ref={candleLightRef}
               position={[0, 0.26, 0]}
               color="#ffae52"
-              intensity={2.6}
+              intensity={0}
               distance={5}
               decay={2}
             />

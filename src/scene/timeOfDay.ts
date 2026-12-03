@@ -41,6 +41,23 @@ export function isNight(hours: number): boolean {
   return nightFactor(hours) > 0.62;
 }
 
+/** True from early golden hour through night; used to mount evening point lights at intensity 0 before they fade up. */
+export function isDuskOrNight(hours: number): boolean {
+  return nightFactor(hours) > 0.22;
+}
+
+/**
+ * Smooth staggered 0–1 fade-in for a light as dusk settles.
+ * `start` and `end` are nightFactor thresholds (0 = full day, 0.5 = sunset, 1 = night).
+ */
+export function duskFade(hours: number, start: number, end: number): number {
+  const t = nightFactor(hours);
+  if (t <= start) return 0;
+  if (t >= end) return 1;
+  const x = (t - start) / (end - start);
+  return x * x * (3 - 2 * x);
+}
+
 export function formatHours(hours: number): string {
   const h = Math.floor(hours) % 24;
   const m = Math.floor((hours % 1) * 60);

@@ -1,15 +1,18 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
+import * as THREE from 'three';
 import { StationId } from '../data/stations';
 import { createEVWhiteboardTexture } from './textures';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
+import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationEVProps {
   active: boolean;
   showPin: boolean;
-  evening: boolean;
+  duskActive: boolean;
   onSelect: (id: StationId) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
 }
@@ -22,12 +25,20 @@ interface StationEVProps {
 export function StationEV({
   active,
   showPin,
-  evening,
+  duskActive,
   onSelect,
   onHoverChange,
 }: StationEVProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const whiteboardTex = useMemo(() => createEVWhiteboardTexture(), []);
+  const lightRef = useRef<THREE.PointLight>(null);
+  const boardMatRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  useFrame(() => {
+    const fade = duskFade(timeState.hours, 0.64, 0.88);
+    if (lightRef.current) lightRef.current.intensity = fade * 4.2;
+    if (boardMatRef.current) boardMatRef.current.emissiveIntensity = 0.05 + fade * 0.22;
+  });
 
   return (
     <StationWrapper
@@ -70,9 +81,10 @@ export function StationEV({
           <mesh position={[0, 1.5, 0.04]}>
             <planeGeometry args={[1.98, 1.24]} />
             <meshStandardMaterial
+              ref={boardMatRef}
               map={whiteboardTex}
               emissive="#fff7e6"
-              emissiveIntensity={evening ? 0.25 : 0.05}
+              emissiveIntensity={0.05}
               roughness={0.35}
             />
           </mesh>
@@ -104,11 +116,12 @@ export function StationEV({
             <boxGeometry args={[0.72, 0.06, 0.12]} />
             <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
           </mesh>
-          {evening && (
+          {duskActive && (
             <pointLight
+              ref={lightRef}
               position={[0, -0.25, 0.65]}
               color="#ffd694"
-              intensity={4.2}
+              intensity={0}
               distance={5.8}
               decay={2}
             />

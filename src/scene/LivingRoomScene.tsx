@@ -23,6 +23,7 @@ import { StationMenno } from './StationMenno';
 interface LivingRoomSceneProps {
   viewMode: ViewMode;
   evening: boolean;
+  duskActive: boolean;
   resetNonce: number;
   qualityTier: QualityTier;
   onQualityTierChange: (tier: QualityTier) => void;
@@ -223,6 +224,7 @@ function SceneReadyWatcher({ onReady }: { onReady?: () => void }) {
 export function LivingRoomScene({
   viewMode,
   evening,
+  duskActive,
   resetNonce,
   qualityTier,
   onQualityTierChange,
@@ -265,6 +267,7 @@ export function LivingRoomScene({
       <SolarpunkProperty
         isExterior={isExterior}
         evening={evening}
+        duskActive={duskActive}
         onEnterHouse={() => onSelectView('overview')}
         onHoverChange={onHoverChange}
         onInspectProp={onInspectProp}
@@ -272,7 +275,7 @@ export function LivingRoomScene({
 
       {/* Interior farmhouse living room & 4 interactive stations */}
       <group>
-        <Room evening={evening} />
+        <Room evening={evening} duskActive={duskActive} />
         {/* Soft baked ambient occlusion contact shadows (fast 256px 1-frame bake) */}
         {qualityTier !== 'low' && (
           <ContactShadows
@@ -292,6 +295,7 @@ export function LivingRoomScene({
           active={activeStation === 'me'}
           showPin={!isExterior}
           evening={evening}
+          duskActive={duskActive}
           onSelect={(id) => onSelectView(id)}
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}
@@ -299,14 +303,14 @@ export function LivingRoomScene({
         <StationGarden
           active={activeStation === 'garden'}
           showPin={!isExterior}
-          evening={evening}
+          duskActive={duskActive}
           onSelect={(id) => onSelectView(id)}
           onHoverChange={onHoverChange}
         />
         <StationDnD
           active={activeStation === 'dnd'}
           showPin={!isExterior}
-          evening={evening}
+          duskActive={duskActive}
           onSelect={(id) => onSelectView(id)}
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}
@@ -314,7 +318,7 @@ export function LivingRoomScene({
         <StationEV
           active={activeStation === 'ev'}
           showPin={!isExterior}
-          evening={evening}
+          duskActive={duskActive}
           onSelect={(id) => onSelectView(id)}
           onHoverChange={onHoverChange}
         />

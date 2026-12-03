@@ -1,15 +1,18 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
+import * as THREE from 'three';
 import { StationId } from '../data/stations';
 import { createOakBeamTexture, createPermacultureTexture } from './textures';
 import { Plant } from './props/Plant';
 import { StationWrapper } from './StationWrapper';
+import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 
 interface StationGardenProps {
   active: boolean;
   showPin: boolean;
-  evening: boolean;
+  duskActive: boolean;
   onSelect: (id: StationId) => void;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
 }
@@ -18,13 +21,24 @@ interface StationGardenProps {
 export function StationGarden({
   active,
   showPin,
-  evening,
+  duskActive,
   onSelect,
   onHoverChange,
 }: StationGardenProps) {
   const grad = useMemo(() => getToonGradient(), []);
   const oakTex = useMemo(() => createOakBeamTexture(), []);
   const permacultureTex = useMemo(() => createPermacultureTexture(), []);
+  const lightRef = useRef<THREE.PointLight>(null);
+  const bulbMat0 = useRef<THREE.MeshStandardMaterial>(null);
+  const bulbMat1 = useRef<THREE.MeshStandardMaterial>(null);
+
+  useFrame(() => {
+    const fade = duskFade(timeState.hours, 0.38, 0.66);
+    if (lightRef.current) lightRef.current.intensity = fade * 4.5;
+    const emissive = 0.5 + fade * 1.9;
+    if (bulbMat0.current) bulbMat0.current.emissiveIntensity = emissive;
+    if (bulbMat1.current) bulbMat1.current.emissiveIntensity = emissive;
+  });
 
   return (
     <StationWrapper
@@ -139,19 +153,21 @@ export function StationGarden({
             <mesh position={[0, -0.04, 0]}>
               <sphereGeometry args={[0.065, 10, 10]} />
               <meshStandardMaterial
+                ref={idx === 0 ? bulbMat0 : bulbMat1}
                 color="#fff3d1"
                 emissive="#ffca72"
-                emissiveIntensity={evening ? 2.4 : 0.7}
+                emissiveIntensity={0.5}
               />
             </mesh>
           </group>
         ))}
 
-        {evening && (
+        {duskActive && (
           <pointLight
+            ref={lightRef}
             position={[0, 2.65, 0]}
             color="#ffcb7d"
-            intensity={4.5}
+            intensity={0}
             distance={7}
             decay={2}
           />

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Hud } from './components/Hud';
-import { LightingMode, isNight, timeState } from './scene/timeOfDay';
+import { LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
@@ -17,6 +17,7 @@ export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('exterior');
   const [lightingMode, setLightingMode] = useState<LightingMode>('cycle');
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
+  const [duskActive, setDuskActive] = useState<boolean>(() => isDuskOrNight(timeState.hours));
   const [qualityTier, setQualityTier] = useState<QualityTier>(() => detectInitialTier());
   const [soundOn, setSoundOn] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
@@ -71,13 +72,15 @@ export function App() {
     timeState.mode = lightingMode;
   }, [lightingMode]);
 
-  // Only re-render App when day/night actually flips (not 4x/sec for the clock!).
+  // Only re-render App when day/dusk/night booleans actually flip (not 4x/sec for the clock!).
   // The live HUD clock updates inside its own tiny isolated component.
   useEffect(() => {
     const interval = window.setInterval(() => {
       const nextEvening = isNight(timeState.hours);
+      const nextDusk = isDuskOrNight(timeState.hours);
       setEvening((prev) => (prev === nextEvening ? prev : nextEvening));
-    }, 500);
+      setDuskActive((prev) => (prev === nextDusk ? prev : nextDusk));
+    }, 400);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -173,6 +176,7 @@ export function App() {
             <LivingRoomScene
               viewMode={viewMode}
               evening={evening}
+              duskActive={duskActive}
               resetNonce={resetNonce}
               qualityTier={qualityTier}
               onQualityTierChange={setQualityTier}
