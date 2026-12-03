@@ -8,6 +8,7 @@ import { Atmosphere } from './Atmosphere';
 import { CameraRig } from './CameraRig';
 import { Clouds } from './Clouds';
 import { Dog } from './Dog';
+import { lineOfSightFilter } from './lineOfSight';
 import { PerformanceGovernor, QualityTier } from './PerformanceGovernor';
 import { SkyDome } from './SkyDome';
 import { StationFx } from './StationFx';
@@ -225,6 +226,24 @@ function SceneReadyWatcher({ onReady }: { onReady?: () => void }) {
   return null;
 }
 
+/** Installs the shared line-of-sight + nearest-target-only rule for all pointer events. */
+function LineOfSightEvents() {
+  const setEvents = useThree((s) => s.setEvents);
+  const dom = useThree((s) => s.gl.domElement);
+  useEffect(() => {
+    setEvents({ filter: lineOfSightFilter });
+    const onLeave = () => {
+      sceneBus.pointerOnTarget = false;
+    };
+    dom.addEventListener('pointerleave', onLeave);
+    return () => {
+      setEvents({ filter: undefined });
+      dom.removeEventListener('pointerleave', onLeave);
+    };
+  }, [setEvents, dom]);
+  return null;
+}
+
 export function LivingRoomScene({
   viewMode,
   evening,
@@ -246,6 +265,7 @@ export function LivingRoomScene({
   return (
     <>
       <SceneReadyWatcher onReady={onSceneReady} />
+      <LineOfSightEvents />
       <PerformanceGovernor tier={qualityTier} onTierChange={onQualityTierChange} />
       <TimeDriver />
       <SkyDome />

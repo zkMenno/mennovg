@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, Outlines } from '@react-three/drei';
 import { RobotMower } from './props/RobotMower';
@@ -132,12 +132,6 @@ function SculptedEvMesh() {
       <mesh geometry={cabinGeom} castShadow receiveShadow>
         <meshStandardMaterial color="#263849" roughness={0.18} metalness={0.35} />
         <Outlines thickness={0.01} color={INK_OUTLINE} />
-      </mesh>
-
-      {/* Blue roof accent arch framing the panoramic glass */}
-      <mesh position={[0, 1.32, -0.14]} rotation={[0.04, 0, 0]}>
-        <boxGeometry args={[1.10, 0.03, 1.18]} />
-        <meshStandardMaterial color="#1a2734" roughness={0.14} metalness={0.4} />
       </mesh>
 
       {/* Sculpted blue side mirrors */}
@@ -1135,7 +1129,10 @@ function IbcWaterTank({
 const EV_SOLAR_COL = new THREE.Color('#57c995');
 const EV_V2H_COL = new THREE.Color('#f5ad42');
 
-/** Floating live battery + Solar/V2H flow indicator shown when hovering over the EV carport. */
+/**
+ * Floating live mini dashboard above the carport, opened by clicking the charger or the car.
+ * Day: panels feed the car (smart charging on, V2H standby). Night: the car powers the Studio (V2H active).
+ */
 function EvChargeBadge() {
   const [energy, setEnergy] = useState(() => evEnergyState(timeState.hours));
 
@@ -1147,25 +1144,37 @@ function EvChargeBadge() {
   }, []);
 
   const isSolar = energy.mode === 'solar';
-  const kwText = isSolar ? `+${energy.kw.toFixed(1)} kW` : `−${Math.abs(energy.kw).toFixed(1)} kW`;
+  const solarKw = isSolar ? energy.kw : 0;
+  const rows: [string, string][] = [
+    ['☀️ Solar', `${solarKw.toFixed(1)} kW`],
+    ['🔋 Battery', `${energy.socPct}%`],
+    ['🧠 Smart charging', 'on'],
+    ['🏠 V2H', isSolar ? 'standby' : `active, ${Math.abs(energy.kw).toFixed(1)} kW to Studio`],
+  ];
 
   return (
     <Html position={[0.2, 3.05, 0.2]} center zIndexRange={[15, 0]}>
-      <div className={`ev-badge ${isSolar ? 'ev-badge--solar' : 'ev-badge--v2h'}`}>
+      <div className={`ev-badge ${isSolar ? 'ev-badge--solar' : 'ev-badge--v2h'}`} role="status">
         <div className="ev-badge__row">
           <span className="ev-badge__battery" aria-hidden="true">
             <span className="ev-badge__fill" style={{ width: `${energy.socPct}%` }} />
           </span>
           <span className="ev-badge__pct">{energy.socPct}%</span>
-          <span className="ev-badge__kw">{kwText}</span>
+          <span className="ev-badge__kw">{isSolar ? `+${energy.kw.toFixed(1)} kW` : `-${Math.abs(energy.kw).toFixed(1)} kW`}</span>
         </div>
-        <div className="ev-badge__flow">
-          {isSolar ? '☀️ Solar panels → EV battery' : '⚡ V2H: EV battery → Studio'}
-        </div>
+        {rows.map(([label, value]) => (
+          <div key={label} className="ev-badge__flow" style={{ display: 'flex', gap: 10, justifyContent: 'space-between' }}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
       </div>
     </Html>
   );
 }
+
+/** How long the carport dashboard stays up after a click. */
+const EV_DASH_MS = 8000;
 
 /**
  * Rural Solarpunk grounds surrounding Menno's studio.
@@ -1223,10 +1232,10 @@ export function SolarpunkProperty({
     () =>
       new THREE.TubeGeometry(
         new THREE.CatmullRomCurve3([
-          new THREE.Vector3(1.33, 0.92, 0.6),
-          new THREE.Vector3(1.22, 0.35, 0.75),
-          new THREE.Vector3(1.0, 0.25, 0.95),
-          new THREE.Vector3(0.86, 0.62, 1.05),
+          new THREE.Vector3(1.39, 0.92, 1.62),
+          new THREE.Vector3(1.3, 0.32, 1.5),
+          new THREE.Vector3(1.06, 0.24, 1.26),
+          new THREE.Vector3(0.88, 0.62, 1.05),
         ]),
         20,
         0.022,
@@ -1293,8 +1302,25 @@ export function SolarpunkProperty({
   const shellLift = useRef(isExterior ? 0 : 1);
 
   const [hoveredProp, setHoveredProp] = useState<
-    'house' | 'door' | 'greenhouse' | 'ev' | 'hive' | 'doghouse' | 'gnome' | 'sauna' | null
+    'house' | 'door' | 'greenhouse' | 'ev' | 'car' | 'hive' | 'doghouse' | 'gnome' | 'sauna' | null
   >(null);
+
+  const [evDashOpen, setEvDashOpen] = useState(false);
+  const evDashTimer = useRef<number | null>(null);
+  const openEvDash = useCallback(() => {
+    setEvDashOpen(true);
+    if (evDashTimer.current !== null) window.clearTimeout(evDashTimer.current);
+    evDashTimer.current = window.setTimeout(() => {
+      evDashTimer.current = null;
+      setEvDashOpen(false);
+    }, EV_DASH_MS);
+  }, []);
+  useEffect(
+    () => () => {
+      if (evDashTimer.current !== null) window.clearTimeout(evDashTimer.current);
+    },
+    [],
+  );
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -1536,44 +1562,40 @@ export function SolarpunkProperty({
         </mesh>
       </group>
 
-      {/* === Clickable Stylized EV Parked under Paper-Craft Solar Carport (Solar / V2H) === */}
-      <group
-        position={[CARPORT_POS[0], -0.28, CARPORT_POS[1]]}
-        rotation={[0, 0, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          const ev = evEnergyState(timeState.hours);
-          if (ev.mode === 'solar') {
-            onInspectProp?.(
-              `☀️ Carport solar charger: charging at +${ev.kw.toFixed(1)} kW straight from the panels overhead (${ev.socPct}% battery).`,
-            );
-          } else {
-            onInspectProp?.(
-              `⚡ V2H active: powering the studio at −${Math.abs(ev.kw).toFixed(1)} kW from the EV battery (${ev.socPct}% — recharges at sunrise).`,
-            );
-          }
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredProp('ev');
-          const ev = evEnergyState(timeState.hours);
-          onHoverChange?.(
-            true,
-            ev.mode === 'solar' ? 'Check Solar EV Charger' : 'Check Studio Battery',
-          );
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredProp(null);
-          onHoverChange?.(false);
-        }}
-      >
-        <HoverGlow active={hoveredProp === 'ev'} radius={2.35} y={0.05} lightY={1.5} lightDistance={5.5} />
-        {hoveredProp === 'ev' && <EvChargeBadge />}
-        <Suspense fallback={null}>
-          <SculptedEvMesh />
-        </Suspense>
-        {/* Carport: cream-bordered gravel craft-paper pad, walnut timber posts & illustrated solar roof */}
+      {/* === Solar Carport: clickable EV + clickable charger with its live mini dashboard === */}
+      <group position={[CARPORT_POS[0], -0.28, CARPORT_POS[1]]} rotation={[0, 0, 0]}>
+        {evDashOpen && <EvChargeBadge />}
+
+        {/* The car itself */}
+        <group
+          onClick={(e) => {
+            e.stopPropagation();
+            onInspectProp?.('🚗 I love the smell of fresh self-driving data in the morning.');
+            openEvDash();
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredProp('car');
+            onHoverChange?.(true, 'Check the car');
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredProp(null);
+            onHoverChange?.(false, 'Check the car');
+          }}
+        >
+          <HoverGlow active={hoveredProp === 'car'} radius={2.0} y={0.07} />
+          <Suspense fallback={null}>
+            <SculptedEvMesh />
+          </Suspense>
+          {/* Charge-port LED on the front-right fender */}
+          <mesh position={[0.85, 0.62, 1.05]}>
+            <boxGeometry args={[0.04, 0.09, 0.12]} />
+            <meshStandardMaterial ref={evPortLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.2} />
+          </mesh>
+        </group>
+
+        {/* Carport: cream-bordered gravel craft-paper pad, walnut timber posts & solar panel roof */}
         <mesh position={[0.2, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[3.92, 4.92]} />
           <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
@@ -1600,29 +1622,50 @@ export function SolarpunkProperty({
             <meshStandardMaterial map={paperWoodWalnut} roughness={0.9} />
             <Outlines thickness={0.014} color={INK_OUTLINE} />
           </mesh>
+          {/* Solar array on the carport roof (all the panels live here, none on the car) */}
           <mesh position={[0, 0.08, 0]}>
             <boxGeometry args={[3.7, 0.05, 4.55]} />
             <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
           </mesh>
         </group>
-        {/* Charging cable from the post to the car's port (memoized geometry) */}
-        <mesh geometry={evCableGeom}>
-          <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.85} />
-        </mesh>
-        <mesh position={[0.85, 0.62, 1.05]}>
-          <boxGeometry args={[0.04, 0.09, 0.12]} />
-          <meshStandardMaterial ref={evPortLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.2} />
-        </mesh>
-        <group position={[1.45, 0, 0.6]}>
-          <mesh position={[0, 0.65, 0]} castShadow>
-            <boxGeometry args={[0.22, 1.3, 0.22]} />
-            <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.92} />
-            <Outlines thickness={0.014} color={INK_OUTLINE} />
+
+        {/* Charger post beside the car's front fender + cable to the charge port */}
+        <group
+          onClick={(e) => {
+            e.stopPropagation();
+            openEvDash();
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredProp('ev');
+            const ev = evEnergyState(timeState.hours);
+            onHoverChange?.(true, ev.mode === 'solar' ? 'Check Solar EV Charger' : 'Check Studio Battery');
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredProp(null);
+            onHoverChange?.(false);
+          }}
+        >
+          <mesh geometry={evCableGeom}>
+            <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.85} />
           </mesh>
-          <mesh position={[0, 0.95, 0.12]}>
-            <boxGeometry args={[0.12, 0.16, 0.02]} />
-            <meshStandardMaterial ref={evWallboxLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.6} />
-          </mesh>
+          <group position={[1.5, 0, 1.62]}>
+            <HoverGlow active={hoveredProp === 'ev'} radius={0.5} y={0.07} />
+            <mesh position={[0, 0.65, 0]} castShadow>
+              <boxGeometry args={[0.22, 1.3, 0.22]} />
+              <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.92} />
+              <Outlines
+                thickness={hoveredProp === 'ev' ? 0.03 : 0.014}
+                color={hoveredProp === 'ev' ? '#fff0b3' : INK_OUTLINE}
+              />
+            </mesh>
+            {/* Wallbox LED faces the car (-x) */}
+            <mesh position={[-0.12, 0.95, 0]}>
+              <boxGeometry args={[0.02, 0.16, 0.12]} />
+              <meshStandardMaterial ref={evWallboxLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.6} />
+            </mesh>
+          </group>
         </group>
       </group>
 
@@ -1760,7 +1803,7 @@ export function SolarpunkProperty({
       </group>
 
       {/* Robot mower working the back lawn toward the lake */}
-      <RobotMower />
+      <RobotMower onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
 
       {/* === Paper-Craft 1 m3 Square IBC Rainwater Tank === */}
       <group position={[IBC_POS[0], -0.28, IBC_POS[1]]}>

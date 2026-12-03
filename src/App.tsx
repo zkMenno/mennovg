@@ -435,7 +435,8 @@ export function App() {
         onToggleShortcuts={() => setShowShortcuts((v) => !v)}
       />
 
-      {hoverVerb && !activeStation && !isDragging && pointerRef.current.hasMoved && (
+      {/* A hovered station already shows its expanded pin card: one label at a time (T-018). */}
+      {hoverVerb && !activeStation && !isDragging && pointerRef.current.hasMoved && !sceneBus.hovered && (
         <div ref={cursorTipRef} className="cursor-tooltip" aria-hidden="true">
           {hoverVerb}
         </div>
