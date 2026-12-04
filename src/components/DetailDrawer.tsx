@@ -3,6 +3,7 @@ import { StationData, StationId } from '../data/stations';
 import { useContent } from '../data/contentStore';
 import { InlineEditable } from '../admin/InlineEditable';
 import { SlideDeck } from './SlideDeck';
+import { AboutMe } from './AboutMe';
 import { DECKS } from '../data/decks';
 import { PaperIcon, PaperIconName } from './PaperIcon';
 import dtMark from '../assets/pins/dungeontracker-d20.png';
@@ -115,15 +116,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
                 </div>
               </div>
             ) : (
-              <div className="tablet-body tablet-body--split">
-                <div className="tablet-scroll">
-                  <Header station={station} evening={evening} hidePhoto />
-                  <div className="tablet-panel">
-                    <Overview station={station} />
-                  </div>
-                </div>
-                <AboutSidebar station={station} />
-              </div>
+              <AboutMe station={station} />
             )}
           </div>
         )}
