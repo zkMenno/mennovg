@@ -14,6 +14,8 @@ import { createPortal } from 'react-dom';
 import { Deck, Ratio, Rect, slideUrl } from '../data/decks';
 import './tablet.css';
 import { Icon } from './Icon';
+import { PhoneDeck, usePhoneDeck } from './PhoneDeck';
+import { PHONE_DECKS } from '../data/phoneDecks';
 
 const SIZE: Record<Ratio, [number, number]> = { '169': [1200, 675], '43': [1024, 768] };
 /** Below this window width the tablet becomes a full-height phone sheet with the 4:3 slides. */
@@ -87,6 +89,19 @@ export function SlideDeck({
   // light); otherwise the theme follows the scene when the deck opens. Either way it then stays
   // put (the scene's day cycle is 96 s) and the Light/Dark switch flips it for this deck only.
   const [night, setNight] = useState(deck.defaultTheme ? deck.defaultTheme === 'dark' : evening);
+  // T-037: phones (<= 640 px, or a touch screen in portrait) get the deck rebuilt in HTML.
+  const phoneDeck = usePhoneDeck();
+  const phoneData = PHONE_DECKS[deck.prefix];
+  if (phoneDeck && phoneData) {
+    return (
+      <PhoneDeck
+        data={phoneData}
+        initialNight={night}
+        index={Math.min(index, phoneData.slides.length - 1)}
+        setIndex={setIndex}
+      />
+    );
+  }
   return (
     <DeckBody
       deck={deck}
