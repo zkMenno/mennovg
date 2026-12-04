@@ -6,6 +6,7 @@ import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
 import type { SoundMode } from '../scene/soundEffects';
 import { Icon } from './Icon';
 import { CAMERA_GESTURE_EVENT, sendCameraCommand } from '../scene/cameraCommands';
+import { BrandLockup } from './BrandMark';
 
 interface HudProps {
   viewMode: ViewMode;
@@ -427,8 +428,19 @@ export function Hud({
   return (
     <>
       <header className="hud-header">
-        {/* The visible brand badge was removed (Menno, 3 Dec 2026); the page keeps its heading. */}
         <h1 className="sr-only">menno. Solarpunk Maker Studio</h1>
+        {/* Logo top-left (Menno, 4 Dec 2026): the Pixel sprout lockup; click returns to the overview. */}
+        <a
+          href="/"
+          className="hud-logo"
+          aria-label="menno.vg, back to the overview"
+          onClick={(e) => {
+            e.preventDefault();
+            onResetCamera();
+          }}
+        >
+          <BrandLockup size={compact ? 28 : 36} />
+        </a>
         {!compact && (
         <div className="hud-actions">
           <>

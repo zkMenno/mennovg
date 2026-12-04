@@ -5,6 +5,7 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
+- **Logo (4 Dec):** Pixel sprout on `main`: HUD top-left, About Me sidebar, loader, full favicon set. Deploy (AppInfra step) pending.
 - **Phase / URL:** Pre-V1 Fast Lane (`https://menno.vg`; direct-to-live deploys via `zkMenno/AppInfra` PR until Menno declares V1 done; see [AGENTS.md](../AGENTS.md)).
 - **Live (4 Dec):** Round 4 wave merged (`T-011`, `T-040`, `T-041`, `T-039`, `T-002`/`T-003`; `assets/index-CUyolNnq.js`, `npm test` 9/9, `npm run build` green) on top of `T-042` (`6738402`, `AppInfra` #248). Deployed via `AppInfra` PR without precompressed sidecars. Admin server still not running, so `/api/*` and `/admin*` answer 503.
 - **Console on a normal visit:** zero console errors and zero `/api/*` requests (`T-042` gated `/api/content` to `/admin`, matching `/api/admin/me`).

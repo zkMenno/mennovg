@@ -8,6 +8,11 @@
     <script src="/boot.js"></script>
     <link rel="preload" as="image" href="/poster/studio-light-wide.webp" type="image/webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
     <link rel="preload" as="image" href="/poster/studio-light-tall.webp" type="image/webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#3f5239" />
     <!-- SEO_HEAD_START -->
     <title>Menno van Ginkel — Solarpunk Maker Studio &amp; Indie Projects</title>
     <meta
@@ -176,11 +181,11 @@
         gap: 4px;
         min-width: 0;
       }
-      /* Chip-to-roots seedling mark (paper cutout, inline SVG). */
+      /* menno.vg logo (Pixel sprout); the two leaves unfold from the stem while loading. */
       .boot-mark {
         flex: none;
-        width: 42px;
-        height: 49px;
+        width: 41px;
+        height: 48px;
         overflow: visible;
         filter: drop-shadow(0 2px 0 rgba(60, 42, 30, 0.16));
       }
@@ -328,50 +333,24 @@
     <div id="boot-loader" role="status" aria-live="polite">
       <div class="boot-poster" aria-hidden="true" elementtiming="poster"></div>
       <div class="boot-card">
-      <svg class="boot-mark" viewBox="0 0 96 112" fill="none" aria-hidden="true">
+      <svg class="boot-mark" viewBox="30 14 190 224" aria-hidden="true">
         <defs>
-          <linearGradient id="boot-trace" x1="0" y1="64" x2="0" y2="108" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#3b6ea8" />
-            <stop offset="0.45" stop-color="#5c7356" />
-            <stop offset="1" stop-color="#8a6a48" />
-          </linearGradient>
+          <mask id="boot-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+            <rect width="240" height="240" fill="#fff" />
+            <path d="M87.24 113.42L106.77 130.58" stroke="#000" stroke-width="7" stroke-linecap="round" />
+            <circle cx="82" cy="109" r="7" fill="#000" />
+            <path d="M132 112C150 96 168 72 186 50" stroke="#000" stroke-width="6" stroke-linecap="round" />
+            <path d="M147 96C157 97 168 95 180 89M163 78C157 73 153.5 65 154 56" stroke="#000" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="120" cy="222" r="4.2" fill="#000" />
+          </mask>
         </defs>
-        <path d="M10 70 C30 66 66 66 86 70 C90 84 88 100 82 110 H14 C8 100 6 84 10 70Z" fill="#e2d2b2" />
-        <g stroke="url(#boot-trace)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M38 64 V74 L30 82 C26 86 24 92 20 99" />
-          <path d="M45 64 V80 C45 88 41 95 37 105" />
-          <path d="M51 64 V78 C51 88 55 96 58 106" />
-          <path d="M58 64 V72 L66 80 C70 84 74 90 78 97" />
-          <path d="M30 82 C28 90 30 96 27 103" stroke-width="1.8" />
-          <path d="M66 80 C68 88 66 94 69 101" stroke-width="1.8" />
+        <g mask="url(#boot-cuts)" fill="#5c7356">
+          <path d="M120 214V128" stroke="#5c7356" stroke-width="12" />
+          <circle cx="120" cy="222" r="11" />
+          <path class="leaf leaf-l" d="M42 66H66V72H84V80H98V92H108V106H116V124H120V142H96V138H76V130H62V120H52V106H46V88H42Z" />
+          <path class="leaf leaf-r" d="M120 124C120 68 152 34 208 28C208 86 174 124 120 124Z" />
         </g>
-        <g fill="#3b6ea8">
-          <circle cx="38" cy="74" r="1.9" />
-          <circle cx="58" cy="72" r="1.9" />
-          <circle cx="45" cy="80" r="1.6" />
-          <circle cx="51" cy="78" r="1.6" />
-        </g>
-        <g stroke="#f4fbe6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path class="pulse" pathLength="1" d="M38 64 V74 L30 82 C26 86 24 92 20 99" />
-          <path class="pulse" pathLength="1" d="M45 64 V80 C45 88 41 95 37 105" />
-          <path class="pulse" pathLength="1" d="M51 64 V78 C51 88 55 96 58 106" />
-          <path class="pulse" pathLength="1" d="M58 64 V72 L66 80 C70 84 74 90 78 97" />
-        </g>
-        <g fill="#5c7356">
-          <rect x="25" y="37" width="6" height="3" rx="1" />
-          <rect x="25" y="46" width="6" height="3" rx="1" />
-          <rect x="25" y="55" width="6" height="3" rx="1" />
-          <rect x="65" y="37" width="6" height="3" rx="1" />
-          <rect x="65" y="46" width="6" height="3" rx="1" />
-          <rect x="65" y="55" width="6" height="3" rx="1" />
-        </g>
-        <rect x="32" y="32" width="36" height="34" rx="4" fill="#3c2a1e" opacity="0.18" />
-        <rect x="30" y="30" width="36" height="34" rx="4" fill="#3f5a4a" stroke="#2f4337" stroke-width="1.6" />
-        <rect x="39" y="38.5" width="18" height="17" rx="2.5" fill="#8ab6e8" stroke="#f3ead9" stroke-width="1.4" />
-        <path d="M43 47 H53 M48 42.5 V51.5" stroke="#3b6ea8" stroke-width="1.4" stroke-linecap="round" />
-        <path d="M48 30 C48 25 47.5 21 48 16" stroke="#5c7356" stroke-width="2.4" stroke-linecap="round" />
-        <path class="leaf leaf-l" d="M48 17 C40 17.5 33 13 30.5 5.5 C39 4 46 9 48 17Z" fill="#7aa95f" stroke="#4f7a45" stroke-width="1.3" stroke-linejoin="round" />
-        <path class="leaf leaf-r" d="M48 19 C56 19.5 63.5 15 66 7.5 C57 5.5 50 11 48 19Z" fill="#92bf6c" stroke="#4f7a45" stroke-width="1.3" stroke-linejoin="round" />
+        <circle class="leaf leaf-l" cx="82" cy="109" r="2.6" fill="#5c7356" />
       </svg>
       <div class="boot-card__text">
       <p class="boot-title">Menno van Ginkel</p>

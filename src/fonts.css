@@ -4,6 +4,14 @@
  * vite.config.ts keeps every .woff2 a real file (never a data: URI) for CSP font-src 'self'.
  */
 
+/* Wordmark ".vg" and labels: DM Mono 500, Latin subset from @fontsource/dm-mono 5.3.0 */
+@font-face {
+  font-family: 'DM Mono';
+  src: url('./assets/fonts/dm-mono-500-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
 /* Headings */
 @font-face {
   font-family: 'Aladin';
