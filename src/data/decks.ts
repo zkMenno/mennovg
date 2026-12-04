@@ -113,7 +113,7 @@ const DUNGEON_TRACKER: Deck = {
           h('Shipped work', 'When a batch lands, the planning hub reads the closed Ready: issues and refreshes the to-do list.', [908, 100, 243, 47], [44, 149, 243, 47]),
           h('Coordinator', 'The planning hub: owns claude/todo.md and claude/roadmap.md and writes the start prompt for every builder chat. Never builds.', [32, 203, 213, 177], [28, 249, 176, 186]),
           h('Feedback hub', 'One rolling chat where I drop what I notice while testing; small fixes happen there, the rest becomes jobs.', [32, 414, 213, 89], [28, 469, 176, 82]),
-          h('Builders', 'Each builder chat works on its own branch from the latest staging and runs only the tests for its area. At most three at once, never two on the same files.', [277, 203, 244, 300], [234, 249, 211, 302]),
+          h('Builders', 'Each builder chat works on its own branch from the latest staging and runs only the tests for its area. Up to six at once, never two on the same files.', [277, 203, 244, 300], [234, 249, 211, 302]),
           h('Builder chats', 'Up to six builder chats run in parallel, never two on the same files, so their work never collides.', [293, 259, 212, 28], [248, 300, 183, 26]),
           h('Evidence gate', 'npm run check and tools/verify.sh with the tests for its area, plus screenshots, before a job counts as done.', [293, 318, 212, 50], [248, 372, 183, 50]),
           h('Fast lane', 'Tier 1: tests, copy, docs and device-only UI. The builder lands it on staging itself, all its branches in one staging push.', [553, 203, 343, 128], [475, 249, 290, 121]),
