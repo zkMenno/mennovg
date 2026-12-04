@@ -5,11 +5,11 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
-- **Logo (4 Dec):** Pixel sprout on `main`: HUD top-left, About Me sidebar, loader, full favicon set. Deploy (AppInfra step) pending.
+- **Logo (4 Dec):** Pixel sprout on `main`: HUD top-left, About Me sidebar, loader, full favicon set.
 - **Phase / URL:** Pre-V1 Fast Lane (`https://menno.vg`; direct-to-live deploys via `zkMenno/AppInfra` PR until Menno declares V1 done; see [AGENTS.md](../AGENTS.md)).
-- **Live (4 Dec):** Round 4 wave merged (`T-011`, `T-040`, `T-041`, `T-039`, `T-002`/`T-003`; `assets/index-CUyolNnq.js`, `npm test` 9/9, `npm run build` green) on top of `T-042` (`6738402`, `AppInfra` #248). Deployed via `AppInfra` PR without precompressed sidecars. Admin server still not running, so `/api/*` and `/admin*` answer 503.
+- **Live (4 Dec):** `T-043` ponytail audit + fixes on top of Round 4 wave (`T-011`, `T-040`, `T-041`, `T-039`, `T-002`/`T-003`; `npm test` 8/8 incl. HTTP integration tests, `npm run build` green, dead CSS + `/admin` CSS split). Admin server still not running, so `/api/*` and `/admin*` answer 503.
 - **Console on a normal visit:** zero console errors and zero `/api/*` requests (`T-042` gated `/api/content` to `/admin`, matching `/api/admin/me`).
-- **Performance (`T-011` + `T-042`):** instanced repeated static props (`StaticInstanced.tsx`, Studio draw calls `547 -> 470`, exterior `762 -> 614`), idle shader/texture warmup (`SceneWarmup.tsx`), throttled `CodingTv`, shadow stride 3/4, event-driven `usePinLayout` with 4 px hysteresis (zero idle pin jitter). Lighthouse baseline (`T-042`, headless SwiftShader): Mobile Perf 61 / A11y 100 / BP 100 / SEO 100; Desktop Perf 61 / A11y 100 / BP 100 / SEO 100.
+- **Performance (`T-011`, `T-042`, `T-043`):** instanced repeated static props (`StaticInstanced.tsx`, Studio draw calls `547 -> 470`, exterior `762 -> 614`), idle shader/texture warmup (`SceneWarmup.tsx`), throttled `CodingTv`, shadow stride 3/4, event-driven `usePinLayout` with 4 px hysteresis (zero idle pin jitter), `StudioCanvas` single-owner `frameloop`, and render-blocking `index.css` trimmed by ~18 KB. Lighthouse baseline (`T-042`, headless SwiftShader): Mobile Perf 61 / A11y 100 / BP 100 / SEO 100; Desktop Perf 61 / A11y 100 / BP 100 / SEO 100.
 - **Phones (`T-038`, `T-011`, `T-040`, `T-041`):** portrait load view on Menno (x 0.50, FOV 50); one-finger pan, pinch, Google-Maps-direction twist, double-tap, + / - / reset; expanded pins show a touch-only 44 px blue CTA row (`Open project ->` / `Open About me ->`); project decks render inside the same device frame as About Me with per-brand DT/GL/EV themes, foil logos, More/Less toggles, fixed back-swipe, and scrollable tab bar; About Me uses 19/18/24 px type, proof links, real brand social SVGs, and unified leaf-green `.cta-touch`.
 - **EV Shortlist (`T-039`):** primary link points to `https://evshortlist.com` (`Visit EV Shortlist` + `Coming soon` tag on desktop, `Visit EV Shortlist (coming soon)` on phone) with GitHub as secondary (`code: true`), `Prototype` + `Open source` badges, and updated GL 20 Oct / DT 22 Oct timeline copy.
 - **Precompressed copies not shipped:** the build plugin's `.br` / `.zst` / `.gz` files make Caddy (`encode` + `file_server precompressed` in `mennovg.caddy`) answer 206, so deploys must leave them out (`find caddy/mennovg -regex '.*\.\(zst\|br\|gz\)$' -delete`) until `AppInfra` #241 is fixed. Caddy still compresses on the fly.
@@ -24,7 +24,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
   - Update GL 20 Oct and DT 22 Oct text in the Figma timeline slides and re-export `gl-{169,43}-{day,night}-2.webp` and `dt-{169,43}-{day,night}-2.webp` (`T-039`).
 - **`AGENTS.md` update owed:** pins/HUD lines still describe the desktop-only layout (phone dock, pin tags under titles, touch controls, unified leaf-green Get in touch).
 - **Fix 206 with precompressed files:** either change `mennovg.caddy` (`AppInfra` #241, needs reviewer + Menno's merge) or turn off the precompress plugin in `vite.config.ts`.
-- **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`); code-splitting unused popup/deck CSS (~14 KiB) from `index.css` (`T-042` verdict: later).
+- **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`).
 
 ## Open questions (Menno / Claude)
 - When Menno declares V1 done, switch `AppInfra` deploys back from Pre-V1 fast lane to standard Tier 1 merge approval.

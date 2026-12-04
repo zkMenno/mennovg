@@ -271,7 +271,7 @@ export function LivingRoomScene({
     <>
       <LoadProgress />
       <LineOfSightEvents />
-      <PerformanceGovernor tier={qualityTier} onTierChange={onQualityTierChange} />
+      <PerformanceGovernor tier={qualityTier} afterFirstFrame={afterFirstFrame} onTierChange={onQualityTierChange} />
       <TimeDriver />
       <SkyDome />
       <DayNightLighting qualityTier={qualityTier} />

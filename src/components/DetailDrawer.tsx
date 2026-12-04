@@ -1,4 +1,4 @@
-import { CSSProperties, ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StationData, StationId } from '../data/stations';
 import { useContent } from '../data/contentStore';
 import { SlideDeck } from './SlideDeck';
@@ -8,6 +8,7 @@ import dtMark from '../assets/pins/dungeontracker-d20.webp';
 import glMark from '../assets/pins/gardenlayer-mark.webp';
 import evMark from '../assets/logos/ev-shortlist-mark.svg';
 import { Icon } from './Icon';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 interface DetailDrawerProps {
   stationId: StationId | null;
@@ -48,11 +49,18 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
   }, [origin, stationId]);
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setEntered(true)));
-    return () => cancelAnimationFrame(raf);
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setEntered(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
   }, []);
 
   const shown = Boolean(station) && open && entered;
+  useDialogFocusTrap(modalRef, shown, '.drawer__close');
   const modalStyle: CSSProperties | undefined = growFrom ? { transformOrigin: growFrom } : undefined;
 
   return (
@@ -68,6 +76,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
         role="dialog"
         aria-modal="true"
         aria-label={station ? `${station.title} details` : 'Station details'}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="tablet-bezel__bar">
@@ -105,9 +114,6 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
                       evening={evening}
                       index={slide}
                       onIndexChange={setSlide}
-                      phoneHeader={(themeToggle) => (
-                        <PhoneBar station={station} onClose={onClose} themeToggle={themeToggle} />
-                      )}
                     />
                   </div>
                 </div>
@@ -128,33 +134,6 @@ const BRANDS: Partial<Record<StationId, { label: string; mark: string; className
   garden: { label: 'Open GardenLayer', mark: glMark, className: 'brand-btn--gl', tag: 'Beta' },
   ev: { label: 'Visit EV Shortlist', mark: evMark, className: 'brand-btn--ev', tag: 'Coming soon' },
 };
-
-/** Phone sheet top bar (T-029): project name, Light/Dark, a small open-app button and the X. */
-function PhoneBar({ station, onClose, themeToggle }: { station: StationData; onClose: () => void; themeToggle: ReactNode }) {
-  const brand = BRANDS[station.id];
-  const primary = station.links.find((l) => l.primary);
-  return (
-    <div className="deck-phonebar">
-      <h2 className="deck-phonebar__name">{station.title}</h2>
-      {themeToggle}
-      {primary && (
-        <a
-          className={`deck-phonebar__app ${brand ? brand.className : ''}`}
-          href={primary.href}
-          target="_blank"
-          rel="noreferrer noopener"
-          aria-label={brand ? brand.label : `Open ${station.title}`}
-          title={brand ? brand.label : `Open ${station.title}`}
-        >
-          {brand ? <img src={brand.mark} alt="" width={22} height={22} /> : <Icon name="external" size={20} />}
-        </a>
-      )}
-      <button type="button" className="drawer__close deck-phonebar__close" onClick={onClose} aria-label="Close tablet">
-        <Icon name="close" size={20} />
-      </button>
-    </div>
-  );
-}
 
 /** The app itself, branded as that project, plus the code link, next to the title. */
 function ProjectLinks({ station }: { station: StationData }) {

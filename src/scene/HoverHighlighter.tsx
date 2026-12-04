@@ -19,6 +19,7 @@ import { sceneBus } from './sceneBus';
 const GLOW = new THREE.Color('#ffd25e');
 
 const hullGeoms = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const ownedHulls = new Set<THREE.BufferGeometry>();
 
 /** Position-only clone with merged vertices and smooth normals, so box corners don't crack open. */
 function hullGeometry(src: THREE.BufferGeometry): THREE.BufferGeometry {
@@ -28,8 +29,10 @@ function hullGeometry(src: THREE.BufferGeometry): THREE.BufferGeometry {
   pos.setAttribute('position', src.getAttribute('position'));
   if (src.index) pos.setIndex(src.index);
   g = mergeVertices(pos, 1e-3);
+  pos.dispose();
   g.computeVertexNormals();
   hullGeoms.set(src, g);
+  ownedHulls.add(g);
   return g;
 }
 
@@ -123,8 +126,15 @@ export function HoverHighlighter() {
     current.current = null;
   };
 
-  // The material is module-level (shared with the warm-up), so unmount only removes the shells.
-  useEffect(() => () => clear(), []);
+  // The material is module-level (shared with the warm-up), so unmount only removes shells and disposes hull geometries.
+  useEffect(
+    () => () => {
+      clear();
+      for (const g of ownedHulls) g.dispose();
+      ownedHulls.clear();
+    },
+    [],
+  );
 
   useFrame(({ clock }, delta) => {
     const station = sceneBus.hovered ? sceneBus.stationGroups[sceneBus.hovered] ?? null : null;

@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useContent } from '../data/contentStore';
+import './admin.css';
 
 /** Resize an uploaded image file to exact target dimensions on an offscreen canvas -> PNG Blob. */
 async function resizeImageToPng(
@@ -130,6 +131,12 @@ export function AdminOverlay() {
     };
   }, [ogFile, ogFit]);
 
+  useEffect(() => {
+    return () => {
+      if (favPreview) URL.revokeObjectURL(favPreview);
+    };
+  }, [favPreview]);
+
   const handleFaviconPick = async (file: File | null) => {
     if (!file) return;
     try {
@@ -137,6 +144,7 @@ export function AdminOverlay() {
         resizeImageToPng(file, 32, 32, 'cover'),
         resizeImageToPng(file, 180, 180, 'cover'),
       ]);
+      URL.revokeObjectURL(r32.previewUrl);
       setFav32Blob(r32.blob);
       setFav180Blob(r180.blob);
       setFavPreview(r180.previewUrl);

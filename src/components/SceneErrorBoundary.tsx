@@ -41,7 +41,7 @@ export class SceneErrorBoundary extends Component<Props, State> {
                 <article key={id} className="fallback-card">
                   <span className="drawer__tag">{s.tag}</span>
                   <h2>{s.title}</h2>
-                  <p>{s.description}</p>
+                  <p>{s.description.replace(/\*\*/g, '')}</p>
                   <div className="drawer__links">
                     {s.links.map((l) => (
                       <a

@@ -9,17 +9,18 @@ export type { QualityTier };
 
 interface PerformanceGovernorProps {
   tier: QualityTier;
+  afterFirstFrame: boolean;
   onTierChange: (next: QualityTier) => void;
 }
 
 /**
- * Monitors real frame times, throttles shadow-map re-renders to 20–30Hz (cutting
- * shadow GPU cost by 50–75% with zero visible difference), and automatically
- * steps down quality—including a smooth 30fps frame-pacing fallback on `low` tier
+ * Monitors real frame times, throttles shadow-map re-renders to 20-30Hz (cutting
+ * shadow GPU cost by 50-75% with zero visible difference), and automatically
+ * steps down quality, including a smooth 30fps frame-pacing fallback on `low` tier
  * if a device struggles to hold 60fps.
  */
-export function PerformanceGovernor({ tier, onTierChange }: PerformanceGovernorProps) {
-  const { gl, setFrameloop, invalidate } = useThree();
+export function PerformanceGovernor({ tier, afterFirstFrame, onTierChange }: PerformanceGovernorProps) {
+  const { gl, invalidate } = useThree();
   const frameCountRef = useRef(0);
   const avgDeltaRef = useRef(1 / 60);
   const lowStreakRef = useRef(0);
@@ -34,13 +35,9 @@ export function PerformanceGovernor({ tier, onTierChange }: PerformanceGovernorP
     };
   }, [gl]);
 
-  // Smooth 30fps frame-pacing fallback on `low` tier so weak GPUs feel steady instead of jittery.
+  // Smooth 30fps frame-pacing fallback on `low` tier (StudioCanvas switches Canvas to frameloop="demand").
   useEffect(() => {
-    if (tier !== 'low') {
-      setFrameloop('always');
-      return;
-    }
-    setFrameloop('demand');
+    if (tier !== 'low' || !afterFirstFrame) return;
     let raf = 0;
     let last = performance.now();
     const INTERVAL = 1000 / 30;
@@ -58,9 +55,8 @@ export function PerformanceGovernor({ tier, onTierChange }: PerformanceGovernorP
     raf = window.requestAnimationFrame(tick);
     return () => {
       window.cancelAnimationFrame(raf);
-      setFrameloop('always');
     };
-  }, [tier, setFrameloop, invalidate]);
+  }, [tier, afterFirstFrame, invalidate]);
 
   useFrame((_, delta) => {
     // Update shadow map at ~20Hz on high, ~15Hz on medium/low (imperceptible for slow sun/walkers)

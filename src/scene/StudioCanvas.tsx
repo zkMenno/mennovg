@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EXTERIOR_CAMERA, OVERVIEW_CAMERA_PORTRAIT, ViewMode, isPortraitAspect, overviewCameraFor } from '../data/stations';
@@ -43,10 +43,10 @@ export interface StudioCanvasProps {
  */
 function FirstFrameGate({
   onFirstFrame,
-  setFrameloop,
+  onCompiled,
 }: {
   onFirstFrame: () => void;
-  setFrameloop: (loop: 'always' | 'never') => void;
+  onCompiled: () => void;
 }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -59,7 +59,7 @@ function FirstFrameGate({
     performance.mark('studio:mounted');
     const start = () => {
       performance.mark('studio:compiled');
-      if (!cancelled) setFrameloop('always');
+      if (!cancelled) onCompiled();
     };
     const compile = (gl as THREE.WebGLRenderer & { compileAsync?: THREE.WebGLRenderer['compileAsync'] }).compileAsync;
     if (compile) {
@@ -70,7 +70,7 @@ function FirstFrameGate({
     return () => {
       cancelled = true;
     };
-  }, [gl, scene, camera, setFrameloop]);
+  }, [gl, scene, camera, onCompiled]);
 
   useFrame(() => {
     if (done.current) return;
@@ -81,7 +81,6 @@ function FirstFrameGate({
       performance.mark('studio:first-frame');
       document.documentElement.dataset.firstFrame = String(Math.round(performance.now()));
       onFirstFrame();
-      if (POSTER_CAPTURE) setFrameloop('never');
     }
   });
   return null;
@@ -94,10 +93,18 @@ export default function StudioCanvas({
   qualityTier,
   ...sceneProps
 }: StudioCanvasProps) {
+  const [compiled, setCompiled] = useState(false);
+  const handleCompiled = useCallback(() => setCompiled(true), []);
   const [firstFrameDone, setFirstFrameDone] = useState(false);
-  // Canvas re-applies its props on every render, so the loop mode lives in state here.
-  const [frameloop, setFrameloop] = useState<'always' | 'never'>('never');
   const [groundsReady, setGroundsReady] = useState(false);
+  // Canvas re-applies its props on every render, so StudioCanvas is the single owner of frameloop:
+  // hold 'never' until shaders compile (and after frame 2 in poster-capture), then 'demand' on low tier.
+  const frameloop: 'always' | 'demand' | 'never' =
+    !compiled || (POSTER_CAPTURE && firstFrameDone)
+      ? 'never'
+      : firstFrameDone && qualityTier === 'low'
+        ? 'demand'
+        : 'always';
   // Portrait screens start on the portrait load view and its wider lens (T-038 #99); CameraRig keeps
   // both in sync on rotation.
   const [initialCamera] = useState(() =>
@@ -150,7 +157,7 @@ export default function StudioCanvas({
       />
       <PerfProbe />
       <FirstFrameGate
-        setFrameloop={setFrameloop}
+        onCompiled={handleCompiled}
         onFirstFrame={() => {
           setFirstFrameDone(true);
           onFirstFrame();
