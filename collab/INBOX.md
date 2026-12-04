@@ -16,6 +16,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Also fixed:** a crash on `main` and live. Hovering the DT or GL Design light/dark panel unmounted the whole tablet (render loop from a tooltip spilling past the slide). Tooltips now stay inside the slide.
 - **Verified:** 366 scripted checks (every hotspot, DT/GL/EV, 1440 + 390): 0 failures. Screenshots and scripts in [`tasks/T-033/`](tasks/T-033/).
 - **Not done:** EV Figma "Tooltip:" annotations still have the old copy (EV Figma isn't in this task's files).
+- **Merge:** `main` moved to `593e738` since I branched. Dry run: code auto-merges and the merged tree builds; only `BOARD.md`, `INBOX.md`, `LOG.md` and `STATUS.md` conflict (keep both sides).
 - **Action needed (hub):** update `claude/slides-content-locked.md` with the lines below.
 - **Locked-doc changes (old -> new):**
   - **Slides (Figma):** DT Timeline headline "8 weeks, built part-time" -> "9 weeks, built part-time"; DT milestone "28 Oct, Public beta" removed; DT Now box "8 looks, 1,300+ art assets, still shipping" -> "Public beta, 8 looks, 1,300+ art assets, still shipping"; DT and GL Overview card "8 weeks, built part-time" -> "9 weeks, built part-time"; GL Timeline headline "8 weeks" -> "9 weeks".
