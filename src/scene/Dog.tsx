@@ -43,7 +43,6 @@ const SLEEP_SETTLE_SEC = 0.2;
 const DOG_HOVER_VERB = 'Pet the dog';
 
 const DAY_RESPONSES = [
-  'Barked at the robot mower again. Pretty sure it\'s plotting world domination.',
   'Dog in the loop: every merge gets a sniff test.',
   'Pull request for more pets: auto-approved.',
   'I\'m aligned with whichever intelligence gives the best pets.',
@@ -52,12 +51,13 @@ const DAY_RESPONSES = [
 ];
 
 const OUTDOOR_RESPONSES = [
-  'The mower says it\'s AGI: Autonomous Grass Intelligence. I remain unconvinced.',
+  'Barked at the robot mower again. Pretty sure it\'s plotting world domination.',
   'Guarding the food forest from squirrels. Squirrels lead 3-0.',
   'Just buried a bone under the apple tree. Technically, that\'s agroforestry.',
+  'The mower says it\'s AGI: Autonomous Grass Intelligence. I remain unconvinced.',
   'Watched the bees for an hour. Decided they\'re in charge.',
-  'Zoomies paused for pets. Zoomies resume shortly.',
   'Dug a hole by the pond. Calling it a data lake.',
+  'Zoomies paused for pets. Zoomies resume shortly.',
 ];
 
 const NIGHT_RESPONSES = [
