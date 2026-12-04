@@ -220,15 +220,11 @@ export function StationDnD({
         <Character
           position={[-1.45, 0, 0]}
           rotation={[0, Math.PI / 2, 0]}
-          shirtColor="#594363"
+          shirtColor="#3d6b68"
           pantsColor="#312c36"
-          hairColor="#3d2c22"
-          skinColor="#efc8a2"
-          hat="beanie"
-          hatColor="#7a3b34"
-          hasBeard
-          beardStyle="shadow"
-          beardColor="#4a3628"
+          hairColor="#1c1a1d"
+          hairStyle="japanese-bun"
+          skinColor="#eac7a0"
           seated
           hasGlasses
           glassesStyle="rect"
@@ -295,8 +291,6 @@ export function StationDnD({
             hairColor: '#c9a062',
             skinColor: '#f5d3b4',
             hairStyle: 'buzz',
-            hasBeard: true,
-            beardColor: '#b08850',
           }}
         />
       </group>
