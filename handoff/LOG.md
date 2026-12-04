@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Dungeon Tracker desktop/tablet tab styling
+- Styled `.tablet-modal[data-deck-brand='dt'] .deck__tabs .tablet-tab` in `src/index.css` to match Dungeon Tracker's brand design system (`DungeonTracker/src/theme.css`), alongside GardenLayer's existing brand tab styling.
+- Uses `PD Alegreya SC` pill tabs with chart-paper Day tokens (`#1e4e68` sea fill, `#fbf7ec` text, `#83580d` brass border, `#f0dfb4` brass-soft hover) and at-sea Night tokens (`#72b4cf` sea fill, `#0c141c` text, `#e2b04a` brass border, `#3a2e16` hover), all passing WCAG 2.2 AA contrast (> 8.5:1).
+- Files touched: `src/index.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Site-wide WCAG 2.2 AA contrast audit and fixes
 - Audited all CSS files (`index.css`, `about.css`, `tablet.css`, `phone-deck.css`, `admin.css`) across Day and Evening modes for text (4.5:1) and UI component (3:1) contrast.
 - Fixed `.ev-badge--solar .ev-badge__kw` (`#369464` 3.41:1 -> `#1f7048` 5.48:1) and `.ev-badge--v2h .ev-badge__kw` (`#b86c1e` 3.65:1 -> `#94510e` 5.52:1) in `src/index.css`.
