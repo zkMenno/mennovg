@@ -7,7 +7,7 @@
 On phones (`max-width: 640px`, or `pointer: coarse` + portrait) `SlideDeck` renders `PhoneDeck` instead of the image deck:
 full-screen sheet (portal to `<body>`, z 60) with a top bar (mark, deck name, light/dark switch, close X, 44 px), sticky
 scrolling tabs, one vertical scroll per slide, 1:1 swipe (20% or flick, rubber band at the ends, catches a running
-transition), and a sticky CTA bar ("Open <deck> ↗", 52 px, white on the deck colour; DT also "View code").
+transition), and a sticky CTA bar ("Open <deck> ↗", 52 px, white on the deck colour; DT also "Open source code ↗").
 Tooltips are inline text or a native `<details>` "More". No "?" badges. Design slides reuse the existing 16:9 exports as
 CSS crops (tap = full-screen view, Esc closes the image first). Per-deck default theme kept (DT dark, GL light).
 

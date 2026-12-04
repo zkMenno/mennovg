@@ -326,7 +326,10 @@ export function PhoneDeck({
         {code && (
           <a className="pd-cta__secondary" href={code.href} target="_blank" rel="noreferrer noopener">
             <Icon name="repo" size={20} />
-            <span>View code</span>
+            <span>Open source code</span>
+            <span className="pd-cta__arrow" aria-hidden="true">
+              ↗
+            </span>
           </a>
         )}
       </footer>

@@ -12,7 +12,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-037` phone decks ready to merge (`t-037-phone-decks`)
 - **Branch:** `t-037-phone-decks` from `main` @ `593e738`. `npm run build` passes. Notes: [`collab/tasks/T-037-phone-decks.md`](tasks/T-037-phone-decks.md).
-- **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "View code", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.
+- **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "Open source code ↗", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.
 - **Files:** new `PhoneDeck.tsx`, `phoneDecks.ts`, `src/styles/phone-deck.css`, two full heading fonts in `src/assets/fonts/` (47 KB, phone only); `SlideDeck.tsx` phone branch only. No `decks.ts`, `App.tsx`, `Hud.tsx`, `src/scene/**`.
 - **Verified:** 56 slide states (14 slides x light/dark x 390 and 360) pass: no horizontal scroll, targets >= 44 px, text >= 16 px, CTA on screen; swipe + tabs; Esc/X close; desktop 1280 unchanged.
 - **For Menno:** DT public-beta date (28 Oct retired, no new date given, so no dated entry); EV CTA still opens GitHub (staging URL public?).
