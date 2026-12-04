@@ -365,3 +365,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **What happened:** T-025..T-031 merged into `main` (`8283af3`) and deployed via `AppInfra` #235 (`Deploy infra` green; live index serves the new bundle, zero console errors at 1440 and 390 px).
 - **Decisions at merge:** Get in touch stays T-022's leaf-green paper; site accent stays blue `#2f62a0` (Menno chose leaf green over T-028's sunflower yellow). T-028's settings popup + theme toggle replaced T-022's Light popup. T-029 dropped the phone notes list. Dead About Me code removed from `DetailDrawer.tsx` after the `AboutMe.tsx` swap.
 - **Open:** T-025 still says "Menno" on build-process badges and lacks the two new "Why I built it" lines (first-person follow-up not applied before handoff). DT build tooltips say both "at most three" and "up to six" builders (Menno to decide).
+
+### [2026-12-04 | Claude Opus 5.5 | Builder #101 -> Merge chat] Dog copy
+- **Status:** Done on `t-101-dog-copy`. Only `src/scene/Dog.tsx` strings changed: mower AGI line replaces the Passivhaus line, new "data lake" line (outdoor list now 6), "sniff test" line replaces the robot-mower day line, `3–0` -> `3-0`.
+- **Verified:** `npm run build` green; grep finds all three new lines and 0 "Passivhaus" in Dog.tsx. Rotation is `count % length` per state, so 6 outdoor clicks = 6 different lines. Not visually checked in a browser (headless).
