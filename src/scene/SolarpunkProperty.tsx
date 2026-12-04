@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Html, Outlines } from '@react-three/drei';
 import { RobotMower } from './props/RobotMower';
 import * as THREE from 'three';
@@ -43,6 +43,7 @@ import {
   prefersReducedMotion,
 } from './paperCraft';
 import type { SceneIconName } from '../components/SceneIcon';
+import { nextPropLine } from '../data/propLines';
 
 /**
  * Sleek, sculpted blue fastback EV (replaces the old boxy GLB):
@@ -1138,10 +1139,11 @@ const EV_SOLAR_COL = new THREE.Color('#57c995');
 const EV_V2H_COL = new THREE.Color('#f5ad42');
 
 /**
- * Floating live mini dashboard above the carport, opened by clicking the charger or the car.
+ * Floating live mini dashboard above the carport, opened by clicking the charger or the carport.
  * Day: panels feed the car (smart charging on, V2H standby). Night: the car powers the Studio (V2H active).
+ * Closes with its X or Esc, like the prop toasts (T-031 #54).
  */
-function EvChargeBadge() {
+function EvChargeBadge({ onClose }: { onClose: () => void }) {
   const [energy, setEnergy] = useState(() => evEnergyState(timeState.hours));
 
   useEffect(() => {
@@ -1162,7 +1164,17 @@ function EvChargeBadge() {
 
   return (
     <Html position={[0.2, 3.05, 0.2]} center zIndexRange={[15, 0]}>
-      <div className={`ev-badge ${isSolar ? 'ev-badge--solar' : 'ev-badge--v2h'}`} role="status">
+      <div
+        className={`ev-badge ${isSolar ? 'ev-badge--solar' : 'ev-badge--v2h'}`}
+        role="group"
+        aria-label="Carport energy dashboard"
+      >
+        {/* Same close control as the prop toasts: 28 px visible circle, 40 px hit area, aria-label only. */}
+        <button type="button" className="ev-badge__close" aria-label="Close dashboard" onClick={onClose}>
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+          </svg>
+        </button>
         <div className="ev-badge__row">
           <span className="ev-badge__battery" aria-hidden="true">
             <span className="ev-badge__fill" style={{ width: `${energy.socPct}%` }} />
@@ -1234,9 +1246,6 @@ function EvDayChart({ hours }: { hours: number }) {
     </figure>
   );
 }
-
-/** How long the carport dashboard stays up after a click. */
-const EV_DASH_MS = 8000;
 
 /**
  * Rural Solarpunk grounds surrounding Menno's studio.
@@ -1367,22 +1376,63 @@ export function SolarpunkProperty({
     'house' | 'door' | 'greenhouse' | 'ev' | 'car' | 'hive' | 'doghouse' | 'gnome' | 'sauna' | null
   >(null);
 
+  // Carport dashboard: like a prop toast it stays up until its X or Esc closes it, and only one
+  // popup is ever open, so opening it closes the toast and a new toast closes it (T-031 #54).
   const [evDashOpen, setEvDashOpen] = useState(false);
-  const evDashTimer = useRef<number | null>(null);
+  const closeEvDash = useCallback(() => setEvDashOpen(false), []);
   const openEvDash = useCallback(() => {
+    // The toast lives in App.tsx (off limits here): press its own X so it plays its exit animation.
+    document
+      .querySelector<HTMLButtonElement>('.action-toast:not(.action-toast--closing) .action-toast__close')
+      ?.click();
     setEvDashOpen(true);
-    if (evDashTimer.current !== null) window.clearTimeout(evDashTimer.current);
-    evDashTimer.current = window.setTimeout(() => {
-      evDashTimer.current = null;
-      setEvDashOpen(false);
-    }, EV_DASH_MS);
   }, []);
-  useEffect(
-    () => () => {
-      if (evDashTimer.current !== null) window.clearTimeout(evDashTimer.current);
+  useEffect(() => {
+    if (!evDashOpen) return;
+    // Esc closes the dashboard first. Capture phase + stopImmediatePropagation so App's Esc
+    // (close toast / leave the view) does not also fire for the same key press.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      setEvDashOpen(false);
+    };
+    // Any prop toast that appears while the dashboard is up (click, keyboard E) replaces it.
+    const observer = new MutationObserver((records) => {
+      for (const r of records) {
+        for (const n of r.addedNodes) {
+          if (n instanceof HTMLElement && n.classList.contains('action-toast')) {
+            setEvDashOpen(false);
+            return;
+          }
+        }
+      }
+    });
+    window.addEventListener('keydown', onKey, true);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      observer.disconnect();
+    };
+  }, [evDashOpen]);
+
+  /** Charger, carport roof, solar panels and posts all share one hover + click (T-031 #56). */
+  const evDashHandlers = {
+    onClick: (e: ThreeEvent<MouseEvent>) => {
+      e.stopPropagation();
+      openEvDash();
     },
-    [],
-  );
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      setHoveredProp('ev');
+      // Empty verb: pointer cursor + hover glow, but no floating verb pill (Menno, 3 Dec 2026).
+      onHoverChange?.(true, '');
+    },
+    onPointerOut: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      setHoveredProp(null);
+      onHoverChange?.(false);
+    },
+  };
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -1626,14 +1676,15 @@ export function SolarpunkProperty({
 
       {/* === Solar Carport: clickable EV + clickable charger with its live mini dashboard === */}
       <group position={[CARPORT_POS[0], -0.28, CARPORT_POS[1]]} rotation={[0, 0, 0]}>
-        {evDashOpen && <EvChargeBadge />}
+        {evDashOpen && <EvChargeBadge onClose={closeEvDash} />}
 
         {/* The car itself */}
         <group
           onClick={(e) => {
             e.stopPropagation();
-            onInspectProp?.('I love the smell of fresh self-driving data in the morning.', 'car');
-            openEvDash();
+            // The car talks; the dashboard belongs to the charger and carport (one popup at a time).
+            closeEvDash();
+            onInspectProp?.(nextPropLine('car'), 'car');
           }}
           onPointerOver={(e) => {
             e.stopPropagation();
@@ -1666,6 +1717,7 @@ export function SolarpunkProperty({
           <boxGeometry args={[3.7, 0.05, 4.7]} />
           <meshStandardMaterial map={pondShoreTex} roughness={0.95} />
         </mesh>
+        <group {...evDashHandlers}>
         {[
           [-1.55, -2.1],
           [1.95, -2.1],
@@ -1690,25 +1742,10 @@ export function SolarpunkProperty({
             <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
           </mesh>
         </group>
+        </group>
 
         {/* Charger post beside the car's front fender + cable to the charge port */}
-        <group
-          onClick={(e) => {
-            e.stopPropagation();
-            openEvDash();
-          }}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHoveredProp('ev');
-            // Empty verb: pointer cursor + hover glow, but no floating verb pill (Menno, 3 Dec 2026).
-            onHoverChange?.(true, '');
-          }}
-          onPointerOut={(e) => {
-            e.stopPropagation();
-            setHoveredProp(null);
-            onHoverChange?.(false);
-          }}
-        >
+        <group {...evDashHandlers}>
           <mesh geometry={evCableGeom}>
             <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.85} />
           </mesh>
@@ -1847,7 +1884,7 @@ export function SolarpunkProperty({
         rotation={[0, -0.35, 0]}
         onClick={(e) => {
           e.stopPropagation();
-          onInspectProp?.('Wood-fired cedar barrel sauna, for cold evenings after a dip in the lake.', 'sauna');
+          onInspectProp?.('Wood-fired cedar sauna, then a cold plunge. Essential after a day of building and QA.', 'sauna');
         }}
         onPointerOver={(e) => {
           e.stopPropagation();

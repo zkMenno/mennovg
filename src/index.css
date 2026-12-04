@@ -2511,6 +2511,7 @@ body,
 /* === EV Carport Live Battery + Solar / V2H Hover Badge === */
 .ev-badge {
   pointer-events: none;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -2532,6 +2533,82 @@ body,
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-right: 26px; /* room for the close button */
+}
+
+/* T-031 #54: same close control as the prop toasts. 28 px visible circle, 40 px invisible hit area. */
+.ev-badge__close {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ev-badge__close::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: rgba(127, 110, 86, 0.12);
+  transition: background-color 150ms ease;
+}
+
+.ev-badge__close svg {
+  position: relative;
+  opacity: 0.82;
+}
+
+.ev-badge__close:hover::before {
+  background: rgba(127, 110, 86, 0.24);
+}
+
+.ev-badge__close:hover svg {
+  opacity: 1;
+}
+
+.ev-badge__close:focus-visible {
+  outline: none;
+}
+
+.ev-badge__close:focus-visible::before {
+  outline: 2px solid #8ab6e8;
+  outline-offset: 1px;
+}
+
+.ev-badge {
+  animation: ev-badge-in 180ms ease-out;
+}
+
+@keyframes ev-badge-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-badge {
+    animation-name: ev-badge-fade;
+  }
+  .ev-badge__close::before {
+    transition: none;
+  }
+}
+
+@keyframes ev-badge-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .ev-badge__battery {
