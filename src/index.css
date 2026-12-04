@@ -4143,3 +4143,298 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   vertical-align: middle;
   overflow: visible;
 }
+
+/* ======================================================================
+   T-038 mobile UX (#98, #99, #100): safe areas, gestures, phone HUD dock,
+   on-screen view controls, compact pins, phone toasts.
+   Phone rule: (max-width: 640px) for sizing, plus short touch screens
+   (landscape phones) via (pointer: coarse) and (max-height: 520px).
+   ====================================================================== */
+
+/* Fill the visible viewport (browser bars in or out), never more. */
+.app-shell {
+  height: 100dvh;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+/* The scene owns every touch gesture (pan, pinch, twist, double-tap): no page scroll or zoom. */
+.canvas-stage,
+.canvas-stage canvas {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hud-header {
+  top: max(20px, env(safe-area-inset-top));
+  left: max(24px, env(safe-area-inset-left));
+  right: max(24px, env(safe-area-inset-right));
+}
+
+/* Pin collision nudges (App.tsx) slide instead of jumping. */
+.scene-pin-anchor {
+  transition: translate 0.16s ease;
+}
+
+.scene-pin-anchor--bumped {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* --- Phone dock: menu stacked above Get in touch, bottom-right in thumb reach, safe-area inset.
+   A column keeps the bottom row free for the view controls on 360 px screens. --- */
+.hud-dock {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.hud-dock .contact-menu--fab {
+  position: static;
+}
+
+.hud-dock .hud-btn--icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.hud-dock .contact-menu--fab .hud-btn--cta {
+  min-height: 52px;
+  padding: 11px 20px 11px 16px;
+  font-size: 1.02rem;
+  /* Leaf green CTA, white label, in both themes. */
+  color: #ffffff;
+}
+
+/* --- On-screen view controls (touch): paper buttons bottom-left --- */
+.view-controls {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 4px));
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+}
+
+.view-controls__btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1.5px solid rgba(60, 45, 34, 0.45);
+  background: linear-gradient(180deg, #fffaf1, #f1e6d3);
+  color: #2a221c;
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    2px 3px 0 -1px rgba(122, 75, 43, 0.26),
+    0 6px 14px rgba(24, 18, 12, 0.16);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.12s ease;
+}
+
+.view-controls__btn:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+.view-controls__btn:focus-visible {
+  outline: 2px solid #2f62a0;
+  outline-offset: 2px;
+}
+
+.theme-evening .view-controls__btn {
+  background: linear-gradient(180deg, #2a313d, #1f242e);
+  color: #f6f1e9;
+  border-color: rgba(242, 230, 212, 0.32);
+}
+
+/* --- One-time touch hint --- */
+.touch-hint {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 19;
+  margin: 0;
+  max-width: calc(100vw - 32px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(42, 34, 28, 0.9);
+  color: #fdf8ef;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(24, 18, 12, 0.22);
+  pointer-events: none;
+  animation: prop-toast-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* --- Phone popups: Settings + Get in touch open as bottom sheets, in thumb reach --- */
+@media (max-width: 768px), (pointer: coarse) and (max-height: 520px) {
+  .settings-backdrop {
+    place-items: end center;
+    padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+
+  .settings-panel {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+
+  .settings-panel .close-btn,
+  .settings-panel__close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* --- #100 phone sizing: pins compact, toasts larger --- */
+@media (max-width: 640px), (pointer: coarse) and (max-height: 520px) {
+  .scene-pin {
+    --pin-max: min(396px, calc(100vw - 24px));
+    --pin-desc-max: calc(var(--pin-max) - 22px);
+    min-height: 40px;
+    padding: 4px 13px 4px 4px;
+    border-radius: 20px;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .scene-pin__row {
+    gap: 8px;
+  }
+
+  /* The chip is 40 px tall (#100); its tap area is 44 px. */
+  .scene-pin::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+  }
+
+  .scene-pin__icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .scene-pin__icon img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .scene-pin__icon--photo img {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Compact by default: icon + title only. Hover (a touch tap fires it too) no longer opens it. */
+  .scene-pin__badge {
+    display: none;
+  }
+
+  .scene-pin--hover .scene-pin__more {
+    grid-template-rows: 0fr;
+    width: 0;
+    opacity: 0;
+  }
+
+  /* First tap expands: description + badge (same card rules as desktop #90). */
+  .scene-pin--expanded .scene-pin__badge {
+    display: inline-flex;
+  }
+
+  .scene-pin--expanded .scene-pin__more,
+  .scene-pin:focus-visible .scene-pin__more {
+    grid-template-rows: 1fr;
+    width: max-content;
+    min-width: 100%;
+    opacity: 1;
+  }
+
+  .scene-pin__desc {
+    padding: 0 2px 0 38px;
+    font-size: 15px;
+  }
+
+  /* The collapsed row keeps no padding, so a compact chip is 40 px tall, not 49. */
+  .scene-pin--expanded .scene-pin__desc,
+  .scene-pin:focus-visible .scene-pin__desc {
+    padding-top: 5px;
+    padding-bottom: 4px;
+  }
+
+  .scene-pin--expanded {
+    transform: translateY(-2px);
+  }
+
+  /* Prop toasts dock above the bottom HUD row (Get in touch, view controls), full phone width. */
+  .action-toast--message,
+  .action-toast--message.action-toast--centered {
+    top: auto;
+    left: 50%;
+    /* Above the dock column (Get in touch 52 + gap 8 + menu 52) with a 12 px gap. */
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 124px);
+    transform: translateX(-50%) !important;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    min-height: 56px;
+    padding: 12px 52px 12px 14px;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .action-toast__text {
+    max-width: none;
+  }
+
+  .action-toast__icon {
+    flex-basis: 26px;
+    width: 26px;
+    height: 1.4em;
+  }
+
+  .action-toast__icon svg,
+  .action-toast__icon .scene-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* 44 px tap target on the X, centred on the first line. */
+  .action-toast .action-toast__close {
+    top: 6px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .action-toast .action-toast__close::before {
+    inset: 0;
+  }
+}

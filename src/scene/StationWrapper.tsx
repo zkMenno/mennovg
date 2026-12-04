@@ -1,10 +1,11 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { STATIONS, StationId, StationPinIcon } from '../data/stations';
 import { sceneBus } from './sceneBus';
 import { canSeePoint } from './lineOfSight';
+import { compactPins, pinExpand } from './pinExpand';
 
 /** How often (s) a pin re-checks whether the camera can still see it. */
 const PIN_SIGHT_INTERVAL = 0.2;
@@ -135,6 +136,10 @@ export function StationWrapper({
     [],
   );
 
+  // Phone pins: compact until tapped once (T-038 #100).
+  const expanded = useSyncExternalStore(pinExpand.subscribe, pinExpand.get) === id;
+  const compact = compactPins();
+
   // The D&D table and desk pins sit below/in front of their prop, so their stems point up.
   const arrowTop = id === 'dnd' || id === 'me';
   // "Talk to Menno" has a short label but a long description: a wider card keeps it to 2 lines.
@@ -161,7 +166,7 @@ export function StationWrapper({
       {children}
 
       {showPin && (
-        <Html position={station.labelPosition} zIndexRange={isHovering ? [29, 21] : [10, 0]}>
+        <Html position={station.labelPosition} zIndexRange={isHovering || expanded ? [29, 21] : [10, 0]}>
           {/* Anchored at the stem tip (not centred), so the pin grows away from its prop
               when the description opens instead of sliding over it. */}
           <div
@@ -180,10 +185,18 @@ export function StationWrapper({
                 isHovering ? 'scene-pin--hover' : ''
               } ${station.pinBadge?.featured ? 'scene-pin--featured' : ''} ${
                 arrowTop ? 'scene-pin--arrow-top' : ''
-              } ${wide ? 'scene-pin--wide' : ''}`}
+              } ${wide ? 'scene-pin--wide' : ''} ${expanded ? 'scene-pin--expanded' : ''}`}
+              data-pin={id}
+              aria-expanded={compact ? expanded : undefined}
               aria-label={`${station.hoverVerb}: ${station.pinDescription}`}
               onClick={(e) => {
                 e.stopPropagation();
+                // Phones (T-038 #100): first tap expands the compact pin, second tap opens it.
+                if (compactPins() && pinExpand.get() !== id) {
+                  pinExpand.set(id);
+                  return;
+                }
+                pinExpand.set(null);
                 onSelect(id);
               }}
               onPointerEnter={() => setSource('pin', true)}

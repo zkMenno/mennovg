@@ -18,6 +18,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
+- **`T-038`** mobile UX (#97-#100): branch `t-038-mobile-ux`, ready to merge. Menno-centred load view (portrait preset for phones), touch pan/pinch/twist/double-tap + on-screen controls, phone dock + bottom sheets, compact tap-to-expand pins, phone toasts. Audit: `collab/tasks/T-038-mobile-audit.md`. `AGENTS.md` pins/HUD lines need the Coordinator's update (phone dock, compact pins).
 - **`T-032`** HUD + theme + load view (#76-#80): branch `t-032-hud-theme`, ready to merge. Site opens inside the Studio in Light, Get in touch is a Settings-twin popup, Day cycle 120 s on loop. `AGENTS.md` entry-flow and time-of-day lines need the Coordinator's update.
 - **`T-027`** evals poster + Talk to Menno desk target: branch `t-027-poster-menno-desk` @ `ef8ffd4`, ready to merge (not deployed).
 - **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; wire `SceneIcon` into prop toasts (replaces the emoji, `.action-toast__icon` slot is ready); `T-002`, `T-003` housekeeping.
