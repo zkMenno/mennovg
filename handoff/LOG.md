@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 - `T-022` round 2 live (`AppInfra` #234)
+- Light popup (Day cycle / Auto / Day / Evening), phone header (Reset view, light, hamburger) with floating Get in touch, terracotta accent replaced by blue, Get in touch as green textured paper.
+- `main` @ `d04f5b6` built and copied to `caddy/mennovg/`; PR check passed, merged, then `Deploy infra` started by hand on `main` (the API merge did not trigger the push run). Live site serves `index-CdULAQaw.css` / `index-DfnySMA6.js`.
+
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
 - `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).
