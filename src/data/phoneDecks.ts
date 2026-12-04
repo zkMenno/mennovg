@@ -63,7 +63,7 @@ export interface PhoneDeckData {
   name: string;
   /** CTA label, e.g. "Open GardenLayer". The href comes from the station's primary link. */
   cta: string;
-  /** Show "View code" (the station's GitHub link). Open-source decks only. */
+  /** Show "Open source code ↗" (the station's GitHub link). Open-source decks only. */
   code: boolean;
   slides: PhoneSlide[];
 }
