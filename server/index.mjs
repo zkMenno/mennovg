@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signSession, verifySession, verifyTotp } from './totp.mjs';
+import { getClientIp } from './client-ip.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(process.env.DIST_DIR || path.join(__dirname, '..', 'dist'));
@@ -47,14 +48,6 @@ const ALLOWED_UPLOAD_SLOTS = {
   'favicon-32': { filename: 'favicon-32.png', mime: 'image/png' },
   'apple-touch-icon': { filename: 'apple-touch-icon.png', mime: 'image/png' },
 };
-
-function getClientIp(req) {
-  const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.length > 0) {
-    return fwd.split(',')[0].trim();
-  }
-  return req.socket.remoteAddress || 'unknown';
-}
 
 function isRateLimited(ip) {
   const entry = loginAttempts.get(ip);
@@ -111,6 +104,19 @@ function readBody(req, maxBytes) {
     req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
+}
+
+class BadJsonError extends Error {}
+
+/** Parse a request body as JSON; a broken body is the client's fault (400), not ours (500). */
+function parseJson(raw) {
+  const text = raw.toString('utf8');
+  if (!text.trim()) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new BadJsonError('BAD_JSON');
+  }
 }
 
 function sendJson(res, status, data, extraHeaders = {}) {
@@ -328,7 +334,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const raw = await readBody(req, 4096);
-      const { code } = JSON.parse(raw.toString('utf8') || '{}');
+      const { code } = parseJson(raw) || {};
       if (!verifyTotp(String(code || ''), TOTP_SECRET, 1)) {
         recordLoginFail(ip);
         sendJson(res, 401, { error: 'Invalid 6-digit code. Check your authenticator app and try again.' });
@@ -363,7 +369,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const raw = await readBody(req, MAX_JSON_BYTES);
-      const parsed = JSON.parse(raw.toString('utf8'));
+      const parsed = parseJson(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         sendJson(res, 400, { error: 'Invalid content payload' });
         return;
@@ -472,6 +478,10 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
   } catch (err) {
+    if (err instanceof BadJsonError) {
+      sendJson(res, 400, { error: 'Invalid JSON' });
+      return;
+    }
     if (err && err.message === 'PAYLOAD_TOO_LARGE') {
       sendJson(res, 413, { error: 'Upload too large (max 2 MB).' });
       return;

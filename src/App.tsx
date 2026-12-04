@@ -91,20 +91,44 @@ const hit = (a: Box, b: Box) =>
   a.l < b.r + PIN_MARGIN && a.r > b.l - PIN_MARGIN && a.t < b.b + PIN_MARGIN && a.b > b.t - PIN_MARGIN;
 
 /**
- * Keeps scene pins off each other and off the HUD (T-038): every frame, pins are placed in
- * priority order and a colliding pin is nudged up or down (and back on screen); one that fits
- * nowhere is hidden until there is room (its prop stays tappable). Collapsed chip size is used for
- * hovered pins so a desktop hover never shoves its neighbours; an expanded phone pin uses its full card.
+ * Keeps scene pins off each other and off the HUD (T-038): pins are placed in priority order and
+ * a colliding pin is nudged up or down (and back on screen); one that fits nowhere is hidden until
+ * there is room (its prop stays tappable). Collapsed chip size is used for hovered pins so a desktop
+ * hover never shoves its neighbours; an expanded phone pin uses its full card.
+ *
+ * Cost (ponytail audit #7): the layout only runs while something changed (camera, pin state, HUD,
+ * viewport), plus a short tail so CSS transitions settle. All layout reads happen before any
+ * write, so one pass costs one layout, not one per pin.
  */
 function usePinLayout(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     let raf = 0;
+    let lastSig = '';
+    let settleFrames = 0;
+    const SETTLE = 30; // ~0.5 s at 60 fps: covers the 140 ms pin and HUD transitions
     const offsets = new Map<HTMLElement, { x: number; y: number }>();
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
+
+    // Cheap change check: inline styles and class names only, no layout reads.
+    const signature = () => {
+      let sig = `${window.innerWidth}x${window.innerHeight}|${pinExpand.get() ?? ''}`;
+      document.querySelectorAll<HTMLElement>('.scene-pin[data-pin]').forEach((btn) => {
+        const anchor = btn.parentElement as HTMLElement | null;
+        const wrap = anchor?.parentElement as HTMLElement | null;
+        sig += `|${wrap?.style.transform ?? ''}${anchor?.style.cssText ?? ''}${btn.className}`;
+      });
+      document.querySelectorAll<HTMLElement>(PIN_OBSTACLES).forEach((el) => {
+        sig += `|${el.className}${el.style.cssText}`;
+      });
+      return sig;
+    };
+
+    const layout = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const expandedId = pinExpand.get();
+
+      // 1. Read everything.
       const placed: Box[] = [];
       document.querySelectorAll<HTMLElement>(PIN_OBSTACLES).forEach((el) => {
         const r = el.getBoundingClientRect();
@@ -112,7 +136,6 @@ function usePinLayout(enabled: boolean) {
           placed.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
         }
       });
-      const expandedId = pinExpand.get();
       const pins = Array.from(document.querySelectorAll<HTMLButtonElement>('.scene-pin[data-pin]'))
         .map((btn) => ({ btn, anchor: btn.parentElement as HTMLElement, id: btn.dataset.pin ?? '' }))
         .filter(({ anchor }) => anchor && anchor.style.visibility !== 'hidden' && anchor.style.opacity !== '0')
@@ -120,26 +143,31 @@ function usePinLayout(enabled: boolean) {
           const pa = a.id === expandedId ? -1 : PIN_PRIORITY.indexOf(a.id);
           const pb = b.id === expandedId ? -1 : PIN_PRIORITY.indexOf(b.id);
           return pa - pb;
+        })
+        .map((pin) => {
+          const prev = offsets.get(pin.anchor) ?? { x: 0, y: 0 };
+          let box: Box;
+          if (pin.id === expandedId || !pin.btn.classList.contains('scene-pin--hover')) {
+            const r = pin.btn.getBoundingClientRect();
+            box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+          } else {
+            // Chip = label row + the pin padding, whatever the hover state.
+            const row = (pin.btn.querySelector('.scene-pin__row') ?? pin.btn).getBoundingClientRect();
+            const cs = getComputedStyle(pin.btn);
+            box = {
+              l: row.left - parseFloat(cs.paddingLeft),
+              t: row.top - parseFloat(cs.paddingTop),
+              r: row.right + parseFloat(cs.paddingRight),
+              b: row.bottom + parseFloat(cs.paddingBottom),
+            };
+          }
+          // Natural position (without the current nudge).
+          box = { l: box.l - prev.x, r: box.r - prev.x, t: box.t - prev.y, b: box.b - prev.y };
+          return { ...pin, prev, box };
         });
-      for (const { btn, anchor, id } of pins) {
-        const prev = offsets.get(anchor) ?? { x: 0, y: 0 };
-        let box: Box;
-        if (id === expandedId || !btn.classList.contains('scene-pin--hover')) {
-          const r = btn.getBoundingClientRect();
-          box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
-        } else {
-          // Chip = label row + the pin padding, whatever the hover state.
-          const row = (btn.querySelector('.scene-pin__row') ?? btn).getBoundingClientRect();
-          const cs = getComputedStyle(btn);
-          box = {
-            l: row.left - parseFloat(cs.paddingLeft),
-            t: row.top - parseFloat(cs.paddingTop),
-            r: row.right + parseFloat(cs.paddingRight),
-            b: row.bottom + parseFloat(cs.paddingBottom),
-          };
-        }
-        // Natural position (without the current nudge).
-        box = { l: box.l - prev.x, r: box.r - prev.x, t: box.t - prev.y, b: box.b - prev.y };
+
+      // 2. Place and write.
+      for (const { anchor, id, prev, box } of pins) {
         const h = box.b - box.t + PIN_MARGIN;
         const shiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
         let chosen: { x: number; y: number } | null = null;
@@ -163,6 +191,20 @@ function usePinLayout(enabled: boolean) {
           offsets.set(anchor, next);
         }
       }
+    };
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const sig = signature();
+      if (sig !== lastSig) {
+        lastSig = sig;
+        settleFrames = SETTLE;
+      }
+      if (settleFrames <= 0) return;
+      settleFrames -= 1;
+      layout();
+      // Our own writes change the signature; take the post-write state as the baseline.
+      lastSig = signature();
     };
     raf = requestAnimationFrame(tick);
     return () => {

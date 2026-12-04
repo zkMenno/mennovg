@@ -102,6 +102,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         // Static hosting fallback: defaults from stations.ts apply.
       });
 
+    // Visitors never need the admin check (ponytail audit #1): only ask on /admin.
+    if (window.location.pathname.replace(/\/+$/, '') !== '/admin') {
+      return () => {
+        cancelled = true;
+      };
+    }
+
     fetch('/api/admin/me', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
