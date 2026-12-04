@@ -59,6 +59,14 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** `npm run build` green; grep confirms all new copy strings and zero em dashes, middle dots, or terracotta hex values in the diff; headless Chrome screenshots in [`collab/reviews/T-039/`](reviews/T-039/) (`ev-desktop-1440.png`, `ev-phone-390.png`, `gl-phone-timeline-390.png`, `dt-phone-timeline-390.png`).
 - **Action needed:** hub merges `t-039-ev-labels-r4` in round-4 order and fills in the GL/DT Figma timeline exports.
 
+### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-002` + `T-003` repo notes tidy ready to merge (`t-002-003-docs-tidy`)
+- **Branch:** `t-002-003-docs-tidy` from `main` @ `ad9a2a8`. Docs-only, no `src/**` edits.
+- **What changed:**
+  - `T-002`: replaced legacy "timber cottage" / "Living Room" / "house" wording with "Studio" in `AGENTS.md` and `README.md`, updated `README.md` title and intro to accurately describe the paper-cutout Studio, project slide decks (DT, GL, EV), and About Me, updated `AGENTS.md` live-app button wording to "a branded button (project mark, colours, font) in the title row, next to the GitHub link.", and documented omitting `.br`/`.zst`/`.gz` sidecars in `AGENTS.md` §1 until `AppInfra` #241 is fixed.
+  - `T-003`: consolidated remaining `collab/CONTEXT.md` snapshot details (Phase, Live URL, guardrails pointer) into `handoff/STATUS.md`, removed the resolved `T-003` open question, deleted `collab/CONTEXT.md`, and updated links in `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `collab/WORKFLOW.md`, and `collab/tasks/TEMPLATE.md`. Left `BOARD.md`, `INBOX.md`, and `LOG.md` history untouched.
+- **Verified:** `git grep` finds no "timber cottage", "Living Room", or "CONTEXT.md" outside history/rules (only the naming-rule line in `handoff/STATUS.md` and an untouched comment in `src/scene/walker.ts`); Python link check confirmed all relative links resolve across all 7 edited docs; diff has zero added em dashes, middle dots, or terracotta hexes; `npm run build` passes cleanly.
+- **Action needed:** merge (first in round 4 merge order). Not merged or deployed.
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-037` phone decks ready to merge (`t-037-phone-decks`)
 - **Branch:** `t-037-phone-decks` from `main` @ `593e738`. `npm run build` passes. Notes: [`collab/tasks/T-037-phone-decks.md`](tasks/T-037-phone-decks.md).
 - **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "Open source code ↗", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.
@@ -423,6 +431,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **What happened:** `t-101-dog-copy` merged into `main` (`ad9a2a8`, on top of `e8af088` About Me phone fit). Deployed via `AppInfra` #243 (Deploy infra green on PR and main; .br/.zst/.gz left out per AppInfra #241). Live index serves `index-Bl2BfyMa.js`, same as the local build.
 - **Open:** EV CTA opens GitHub (is EV staging public?); does menno.vg load outside on Menno's phone? Branch `t-101-dog-copy` can be deleted (Menno deletes branches).
 
+<<<<<<< HEAD
 ### [2026-12-04 | Claude Opus 5.5 | Builder T-039 -> Merge chat] Ponytail audit fixes
 - **Status:** Ready on `t-039-ponytail-fixes` (PR open). No visual changes.
 - **What changed:** (1) `/api/admin/me` only requested on `/admin` (visitors no longer get a 503 for it; an admin now has to open /admin to get edit mode). (2) 7 shipped logo/pin PNGs -> WebP, ~316 KB -> ~60 KB. (3) `usePinLayout` runs only while camera, pins, HUD or viewport change (+0.5 s settle), all reads before writes. (4) Login rate limit: X-Forwarded-For trusted only from private addresses (Caddy on the Docker net), last entry used; new `server/client-ip.mjs`. (5) Broken JSON body -> 400, not 500. (6) `server/auth.test.mjs` + `npm test` (4 tests, node:test).
@@ -439,3 +448,12 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **What changed:** new idle-time `SceneWarmup.tsx` (precompiles hidden/culled shaders against the real bloom target, uploads all textures incl. day/evening paper variants, prebuilds hover rims); `CodingTv` skips its texture redraw while off screen; `?perf-probe` read-only profiling hook. Roof-lift now compiles/uploads 0 programs/textures mid-glide (was 3 + 2), first hover 0 programs (was 2), materials waiting on a compile 0 (was 156 + 149 stale). Draw calls/triangles unchanged (~960 avg Studio, ~1150 exterior): the scene was already instanced.
 - **Verified:** `npm run build` green; before/after numbers and side-by-side headless screenshots in `collab/reviews/T-011/` (only animated things differ); zero console errors. No real fps (SwiftShader).
 - **Action needed:** merge + deploy when ready. Decision for Menno/coordinator: the two remaining load-time recompiles (grounds adding point lights, bloom switching target) and shadow updates only on movement are the next levers; see brief caveats.
+=======
+### [2026-12-04 | Claude Opus 5.5 | Builder -> Coordinator] T-002 + T-003 docs tidy ready
+- **Branch / commit:** `t-002-003-docs-tidy` @ `bc60f67`
+- **What changed:** "timber cottage" and "Living Room" replaced with Studio in `AGENTS.md` and `README.md` (new title and intro: paper-cutout Studio scene, DT/GL/EV slide decks, About Me). Branded button line updated. Deploy section notes that `.br/.zst/.gz` stay out of `caddy/mennovg/` until AppInfra #241 is fixed. `collab/CONTEXT.md` merged into `handoff/STATUS.md` (decisions and gotchas) and deleted; links fixed in `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `collab/WORKFLOW.md`, `collab/tasks/TEMPLATE.md`.
+- **Verified:** grep finds no "timber cottage", "Living Room" or "CONTEXT.md" outside BOARD/INBOX/LOG, except one history line in `collab/tasks/HUB-round3.md` (not my file, left as is). All relative links in edited files resolve. `npm run build` green.
+- **Caveats:** the scene is still Three.js with paper-craft textures and standees, so docs say "paper-cutout scene rendered in Three.js", not "2D". CONTEXT.md said body font Mate; STATUS.md uses Alegreya (matches AGENTS.md and code). Older em dashes elsewhere in `AGENTS.md` were left alone. Coordinator: mark T-002/T-003 Done on BOARD after merge.
+- **Action needed:** Coordinator merge. No deploy needed (docs only).
+
+>>>>>>> origin/t-002-003-docs-tidy
