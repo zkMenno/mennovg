@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Merge PR #4 (`t-039-ponytail-fixes`) and deploy (`ea920ee`, `AppInfra` #247)
+- Merged PR #4 into `main` (`ea920ee`), reconciling parallel overlap with `cfdf5c8`: kept `main`'s event-driven `usePinLayout` + `cameraMotion`, took PR #4's `gardenlayer-mark.webp` + smaller WebP logos, took PR #4's private-address `server/client-ip.mjs` (replacing `TRUST_PROXY`), kept both `server/*.test.mjs` suites (`npm test` 9/9), fixed duplicate `test` key in `package.json`, and updated `README.md`.
+- Built `dist/` cleanly (`npm run build`), deployed to `zkMenno/AppInfra` `caddy/mennovg/` via PR #247 (`mennovg-t-039-ponytail-2026-12-04`) without `.br`/`.zst`/`.gz` sidecars; `Deploy infra` passed on PR and `main` (run `47328206260`).
+- Live verified on `https://menno.vg` at 1440x900 and 390x844: 0 console errors, 0 `/api/admin/me` requests on `/`, all logos/pins served as `.webp` (or `data:image/webp` / inline `<svg>`, 0 `.png`), pins disjoint and interactive (hover/tap-expand + popup open/close).
+- Files: `collab/BOARD.md`, `collab/INBOX.md`, `handoff/STATUS.md`, `handoff/LOG.md`, `README.md`, `package.json`, `server/*`, `src/assets/*`, `src/components/{DetailDrawer,PhoneDeck}.tsx`, `src/data/stations.ts`.
+
 ## 2026-12-04 | Claude Opus 5.5 | Lighthouse audit: console, WebP logos, pin layout, admin server hardening
 - `contentStore.tsx`: `/api/admin/me` only on `/admin`. `/api/content` left as is (still one 503 console error on live, by brief).
 - DT/GL logos and the DT d20 pin converted to lossless WebP (same size, pixel-identical, about half the bytes); PNGs removed, imports updated. `gardenlayer-mark.png` pin was out of scope and stays PNG.
