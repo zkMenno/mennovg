@@ -15,7 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-025 | DT + GL decks rebuilt (5 slides, timeline, Menno badges, light/dark design, deeper tech stack), exported and wired; per-deck default theme | `content` + Figma (+ `SlideDeck.tsx`) | Claude Opus 5.5 (Claude Code) | none (merge chat ships) | `t-025-project-slides` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
