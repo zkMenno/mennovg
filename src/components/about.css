@@ -70,11 +70,22 @@
 }
 
 .about__intro {
-  margin: 0;
   font-size: 1rem;
   line-height: 1.6;
   color: var(--text);
   max-width: 68ch;
+}
+
+.about__intro p {
+  margin: 0;
+}
+
+.about__intro p + p {
+  margin-top: 10px;
+}
+
+.about__intro strong {
+  font-weight: 700;
 }
 
 .about__cards {
@@ -188,14 +199,17 @@
 
 .about__id {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 14px;
 }
 
+/* Portrait crop that stretches to the height of the button column, so no gap below it. */
 .about__photo {
   flex: none;
-  width: 112px;
-  height: 112px;
+  width: 124px;
+  height: auto;
+  min-height: 112px;
+  align-self: stretch;
   border-radius: 20px;
   object-fit: cover;
   border: 2px solid var(--border);
@@ -265,21 +279,10 @@
   background: var(--surface);
 }
 
-.about__btn-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .about__btn-label {
   font-family: var(--font-display);
   font-size: 1.1rem;
   line-height: 1.15;
-}
-
-.about__btn-sub {
-  font-size: 0.74rem;
-  color: var(--text-muted);
 }
 
 .about__socials {
@@ -352,8 +355,12 @@
     font-size: 1.6rem;
   }
 
+  /* One line on phones: scale with the tablet width instead of wrapping. */
   .about__subtitle {
-    font-size: 0.9rem;
+    font-size: min(0.9rem, 3.55cqi);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .about__side {
@@ -365,24 +372,35 @@
   }
 
   .about__photo {
-    width: 88px;
-    height: 88px;
+    width: 104px;
+    min-height: 0;
     border-radius: 16px;
   }
 
+  /* Three chips on one line: equal widths, no icons, label never wraps. */
   .about__tabs {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
     padding: 14px 18px 0;
     border-bottom: 0;
   }
 
   .about__tab {
-    padding: 6px 12px;
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 7px 6px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--surface-muted);
-    font-size: 0.82rem;
+    font-size: min(0.82rem, 3.3cqi);
+    white-space: nowrap;
+  }
+
+  .about__tab .paper-icon,
+  .about__tab svg,
+  .about__tab img {
+    display: none;
   }
 
   .about__tab.is-active {
