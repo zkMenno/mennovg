@@ -22,16 +22,24 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Drag/swipe with mouse and touch on the shared WAAPI motion; "?" badges live in the slide layers.
 - Phone (< 560 px): full-height sheet, sticky top bar, chips, dots, pinch zoom, tooltip bottom sheet, text list removed.
 - Files: `SlideDeck.tsx`, `DetailDrawer.tsx`, new `components/tablet.css`, dead deck rules out of `index.css`. Notes: `collab/tasks/T-029-tablet-round2.md`.
+## 2026-12-04 - `T-031` Scene props (`t-031-scene-props`, ready to merge)
+- Carport dashboard: X (28 px circle, 40 px hit area) + Esc, no auto-close, one popup at a time with prop toasts (no `App.tsx` edits).
+- Carport roof, panels and posts open the dashboard with the charger's hover; car now only talks (4 rotating lines).
+- Cat lines shared by click and E key through `src/data/propLines.ts`; dog toast + bark on click, pet animation on arrival without a second toast.
+- Sauna line updated. Files: `SolarpunkProperty.tsx`, `Dog.tsx`, `WalkingMenno.tsx`, `Atmosphere.tsx`, `propLines.ts`, EV badge section of `index.css`.
+- Deviation: started before T-026/T-027 merged, so the branch stacks on local merges of both.
 
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
 - `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).
+
 ## 2026-12-04 - `T-026` Toast icons + mower lines (`t-026-toast-icons`, ready to merge)
 - Prop toasts lose their emoji and show their own paper `SceneIcon` (22 px, centred on the first line).
 - `onInspectProp(message, icon?: SceneIconName)` through the scene; `App.tsx` renders the icon.
 - Robot mower rotates 5 lines in order; dog lines rotate per state (garden, studio, asleep).
 - Files touched: `src/App.tsx`, `src/index.css`, toast strings + prop types in `src/scene/**`, `collab/*`, `handoff/*`.
 - Deviations: lamp uses `solar-charger`, wood burner uses `sauna` (no own icon); charger dashboard emoji left (not toasts).
+
 ## 2026-12-04 - `T-027` Evals poster + Talk to Menno desk target (`t-027-poster-menno-desk` @ `ef8ffd4`, ready to merge)
 - Pegboard replaced by a paper-cutout "This week's evals" bar chart poster (8 plain-type bars, no numbers, no winner).
 - Talk to Menno: desk-only hover/click target; Menno and cabinet out of the station group; pin lower-left; 396 px card, 2-line description.

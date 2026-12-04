@@ -20,6 +20,9 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md)) |
 | T-028 | HUD + settings popup + sunflower accent + fonts + toast polish (feedback #47-#53, #55, #58, #71) | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-04 | Merge chat (sanity look) | `t-028-hud-settings`, notes [`T-028-hud-settings.md`](tasks/T-028-hud-settings.md) |
 | T-029 | Tablet shell round 2 (#62-#64, #66-#68) | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (self-checked) | `t-029-tablet-round2`, [notes](tasks/T-029-tablet-round2.md) |
+| T-026 | Prop toasts show their own `SceneIcon` instead of an emoji; mower + dog line rotation | `ui` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code) | Coordinator (merge sanity) | `t-026-toast-icons` |
+| T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md)) |
+| T-031 | Scene props: dashboard X + Esc, carport opens dashboard, car + cat line rotation, instant dog toast, sauna line (#54, #56, #57, #59-#61) | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-031-scene-props` ([brief](tasks/T-031-scene-props.md)), stacked on T-026 + T-027 |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
@@ -27,7 +30,6 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | T-029 | Tablet shell round 2: no caption, bigger slide, arrows outside, drag/swipe, "?" moves with slide, no full screen, phone sheet (#62-#64, #66-#68) | `ui` | High (wave 3, rebase on T-025) | Brief in feedback hub chat (4 Dec) |
 | T-028 | HUD + settings popup + sunflower accent + fonts + toast polish (feedback #47-#53, #55, #58, #71) | `ui` | High (wave 3) | Brief in feedback hub chat (4 Dec) |
 | T-030 | About Me rebuild: tabs, intro, 3 focus cards, past experience, slim sidebar, pin framing (#72-#74) | `content` / `ui` | High (wave 3, rebase on T-027) | Brief in feedback hub chat (4 Dec) |
-| T-031 | Scene props: dashboard X, carport opens dashboard, car + cat line rotation, instant dog toast (#54, #56, #57, #60, #61) | `scene` | High (starts after T-026 + T-027 merge) | Brief in feedback hub chat (4 Dec) |
 | T-011 | Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
