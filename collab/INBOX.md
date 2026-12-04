@@ -10,6 +10,14 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] `T-031` scene props ready to merge (`t-031-scene-props`)
+- **Branch / Commit:** `t-031-scene-props` @ `affd4d9` ([brief](tasks/T-031-scene-props.md))
+- **Base:** T-026 and T-027 were not merged yet, so this branch is `main` + local `--no-ff` merges of both (docs-only conflicts, both sides kept). Merge T-026, then T-027, then T-031.
+- **What changed:** dashboard X + Esc, no auto-close, one popup at a time with toasts; carport roof/panels/posts open the dashboard (charger hover); car toast rotates 4 lines and no longer opens the dashboard; cat lines in `src/data/propLines.ts` shared by click + E key; dog barks + toasts on click, pets on arrival with no second toast, a click mid-walk only refreshes the toast; new sauna line. No `App.tsx`, `Hud.tsx`, `SlideDeck.tsx`, `DetailDrawer.tsx` or `stations.ts` edits.
+- **Verified:** `npm run build` passes. Headless Chrome: every acceptance check passes (dog bark 3 ms and toast 8 ms after the browser delivered the click). Screenshots in [`tasks/T-031/`](tasks/T-031/).
+- **Heads-up:** the terracotta grep still hits pre-existing `index.css` accent vars (T-028 replaces them) and the roof palette in `paperCraft.ts`; this diff adds none. T-028's `CloseButton` did not exist yet, so `.ev-badge__close` copies its spec; swap it in if you want one component.
+- **Action needed:** merge + deploy with wave 3. No separate review.
+
 ### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] `T-026` toast icons ready to merge (`t-026-toast-icons`)
 - **Branch / Commit:** `t-026-toast-icons` @ `f41f76b`
 - **What changed:** every prop toast drops its leading emoji and shows its own `SceneIcon` (22 px, vertically centred on the first line, same in Day and Evening). Scene props now call `onInspectProp(message, iconName)`; `App.tsx` stores the name in toast state and renders `<SceneIcon>` in `.action-toast__icon`. Robot mower rotates its 5 lines in order (never the previous one). Dog rotation now keeps one counter per state (garden, studio, asleep) instead of one shared counter.
