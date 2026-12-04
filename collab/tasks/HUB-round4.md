@@ -3,7 +3,7 @@
 Hub chat: https://claude.ai/code/session_01JuyZEUAhM3ffSKiXuWARMr
 Base: latest `main` (live = `ad9a2a8`, AppInfra #243). Each builder: read `AGENTS.md` and `collab/WORKFLOW.md`, branch from latest `main`, touch only the files you own, push your branch, append one handoff to `collab/INBOX.md`. Don't merge or deploy (the hub merges).
 
-Rules for every builder: no em dashes, no "·", plain hyphens; no terracotta (`#b85f41 #e8946e #c86437 #9f4f34 #f2a480`); copy exactly as written here; `npm run build` green; screenshots in `collab/reviews/<task>/`.
+Rules for every builder: no em dashes, no middle dots, plain hyphens; no terracotta (`#b85f41 #e8946e #c86437 #9f4f34 #f2a480`); copy exactly as written here; `npm run build` green; screenshots in `collab/reviews/<task>/`.
 
 Figma: if you can't reach Figma (Gemini), skip the Figma step, leave the code ready for the asset, and list it under "Needs Figma" in your handoff. The hub fills it in at merge.
 

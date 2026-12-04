@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Merge Desk: Round 4 wave (`T-011`, `T-040`, `T-041`, `T-039`, `T-002`/`T-003`)
+- Merged all 5 finished Round 4 branches into `main` one at a time: `t-011-performance-smoothness` (instancing, warmup, twist sign, pin jitter fix, phone pin CTA), `t-040-about-me` (typography, copy, proof links, brand icons, unified leaf-green Get in touch), `t-041-phone-deck-frame` (device frame, per-brand DT/GL/EV tokens, More/Less, back-swipe), `t-039-ev-labels-r4` (EV Prototype/Open-source labels + GL/DT timeline copy), and `t-002-003-docs-tidy` (Studio wording + retired `collab/CONTEXT.md`).
+- Compared `origin/t-039-ev-labels-r4` vs `origin/t-039-ev-labels` (`7f12f6b`) and kept Menno's `https://evshortlist.com` primary link (`Visit EV Shortlist` + `Coming soon` desktop tag, `Visit EV Shortlist (coming soon)` phone CTA, GitHub secondary link) alongside the Round 4 Prototype/Open-source labels and GL/DT timeline copy.
+- Resolved `PhoneDeck.tsx` logo import conflict in favour of T-041's brand logos/marks, union-merged `collab/INBOX.md` and `handoff/STATUS.md`, and removed the last literal middle dot in `collab/tasks/HUB-round4.md`.
+- Verified zero middle dots across `src/`, `collab/`, `handoff/`, and `AGENTS.md`, `npm test` 9/9 pass, and `npm run build` (`tsc && vite build`, `dist/assets/index-CUyolNnq.js`) clean; deploying `dist/*` (without `.br`/`.zst`/`.gz` sidecars) via `AppInfra` PR.
+- Files touched: merged branch files + `src/components/DetailDrawer.tsx`, `src/data/{phoneDecks,stations}.ts`, `collab/{BOARD,INBOX}.md`, `collab/tasks/HUB-round4.md`, `handoff/{STATUS,LOG}.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | T-042: Lighthouse baseline and safe fixes (`6738402`, AppInfra #248)
 - Baseline + after Lighthouse runs (3 mobile + 3 desktop each, headless Chrome + ANGLE SwiftShader) saved in `collab/tasks/T-042/lighthouse/{before,after}/`; sorted findings and median scores in `collab/tasks/T-042-lighthouse.md`.
 - Gated `/api/content` to `/admin` in `src/data/contentStore.tsx` (matching `/api/admin/me`), eliminating the last 503 console error on normal visits and lifting Best Practices from 96 to 100 (mobile and desktop).
