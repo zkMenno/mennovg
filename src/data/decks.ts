@@ -94,7 +94,7 @@ const DUNGEON_TRACKER: Deck = {
         lead: '9 weeks, built part-time: claude.ai sheet prototypes in early October, the web app live on 22 Oct, then the DM screen, the monster book, map mode and the DM journal. Public beta now, and still shipping.',
         hotspots: [
           h('Early Oct', 'The first character sheets were claude.ai prototypes, eleven versions in all.', [32, 253, 196, 118], [64, 150, 436, 74]),
-          h('22 Oct', 'Web app live: 3D dice, dice sets, auto deploys.', [150, 431, 196, 96], [64, 279, 436, 74]),
+          h('22 Oct', 'First commits and live the same day: 3D dice, dice sets, auto deploys. Server and domain set up the day before.', [150, 431, 196, 96], [64, 279, 436, 74]),
           h('23 Oct', 'One day after launch: five themes in light and dark, party sharing and offline play.', [267, 253, 196, 118], [64, 408, 436, 74]),
           h('29 Oct', 'The DM screen arrived, with shared table rolls.', [385, 431, 196, 96], [64, 537, 436, 74]),
           h('10 Nov', 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.', [502, 275, 196, 96], [64, 666, 436, 74]),
@@ -193,10 +193,10 @@ const GARDENLAYER: Deck = {
       {
         id: 'timeline',
         title: 'Timeline',
-        lead: '9 weeks, built part-time: first prototypes in early October, the first commit on 20 Oct, the invite beta on 23 Oct, then the plant database, stitched drone maps, the calendar feed and the drone flight planner.',
+        lead: '9 weeks, built part-time: first prototypes in early October, server, domains and first commits on 20 Oct, the invite beta on 23 Oct, then the plant database, stitched drone maps, the calendar feed and the drone flight planner.',
         hotspots: [
           h('Early Oct', 'The idea, and the first prototypes of the app.', [32, 298, 196, 72], [64, 148, 436, 73]),
-          h('20 Oct', 'The first commit of the GardenLayer app.', [136, 430, 196, 72], [64, 267, 436, 73]),
+          h('20 Oct', 'Server and domain names set up, and the first commits.', [136, 430, 196, 72], [64, 267, 436, 73]),
           h('21 Oct', 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie.', [241, 235, 196, 135], [64, 386, 436, 95]),
           h('22 Oct', 'An AI assistant joined the app.', [345, 430, 196, 72], [64, 526, 436, 73]),
           h('23 Oct', 'A landing page, a try-out without an account, staging then live releases, and the invite beta.', [450, 235, 196, 135], [64, 645, 436, 95]),
@@ -294,7 +294,7 @@ const EV_SHORTLIST: Deck = {
           h('Compare and shortlist', 'Put up to four cars side by side and save a shortlist to come back to.', [556, 444, 244, 72], [496, 412, 488, 63]),
           h('Every number has a source', 'Each figure traces to a fact with its source, date, confidence and licence, from 7 open data sources. Estimates are labelled.', [40, 533, 374, 103], [40, 491, 466, 76]),
           h('A finder, not a marketplace', 'EV Shortlist sells nothing. Once you know which car fits, it points you to real listings.', [426, 533, 374, 103], [518, 491, 466, 76]),
-          h('Working prototype', 'Not public yet. Menno walks the launch checklist and approves the three launch guides first.', [830, 90, 330, 127], [40, 583, 227, 145]),
+          h('Working prototype', "The code is open source; the app isn't public yet. Menno walks the launch checklist and approves the three launch guides first.", [830, 90, 330, 127], [40, 583, 227, 145]),
           h('301 PRs merged', 'Merged pull requests in the EV Shortlist repo, each reviewed by a fresh agent before it landed.', [830, 229, 330, 127], [279, 583, 227, 145]),
           h('90 decisions logged', 'Every product and tech choice sits in DECISIONS.md with its date and reason, so no chat re-argues it.', [830, 369, 330, 127], [518, 583, 227, 145]),
           h('419 EVs', 'Variants on staging, each with range, charging and price figures that trace back to a source.', [830, 508, 330, 127], [757, 583, 227, 145]),

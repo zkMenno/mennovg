@@ -137,7 +137,7 @@ const DT: PhoneDeckData = {
           title: '9 weeks, built part-time',
           items: [
             { date: 'Early Oct', text: 'The idea. The first character sheets were claude.ai prototypes, eleven versions in all.' },
-            { date: '22 Oct', text: 'The web app went live with 3D dice, dice sets and automatic deploys.' },
+            { date: '22 Oct', text: 'First commits, and the web app went live the same day with 3D dice, dice sets and automatic deploys. The server and domain were set up the day before.' },
             { date: '23 Oct', text: 'One day after launch: five themes in light and dark, party sharing and offline play.' },
             { date: '29 Oct', text: 'The DM screen arrived, with rolls shared to the whole table.' },
             { date: '10 Nov', text: 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.' },
@@ -394,7 +394,7 @@ const GL: PhoneDeckData = {
           title: '9 weeks, built part-time',
           items: [
             { date: 'Early Oct', text: 'The idea, and the first prototypes of the app.' },
-            { date: '20 Oct', text: 'The first commit of the GardenLayer app.' },
+            { date: '20 Oct', text: 'Server and domain names set up, and the first commits.' },
             { date: '21 Oct', text: 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie on the map.' },
             { date: '22 Oct', text: 'An AI assistant joined the app.' },
             { date: '23 Oct', text: 'A landing page, a try-out without an account, staging then live releases, and the invite beta.' },
@@ -598,7 +598,7 @@ const EV: PhoneDeckData = {
   prefix: 'ev',
   name: 'EV Shortlist',
   cta: 'Open EV Shortlist',
-  code: false,
+  code: true,
   slides: [
     {
       id: 'overview',
@@ -613,9 +613,9 @@ const EV: PhoneDeckData = {
           kind: 'status',
           title: 'Working prototype',
           url: 'staging.evshortlist.com',
-          badges: ['On staging'],
+          badges: ['Prototype', 'Open source'],
           meta: 'Launch go/no-go under way',
-          more: 'Not public yet. I walk the launch checklist and approve the three launch guides before the go.',
+          more: "The code is open source; the app isn't public yet. I walk the launch checklist and approve the three launch guides before the go.",
         },
         {
           kind: 'cards',
