@@ -10,6 +10,7 @@ import { Dog } from './Dog';
 import { HoverHighlighter } from './HoverHighlighter';
 import { lineOfSightFilter } from './lineOfSight';
 import { PerformanceGovernor, QualityTier } from './PerformanceGovernor';
+import { SceneWarmup } from './SceneWarmup';
 import { ProceduralEnvironment } from './ProceduralEnvironment';
 import { SkyDome } from './SkyDome';
 import { StationFx } from './StationFx';
@@ -377,6 +378,7 @@ export function LivingRoomScene({
       </group>
 
       <HoverHighlighter />
+      <SceneWarmup enabled={afterFirstFrame && groundsReady} />
 
       <CameraRig
         viewMode={viewMode}
