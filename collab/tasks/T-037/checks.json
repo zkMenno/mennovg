@@ -1,0 +1,790 @@
+{
+ "dt-1-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "dt-2-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "dt-3-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "dt-4-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "dt-5-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "dt-1-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "dt-2-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "dt-3-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "dt-4-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "dt-5-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "gl-1-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "gl-2-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "gl-3-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "gl-4-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "gl-5-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "gl-1-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "gl-2-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "gl-3-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "gl-4-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "gl-5-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "ev-1-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "ev-2-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "ev-3-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "ev-4-light-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "ev-1-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "ev-2-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "ev-3-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "ev-4-dark-390": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "dt-1-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "dt-2-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "dt-3-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "dt-4-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "dt-5-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "dt-1-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "dt-2-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "dt-3-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "dt-4-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "dt-5-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open Dungeon Tracker\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "gl-1-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "gl-2-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "gl-3-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "gl-4-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "gl-5-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "gl-1-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "gl-2-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   24,
+   24
+  ],
+  "active": "Timeline"
+ },
+ "gl-3-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "gl-4-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "gl-5-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open GardenLayer\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "ev-1-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "ev-2-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "ev-3-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "ev-4-light-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "ev-1-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   28
+  ],
+  "active": "Overview"
+ },
+ "ev-2-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   24
+  ],
+  "active": "Build process"
+ },
+ "ev-3-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Design"
+ },
+ "ev-4-dark-360": {
+  "pageHScroll": false,
+  "slideHScroll": false,
+  "smallTargets": [],
+  "minFont": 16,
+  "smallText": [],
+  "ctaVisible": true,
+  "ctaText": "Open EV Shortlist\u2197",
+  "headRange": [
+   22,
+   22
+  ],
+  "active": "Tech stack"
+ },
+ "desktop": {
+  "phoneDeck": false,
+  "imageDeck": true
+ }
+}
