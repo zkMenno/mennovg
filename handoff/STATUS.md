@@ -17,6 +17,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Full details in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
+- **`T-027`** evals poster + Talk to Menno desk target: branch `t-027-poster-menno-desk` @ `ef8ffd4`, ready to merge (not deployed).
 - **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; wire `SceneIcon` into prop toasts (replaces the emoji, `.action-toast__icon` slot is ready); `T-002`, `T-003` housekeeping.
 - **T-025 follow-ups:** DT/GL decks are first person now, EV still third person; pin framing copy (doc 4 Dec) left for T-030; on phones the 5th tab (Tech stack) sits behind a horizontal scroll; DT build slide tooltips disagree on builder chats ("at most three" vs "up to six"), copied as is from Figma.
 - **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; `T-002`, `T-003` housekeeping.
