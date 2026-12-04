@@ -102,7 +102,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         // Static hosting fallback: defaults from stations.ts apply.
       });
 
-    fetch('/api/admin/me', { credentials: 'same-origin' })
+    // Only the /admin route asks who is signed in: on a normal visit the admin server may not be
+    // running (static hosting answers /api/* with 503), and the request would log a console error.
+    const onAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
+    if (onAdminRoute) fetch('/api/admin/me', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (cancelled || !data) return;

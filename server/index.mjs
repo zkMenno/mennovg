@@ -48,12 +48,30 @@ const ALLOWED_UPLOAD_SLOTS = {
   'apple-touch-icon': { filename: 'apple-touch-icon.png', mime: 'image/png' },
 };
 
+/**
+ * Client IP for rate limiting. X-Forwarded-For is client-controlled, so it is only trusted when the
+ * server sits behind a reverse proxy that sets it (TRUST_PROXY=1, e.g. Caddy). Otherwise anyone could
+ * send a fresh fake IP per request and dodge the login rate limit.
+ */
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 function getClientIp(req) {
-  const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.length > 0) {
-    return fwd.split(',')[0].trim();
+  if (TRUST_PROXY) {
+    const fwd = req.headers['x-forwarded-for'];
+    const first = typeof fwd === 'string' ? fwd.split(',')[0].trim() : '';
+    if (first) return first;
   }
   return req.socket.remoteAddress || 'unknown';
+}
+
+/** Parse a JSON request body; returns undefined (caller answers 400) when it is not valid JSON. */
+function parseJsonBody(raw, fallback) {
+  const text = raw.toString('utf8');
+  if (!text && fallback !== undefined) return fallback;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 function isRateLimited(ip) {
@@ -328,7 +346,12 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const raw = await readBody(req, 4096);
-      const { code } = JSON.parse(raw.toString('utf8') || '{}');
+      const body = parseJsonBody(raw, {});
+      if (body === undefined) {
+        sendJson(res, 400, { error: 'Invalid JSON' });
+        return;
+      }
+      const code = body && typeof body === 'object' ? body.code : undefined;
       if (!verifyTotp(String(code || ''), TOTP_SECRET, 1)) {
         recordLoginFail(ip);
         sendJson(res, 401, { error: 'Invalid 6-digit code. Check your authenticator app and try again.' });
@@ -363,7 +386,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const raw = await readBody(req, MAX_JSON_BYTES);
-      const parsed = JSON.parse(raw.toString('utf8'));
+      const parsed = parseJsonBody(raw);
+      if (parsed === undefined) {
+        sendJson(res, 400, { error: 'Invalid JSON' });
+        return;
+      }
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         sendJson(res, 400, { error: 'Invalid content payload' });
         return;

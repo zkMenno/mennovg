@@ -29,3 +29,18 @@ docker run -p 8080:80 mennovg
 ```
 
 Because the site is 100% static HTML/JS/CSS, it is served directly by Caddy on `menno.vg` via `zkMenno/AppInfra` (`caddy/mennovg/`). See [AGENTS.md](AGENTS.md) for standing project and deploy rules.
+
+## Admin server (optional, not live)
+
+`server/index.mjs` (`npm start`) serves `dist/` plus the `/api/*` admin endpoints (TOTP login, content overrides, PNG uploads). It is not running on `menno.vg` today; Caddy serves the static build and `/api/*` answers 503.
+
+Environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_TOTP_SECRET` | Base32 TOTP secret (`npm run admin:totp-init` creates one). |
+| `ADMIN_SESSION_SECRET` | HMAC key for the session cookie. |
+| `PORT` | Listen port (default 3000). |
+| `TRUST_PROXY` | Set to `1` only when the server sits behind a reverse proxy (Caddy) that sets `X-Forwarded-For`. The login rate limit then keys on the first `X-Forwarded-For` value. Leave it unset when the server is reachable directly: the header is client-controlled and would let anyone dodge the rate limit. |
+
+Tests (no extra dependencies, `node:test`): `npm test`.
