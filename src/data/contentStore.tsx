@@ -91,6 +91,12 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    // Only the /admin route fetches live overrides and auth status: on a normal visit the admin
+    // server may not be running (static hosting answers /api/* with 503), and either request
+    // would log a console error.
+    const onAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
+    if (!onAdminRoute) return;
+
     fetch('/api/content', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -102,10 +108,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         // Static hosting fallback: defaults from stations.ts apply.
       });
 
-    // Only the /admin route asks who is signed in: on a normal visit the admin server may not be
-    // running (static hosting answers /api/* with 503), and the request would log a console error.
-    const onAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
-    if (onAdminRoute) fetch('/api/admin/me', { credentials: 'same-origin' })
+    fetch('/api/admin/me', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
