@@ -15,14 +15,15 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| T-020 | Copy pass: locked pin/toast lines, no em dashes in visible strings | `content` | Claude Opus 5.5 (Claude Code) | Gemini | `t-020-copy-pass` @ `88daa0c` |
-| T-021 | Cleaner character faces (Menno, DM, blonde player), cat under printer, robot + tall plant corner | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-03 | Gemini | `t-021-characters-layout` @ `b241e98` ([brief](tasks/T-021-characters-layout.md)) |
-| T-022 | Prop toasts close via X / Esc only, one at a time, slide + fade, icon slot; R in shortcuts; new loading screen mark | `ui` | Claude Opus 5.5 (Claude Code) | Gemini | `t-022-toast-close`, [`brief`](tasks/T-022-toast-close.md) |
-| T-019 | Paper-cutout `SceneIcon` set for 14 talking props + dev-only `?icons` preview | `ui` | Claude Opus 5.5 (Claude Code) | Gemini (preferred) | `t-019-scene-icons` / [`brief`](tasks/T-019-scene-icons.md) |
+| — | *(none)* | — | — | — | — |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
+| T-028 | HUD + settings popup + sunflower accent + fonts + toast polish (feedback #47-#53, #55, #58, #71) | `ui` | High (wave 3) | Brief in feedback hub chat (4 Dec) |
+| T-029 | Tablet shell round 2: no caption, bigger slide, arrows outside, drag/swipe, "?" moves with slide, no full screen, phone sheet (#62-#64, #66-#68) | `ui` | High (wave 3, rebase on T-025) | Brief in feedback hub chat (4 Dec) |
+| T-030 | About Me rebuild: tabs, intro, 3 focus cards, past experience, slim sidebar, pin framing (#72-#74) | `content` / `ui` | High (wave 3, rebase on T-027) | Brief in feedback hub chat (4 Dec) |
+| T-031 | Scene props: dashboard X, carport opens dashboard, car + cat line rotation, instant dog toast (#54, #56, #57, #60, #61) | `scene` | High (starts after T-026 + T-027 merge) | Brief in feedback hub chat (4 Dec) |
 | T-011 | Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) |
 | T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
 | T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
@@ -30,15 +31,19 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Blocked / Waiting on Menno
 | ID | Task | Blocker |
 |---|---|---|
-| T-015 (`AppInfra` PR) | Activate live `/admin` container on Hetzner VPS | App code + server + Dockerfile shipped to `mennovg` `main`; waiting on Menno to review/merge `AppInfra` PR and add `MENNOVG_ADMIN_TOTP_SECRET` + `MENNOVG_ADMIN_SESSION_SECRET` to server `.env`. |
+| T-015 (`AppInfra`) | Activate live `/admin` container on Hetzner VPS | `AppInfra` #229 merged (20:25, 3 Dec) but the `mennovg` container is not running: Menno still needs to add `MENNOVG_ADMIN_TOTP_SECRET` + `MENNOVG_ADMIN_SESSION_SECRET` and the compose profile. Until then the static fallback serves menno.vg; `AppInfra` #232 makes that fallback answer 200 (needs Menno's merge). |
 
-## Done (Today, 2026-12-03 — All Live on `menno.vg`)
+## Done (2026-12-03)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
-| T-019 | Menno feedback #1-#9: charger chart, doghouse/3 IBC tanks, warm daylight, roof solar, hover rim, Talk to Menno pin, HUD menu + sound modes, bezel title, one day cycle then Auto | `scene` / `ui` | 2026-12-03 | `main` (not deployed, review by Gemini welcome) |
-| T-016 | Tablet shell polish (side arrows, title row, frame, blue accent, branded open-app buttons, Light/Dark switch, slide + open/close animation, hotspot "?" badges) | `ui` | 2026-12-03 | merged to `main` (not deployed) |
-| T-017 | Studio load view (DM faces camera, DT logo, map tablet), TV day counter, reset camera button + R | `scene` | 2026-12-03 | merged to `main` (not deployed) |
-| T-018 | Line-of-sight hover, one label at a time, dog path, clickable mower + car, charger dashboard | `scene` | 2026-12-03 | merged to `main` (not deployed) |
+| T-023 | Paper-cutout `SceneIcon` set for 14 talking props + dev-only `?icons` preview (branch `t-019-scene-icons`, renumbered) | `ui` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
+| T-022 | Prop toasts close via X / Esc, one at a time; phone HUD (hamburger + floating Get in touch); chip-to-roots loading screen | `ui` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
+| T-021 | Cleaner faces (Menno, DM, blonde player), cat under printer, robot + tall plant corner | `scene` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
+| T-020 | Copy pass: locked pin/toast lines, no em dashes in visible strings | `content` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
+| T-019 | Menno feedback #1-#9: charger chart, doghouse/3 IBC tanks, warm daylight, roof solar, hover rim, Talk to Menno pin, HUD menu + sound modes, bezel title, one day cycle then Auto | `scene` / `ui` | 2026-12-03 | `ebfc927`, deployed (`AppInfra` #231) |
+| T-016 | Tablet shell polish (side arrows, title row, frame, blue accent, branded open-app buttons, Light/Dark switch, slide + open/close animation, hotspot "?" badges) | `ui` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
+| T-017 | Studio load view (DM faces camera, DT logo, map tablet), TV day counter, reset camera button + R | `scene` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
+| T-018 | Line-of-sight hover, one label at a time, dog path, clickable mower + car, charger dashboard | `scene` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
 | T-015 (app + server) | Self-hosted `/admin` (6-digit TOTP login, in-place text edit buttons, favicon & OG image resizer, SEO/llms.txt server) | `admin` | 2026-12-03 | `mennovg` `main` (E2E verified; `AppInfra` PR ready for Menno) |
 | T-006b + T-014 | Sleeker blue fastback EV car (replaces boxy GLB, saves 228 KB) + bot/AI-agent indexing (`/llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD, OG/Twitter tags, semantic HTML fallback) | `scene` / `content` | 2026-12-03 | `e7dbb60` / `AppInfra` PR #228 (`6d08679`) |
 | T-012 | Add expressive emojis and warm builder vibe throughout the About Me info pane (`src/data/stations.ts`) | `content` | 2026-12-03 | `1e527ae` / `AppInfra` PR #227 |

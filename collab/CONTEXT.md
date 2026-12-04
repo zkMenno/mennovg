@@ -7,7 +7,7 @@
 ## 1. Current Snapshot
 - **Phase:** Pre-V1 Fast Lane (`AGENTS.md` §1 — direct-to-live deploys via `zkMenno/AppInfra` PR until Menno declares V1 done).
 - **Live URL:** `https://menno.vg`
-- **Live vs `main`:** In sync at `95071d7` (`AppInfra` PR #224 / `401e24a`, 2026-12-03). See [`handoff/STATUS.md`](../handoff/STATUS.md) for full details.
+- **Live vs `main`:** In sync at `1a377dc` (`AppInfra` #231 `c86f9c8`, fallback fix #232 `6672519`, 2026-12-04).
 
 ## 2. Recent Decisions (Do Not Revert Without Asking)
 | Date | Decision | Why / Reference |
