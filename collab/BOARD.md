@@ -18,9 +18,6 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
-| T-011 | Profile and optimize 3D scene for buttery-smooth 60 fps on desktop (draw calls, `Outlines`, shadows, `dpr`, `useFrame`) | `scene` (perf) | High (Next wave) | [`T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md) |
-| T-002 | Align legacy "timber cottage" / "Living Room" wording in `AGENTS.md` and `README.md` to "Studio" | `collab` | Low | Flagged in `handoff/STATUS.md`. |
-| T-003 | Deduplicate `collab/CONTEXT.md` vs `handoff/STATUS.md` so live state lives in one place | `collab` | Low | Keep `handoff/STATUS.md` as sole live snapshot (awaiting Menno's OK). |
 
 ## Blocked / Waiting on Menno
 | ID | Task | Blocker |
@@ -30,6 +27,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Done (2026-12-04)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
+| T-011, T-040, T-041, T-039, T-002, T-003 | Round 4 merge wave: 3D instancing/warmup/twist/pin-jitter/phone-pin-CTA (T-011), About Me typography/copy/proof-links/brand-icons/unified green Get in touch (T-040), phone project decks in device frame with per-brand DT/GL/EV themes (T-041), EV `evshortlist.com` Coming soon + Prototype/Open-source labels + GL/DT timeline copy (T-039), Studio doc wording + retired `collab/CONTEXT.md` (T-002/T-003) | `scene` / `ui` / `content` / `collab` | 2026-12-04 | merged to `main`, deploying (`AppInfra` PR) |
 | T-042 | Lighthouse baseline (3x mobile + 3x desktop before/after), sorted findings, gate `/api/content` to `/admin`, `gardenlayer-mark` WebP, pin `aria-label` + `img` dimensions; Best Practices 96 -> 100, 0 console errors ([`T-042-lighthouse.md`](tasks/T-042-lighthouse.md)) | `perf` / `ui` | 2026-12-04 | `6738402`, deployed (`AppInfra` #248, no precompressed sidecars) |
 | T-039 | Ponytail audit fixes (PR #4 `t-039-ponytail-fixes` merged with `cfdf5c8`): `/api/admin/me` only on `/admin`, all logo/pin PNGs to WebP (incl. `gardenlayer-mark.webp`), event-driven `usePinLayout`, private-address `X-Forwarded-For` (`server/client-ip.mjs`), 400 on bad JSON, `npm test` 9/9 | `ui` / `content` / server | 2026-12-04 | `ea920ee`, deployed (`AppInfra` #247, no precompressed sidecars) |
 | #101, About Me phone fit | Dog copy: Passivhaus line out, AGI mower + data lake outdoors, sniff test indoors, robot-mower line moved outdoors, 3-0 (#101); About Me popup fits phones, bigger type, 44 px taps, timeline under Current focus (e8af088) | `content` / `ui` | 2026-12-04 | `ad9a2a8`, deployed (`AppInfra` #243, no precompressed sidecars) |
