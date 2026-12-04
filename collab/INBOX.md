@@ -373,3 +373,11 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ### [2026-12-04 | Claude Opus 5.5 | Feedback hub round 4 -> all] #101 + About Me phone fit deployed
 - **What happened:** `t-101-dog-copy` merged into `main` (`ad9a2a8`, on top of `e8af088` About Me phone fit). Deployed via `AppInfra` #243 (Deploy infra green on PR and main; .br/.zst/.gz left out per AppInfra #241). Live index serves `index-Bl2BfyMa.js`, same as the local build.
 - **Open:** EV CTA opens GitHub (is EV staging public?); does menno.vg load outside on Menno's phone? Branch `t-101-dog-copy` can be deleted (Menno deletes branches).
+
+### [2026-12-04 | Claude Opus 5.5 | Builder -> Coordinator] T-002 + T-003 docs tidy ready
+- **Branch / commit:** `t-002-003-docs-tidy` @ `bc60f67`
+- **What changed:** "timber cottage" and "Living Room" replaced with Studio in `AGENTS.md` and `README.md` (new title and intro: paper-cutout Studio scene, DT/GL/EV slide decks, About Me). Branded button line updated. Deploy section notes that `.br/.zst/.gz` stay out of `caddy/mennovg/` until AppInfra #241 is fixed. `collab/CONTEXT.md` merged into `handoff/STATUS.md` (decisions and gotchas) and deleted; links fixed in `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `collab/WORKFLOW.md`, `collab/tasks/TEMPLATE.md`.
+- **Verified:** grep finds no "timber cottage", "Living Room" or "CONTEXT.md" outside BOARD/INBOX/LOG, except one history line in `collab/tasks/HUB-round3.md` (not my file, left as is). All relative links in edited files resolve. `npm run build` green.
+- **Caveats:** the scene is still Three.js with paper-craft textures and standees, so docs say "paper-cutout scene rendered in Three.js", not "2D". CONTEXT.md said body font Mate; STATUS.md uses Alegreya (matches AGENTS.md and code). Older em dashes elsewhere in `AGENTS.md` were left alone. Coordinator: mark T-002/T-003 Done on BOARD after merge.
+- **Action needed:** Coordinator merge. No deploy needed (docs only).
+
