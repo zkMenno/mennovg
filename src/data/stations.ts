@@ -108,13 +108,14 @@ export const OVERVIEW_CAMERA: CameraPreset = {
 };
 
 /**
- * Portrait screens (width <= height, same rule as the tall poster): a more frontal, higher and
- * wider view, far enough back that the whole Studio interior fits a 9:19.5 phone width with
- * Menno in the middle third (x ~0.40). Fixed FOV, so the 1:1 tall poster still frames exactly.
+ * Portrait screens (width <= height, same rule as the tall poster), #99 round 2 (Menno's phone
+ * screenshot): close in on Menno at his desk, centred (projected x 0.50), with the robot, the
+ * garden island and the D&D table around him. Same diagonal as desktop, wider lens. Pinch out
+ * to see the whole Studio. Fixed FOV, so the 1:1 tall poster still frames exactly.
  */
 export const OVERVIEW_CAMERA_PORTRAIT: CameraPreset = {
-  position: [11.15, 28.95, 25.75],
-  target: [-0.3, 0.9, 1.2],
+  position: [5.91, 7.79, 9.93],
+  target: [-1.75, 0.9, 2.0],
   fov: 50,
 };
 

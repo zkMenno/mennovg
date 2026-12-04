@@ -59,12 +59,9 @@ function fovFor(portrait: boolean) {
   return portrait ? OVERVIEW_CAMERA_PORTRAIT.fov : FOV_LANDSCAPE;
 }
 
-/** Distance limits: the portrait load view sits far back, so its max follows the preset. */
+/** Distance limits. Portrait: far enough out to see the whole Studio in a phone width. */
 function distanceLimits(portrait: boolean) {
-  if (!portrait) return { min: 3.2, max: 26 };
-  const p = OVERVIEW_CAMERA_PORTRAIT;
-  const d = Math.hypot(p.position[0] - p.target[0], p.position[1] - p.target[1], p.position[2] - p.target[2]);
-  return { min: 3.6, max: d * 1.12 };
+  return portrait ? { min: 3.6, max: 40 } : { min: 3.2, max: 26 };
 }
 
 const _offset = new THREE.Vector3();
