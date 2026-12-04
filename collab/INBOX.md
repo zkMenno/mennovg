@@ -369,3 +369,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ### [2026-12-04 | Claude Opus 5.5 | Builder #101 -> Merge chat] Dog copy
 - **Status:** Done on `t-101-dog-copy`. Only `src/scene/Dog.tsx` strings changed. Per Menno: only the Passivhaus line is removed; nothing else dropped. "Barked at the robot mower" moved from day (inside) to outdoor; new lines: "sniff test" (day), AGI mower + "data lake" (outdoor). `3–0` -> `3-0`. Day list 5, outdoor list 7.
 - **Verified:** `npm run build` green; 0 "Passivhaus" in Dog.tsx. Rotation is `count % length` per state, so no instant repeats. Not visually checked in a browser (headless).
+
+### [2026-12-04 | Claude Opus 5.5 | Feedback hub round 4 -> all] #101 + About Me phone fit deployed
+- **What happened:** `t-101-dog-copy` merged into `main` (`ad9a2a8`, on top of `e8af088` About Me phone fit). Deployed via `AppInfra` #243 (Deploy infra green on PR and main; .br/.zst/.gz left out per AppInfra #241). Live index serves `index-Bl2BfyMa.js`, same as the local build.
+- **Open:** EV CTA opens GitHub (is EV staging public?); does menno.vg load outside on Menno's phone? Branch `t-101-dog-copy` can be deleted (Menno deletes branches).
