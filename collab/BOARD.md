@@ -15,6 +15,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
+| T-037 | Phone decks in HTML: tabs, swipe, inline tooltips, sticky "Open <deck> ↗" CTA (#95, #96) | `ui` + `content` | Claude Opus 5.5 (claude.ai), 2026-12-04 | none (Coordinator sanity look) | `t-037-phone-decks` ([notes](tasks/T-037-phone-decks.md), screenshots [`T-037/`](tasks/T-037/)) |
 | T-034 | Doghouse faces the F view, GL pendants out of the hover area, GL invite-only beta copy, full-width pin cards, blue active pin, new DM look, player 4 no stubble (#75, #81, #88, #90-#93) | `scene` / `content` / `ui` (pin CSS) | Claude Opus 5.5 (claude.ai), 2026-12-04 | none (Coordinator sanity look) | `t-034-scene-status`, screenshots [`T-034/`](tasks/T-034/) |
 | T-033 | Slides fixes: DT timeline 9 weeks + Now, builders six, "?" badge hover/tap, tooltip orphans (#82, #84-#86), Design-panel crash fix | `content` + `ui` (deck) + Figma | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (merge chat ships) | `t-033-slides-fixes` ([notes](tasks/T-033-slides-fixes.md)) |
 | T-025 | DT + GL decks rebuilt (5 slides, timeline, Menno badges, light/dark design, deeper tech stack), exported and wired; per-deck default theme | `content` + Figma (+ `SlideDeck.tsx`) | Claude Opus 5.5 (Claude Code) | none (merge chat ships) | `t-025-project-slides` |
