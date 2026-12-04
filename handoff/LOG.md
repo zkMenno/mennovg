@@ -5,7 +5,7 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 
 
 ## 2026-12-04 | Gemini (Antigravity) | Feedback hub: warmer, story-driven About Me copy & site copy voice
-- Rewrote About Me intro (`STATIONS.me.description`), focus cards (`STATIONS.me.focusCards`), pin description (`STATIONS.me.pinDescription`), and AI timeline intro (`STATIONS.me.timelineIntro`) in `src/data/stations.ts` to be warmer, more story-driven, less stiff, optimistic, and tech-forward.
+- Updated About Me intro (`STATIONS.me.description`) to Menno's final wording, plus warmer focus cards (`STATIONS.me.focusCards`), pin description (`STATIONS.me.pinDescription`), and AI timeline intro (`STATIONS.me.timelineIntro`) in `src/data/stations.ts`.
 - Added the site-wide copy voice rule to `AGENTS.md` §3 so future copy stays aligned with Menno's personality.
 - Verified `npm test` (8/8) and `npm run build` clean; pushed to `main` and deployed via `AppInfra` PR.
 - Files touched: `src/data/stations.ts`, `AGENTS.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
