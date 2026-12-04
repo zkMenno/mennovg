@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | About Me tablet aligned to menno.vg Brand Board
+- Applied the `menno.vg` Brand Board palette to `src/components/about.css` in Day (`linen/100` `#F4EFE6` canvas, `linen/50` `#FAF8F4` elevated cards, `linen/200` `#E8E0D2` sidebar, `stone/300` `#DDD3C1` borders, `ink/900` `#2A221C` text, sage `#445E3E` active tabs/dates, lake `#2E5F75` signal links) and Evening (`night/950` `#11161C` canvas, `night/900` `#182028` cards, sprout sage `#A2CC98`, lake `#85B6C8`).
+- Replaced the generic underline tabs with `menno.vg` sage pill tabs across desktop, iPad, and phone, and applied self-hosted `DM Mono` to the status pill, job years, and AI timeline dates plus lake-blue timeline nodes (all pairs verified >= 5.49:1 WCAG AA).
+- Files touched: `src/components/about.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Unified menno.vg close button across all popups and panels
 - Added site-level `--close-hover-bg` / `--close-hover-text` tokens on `:root` and `.theme-evening` in `src/index.css` so per-project deck accents never override the `menno.vg` close button.
 - Unified `.drawer__close`, `.close-btn` (Settings, Get in touch, prop toasts), `.ev-badge__close` (carport dashboard), and `.pd-lightbox__close` (phone lightbox) to the same 32 px circular `menno.vg` close button (`var(--surface-muted)`, `1px solid var(--border)`, `var(--text)`, 20 px close icon, site-blue hover/focus).

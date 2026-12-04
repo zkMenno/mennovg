@@ -1,10 +1,34 @@
-/* About Me tablet (T-030). Imported by AboutMe.tsx; tab look comes from .tablet-tab in index.css. */
+/* About Me tablet: styled to the menno.vg Brand Board (linen/night surfaces, sage nature, lake signal, DM Mono labels). */
 
 .about {
+  --about-canvas: #f4efe6;
+  --about-surface: #faf8f4;
+  --about-muted: #e8e0d2;
+  --about-border: #ddd3c1;
+  --about-ink: #2a221c;
+  --about-ink-muted: #5c5148;
+  --about-sage: #445e3e;
+  --about-sage-ink: #faf8f4;
+  --about-signal: #2e5f75;
+  --about-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   flex: 1;
   min-height: 0;
+  background: var(--about-canvas);
+  color: var(--about-ink);
   container-type: inline-size;
   container-name: about;
+}
+
+.theme-evening .about {
+  --about-canvas: #11161c;
+  --about-surface: #182028;
+  --about-muted: #161d26;
+  --about-border: #32404f;
+  --about-ink: #f4efe6;
+  --about-ink-muted: #cfc6b8;
+  --about-sage: #a2cc98;
+  --about-sage-ink: #11161c;
+  --about-signal: #85b6c8;
 }
 
 .about__grid {
@@ -29,27 +53,50 @@
   font-family: var(--font-display);
   font-size: 2rem;
   line-height: 1.1;
-  color: var(--text);
+  color: var(--about-ink);
 }
 
 .about__subtitle {
   margin: 6px 0 0;
   font-size: 1.0625rem;
-  color: var(--text-muted);
+  color: var(--about-ink-muted);
 }
 
 .about__tabs {
   grid-area: tabs;
   display: flex;
-  gap: 4px;
-  padding: 10px 28px 0;
-  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  padding: 12px 28px 12px;
+  border-bottom: 1px solid var(--about-border);
 }
 
 .about__tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--about-border);
+  background: var(--about-surface);
+  color: var(--about-ink-muted);
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.about__tab:hover {
+  border-color: var(--about-sage);
+  color: var(--about-ink);
+}
+
+.about__tab.is-active {
+  background: var(--about-sage);
+  border-color: var(--about-sage);
+  color: var(--about-sage-ink);
+  --icon-accent: currentColor;
+}
+
+.about__tab.is-active::after {
+  display: none;
 }
 
 .about__panel {
@@ -62,17 +109,17 @@
   gap: 18px;
   outline: none;
   scrollbar-width: thin;
-  scrollbar-color: rgba(138, 102, 72, 0.45) transparent;
+  scrollbar-color: color-mix(in srgb, var(--about-sage) 48%, transparent) transparent;
 }
 
 .about__panel:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--about-signal);
 }
 
 .about__intro {
   font-size: 1.125rem;
   line-height: 1.6;
-  color: var(--text);
+  color: var(--about-ink);
 }
 
 .about__intro p {
@@ -102,9 +149,9 @@
   gap: 10px;
   padding: 16px 16px 14px;
   border-radius: 14px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 0 rgba(74, 58, 43, 0.08);
+  background: var(--about-surface);
+  border: 1px solid var(--about-border);
+  box-shadow: 0 2px 0 rgba(42, 34, 28, 0.06);
 }
 
 .about__card-head {
@@ -125,7 +172,7 @@
   font-family: var(--font-display);
   font-size: 1.35rem;
   line-height: 1.15;
-  color: var(--text);
+  color: var(--about-ink);
 }
 
 .about__card-line {
@@ -133,7 +180,7 @@
   flex: 1;
   font-size: 1.125rem;
   line-height: 1.5;
-  color: var(--text);
+  color: var(--about-ink);
 }
 
 .about__card-line p {
@@ -147,11 +194,11 @@
 .about__card-proof {
   margin: 0;
   padding-top: 10px;
-  border-top: 1px dashed var(--border);
+  border-top: 1px dashed var(--about-border);
   font-size: 0.95rem;
   line-height: 1.45;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--about-ink-muted);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -166,17 +213,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #2f62a0;
+  color: var(--about-signal);
   --icon-accent: currentColor;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
   text-underline-offset: 3px;
   border-radius: 4px;
-}
-
-.theme-evening .about__proof-link {
-  color: #8ab6e8;
 }
 
 .about__proof-link:hover,
@@ -211,8 +254,9 @@
 .about__job {
   padding: 16px 18px;
   border-radius: 14px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
+  background: var(--about-surface);
+  border: 1px solid var(--about-border);
+  box-shadow: 0 2px 0 rgba(42, 34, 28, 0.06);
 }
 
 .about__job-head {
@@ -227,13 +271,15 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.3rem;
-  color: var(--text);
+  color: var(--about-ink);
 }
 
 .about__job-years {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--sage);
+  font-family: var(--about-mono);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--about-sage);
   white-space: nowrap;
 }
 
@@ -241,14 +287,14 @@
   margin: 2px 0 6px;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--about-ink-muted);
 }
 
 .about__job-line {
   margin: 0;
   font-size: 1.125rem;
   line-height: 1.5;
-  color: var(--text);
+  color: var(--about-ink);
 }
 
 /* === Sidebar (fixed across tabs, fits 1280x720 without scrolling) === */
@@ -256,8 +302,8 @@
   grid-area: side;
   min-height: 0;
   padding: 24px 22px;
-  background: var(--surface-muted);
-  border-left: 1px solid var(--border);
+  background: var(--about-muted);
+  border-left: 1px solid var(--about-border);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -292,13 +338,15 @@
 
 .about__badge {
   align-self: flex-start;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--about-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   padding: 4px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sage) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sage) 45%, transparent);
-  color: var(--sage);
+  background: color-mix(in srgb, var(--about-sage) 13%, var(--about-surface));
+  border: 1px solid color-mix(in srgb, var(--about-sage) 42%, transparent);
+  color: var(--about-sage);
   white-space: nowrap;
 }
 
@@ -309,17 +357,18 @@
   padding: 8px 12px;
   border-radius: 12px;
   text-decoration: none;
-  border: 1px solid var(--border);
-  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
+  border: 1px solid var(--about-border);
+  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .about__btn:hover {
   transform: translateY(-1px);
+  border-color: var(--about-sage);
 }
 
 .about__btn:focus-visible,
 .about__social:focus-visible {
-  outline: 3px solid var(--text);
+  outline: 3px solid var(--about-ink);
   outline-offset: 2px;
 }
 
@@ -328,12 +377,12 @@
 }
 
 .about__btn--resume {
-  background: var(--surface-strong);
-  color: var(--text);
+  background: var(--about-surface);
+  color: var(--about-ink);
 }
 
 .about__btn--resume:hover {
-  background: var(--surface);
+  background: var(--about-canvas);
 }
 
 .about__btn-label {
@@ -360,9 +409,9 @@
   min-height: 64px;
   padding: 10px 6px;
   border-radius: 12px;
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
-  color: var(--text);
+  background: var(--about-surface);
+  border: 1px solid var(--about-border);
+  color: var(--about-ink);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -371,7 +420,7 @@
 
 .about__social:hover {
   transform: translateY(-1px);
-  border-color: var(--accent);
+  border-color: var(--about-sage);
 }
 
 .about__social-icon {
@@ -379,7 +428,7 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  color: var(--text);
+  color: var(--about-ink);
   transition: color 150ms ease-out;
 }
 
@@ -498,9 +547,9 @@
   }
 
   .about__tab.is-active {
-    background: var(--accent);
-    color: var(--accent-text);
-    border-color: transparent;
+    background: var(--about-sage);
+    color: var(--about-sage-ink);
+    border-color: var(--about-sage);
   }
 
   .about__tab.is-active::after {
@@ -533,7 +582,7 @@
   width: 100%;
   margin-top: 14px;
   padding-top: 24px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--about-border);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -545,21 +594,34 @@
   font-family: var(--font-display);
   font-size: 1.35rem;
   line-height: 1.2;
-  color: var(--text);
+  color: var(--about-ink);
 }
 
 .about .ai-timeline__intro,
 .about .ai-timeline__text {
   font-size: 1.0625rem;
   line-height: 1.55;
+  color: var(--about-ink);
 }
 
 .about .ai-timeline__item {
-  grid-template-columns: 96px 18px minmax(0, 1fr);
+  grid-template-columns: 104px 18px minmax(0, 1fr);
 }
 
 .about .ai-timeline__date {
-  font-size: 0.95rem;
+  font-family: var(--about-mono);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--about-ink-muted);
+}
+
+.about .ai-timeline__dot {
+  background: var(--about-signal);
+}
+
+.about .ai-timeline__line {
+  background: var(--about-border);
 }
 
 @media (prefers-reduced-motion: reduce) {
