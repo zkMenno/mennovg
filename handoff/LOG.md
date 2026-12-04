@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Unified menno.vg close button across all popups and panels
+- Added site-level `--close-hover-bg` / `--close-hover-text` tokens on `:root` and `.theme-evening` in `src/index.css` so per-project deck accents never override the `menno.vg` close button.
+- Unified `.drawer__close`, `.close-btn` (Settings, Get in touch, prop toasts), `.ev-badge__close` (carport dashboard), and `.pd-lightbox__close` (phone lightbox) to the same 32 px circular `menno.vg` close button (`var(--surface-muted)`, `1px solid var(--border)`, `var(--text)`, 20 px close icon, site-blue hover/focus).
+- Files touched: `src/index.css`, `src/components/CloseButton.tsx`, `src/styles/phone-deck.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Dungeon Tracker desktop/tablet tab styling
 - Styled `.tablet-modal[data-deck-brand='dt'] .deck__tabs .tablet-tab` in `src/index.css` to match Dungeon Tracker's brand design system (`DungeonTracker/src/theme.css`), alongside GardenLayer's existing brand tab styling.
 - Uses `PD Alegreya SC` pill tabs with chart-paper Day tokens (`#1e4e68` sea fill, `#fbf7ec` text, `#83580d` brass border, `#f0dfb4` brass-soft hover) and at-sea Night tokens (`#72b4cf` sea fill, `#0c141c` text, `#e2b04a` brass border, `#3a2e16` hover), all passing WCAG 2.2 AA contrast (> 8.5:1).
