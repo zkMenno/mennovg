@@ -143,10 +143,10 @@ function usePinLayout(enabled: boolean) {
         const h = box.b - box.t + PIN_MARGIN;
         const shiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
         let chosen: { x: number; y: number } | null = null;
-        // A pin whose stem tip (the chip centre) is off-screen would point at the wrong thing if
+        // A pin whose stem tip (the chip centre) is well off-screen would point at the wrong thing if
         // dragged back in: hide it. One that is only partly cut off slides back in.
         const centre = (box.l + box.r) / 2;
-        const offscreenAnchor = centre < 0 || centre > vw;
+        const offscreenAnchor = centre < -32 || centre > vw + 32;
         for (const dy of offscreenAnchor ? [] : [0, -h, h, -2 * h, 2 * h]) {
           const c = { l: box.l + shiftX, r: box.r + shiftX, t: box.t + dy, b: box.b + dy };
           if (c.t < 8 || c.b > vh - 8) continue;
