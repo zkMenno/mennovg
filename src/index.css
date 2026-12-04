@@ -3696,11 +3696,63 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   font-display: swap;
 }
 
-/* Every accent inside the tablet (tabs, focus rings, buttons, hotspots) reads the blue. */
+/* Every accent inside the About Me tablet reads site blue; project decks override with their own brand (#127). */
 .tablet-modal {
   --accent: var(--tablet-accent);
   --accent-hover: var(--tablet-accent-hover);
   --accent-text: var(--tablet-accent-text);
+}
+
+/* Per-brand desktop/tablet deck tokens (#119, #125, #127): Light + Evening, AA contrast. */
+.tablet-modal[data-deck-brand='dt'] {
+  --accent: #83580d;
+  --accent-hover: #6e480a;
+  --accent-text: #fbf7ec;
+}
+.theme-evening .tablet-modal[data-deck-brand='dt'] {
+  --accent: #e2b04a;
+  --accent-hover: #f8de98;
+  --accent-text: #0c141c;
+}
+.tablet-modal[data-deck-brand='gl'] {
+  --accent: #2e7d46;
+  --accent-hover: #12301f;
+  --accent-text: #fffbee;
+}
+.theme-evening .tablet-modal[data-deck-brand='gl'] {
+  --accent: #8fd19c;
+  --accent-hover: #f2c230;
+  --accent-text: #12301f;
+}
+.tablet-modal[data-deck-brand='gl'] .deck__tabs {
+  gap: 6px;
+  padding-bottom: 6px;
+}
+.tablet-modal[data-deck-brand='gl'] .deck__tabs .tablet-tab {
+  border-radius: 999px;
+  padding: 7px 14px;
+  border: 2px solid transparent;
+}
+.tablet-modal[data-deck-brand='gl'] .deck__tabs .tablet-tab.is-active {
+  background: #f2c230;
+  color: #12301f;
+  border-color: #12301f;
+  font-family: 'PD Fraunces', Georgia, serif;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #12301f;
+}
+.tablet-modal[data-deck-brand='gl'] .deck__tabs .tablet-tab.is-active::after {
+  display: none;
+}
+.tablet-modal[data-deck-brand='ev'] {
+  --accent: #2f6494;
+  --accent-hover: #224c73;
+  --accent-text: #ffffff;
+}
+.theme-evening .tablet-modal[data-deck-brand='ev'] {
+  --accent: #8ab6e8;
+  --accent-hover: #b2d2f4;
+  --accent-text: #0f1a26;
 }
 
 /* --- Open / close: fade + rise 12 px + scale 0.96 to 1. CSS transitions, so they reverse
@@ -4000,7 +4052,7 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   color: var(--accent);
 }
 .theme-day .deck__tip-label {
-  color: var(--tablet-accent-hover);
+  color: var(--accent-hover);
 }
 @keyframes deck-tip-in {
   from {

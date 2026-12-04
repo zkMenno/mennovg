@@ -4,7 +4,9 @@ import {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactNode,
+  useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -14,15 +16,21 @@ import { slideUrl } from '../data/decks';
 import { Block, Crop, Item, PhoneDeckData } from '../data/phoneDecks';
 import { useContent } from '../data/contentStore';
 import { Icon } from './Icon';
-import dtMark from '../assets/pins/dungeontracker-d20.webp';
-import glMark from '../assets/pins/gardenlayer-mark.webp';
+import dtLogoLight from '../assets/logos/DungeonTracker_logo_horizontal_light-mode.webp';
+import dtLogoDark from '../assets/logos/DungeonTracker_logo_horizontal_dark-mode.webp';
+import dtMarkLight from '../assets/logos/DungeonTracker_logo_d20-mark_light-mode.webp';
+import dtMarkDark from '../assets/logos/DungeonTracker_logo_d20-mark_dark-mode.webp';
+import glLogoLight from '../assets/logos/GardenLayer_logo_light-mode.webp';
+import glLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.webp';
+import glMarkLight from '../assets/logos/GardenLayer_brandmark_light-mode.png';
 import evMark from '../assets/logos/ev-shortlist-mark.svg';
 import '../styles/phone-deck.css';
 
 /**
- * Phones get the decks as real HTML (T-037, #95/#96) instead of the 16:9 slide images:
- * a full-screen sheet with a top bar, sticky tabs, one vertical scroll per slide, swipe between
- * slides and a sticky CTA bar. Content: src/data/phoneDecks.ts.
+ * Phones get the decks as real HTML (T-037, #95/#96, T-041 #119-#127) instead of the 16:9 slide
+ * images: rendered inside the same device frame as About Me, with brand header logo, sticky
+ * scrolling tabs, one vertical scroll per slide, horizontal swipe between slides, and a sticky
+ * branded CTA bar. Content: src/data/phoneDecks.ts.
  *
  * Shown when the window is at most 640 px wide, or on a touch screen held in portrait.
  * Desktop and tablet (landscape) keep the image deck in SlideDeck.tsx.
@@ -43,13 +51,17 @@ export function usePhoneDeck(): boolean {
   return on;
 }
 
-const MARKS: Record<string, string> = { dt: dtMark, gl: glMark, ev: evMark };
+const LOGOS: Record<string, { light: string; dark: string }> = {
+  dt: { light: dtLogoLight, dark: dtLogoDark },
+  gl: { light: glLogoLight, dark: glLogoDark },
+};
+
 const FRAME_W = 1200;
 const FRAME_H = 675;
 const SLIDE_MS = 300;
-const SWIPE_SHARE = 0.2;
-const FLICK_SPEED = 0.45; // px per ms
-const AXIS_SLOP = 8;
+/** Minimum horizontal travel (px) to commit a swipe (#124). */
+const SWIPE_MIN_PX = 50;
+const AXIS_SLOP = 10;
 const EDGE_RESIST = 0.3;
 
 /** Slides that are not current: out of the tab order and the accessibility tree. */
@@ -65,7 +77,6 @@ interface Drag {
   mode: 'pending' | 'drag' | 'scroll';
   base: number;
   dx: number;
-  samples: { x: number; t: number }[];
 }
 
 export function PhoneDeck({
@@ -85,12 +96,10 @@ export function PhoneDeck({
   const code = data.code ? station?.links.find((l) => l.href.includes('github.com')) : undefined;
 
   const [night, setNight] = useState(initialNight);
-  const [entered, setEntered] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [dragPx, setDragPx] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<{ crop: Crop; title: string } | null>(null);
+  const [tabOverflow, setTabOverflow] = useState({ left: false, right: false });
 
-  const anchorRef = useRef<HTMLSpanElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -99,30 +108,39 @@ export function PhoneDeck({
 
   const count = data.slides.length;
   const theme = night ? 'night' : 'day';
+  const headerLogo = LOGOS[data.prefix];
 
-  // Entrance: mount below the screen, rise on the next frame.
+  // Put PhoneDeck inside the About Me device frame (#121) and stamp the brand on the modal (#127).
+  // Use data-* attributes (not classList) so DetailDrawer re-renders never overwrite them.
+  useLayoutEffect(() => {
+    const el = sheetRef.current;
+    const backdrop = el?.closest('.tablet-backdrop') as HTMLElement | null;
+    const modal = el?.closest('.tablet-modal') as HTMLElement | null;
+    if (backdrop) backdrop.dataset.phoneDeck = '1';
+    if (modal) {
+      modal.dataset.phoneDeck = '1';
+      modal.dataset.deckBrand = data.prefix;
+    }
+    return () => {
+      if (backdrop) delete backdrop.dataset.phoneDeck;
+      if (modal) {
+        delete modal.dataset.phoneDeck;
+        delete modal.dataset.deckBrand;
+      }
+    };
+  }, [data.prefix]);
+
   useEffect(() => {
-    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setEntered(true)));
     sheetRef.current?.focus({ preventScroll: true });
-    return () => cancelAnimationFrame(raf);
   }, []);
 
-  // The tablet owns open/close (X, Esc, backdrop). Follow its closing state so the sheet leaves
-  // with it instead of vanishing when DetailDrawer unmounts.
-  useEffect(() => {
-    const backdrop = anchorRef.current?.closest('.tablet-backdrop');
-    if (!backdrop) return;
-    const sync = () => setLeaving(backdrop.classList.contains('tablet-backdrop--closing'));
-    sync();
-    const mo = new MutationObserver(sync);
-    mo.observe(backdrop, { attributes: true, attributeFilter: ['class'] });
-    return () => mo.disconnect();
+  const syncTabScroll = useCallback(() => {
+    const row = tabsRef.current;
+    if (!row) return;
+    const left = row.scrollLeft > 2;
+    const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 2;
+    setTabOverflow((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
   }, []);
-
-  const close = () => {
-    const btn = anchorRef.current?.closest('.tablet-modal')?.querySelector<HTMLButtonElement>('.drawer__close');
-    btn?.click();
-  };
 
   // Keep the active tab in view inside the scrolling tab row (without scrolling the page).
   useLayoutEffect(() => {
@@ -131,7 +149,37 @@ export function PhoneDeck({
     if (!row || !tab) return;
     const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
     row.scrollTo({ left: Math.max(0, left), behavior: reducedMotion() ? 'auto' : 'smooth' });
-  }, [index]);
+    syncTabScroll();
+    const t = window.setTimeout(syncTabScroll, 320);
+    return () => window.clearTimeout(t);
+  }, [index, syncTabScroll]);
+
+  useEffect(() => {
+    const row = tabsRef.current;
+    if (!row) return;
+    syncTabScroll();
+    const ro = new ResizeObserver(syncTabScroll);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [syncTabScroll]);
+
+  const scrollTabs = (dir: -1 | 1) => {
+    const row = tabsRef.current;
+    if (!row) return;
+    const step = Math.max(110, Math.round(row.clientWidth * 0.45));
+    row.scrollBy({ left: dir * step, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
+
+  // Prevent browser scroll/back-gesture from cancelling an active horizontal slide drag (#124).
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onTouchMove = (e: TouchEvent) => {
+      if (drag.current?.mode === 'drag') e.preventDefault();
+    };
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => el.removeEventListener('touchmove', onTouchMove);
+  }, []);
 
   // Esc closes the full-screen image first, without also closing the deck.
   useEffect(() => {
@@ -151,20 +199,20 @@ export function PhoneDeck({
     if (next !== index) setIndex(next);
   };
 
-  // --- Swipe: 1:1 drag on the horizontal axis; vertical movement scrolls the slide. ---
+  // --- Swipe (#124): 1:1 drag on clearly horizontal gestures (> 30 deg from vertical, > 50 px). ---
   const width = () => viewportRef.current?.clientWidth || 1;
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    // Catch a running slide transition where it is.
     let base = 0;
     const track = trackRef.current;
     if (track) {
       const m41 = new DOMMatrixReadOnly(getComputedStyle(track).transform).m41;
-      base = m41 + index * width();
+      const diff = m41 + index * width();
+      base = Math.abs(diff) > 2 ? diff : 0;
     }
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: 'pending', base, dx: 0, samples: [] };
-    if (Math.abs(base) > 1) {
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: 'pending', base, dx: 0 };
+    if (Math.abs(base) > 2) {
       drag.current.mode = 'drag';
       setDragPx(base);
     }
@@ -176,20 +224,23 @@ export function PhoneDeck({
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
     if (d.mode === 'pending') {
-      if (Math.abs(dx) < AXIS_SLOP && Math.abs(dy) < AXIS_SLOP) return;
-      if (Math.abs(dy) >= Math.abs(dx)) {
+      if (Math.hypot(dx, dy) < AXIS_SLOP) return;
+      // Require clearly horizontal movement (> 45 deg from vertical, strictly > 30 deg).
+      if (Math.abs(dx) <= Math.abs(dy)) {
         d.mode = 'scroll';
         return;
       }
       d.mode = 'drag';
-      viewportRef.current?.setPointerCapture(e.pointerId);
+      try {
+        viewportRef.current?.setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer already released */
+      }
     }
     let off = d.base + dx;
     // Rubber band past the first and last slide.
     if ((index === 0 && off > 0) || (index === count - 1 && off < 0)) off *= EDGE_RESIST;
     d.dx = off;
-    d.samples.push({ x: e.clientX, t: e.timeStamp });
-    if (d.samples.length > 6) d.samples.shift();
     setDragPx(off);
   };
 
@@ -201,13 +252,10 @@ export function PhoneDeck({
       setDragPx(null);
       return;
     }
-    const s = d.samples;
-    const v = s.length > 1 ? (s[s.length - 1].x - s[0].x) / Math.max(1, s[s.length - 1].t - s[0].t) : 0;
-    const share = d.dx / width();
     let next = index;
-    if (!cancelled) {
-      if (share < -SWIPE_SHARE || v < -FLICK_SPEED) next = index + 1;
-      else if (share > SWIPE_SHARE || v > FLICK_SPEED) next = index - 1;
+    if (!cancelled && Math.abs(d.dx) > SWIPE_MIN_PX) {
+      if (d.dx < 0) next = index + 1;
+      else if (d.dx > 0) next = index - 1;
     }
     setDragPx(null);
     go(next);
@@ -231,20 +279,42 @@ export function PhoneDeck({
     transition: dragging || reducedMotion() ? 'none' : `transform ${SLIDE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
   };
 
-  const sheet = (
+  // CTA brandmark left of the label (#120).
+  // DT light CTA uses dark --sea (#1E4E68) -> lantern gold foil mark; dark CTA uses light --sea (#72B4CF) -> copper foil mark.
+  const ctaMark =
+    data.prefix === 'dt'
+      ? night
+        ? dtMarkLight
+        : dtMarkDark
+      : data.prefix === 'gl'
+        ? glMarkLight
+        : evMark;
+
+  return (
     <div
       ref={sheetRef}
-      className={`pd pd--${data.prefix} ${night ? 'pd--dark' : 'pd--light'} ${entered && !leaving ? 'is-open' : ''}`}
-      role="dialog"
-      aria-modal="true"
+      className={`pd pd--${data.prefix} ${night ? 'pd--dark' : 'pd--light'}`}
       aria-label={`${data.name}: ${data.slides[index].title}`}
       tabIndex={-1}
       onKeyDown={onKeyDown}
     >
       <header className="pd-top">
         <div className="pd-top__bar">
-          <img className="pd-top__mark" src={MARKS[data.prefix]} alt="" width={28} height={28} />
-          <h2 className="pd-top__name">{data.name}</h2>
+          {headerLogo ? (
+            <h2 className="pd-top__brand">
+              <img
+                className="pd-top__logo"
+                src={night ? headerLogo.dark : headerLogo.light}
+                alt={data.name}
+                height={32}
+              />
+            </h2>
+          ) : (
+            <>
+              <img className="pd-top__mark" src={evMark} alt="" width={28} height={28} />
+              <h2 className="pd-top__name">{data.name}</h2>
+            </>
+          )}
           <button
             type="button"
             role="switch"
@@ -255,27 +325,70 @@ export function PhoneDeck({
           >
             <Icon name={night ? 'evening' : 'day'} size={22} />
           </button>
-          <button type="button" className="pd-icon-btn" aria-label="Close" onClick={close}>
-            <Icon name="close" size={22} />
-          </button>
         </div>
-        <div ref={tabsRef} className="pd-tabs" role="tablist" aria-label={`${data.name} slides`}>
-          {data.slides.map((s, i) => (
+        <div className={`pd-tabs-wrap ${tabOverflow.left ? 'has-left' : ''} ${tabOverflow.right ? 'has-right' : ''}`}>
+          <div
+            ref={tabsRef}
+            className="pd-tabs"
+            role="tablist"
+            aria-label={`${data.name} slides`}
+            onScroll={syncTabScroll}
+          >
+            {data.slides.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                data-i={i}
+                id={`pd-tab-${s.id}`}
+                aria-selected={i === index}
+                aria-controls={`pd-panel-${s.id}`}
+                tabIndex={i === index ? 0 : -1}
+                className={`pd-tab ${i === index ? 'is-active' : ''}`}
+                onClick={() => go(i)}
+              >
+                {s.title}
+              </button>
+            ))}
+          </div>
+          {tabOverflow.left && (
             <button
-              key={s.id}
               type="button"
-              role="tab"
-              data-i={i}
-              id={`pd-tab-${s.id}`}
-              aria-selected={i === index}
-              aria-controls={`pd-panel-${s.id}`}
-              tabIndex={i === index ? 0 : -1}
-              className={`pd-tab ${i === index ? 'is-active' : ''}`}
-              onClick={() => go(i)}
+              className="pd-tabs__nav pd-tabs__nav--left"
+              aria-label="Scroll tabs left"
+              onClick={() => scrollTabs(-1)}
             >
-              {s.title}
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  d="M15 6 9 12l6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
-          ))}
+          )}
+          {tabOverflow.right && (
+            <button
+              type="button"
+              className="pd-tabs__nav pd-tabs__nav--right"
+              aria-label="Scroll tabs right"
+              onClick={() => scrollTabs(1)}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  d="m9 6 6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          )}
         </div>
       </header>
 
@@ -317,6 +430,7 @@ export function PhoneDeck({
       <footer className="pd-cta">
         {primary && (
           <a className="pd-cta__primary" href={primary.href} target="_blank" rel="noreferrer noopener">
+            <img className="pd-cta__mark" src={ctaMark} alt="" width={24} height={24} />
             <span className="pd-cta__label">{data.cta}</span>
             <span className="pd-cta__arrow" aria-hidden="true">
               ↗
@@ -334,29 +448,24 @@ export function PhoneDeck({
         )}
       </footer>
 
-      {lightbox && (
-        <div
-          className="pd-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={lightbox.title}
-          onClick={() => setLightbox(null)}
-        >
-          <button type="button" className="pd-icon-btn pd-lightbox__close" aria-label="Close image" autoFocus>
-            <Icon name="close" size={22} />
-          </button>
-          <CropImage crop={lightbox.crop} prefix={data.prefix} theme={theme} className="pd-lightbox__img" />
-          <p className="pd-lightbox__title">{lightbox.title}</p>
-        </div>
-      )}
+      {lightbox &&
+        createPortal(
+          <div
+            className="pd-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={lightbox.title}
+            onClick={() => setLightbox(null)}
+          >
+            <button type="button" className="pd-icon-btn pd-lightbox__close" aria-label="Close image" autoFocus>
+              <Icon name="close" size={22} />
+            </button>
+            <CropImage crop={lightbox.crop} prefix={data.prefix} theme={theme} className="pd-lightbox__img" />
+            <p className="pd-lightbox__title">{lightbox.title}</p>
+          </div>,
+          document.body,
+        )}
     </div>
-  );
-
-  return (
-    <>
-      <span ref={anchorRef} className="pd-anchor" aria-hidden="true" />
-      {createPortal(sheet, document.body)}
-    </>
   );
 }
 
@@ -383,17 +492,36 @@ function CropImage({
 }
 
 function More({ text }: { text?: string }) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
   if (!text) return null;
   return (
-    <details className="pd-more">
-      <summary>
-        <span>More</span>
+    <div className={`pd-more ${open ? 'is-open' : ''}`}>
+      {open && (
+        <div id={bodyId} className="pd-more__body">
+          <p>{text}</p>
+        </div>
+      )}
+      <button
+        type="button"
+        className="pd-more__btn"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span>{open ? 'Less' : 'More'}</span>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="m7 10 5 5 5-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
-      </summary>
-      <p>{text}</p>
-    </details>
+      </button>
+    </div>
   );
 }
 
