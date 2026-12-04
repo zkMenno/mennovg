@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | T-030b About polish + live feedback batch
+- About Me: no Resume sub, bold 2-paragraph intro, portrait photo, one-line tabs + subtitle on phone, subtitle restored.
+- Flat Get in touch CTA; DM shadow beard; plants swapped corners; GL verb "Design your garden"; DT marked open source.
+- Files: `AboutMe.tsx`, `about.css`, `stations.ts`, `index.css` (CTA block), `StationDnD.tsx`, `Room.tsx`, `WalkingMenno.tsx`, `LivingRoomScene.tsx` (comment).
+
 ## 2026-12-04 - `T-025` DT + GL project slides (`t-025-project-slides`, ready to merge)
 - Figma: new Overview (4 feature cards with bullets, Live + Beta card with "8 weeks, built part-time", "Why I built it"), new Timeline (horizontal 16:9, two vertical columns 4:3), Design with Light and Dark side by side, Tech stack in 5 layers; Menno badges on the build slides. Each deck in its own brand; old frames deleted, build notes updated.
 - Exported 40 frames at 2x WebP (`src/assets/slides/dt-*`, `gl-*`, now 5 slides each); `decks.ts` slides, leads and hotspots re-read from the Day frames' "Tooltip:" annotations; no PR/issue/table counts left.
