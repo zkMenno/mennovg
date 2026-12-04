@@ -17,6 +17,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 |---|---|---|---|---|---|
 | T-025 | DT + GL decks rebuilt (5 slides, timeline, Menno badges, light/dark design, deeper tech stack), exported and wired; per-deck default theme | `content` + Figma (+ `SlideDeck.tsx`) | Claude Opus 5.5 (Claude Code) | none (merge chat ships) | `t-025-project-slides` |
 | T-026 | Prop toasts show their own `SceneIcon` instead of an emoji; mower + dog line rotation | `ui` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code) | Coordinator (merge sanity) | `t-026-toast-icons` |
+| T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md)) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
