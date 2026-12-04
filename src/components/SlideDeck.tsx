@@ -366,12 +366,15 @@ function DeckBody({
     return () => el.removeEventListener('touchmove', onMove);
   }, []);
 
+  // Only show "?" tooltips on the Build process slide (Menno, 4 Dec 2026); other slides speak for themselves.
   const spotsFor = (i: number) =>
-    deck.slides[i].hotspots
-      .map((spot) => ({ spot, rect: ratio === '169' ? spot.r169 : spot.r43 }))
-      .filter((s): s is { spot: (typeof slide.hotspots)[number]; rect: Rect } => Boolean(s.rect))
-      // Biggest first so nested cards sit on top of their parent.
-      .sort((a, b) => b.rect[2] * b.rect[3] - a.rect[2] * a.rect[3]);
+    deck.slides[i].id !== 'build'
+      ? []
+      : deck.slides[i].hotspots
+          .map((spot) => ({ spot, rect: ratio === '169' ? spot.r169 : spot.r43 }))
+          .filter((s): s is { spot: (typeof slide.hotspots)[number]; rect: Rect } => Boolean(s.rect))
+          // Biggest first so nested cards sit on top of their parent.
+          .sort((a, b) => b.rect[2] * b.rect[3] - a.rect[2] * a.rect[3]);
   const spots = spotsFor(index);
 
   const go = (next: number) => {
