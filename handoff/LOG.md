@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | About Me: 3 focus cards after paragraph 1 + glide to GardenLayer Build process slide
+- Reordered `FocusTab` in `src/components/AboutMe.tsx` so the 3 focus cards sit right after the first intro paragraph, followed by the remaining intro paragraphs and the AI timeline.
+- Extended `ProofPart` in `src/data/stations.ts` with in-app `{ station, slideId }` targets and pointed `"The build process behind my apps"` to `{ station: 'garden', slideId: 'build' }` instead of the Dungeon Tracker GitHub URL.
+- Wired `navigateToStation` + `targetSlideId` through `src/App.tsx` and `src/components/DetailDrawer.tsx` so clicking the link closes About Me, glides the 3D Studio camera to GardenLayer, and opens its `Build process` slide directly.
+- Files touched: `src/data/stations.ts`, `src/App.tsx`, `src/components/DetailDrawer.tsx`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | About Me tablet aligned to menno.vg Brand Board
 - Applied the `menno.vg` Brand Board palette to `src/components/about.css` in Day (`linen/100` `#F4EFE6` canvas, `linen/50` `#FAF8F4` elevated cards, `linen/200` `#E8E0D2` sidebar, `stone/300` `#DDD3C1` borders, `ink/900` `#2A221C` text, sage `#445E3E` active tabs/dates, lake `#2E5F75` signal links) and Evening (`night/950` `#11161C` canvas, `night/900` `#182028` cards, sprout sage `#A2CC98`, lake `#85B6C8`).
 - Replaced the generic underline tabs with `menno.vg` sage pill tabs across desktop, iPad, and phone, and applied self-hosted `DM Mono` to the status pill, job years, and AI timeline dates plus lake-blue timeline nodes (all pairs verified >= 5.49:1 WCAG AA).

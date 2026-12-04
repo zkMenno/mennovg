@@ -28,7 +28,10 @@ export interface TimelineEntry {
 }
 
 export type FocusCardId = 'product-building' | 'ai-qa' | 'ai-workflow';
-export type ProofPart = string | { label: string; href: string };
+export type ProofPart =
+  | string
+  | { label: string; href: string }
+  | { label: string; station: StationId; slideId?: string };
 
 /** About Me "Current focus" card: title, one line, small proof (with optional links). */
 export interface FocusCard {
@@ -176,7 +179,7 @@ export const STATIONS: Record<StationId, StationData> = {
         title: 'AI workflow implementation',
         line: 'Helping teams set up agent roles, risk lanes and review rules that actually hold up in practice.\n\nPlus Markdown and Obsidian knowledge bases that agents can read and keep fresh.',
         proof: 'The build process behind my apps',
-        proofParts: [{ label: 'The build process behind my apps', href: 'https://github.com/zkMenno/DungeonTracker' }],
+        proofParts: [{ label: 'The build process behind my apps', station: 'garden', slideId: 'build' }],
       },
     ],
     experience: [
