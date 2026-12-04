@@ -6,6 +6,7 @@ import { Character, CharacterMotion } from './props/Character';
 import { focusedStation, sceneBus } from './sceneBus';
 import { stepAlongPath, turnToward, WALK_SPEED } from './walker';
 import type { SceneIconName } from '../components/SceneIcon';
+import { nextPropLine } from '../data/propLines';
 
 /** Where Menno stands at each station, in world coordinates, and which way he faces. */
 const SPOTS: Record<StationId, { pos: [number, number]; face: number }> = {
@@ -101,12 +102,9 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   }
 
   consider(Math.hypot(sceneBus.dogPos[0] - x, sceneBus.dogPos[1] - z), 1.45, { kind: 'dog' });
-  consider(Math.hypot(4.82 - x, -2.6 - z), 1.25, {
-    kind: 'prop',
-    message: 'The only mouse I ever caught was charging upside down. *purr*',
-    icon: 'cat',
-    sfx: 'dog',
-  });
+  // The cat's line is resolved only if the cat wins, so the shared rotation never skips a line.
+  const catTarget: Extract<NearbyTarget, { kind: 'prop' }> = { kind: 'prop', message: '', icon: 'cat', sfx: 'dog' };
+  consider(Math.hypot(4.82 - x, -2.6 - z), 1.25, catTarget);
   consider(Math.hypot(4.68 - x, -3.72 - z), 1.75, {
     kind: 'prop',
     message: 'The 3D printer goes brrr',
@@ -121,6 +119,7 @@ export function nearestInteractable(x: number, z: number): NearbyTarget | null {
   });
   consider(Math.hypot(-0.6 - x, 4.05 - z), 1.15, { kind: 'door' });
 
+  if ((best as NearbyTarget | null) === catTarget) catTarget.message = nextPropLine('cat');
   return best;
 }
 

@@ -137,6 +137,31 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     };
   }, []);
 
+  /** The dog's toast, picked for where it is right now. One counter per state: lines rotate, never an instant repeat. */
+  const sayLine = () => {
+    const state = sceneBus.dogSleeping ? 'asleep' : sceneBus.dogOutdoors ? 'garden' : 'studio';
+    const list = state === 'asleep' ? NIGHT_RESPONSES : state === 'garden' ? OUTDOOR_RESPONSES : DAY_RESPONSES;
+    const n = petCount.current[state]++;
+    onInspectProp?.(list[n % list.length], 'dog');
+  };
+  const sayLineRef = useRef(sayLine);
+  sayLineRef.current = sayLine;
+
+  // Pet requests this dog did not raise itself (keyboard E in App.tsx) still get their toast right away.
+  const ownPetNonce = useRef(sceneBus.petDogNonce);
+  const seenPetNonce = useRef(sceneBus.petDogNonce);
+
+  // Menno's arrival only plays the heart + wiggle: the toast and bark already happened on the click (T-031).
+  useEffect(() => {
+    const onArrive = () => {
+      petUntil.current = performance.now() + 2600;
+    };
+    sceneBus.petDogCallback = onArrive;
+    return () => {
+      if (sceneBus.petDogCallback === onArrive) sceneBus.petDogCallback = null;
+    };
+  }, []);
+
   const awakeTex = useMemo(() => getPaperDogTexture(false), []);
   const sleepTex = useMemo(() => getPaperDogTexture(true), []);
   const isSleeping = evening && sleepingUi;
@@ -152,6 +177,11 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     const now = performance.now();
     const petting = now < petUntil.current;
     const p = petting ? 1 - (petUntil.current - now) / 2400 : 0;
+
+    if (sceneBus.petDogNonce !== seenPetNonce.current) {
+      seenPetNonce.current = sceneBus.petDogNonce;
+      if (sceneBus.petDogNonce !== ownPetNonce.current) sayLineRef.current();
+    }
 
     // 1. 24-hour routine: exit & enter strictly through the front door (x = -0.60)
     const shouldBeOut = isOutdoorHour(timeState.hours) && !evening;
@@ -319,18 +349,16 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
       onClick={(e) => {
         if (!interactive) return;
         e.stopPropagation();
-        // Play synchronously inside the tap/click gesture so mobile Safari & Chrome respond with zero delay
+        // Bark and toast synchronously inside the click, wherever the dog is (T-031 #60).
         soundEffects.play(sceneBus.dogSleeping ? 'dog-sleepy' : 'dog-bark');
-        // Menno walks over first (even out to the yard!), then kneels & pets the dog
-        sceneBus.petDogCallback = () => {
-          petUntil.current = performance.now() + 2600;
-          // One counter per state: lines rotate in order, so a state never repeats its previous line.
-          const state = sceneBus.dogSleeping ? 'asleep' : sceneBus.dogOutdoors ? 'garden' : 'studio';
-          const list = state === 'asleep' ? NIGHT_RESPONSES : state === 'garden' ? OUTDOOR_RESPONSES : DAY_RESPONSES;
-          const n = petCount.current[state]++;
-          onInspectProp?.(list[n % list.length], 'dog');
-        };
-        sceneBus.petDogNonce += 1;
+        sayLine();
+        // Menno then walks over (even out to the yard) and pets him. A click while he is already
+        // on his way (or petting) only refreshes the toast; it never queues a second walk.
+        // (`seenPetNonce` lags one frame, which also blocks a double click before Menno has set off.)
+        if (!sceneBus.dogWaitingForPet && seenPetNonce.current === sceneBus.petDogNonce) {
+          sceneBus.petDogNonce += 1;
+          ownPetNonce.current = sceneBus.petDogNonce;
+        }
       }}
       onPointerOver={(e) => {
         if (!interactive) return;

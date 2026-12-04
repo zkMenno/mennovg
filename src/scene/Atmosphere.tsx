@@ -7,6 +7,7 @@ import { createPaperVineTexture, prefersReducedMotion } from './paperCraft';
 import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
 import type { SceneIconName } from '../components/SceneIcon';
+import { nextPropLine } from '../data/propLines';
 
 interface AtmosphereProps {
   evening: boolean;
@@ -226,7 +227,7 @@ export function Atmosphere({
           if (!showInteriorProps) return;
           e.stopPropagation();
           setCatPurrUntil(Date.now() + 2600);
-          onInspectProp?.('The only mouse I ever caught was charging upside down. *purr*', 'cat');
+          onInspectProp?.(nextPropLine('cat'), 'cat');
         }}
         onPointerOver={(e) => {
           if (!showInteriorProps) return;

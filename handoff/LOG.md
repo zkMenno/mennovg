@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 - `T-031` Scene props (`t-031-scene-props`, ready to merge)
+- Carport dashboard: X (28 px circle, 40 px hit area) + Esc, no auto-close, one popup at a time with prop toasts (no `App.tsx` edits).
+- Carport roof, panels and posts open the dashboard with the charger's hover; car now only talks (4 rotating lines).
+- Cat lines shared by click and E key through `src/data/propLines.ts`; dog toast + bark on click, pet animation on arrival without a second toast.
+- Sauna line updated. Files: `SolarpunkProperty.tsx`, `Dog.tsx`, `WalkingMenno.tsx`, `Atmosphere.tsx`, `propLines.ts`, EV badge section of `index.css`.
+- Deviation: started before T-026/T-027 merged, so the branch stacks on local merges of both.
+
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
 - `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).
