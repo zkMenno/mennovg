@@ -4,7 +4,6 @@ import {
   HTMLAttributes,
   KeyboardEvent,
   PointerEvent,
-  ReactNode,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -76,14 +75,11 @@ export function SlideDeck({
   evening,
   index: controlledIndex,
   onIndexChange,
-  phoneHeader,
 }: {
   deck: Deck;
   evening: boolean;
   index?: number;
   onIndexChange?: (i: number) => void;
-  /** Sticky top bar for the phone sheet; receives the compact Light/Dark toggle. */
-  phoneHeader?: (themeToggle: ReactNode) => ReactNode;
 }) {
   const [ownIndex, setOwnIndex] = useState(0);
   const controlled = controlledIndex !== undefined;
@@ -91,7 +87,7 @@ export function SlideDeck({
   const setIndex = (i: number) => (controlled ? onIndexChange?.(i) : setOwnIndex(i));
   // A deck with its own defaultTheme opens in that theme whatever the site shows (DT dark, GL
   // light); otherwise the theme follows the scene when the deck opens. Either way it then stays
-  // put (the scene's day cycle is 96 s) and the Light/Dark switch flips it for this deck only.
+  // put (the scene's day cycle is 120 s) and the Light/Dark switch flips it for this deck only.
   const [night, setNight] = useState(deck.defaultTheme ? deck.defaultTheme === 'dark' : evening);
   // T-037: phones (<= 640 px, or a touch screen in portrait) get the deck rebuilt in HTML.
   const phoneDeck = usePhoneDeck();
@@ -114,7 +110,6 @@ export function SlideDeck({
       night={night}
       setNight={setNight}
       controlled={controlled}
-      phoneHeader={phoneHeader}
     />
   );
 }
@@ -150,7 +145,6 @@ function DeckBody({
   night,
   setNight,
   controlled,
-  phoneHeader,
 }: {
   deck: Deck;
   index: number;
@@ -158,7 +152,6 @@ function DeckBody({
   night: boolean;
   setNight: (fn: (n: boolean) => boolean) => void;
   controlled: boolean;
-  phoneHeader?: (themeToggle: ReactNode) => ReactNode;
 }) {
   const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -773,8 +766,6 @@ function DeckBody({
       tabIndex={-1}
       onKeyDown={onKeyDown}
     >
-      {phone && phoneHeader?.(themeToggle(true))}
-
       <div className="deck__bar">
         {controlled ? (
           <div className="deck__tabs" role="tablist" aria-label={`${deck.name} slides`}>

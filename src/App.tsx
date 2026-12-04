@@ -517,7 +517,9 @@ export function App() {
   }, [audioUnlocked]);
 
   useEffect(() => {
-    soundEffects.setMuted(soundMode === 'off');
+    const muted = soundMode === 'off';
+    soundEffects.setMuted(muted);
+    soundscape.setSfxMuted(muted);
     soundscape.setEnabled(audioUnlocked && ambienceOn);
   }, [soundMode, ambienceOn, audioUnlocked]);
 

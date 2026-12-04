@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { STATIONS, StationData, StationId, TimelineEntry } from './stations';
 
 export interface HudOverrides {
@@ -131,8 +131,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const overridesRef = useRef(overrides);
+  overridesRef.current = overrides;
+
   const persistOverrides = useCallback(
-    async (next: ContentOverrides) => {
+    async (buildNext: (cur: ContentOverrides) => ContentOverrides): Promise<boolean> => {
+      const prev = overridesRef.current;
+      const next = buildNext(prev);
+      overridesRef.current = next;
       setOverrides(next);
       setSaving(true);
       try {
@@ -148,14 +154,24 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
+          overridesRef.current = prev;
+          setOverrides(prev);
           flashToast(err.error || 'Could not save changes');
-          return;
+          return false;
         }
         const data = await res.json();
-        setOverrides((cur) => ({ ...cur, updatedAt: data.updatedAt }));
+        setOverrides((cur) => {
+          const updated = { ...cur, updatedAt: data.updatedAt };
+          overridesRef.current = updated;
+          return updated;
+        });
         flashToast('Saved live');
+        return true;
       } catch {
+        overridesRef.current = prev;
+        setOverrides(prev);
         flashToast('Network error while saving');
+        return false;
       } finally {
         setSaving(false);
       }
@@ -200,41 +216,38 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
   const updateHud = useCallback(
     async (patch: Partial<HudOverrides>) => {
-      const next: ContentOverrides = {
-        ...overrides,
-        hud: { ...(overrides.hud || {}), ...patch },
-      };
-      await persistOverrides(next);
+      await persistOverrides((cur) => ({
+        ...cur,
+        hud: { ...(cur.hud || {}), ...patch },
+      }));
     },
-    [overrides, persistOverrides],
+    [persistOverrides],
   );
 
   const updateStation = useCallback(
     async (id: StationId, patch: Partial<StationOverrides>) => {
-      const next: ContentOverrides = {
-        ...overrides,
+      await persistOverrides((cur) => ({
+        ...cur,
         stations: {
-          ...(overrides.stations || {}),
-          [id]: { ...(overrides.stations?.[id] || {}), ...patch },
+          ...(cur.stations || {}),
+          [id]: { ...(cur.stations?.[id] || {}), ...patch },
         },
-      };
-      await persistOverrides(next);
+      }));
     },
-    [overrides, persistOverrides],
+    [persistOverrides],
   );
 
   const updateSeo = useCallback(
     async (patch: Partial<SeoOverrides>) => {
-      const next: ContentOverrides = {
-        ...overrides,
-        seo: { ...(overrides.seo || {}), ...patch },
-      };
-      await persistOverrides(next);
-      if (patch.title) {
+      const ok = await persistOverrides((cur) => ({
+        ...cur,
+        seo: { ...(cur.seo || {}), ...patch },
+      }));
+      if (ok && patch.title) {
         document.title = patch.title;
       }
     },
-    [overrides, persistOverrides],
+    [persistOverrides],
   );
 
   const uploadAsset = useCallback(

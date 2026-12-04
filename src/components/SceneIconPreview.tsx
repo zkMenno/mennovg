@@ -1,5 +1,4 @@
 import { CSSProperties, ReactNode, useEffect } from 'react';
-import { PaperIcon, PaperIconName } from './PaperIcon';
 import { SCENE_ICON_NAMES, SceneIcon } from './SceneIcon';
 
 /**
@@ -12,7 +11,6 @@ const BACKGROUNDS = [
   { label: 'Light toast', bg: '#fffaf0', fg: '#3a2c22' },
   { label: 'Dark toast', bg: '#3f5a45', fg: '#fdf8ef' },
 ];
-const PAPER_REFS: PaperIconName[] = ['spark', 'mail', 'laptop'];
 
 const page: CSSProperties = { minHeight: '100vh', padding: 24, background: '#e9dcc4', color: '#3a2c22', overflow: 'auto' };
 const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))', gap: 10 };
@@ -34,7 +32,7 @@ export default function SceneIconPreview() {
   return (
     <main style={page}>
       <h1 style={{ margin: '0 0 4px' }}>Scene icons</h1>
-      <p style={{ margin: '0 0 20px' }}>14 talking props at 20, 28 and 48 px. The last three cells per panel are existing PaperIcons for style comparison.</p>
+      <p style={{ margin: '0 0 20px' }}>14 talking props at 20, 28 and 48 px.</p>
       {BACKGROUNDS.map(({ label, bg, fg }) => (
         <section key={label} style={{ background: bg, borderRadius: 16, padding: 16, marginBottom: 20 }}>
           <h2 style={{ margin: '0 0 8px', color: fg, fontSize: 16 }}>{label}</h2>
@@ -43,13 +41,6 @@ export default function SceneIconPreview() {
               <Cell key={name} name={name} fg={fg}>
                 {SIZES.map((s) => (
                   <SceneIcon key={s} name={name} size={s} />
-                ))}
-              </Cell>
-            ))}
-            {PAPER_REFS.map((name) => (
-              <Cell key={name} name={`PaperIcon: ${name}`} fg={fg}>
-                {SIZES.map((s) => (
-                  <PaperIcon key={s} name={name} size={s} />
                 ))}
               </Cell>
             ))}

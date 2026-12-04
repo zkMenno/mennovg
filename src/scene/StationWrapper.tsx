@@ -2,7 +2,8 @@ import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalSto
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { STATIONS, StationId, StationPinIcon } from '../data/stations';
+import { StationId, StationPinIcon } from '../data/stations';
+import { useContent } from '../data/contentStore';
 import { sceneBus } from './sceneBus';
 import { canSeePoint } from './lineOfSight';
 import { compactPins, pinExpand } from './pinExpand';
@@ -44,7 +45,8 @@ export function StationWrapper({
   const [hovered, setHovered] = useState(false);
   const sources = useRef({ mesh: false, pin: false });
   const leaveTimer = useRef<number | null>(null);
-  const station = STATIONS[id];
+  const { stations } = useContent();
+  const station = stations[id];
   const groupRef = useRef<THREE.Group>(null);
   // Pin is hidden when a wall is between the camera and it (line of sight), or
   // faded while another target owns the hover, so only one label is ever on screen.

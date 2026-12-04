@@ -12,7 +12,9 @@ export type SfxKind = 'click' | 'lamp' | 'dog' | 'dice';
 class SoundscapeEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private sfxGain: GainNode | null = null;
   private enabled = false;
+  private sfxMuted = false;
   private schedulerId: number | null = null;
 
   isEnabled(): boolean {
@@ -21,6 +23,10 @@ class SoundscapeEngine {
 
   toggle(): boolean {
     return this.setEnabled(!this.enabled);
+  }
+
+  setSfxMuted(muted: boolean): void {
+    this.sfxMuted = muted;
   }
 
   setEnabled(next: boolean): boolean {
@@ -44,6 +50,9 @@ class SoundscapeEngine {
       this.masterGain.gain.value = 0.0001;
       this.masterGain.connect(this.ctx.destination);
 
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = 0.85;
+      this.sfxGain.connect(this.ctx.destination);
     }
     return this.ctx;
   }
@@ -175,21 +184,24 @@ class SoundscapeEngine {
   }
 
   playSfx(kind: SfxKind) {
-    if (!this.enabled || !this.ctx || !this.masterGain) return;
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
-    const now = this.ctx.currentTime;
+    if (this.sfxMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    if (ctx.state === 'suspended') void ctx.resume();
+    const out = this.sfxGain;
+    const now = ctx.currentTime;
 
     if (kind === 'lamp') {
       // Crisp warm mechanical pull-chain / switch click
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(760, now);
       osc.frequency.exponentialRampToValueAtTime(190, now + 0.035);
       gain.gain.setValueAtTime(0.09, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(out);
       osc.start(now);
       osc.stop(now + 0.05);
       return;
@@ -198,17 +210,16 @@ class SoundscapeEngine {
     if (kind === 'dog') {
       // Warm happy two-note chime
       [523.25, 659.25].forEach((freq, i) => {
-        if (!this.ctx || !this.masterGain) return;
         const t0 = now + i * 0.09;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t0);
         gain.gain.setValueAtTime(0.0001, t0);
         gain.gain.exponentialRampToValueAtTime(0.06, t0 + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(out);
         osc.start(t0);
         osc.stop(t0 + 0.24);
       });
@@ -218,17 +229,16 @@ class SoundscapeEngine {
     if (kind === 'dice') {
       // Short playful tabletop dice clatter (3 quick wooden taps)
       [0, 0.055, 0.125].forEach((offset, i) => {
-        if (!this.ctx || !this.masterGain) return;
         const t0 = now + offset;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(520 + i * 110 + Math.random() * 90, t0);
         osc.frequency.exponentialRampToValueAtTime(140, t0 + 0.04);
         gain.gain.setValueAtTime(0.08 - i * 0.015, t0);
         gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(out);
         osc.start(t0);
         osc.stop(t0 + 0.05);
       });
@@ -236,15 +246,15 @@ class SoundscapeEngine {
     }
 
     // Soft warm wooden tap for opening tablets / inspecting props
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(340, now);
     osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
     gain.gain.setValueAtTime(0.055, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(out);
     osc.start(now);
     osc.stop(now + 0.075);
   }

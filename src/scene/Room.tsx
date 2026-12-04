@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
@@ -186,6 +186,16 @@ export function Room({ evening, duskActive, interactive = true, onHoverChange, o
   const schematicTex = useMemo(() => createStudioSchematicTexture(), []);
   const plasterTex = useMemo(() => createPlasterWallTexture(), []);
   const oakBeamTex = useMemo(() => createOakBeamTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      woodFloorTex.dispose();
+      studioRugTex.dispose();
+      schematicTex.dispose();
+      plasterTex.dispose();
+      oakBeamTex.dispose();
+    };
+  }, [woodFloorTex, studioRugTex, schematicTex, plasterTex, oakBeamTex]);
   const windowGlassRef = useRef<THREE.MeshStandardMaterial>(null);
   const lastHourRef = useRef(Number.NaN);
 

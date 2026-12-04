@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useContent } from '../data/contentStore';
+import './admin.css';
 
 interface InlineEditableProps {
   value: string;

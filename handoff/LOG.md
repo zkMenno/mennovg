@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | T-043: Full ponytail audit and fixes
+- Full read-only audit saved in `collab/tasks/T-043-ponytail-audit.md`; then applied all Fix now and Next wave fixes (-2,200+ net lines, -1.2 MB unused legacy assets, render-blocking `index.css` trimmed by ~18 KB).
+- Fixed `StudioCanvas` / `PerformanceGovernor` frameloop conflict, `soundscape.playSfx()` silence after 2 min in Auto mode, `DetailDrawer` modal focus trap (`useDialogFocusTrap.ts`), `StationWrapper` CMS overrides, `contentStore` save rollback + stale closures, `AdminOverlay` objectURL leak, `SceneErrorBoundary` markdown `**`, and WebGL disposal in `HoverHighlighter` + `Room`.
+- Hardened `server/index.mjs` (400 on bad URI encoding, safe cookie decode, bounded `loginAttempts`, unique `.tmp` writes + lock, function replacer for HTML `$` patterns, HTTP URL validation, `nosniff`), consolidated `server/auth.test.mjs` with HTTP integration tests (`npm test` 8/8), and added `npm test` to `.github/workflows/build-image.yml`.
+- Removed dead CSS (~961 lines) + split `/admin` CSS (316 lines) into `src/admin/admin.css`, removed unreachable `PhoneBar` / `tablet.css` phone rules, deleted 13 dead texture builders (`textures.ts`, `paperCraft.ts`), `PaperIcon.tsx`, and unused legacy videos/screenshots/GLBs/`printer3d.mp3`.
+
 ## 2026-12-04 | Claude Opus 5.5 | Logo: Pixel sprout rolled out (direct to main)
 - New logo (Figma PORTFOLIO page, Pixel sprout variations #01 plus two side veins in the natural leaf): `src/components/BrandMark.tsx` (`BrandMark`, `BrandLockup`), cuts are SVG mask holes so it works on any background; colour via `--brand-leaf` (sage day, sprout green evening).
 - Top-left HUD logo (`.hud-logo`, click resets the camera), signature lockup at the bottom of the About Me sidebar, loader mark replaced (leaves unfold with the existing `boot-leaf-unfold`).
