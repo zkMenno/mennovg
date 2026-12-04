@@ -4210,6 +4210,43 @@ body {
   pointer-events: none !important;
 }
 
+/* Single grid child inside .scene-pin__more so 0fr -> 1fr collapses both description and touch CTA. */
+.scene-pin__more-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+}
+
+/* Touch-only CTA row at the bottom of an expanded phone pin (#118). */
+.scene-pin__open {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .scene-pin--expanded .scene-pin__open {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    margin: 8px 0 6px 4px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: #2f62a0;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: 0 2px 6px rgba(47, 98, 160, 0.28);
+  }
+
+  .scene-pin--expanded .scene-pin__open-arrow {
+    font-size: 17px;
+    line-height: 1;
+    flex: none;
+  }
+}
+
 /* --- Phone dock: menu stacked above Get in touch, bottom-right in thumb reach, safe-area inset.
    A column keeps the bottom row free for the view controls on 360 px screens. --- */
 .hud-dock {

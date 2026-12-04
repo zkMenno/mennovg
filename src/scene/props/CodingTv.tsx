@@ -159,16 +159,16 @@ export function CodingTv({
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
   const [hovered, setHovered] = useState(false);
 
-  const { canvas, texture } = useMemo(() => {
+  const { canvas, ctx, texture } = useMemo(() => {
     const c = document.createElement('canvas');
     c.width = 640;
     c.height = 360;
-    const ctx = c.getContext('2d');
-    if (ctx) drawCodingScreen(ctx, c.width, c.height, 1.8);
+    const context = c.getContext('2d');
+    if (context) drawCodingScreen(context, c.width, c.height, 1.8);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
-    return { canvas: c, texture: tex };
+    return { canvas: c, ctx: context, texture: tex };
   }, []);
 
   useEffect(() => () => texture.dispose(), [texture]);
@@ -177,16 +177,13 @@ export function CodingTv({
   const phaseRef = useRef(1.8);
 
   useFrame((_, delta) => {
-    if (reducedMotion) return;
+    if (reducedMotion || !interactive || !ctx || document.hidden) return;
     accumRef.current += delta;
-    if (accumRef.current < 0.45) return;
+    if (accumRef.current < 0.65) return;
     accumRef.current = 0;
-    phaseRef.current += 0.45;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      drawCodingScreen(ctx, canvas.width, canvas.height, phaseRef.current);
-      texture.needsUpdate = true;
-    }
+    phaseRef.current += 0.65;
+    drawCodingScreen(ctx, canvas.width, canvas.height, phaseRef.current);
+    texture.needsUpdate = true;
   });
 
   return (

@@ -856,38 +856,40 @@ function seeded(seed: number) {
 
 /** Hand-troweled Studio Ghibli warm butter-cream plaster wall texture */
 export function createPlasterWallTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(512, 512);
-  const rand = seeded(101);
+  return cachedTexture('plasterWall', () => {
+    const [canvas, ctx] = makeCanvas(512, 512);
+    const rand = seeded(101);
 
-  const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, '#f8f1e2');
-  grad.addColorStop(0.55, '#f2e7d3');
-  grad.addColorStop(1, '#e7d9be');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 512);
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, '#f8f1e2');
+    grad.addColorStop(0.55, '#f2e7d3');
+    grad.addColorStop(1, '#e7d9be');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
 
-  // Soft gouache / limewash trowel clouds
-  for (let i = 0; i < 180; i++) {
-    const x = rand() * 512;
-    const y = rand() * 512;
-    const rx = 24 + rand() * 68;
-    const ry = 14 + rand() * 44;
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(255, 250, 238, 0.14)' : 'rgba(186, 160, 126, 0.08)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-  }
+    // Soft gouache / limewash trowel clouds
+    for (let i = 0; i < 180; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      const rx = 24 + rand() * 68;
+      const ry = 14 + rand() * 44;
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255, 250, 238, 0.14)' : 'rgba(186, 160, 126, 0.08)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-  // Fine mineral grain speckles
-  for (let i = 0; i < 900; i++) {
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(140, 114, 86, 0.07)' : 'rgba(255, 252, 245, 0.12)';
-    ctx.fillRect(rand() * 512, rand() * 512, 2, 2);
-  }
+    // Fine mineral grain speckles
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(140, 114, 86, 0.07)' : 'rgba(255, 252, 245, 0.12)';
+      ctx.fillRect(rand() * 512, rand() * 512, 2, 2);
+    }
 
-  const tex = toTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 1);
-  return tex;
+    const tex = toTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 1);
+    return tex;
+  });
 }
 
 /** Crisp warm-cream farmhouse shiplap wainscoting planks */

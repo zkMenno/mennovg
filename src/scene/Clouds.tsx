@@ -87,6 +87,7 @@ export function Clouds() {
 
   const tmpColor = useMemo(() => new THREE.Color(), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const lastHourRef = useRef(Number.NaN);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -128,16 +129,19 @@ export function Clouds() {
     }
 
     const h = timeState.hours;
-    const t = nightFactor(h);
-    const golden = Math.max(0, 1 - Math.abs(t - 0.5) * 2.4);
-    const isPm = h > 12;
-    tmpColor.copy(DAY).lerp(NIGHT, Math.max(0, (t - 0.5) * 2));
-    tmpColor.lerp(isPm ? ROSE : GOLD, golden * 0.88);
-    litMat.color.copy(tmpColor);
-    shadeMat.color
-      .copy(tmpColor)
-      .lerp(sunElevation(h) > 0 ? DAY_SHADE : NIGHT, 0.42)
-      .multiplyScalar(0.92);
+    if (Math.abs(h - lastHourRef.current) > 1e-4) {
+      lastHourRef.current = h;
+      const t = nightFactor(h);
+      const golden = Math.max(0, 1 - Math.abs(t - 0.5) * 2.4);
+      const isPm = h > 12;
+      tmpColor.copy(DAY).lerp(NIGHT, Math.max(0, (t - 0.5) * 2));
+      tmpColor.lerp(isPm ? ROSE : GOLD, golden * 0.88);
+      litMat.color.copy(tmpColor);
+      shadeMat.color
+        .copy(tmpColor)
+        .lerp(sunElevation(h) > 0 ? DAY_SHADE : NIGHT, 0.42)
+        .multiplyScalar(0.92);
+    }
   });
 
   return (
