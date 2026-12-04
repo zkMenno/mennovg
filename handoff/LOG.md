@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | `T-033` slides fixes (`t-033-slides-fixes`, ready to merge)
+- #82: DT timeline 9 weeks, 28 Oct milestone dropped, Now box = public beta (Figma + 2x re-export + `decks.ts`); 9 weeks also on DT/GL Overview and GL Timeline.
+- #86: DT Builders tooltip says up to six. #84: "?" badge opens its tooltip on hover/focus/tap, hoverable tooltip with leave delay, covered badges move to a free corner.
+- #85: `text-wrap: pretty` + 74 tooltips trimmed (no last line under 3 words at 1440 or 390). Fixed a render-loop crash when hovering the Design light/dark panels.
+- Files: `decks.ts`, `SlideDeck.tsx`, `index.css` (deck blocks), 16 slide WebPs, DT/GL Figma, `collab/tasks/T-033*`.
+- Deviation: checks run on the real tablet component in a harness page (SwiftShader can't render the 3D scene with the tablet open).
+
 ## 2026-12-04 | Claude Opus 5.5 | T-030b About polish + live feedback batch
 - About Me: no Resume sub, bold 2-paragraph intro, portrait photo, one-line tabs + subtitle on phone, subtitle restored.
 - Flat Get in touch CTA; DM shadow beard; plants swapped corners; GL verb "Design your garden"; DT marked open source.
