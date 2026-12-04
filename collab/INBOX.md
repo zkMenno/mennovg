@@ -10,6 +10,15 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-044` housekeeping ready to merge (`t-044-housekeeping`)
+- **Branch:** `t-044-housekeeping` from `main` @ `6738402`.
+- **What changed:**
+  1. `AGENTS.md` §3: updated Scene pins (current `hoverVerb` labels, `pinBadge` tags under titles, phone tap-to-expand, event-driven `usePinLayout`), HUD & Mobile Layout (Figma line icons, shared `HudDialog`, bottom-right phone dock), Touch Controls & Phone Framing (`+ / - / reset`, touch hint, portrait Menno-centred preset), poster-first Entry flow (`T-032`/`T-036`), and Time of day (`Light` default, `CYCLE_SECONDS = 120` looping).
+  2. Em dashes removed from `index.html` (`<title>`, meta description, OG/Twitter titles, JSON-LD `WebSite.name`, SEO fallback `<h1>` and intro `<p>`), `public/llms.txt` tagline, and matching SEO fallback defaults in `server/index.mjs`.
+  3. `vite.config.ts`: gated `precompress()` behind `PRECOMPRESS=1` (off by default) so default `npm run build` emits zero `.br`/`.zst`/`.gz` sidecars until `AppInfra` #233 lands.
+- **Verified:** `npm run build` green (0 sidecars in `dist/`; `PRECOMPRESS=1 npm run build` emits 36 sidecars); `npm test` 9/9 pass; grep confirms 0 em dashes in `index.html`, `public/llms.txt`, `server/index.mjs` and 0 middle dots in all edited files.
+- **Action needed:** sanity look and merge to `main`. Not deployed to `AppInfra`.
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-037` phone decks ready to merge (`t-037-phone-decks`)
 - **Branch:** `t-037-phone-decks` from `main` @ `593e738`. `npm run build` passes. Notes: [`collab/tasks/T-037-phone-decks.md`](tasks/T-037-phone-decks.md).
 - **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "Open source code ↗", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.

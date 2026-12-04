@@ -171,10 +171,10 @@ async function renderIndexHtml() {
   const hasFavicon = await fileExists(path.join(UPLOADS_DIR, 'favicon-32.png'));
   const hasAppleTouch = await fileExists(path.join(UPLOADS_DIR, 'apple-touch-icon.png'));
 
-  const title = seo.title || 'Menno van Ginkel — Solarpunk Maker Studio & Indie Projects';
+  const title = seo.title || 'Menno van Ginkel: Solarpunk Maker Studio & Indie Projects';
   const description =
     seo.description ||
-    'Menno van Ginkel — second-brain & agentic knowledge architect, indie builder. Creator of GardenLayer, DungeonTracker, and EV Shortlist.';
+    'Menno van Ginkel: second-brain & agentic knowledge architect, indie builder. Creator of GardenLayer, DungeonTracker, and EV Shortlist.';
   const ogTitle = seo.ogTitle || title;
   const ogDescription = seo.ogDescription || description;
   const canonical = seo.canonical || 'https://menno.vg/';
