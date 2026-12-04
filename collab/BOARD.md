@@ -43,7 +43,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
 | T-023 | Paper-cutout `SceneIcon` set for 14 talking props + dev-only `?icons` preview (branch `t-019-scene-icons`, renumbered) | `ui` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
-| T-022 | Prop toasts close via X / Esc, one at a time; phone HUD (hamburger + floating Get in touch); chip-to-roots loading screen | `ui` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
+| T-022 | Prop toasts close via X / Esc, one at a time; phone HUD (hamburger + floating Get in touch); chip-to-roots loading screen; light popup, blue accent, green Get in touch | `ui` | 2026-12-04 | merged to `main` (`d04f5b6`), deployed (`AppInfra` #231, #234) |
 | T-021 | Cleaner faces (Menno, DM, blonde player), cat under printer, robot + tall plant corner | `scene` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
 | T-020 | Copy pass: locked pin/toast lines, no em dashes in visible strings | `content` | 2026-12-03 | merged to `main`, deployed (`AppInfra` #231) |
 | T-019 | Menno feedback #1-#9: charger chart, doghouse/3 IBC tanks, warm daylight, roof solar, hover rim, Talk to Menno pin, HUD menu + sound modes, bezel title, one day cycle then Auto | `scene` / `ui` | 2026-12-03 | `ebfc927`, deployed (`AppInfra` #231) |
