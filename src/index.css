@@ -66,12 +66,14 @@ body,
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   color: var(--text);
 }
 
 .canvas-stage {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
 .cursor-grab {
@@ -155,6 +157,8 @@ body,
   padding: 9px 15px;
   border-radius: 999px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   backdrop-filter: blur(12px);
   box-shadow: var(--shadow);
   transition: transform 0.16s ease, background-color 0.16s ease;
@@ -4521,9 +4525,26 @@ body {
   }
 }
 
+@media (max-width: 420px) {
+  /* 4 theme options (including Day cycle + clock) sit in a 2x2 grid so 360 px never overflows. */
+  .theme-seg:not(.theme-seg--3) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (pointer: coarse) and (max-height: 520px) and (min-width: 641px) {
+  /* Landscape phone: dock prop toasts bottom-centre between view controls and the right dock. */
+  .action-toast--message,
+  .action-toast--message.action-toast--centered {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: min(460px, calc(100vw - 360px));
+  }
+}
+
 /* === 4 Dec 2026: About Me tablet fits the visible phone screen (toolbars included) ===
    vh on iOS is the toolbar-less height, so 88vh ran under Brave/Safari's bottom bar. */
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) and (max-height: 520px) {
   .tablet-backdrop:not(.tablet-backdrop--deck) {
     padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   }
@@ -4542,7 +4563,7 @@ body {
   .tablet-modal:not(.tablet-modal--deck) .drawer__close::before {
     content: '';
     position: absolute;
-    inset: -6px;
+    inset: -7px;
     border-radius: 50%;
   }
 

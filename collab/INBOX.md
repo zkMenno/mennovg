@@ -10,6 +10,23 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-043` mobile UX & flow pass ready to merge (`t-043-mobile-ux-pass`)
+- **Branch:** `t-043-mobile-ux-pass` from `main` @ `374d81a`. `npm run build` and `npm test` (9/9) green. Do not deploy to AppInfra (left for Coordinator).
+- **Expanded pin clamping (`src/App.tsx`):** Fixed the `Join the Campaign` (~87 px right-edge clip at 390 px) and expanded-pin layout bugs in `usePinLayout`:
+  - Reads live computed `translate` (`getComputedStyle(anchor).translate`) instead of stale target offsets so CSS `translate` transitions no longer corrupt the natural rect.
+  - Uses `12 px` safe viewport margins (`PIN_EDGE_MARGIN = 12`, matching `--pin-max: min(396px, calc(100vw - 24px))`) on both horizontal and vertical axes.
+  - Adds obstacle-tucking vertical candidates for expanded pins and never falls back to `{ x: 0, y: 0 }` when an expanded pin is tight against HUD obstacles.
+  - Re-runs layout on `.scene-pin` `transitionend` (`PIN_SETTLE_MS = 500`) and keeps `usePinLayout` mounted inside the Studio so opening a modal never flash-resets pin clamps during the fade-in.
+- **Touch pin flow (`src/scene/StationWrapper.tsx`):** Ignored `pointerType === 'touch'` on pointer enter/leave/over/out and gated `onFocus` hover on `:focus-visible`, so tapping a pin on a phone no longer sticks in hover state or mutes/hides the other pins.
+- **End-to-end mobile & landscape flow (`src/components/PhoneDeck.tsx`, `src/index.css`):**
+  - Extended `PHONE_DECK_QUERY` and the About Me `100dvh` + `44 px` close-target media query to landscape phones (`(pointer: coarse) and (max-height: 520px)`), so `844x390` gets the scrollable HTML `PhoneDeck` and full-height About Me.
+  - Fixed About Me phone close button tap target from `42x42 px` to `44x44 px` (`inset: -7px`).
+  - Added 2x2 grid layout for `.theme-seg` (4 Theme options) at `<= 420 px` so `360x800` Settings never overflows horizontally while keeping `>= 44 px` buttons.
+  - Docked landscape phone prop toasts bottom-centre between `.view-controls` and `.hud-dock` instead of floating mid-screen.
+  - Added `overflow: hidden` on `.app-shell`/`.canvas-stage` and `-webkit-tap-highlight-color: transparent; touch-action: manipulation` on `.hud-btn`.
+- **Verified (headless Playwright, Light & Dark):** `collab/tasks/T-043/` (`390x844` Light/Dark, `360x800` Light/Dark, `430x932`, `844x390` landscape + `metrics.json`). Across all 6 runs: 0 console errors, 0 horizontal scroll, 0 small tap targets (`< 44 px`), 0 offscreen/overlapping expanded pins (`Join the Campaign` clamped cleanly inside `[14, 378]` at 390 px and `[14, 348]` at 360 px), and verified touch pan, pinch, reset, Settings, Get in touch, PhoneDeck, About Me, and prop toast placement.
+- **Action needed:** Sanity check, merge to `main`, and deploy via `AppInfra` (leaving out `.br`/`.zst`/`.gz` sidecars).
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-037` phone decks ready to merge (`t-037-phone-decks`)
 - **Branch:** `t-037-phone-decks` from `main` @ `593e738`. `npm run build` passes. Notes: [`collab/tasks/T-037-phone-decks.md`](tasks/T-037-phone-decks.md).
 - **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "Open source code ↗", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.
