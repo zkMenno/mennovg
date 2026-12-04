@@ -1,13 +1,13 @@
-# mennovg — Interactive 3D Solarpunk Living Room
+# mennovg - Interactive 3D Solarpunk Studio
 
-Menno's personal website: a cel-shaded Solarpunk homestead & cozy farmhouse-modern-boho living room built with **React**, **TypeScript**, **Three.js**, and **React Three Fiber**.
+Menno's personal website: a Studio Ghibli / Solarpunk paper-cutout 3D Studio built with **React**, **TypeScript**, **Three.js**, and **React Three Fiber**.
 
-On load, the camera frames the sunlit Solarpunk property (living green roof with solar panels, geodesic greenhouse dome, raised permaculture beds, fruit trees, pond, beehive, and charging EV) before gliding inside to four interactive stations:
+The scene opens inside the Studio with four interactive stations (three project slide decks and an About Me popup), plus an outdoor Solarpunk property with a geodesic greenhouse dome, raised permaculture beds, pond, barrel sauna, beehive, solar carport, and charging EV:
 
-1. **About Me** — Menno figurine with coffee mug, bio, socials, and resume
-2. **GardenLayer** — Farmhouse kitchen island with an unrolled permaculture site blueprint
-3. **DungeonTracker** — Walnut dining table with 1 DM behind a screen and 4 players on a dungeon battlemat
-4. **EV Shortlist** — Office corner with an ultrawide PC monitor displaying EV Shortlist progress
+1. **About Me** - Menno's desk corner, opening the About Me popup (bio, focus areas, experience, socials, and resume)
+2. **GardenLayer** - Farmhouse kitchen island with an unrolled permaculture site blueprint, opening the GardenLayer slide deck
+3. **DungeonTracker** - Walnut dining table with a DM behind a screen and 4 players on a battlemat, opening the DungeonTracker slide deck
+4. **EV Shortlist** - Prototyping whiteboard corner, opening the EV Shortlist slide deck
 
 ## Quick start
 
@@ -19,7 +19,7 @@ npm test        # admin server auth checks (TOTP, session, client IP), node:test
 
 ## Updating personal details & project cards
 
-Edit [`src/data/stations.ts`](src/data/stations.ts) to update your bio, social links, resume URL, project stats, highlights, or camera angles. Drop your resume PDF into `public/resume.pdf` and point the `Resume (PDF)` link to `/resume.pdf`.
+Edit [`src/data/stations.ts`](src/data/stations.ts) for station details, links and camera angles, [`src/data/decks.ts`](src/data/decks.ts) for the project slide decks, and [`src/data/contact.ts`](src/data/contact.ts) for contact links. To self-host the resume, drop the PDF into `public/resume.pdf` and point the Resume link in `src/data/contact.ts` to `/resume.pdf`.
 
 ## Production build & VPS deploy
 
