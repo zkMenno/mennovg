@@ -78,7 +78,7 @@ const DUNGEON_TRACKER: Deck = {
       {
         id: 'overview',
         title: 'Overview',
-        lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline. Public beta, 8 weeks, built part-time.',
+        lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline. Public beta, 9 weeks, built part-time.',
         hotspots: [
           h('Character sheet', 'The sheet engine is plain JavaScript. Rolls, HP and spells save live and sync to everyone at the table.', [32, 214, 374, 208], [28, 179, 477, 179]),
           h('DM screen', 'The DM runs the fight from one screen: party and enemies, both SRD monster books and a session journal.', [420, 214, 374, 208], [519, 179, 477, 179]),
@@ -91,18 +91,17 @@ const DUNGEON_TRACKER: Deck = {
       {
         id: 'timeline',
         title: 'Timeline',
-        lead: '8 weeks, built part-time: claude.ai sheet prototypes in early October, the web app live on 22 Oct, public beta on 28 Oct, then the DM screen, the monster book, map mode and the DM journal.',
+        lead: '9 weeks, built part-time: claude.ai sheet prototypes in early October, the web app live on 22 Oct, then the DM screen, the monster book, map mode and the DM journal. Public beta now, and still shipping.',
         hotspots: [
           h('Early Oct', 'The first character sheets were claude.ai prototypes, eleven versions in all.', [32, 253, 196, 118], [64, 150, 436, 74]),
-          h('22 Oct', 'The web app went live with 3D dice, dice sets and automatic deploys.', [136, 431, 196, 96], [64, 279, 436, 74]),
-          h('23 Oct', 'One day after launch: five themes in light and dark, party sharing and offline play.', [241, 253, 196, 118], [64, 408, 436, 74]),
-          h('28 Oct', 'Dungeon Tracker opened to everyone as a public beta.', [345, 431, 196, 74], [64, 537, 436, 74]),
-          h('29 Oct', 'The DM screen arrived, with rolls shared to the whole table.', [450, 275, 196, 96], [64, 666, 436, 74]),
-          h('10 Nov', 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.', [554, 431, 196, 96], [560, 150, 436, 74]),
-          h('19 Nov', 'Map mode turned a tablet on the table into a shared battle map.', [659, 275, 196, 96], [560, 279, 436, 74]),
-          h('25 Nov', 'The DM got a session journal.', [763, 431, 196, 74], [560, 408, 436, 74]),
-          h('27 Nov', 'The claude.ai sheets were retired. Everything runs in the web app now.', [868, 275, 196, 96], [560, 537, 436, 74]),
-          h('Now', 'Eight looks, over 1,300 art assets, and still shipping.', [972, 431, 196, 96], [560, 666, 436, 74]),
+          h('22 Oct', 'The web app went live with 3D dice, dice sets and automatic deploys.', [150, 431, 196, 96], [64, 279, 436, 74]),
+          h('23 Oct', 'One day after launch: five themes in light and dark, party sharing and offline play.', [267, 253, 196, 118], [64, 408, 436, 74]),
+          h('29 Oct', 'The DM screen arrived, with rolls shared to the whole table.', [385, 431, 196, 96], [64, 537, 436, 74]),
+          h('10 Nov', 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.', [502, 275, 196, 96], [64, 666, 436, 74]),
+          h('19 Nov', 'Map mode turned a tablet on the table into a shared battle map.', [620, 431, 196, 96], [560, 150, 436, 74]),
+          h('25 Nov', 'The DM got a session journal.', [737, 297, 196, 74], [560, 322, 436, 74]),
+          h('27 Nov', 'The claude.ai sheets were retired. Everything runs in the web app now.', [855, 431, 196, 96], [560, 494, 436, 74]),
+          h('Now', 'Public beta now, with eight looks, over 1,300 art assets, and still shipping.', [972, 253, 196, 118], [560, 666, 436, 74]),
         ],
       },
       {
@@ -181,7 +180,7 @@ const GARDENLAYER: Deck = {
       {
         id: 'overview',
         title: 'Overview',
-        lead: 'Plan every layer before you dig. GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest. Invite-only beta, 8 weeks, built part-time.',
+        lead: 'Plan every layer before you dig. GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest. Invite-only beta, 9 weeks, built part-time.',
         hotspots: [
           h('Map editor', 'The map editor runs on MapLibre: draw beds, rows and trees on real map tiles, then share the design with a role per person.', [32, 212, 374, 209], [28, 200, 477, 169]),
           h('Drone mapping', 'Drone photos land on the map and are stitched into one layer. The flight planner plans the next flight.', [420, 212, 374, 209], [519, 200, 477, 169]),
@@ -194,7 +193,7 @@ const GARDENLAYER: Deck = {
       {
         id: 'timeline',
         title: 'Timeline',
-        lead: '8 weeks, built part-time: first prototypes in early October, the first commit on 20 Oct, the invite beta on 23 Oct, then the plant database, stitched drone maps, the calendar feed and the drone flight planner.',
+        lead: '9 weeks, built part-time: first prototypes in early October, the first commit on 20 Oct, the invite beta on 23 Oct, then the plant database, stitched drone maps, the calendar feed and the drone flight planner.',
         hotspots: [
           h('Early Oct', 'The idea, and the first prototypes of the app.', [32, 298, 196, 72], [64, 148, 436, 73]),
           h('20 Oct', 'The first commit of the GardenLayer app.', [136, 430, 196, 72], [64, 267, 436, 73]),
