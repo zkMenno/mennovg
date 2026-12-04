@@ -2,6 +2,8 @@
 
 Single source of truth for agents working on Menno's personal website (`zkMenno/mennovg`).
 
+The site is a Solarpunk maker Studio drawn as a paper-cutout scene. Visitors look around the Studio and its garden, open a slide deck for each project (DungeonTracker, GardenLayer, EV Shortlist), and read About Me. The scene is built with Three.js, using paper-craft textures and flat paper standees.
+
 ## 1. Deploy & Release Rule (Pre-V1 Fast Lane)
 - **Active rule (Menno, 2 Dec 2026):** Until Menno explicitly says **V1 is done**, changes to `mennovg` may be pushed **directly to live on `https://menno.vg`** without waiting for his "merge" approval.
 - **How a live push works:**

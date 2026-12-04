@@ -1,6 +1,6 @@
 # Site Status
 
-Current snapshot for Claude and Gemini. Overwrite this file after every task; keep it under ~80 lines.
+The single live snapshot for every agent (the old collab context file was retired in T-003). Update it after every task; keep it under ~80 lines.
 Standing engineering rules, CSP, deploy workflow, and full visual/station specs live in [AGENTS.md](../AGENTS.md).
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
@@ -31,3 +31,19 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - Brand subtitle in HUD: `Solarpunk Maker Studio`.
 - Project names: `GardenLayer`, `DungeonTracker`, `EV Shortlist` (repo id stays `ev-finder`).
 - Never use the middle dot character in any file; never say "Easter Egg" or "Secret" in any toast or hover label.
+
+## Recent decisions (do not revert without asking)
+- **Pre-V1 fast lane (2 Dec):** direct-to-live deploys via `AppInfra/caddy/mennovg/` PRs until Menno declares V1 done ([AGENTS.md](../AGENTS.md) §1).
+- **Typography (3 Dec):** Aladin headings, Alegreya body, self-hosted woff2; no font switcher.
+- **Tablet modal (3 Dec):** one fixed larger size (max 1320 x 860) across tabs; slide full screen fills the tablet screen, not the page.
+- **Day cycle (3 Dec):** 96 s = 24 h (1 s = 15 simulated min).
+- **Sound (3 Dec):** Web Audio birdsong by day, crickets and an occasional owl by night, no noise bed (it read as hiss); click SFX listed in `SOUNDS.md`.
+- **Exterior (3 Dec):** dome front-right of the entrance, clear of path and pond; pond away from the house corner; barrel sauna on grass; tilled sunflower soil; 3 wind turbines on the horizon; no fence; no herb spiral.
+
+## Technical gotchas (check before pushing)
+1. Strict CSP in `mennovg.caddy` (`default-src 'none'`): no external CDNs, fonts, analytics or remote URLs. Bundle everything via Vite.
+2. No coplanar faces: stacked flat layers need at least 4 mm spacing or `polygonOffset`; walls butt at corners.
+3. Camera `near` is 0.5. Never enable `logarithmicDepthBuffer` (drei `Outlines` does not support it).
+4. Pins render at a fixed screen size, merge prop and pin hover with a short leave delay, and share one grid cell for both labels, so they never resize or flicker.
+5. Run `npm run build` (`tsc && vite build`) before any handoff or merge.
+6. AppInfra: only touch `caddy/mennovg/`; never delete branches or force-push.
