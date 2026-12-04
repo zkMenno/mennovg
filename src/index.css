@@ -3972,10 +3972,13 @@ body:has(.scene-pin:hover) .cursor-tooltip {
 }
 
 /* --- Hotspots: "?" badge in the top-right corner of every card. --- */
+/* No z-index on the card (T-033): each card would become its own stacking layer and a later card
+   would cover an earlier card's badge. Cards stay above the image by being positioned. */
 .deck__spot {
-  z-index: 1;
+  z-index: auto;
 }
 .deck__spot-q {
+  z-index: 2;
   position: absolute;
   top: -9px;
   right: -9px;
@@ -3993,8 +3996,23 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   line-height: 1;
   box-shadow: 0 2px 5px rgba(20, 14, 8, 0.25);
   opacity: 0.88;
-  pointer-events: none;
+  /* #84: the badge is part of its hotspot button, so hovering, focusing or tapping it opens the tooltip. */
+  pointer-events: auto;
   transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.deck__spot--badge-tl .deck__spot-q,
+.deck__spot--badge-bl .deck__spot-q {
+  right: auto;
+  left: -9px;
+}
+.deck__spot--badge-tc .deck__spot-q {
+  right: auto;
+  left: calc(50% - 10px);
+}
+.deck__spot--badge-br .deck__spot-q,
+.deck__spot--badge-bl .deck__spot-q {
+  top: auto;
+  bottom: -9px;
 }
 .deck__spot:hover .deck__spot-q,
 .deck__spot.is-active .deck__spot-q,
@@ -4022,6 +4040,12 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   font-size: 0.95rem;
   line-height: 1.5;
   animation: deck-tip-in 0.16s ease-out;
+  /* #84: the mouse can move from the card or badge onto the tooltip without it closing. */
+  pointer-events: auto;
+}
+/* #85: no one-word last lines. */
+.deck__tip-text {
+  text-wrap: pretty;
 }
 .theme-evening .deck__tip {
   background: #1d2430;

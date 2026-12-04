@@ -28,6 +28,10 @@ const MAX_TABLET_W = 1320;
 const MIN_SLIDE_W = 360;
 const SLIDE_MS = 280;
 const SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+/** Two "?" badges (20 px) closer than this would overlap. */
+const BADGE_GAP = 24;
+/** Mouse leaving a card, badge or tooltip waits this long, so crossing the gap doesn't flicker. */
+const HOVER_LEAVE_MS = 140;
 /** Pointer travel below this is a tap (hotspot "?" still opens). */
 const TAP_SLOP = 8;
 /** Release past this share of the slide width, or flick faster than FLICK_SPEED, to change slide. */
@@ -163,6 +167,17 @@ function DeckBody({
   const suppressClick = useRef(false);
   // Focus from a click shouldn't pin the tooltip before the click handler toggles it.
   const pointerFocus = useRef(false);
+  // Pending hover clear (card, "?" badge and tooltip count as one hover target).
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const hoverIn = (k: number) => {
+    window.clearTimeout(hoverTimer.current);
+    setHovered(k);
+  };
+  const hoverOut = (k: number) => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setHovered((v) => (v === k ? null : v)), HOVER_LEAVE_MS);
+  };
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   // Crossfade the images only when the Light/Dark switch flips, not on every slide change.
   const themeFlippedAt = useRef(0);
 
@@ -637,12 +652,14 @@ function DeckBody({
             alt=""
             draggable={false}
           />
-          {(current ? spots : spotsFor(i)).map(({ spot, rect }, k) => {
+          {(current ? spots : spotsFor(i)).map(({ spot, rect }, k, list) => {
             const [x, y, w, h] = rect;
             const style: CSSProperties = { left: x * scale, top: y * scale, width: w * scale, height: h * scale };
+            const corner = badgeCorners(list.map((s) => s.rect), scale)[k];
+            const spotClass = corner === 'tr' ? 'deck__spot' : `deck__spot deck__spot--badge-${corner}`;
             if (!current) {
               return (
-                <span key={spot.label} className="deck__spot" style={style} aria-hidden="true">
+                <span key={spot.label} className={spotClass} style={style} aria-hidden="true">
                   <span className="deck__spot-q">?</span>
                 </span>
               );
@@ -651,15 +668,17 @@ function DeckBody({
               <button
                 key={spot.label}
                 type="button"
-                className={`deck__spot ${active === k ? 'is-active' : ''}`}
+                className={`${spotClass} ${active === k ? 'is-active' : ''}`}
                 style={style}
                 aria-label={spot.label}
                 aria-describedby={active === k ? tipId : undefined}
                 aria-expanded={pinned === k}
-                onPointerEnter={(e) =>
-                  e.pointerType === 'mouse' && gesture.current?.mode !== 'drag' && setHovered(k)
-                }
-                onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered((v) => (v === k ? null : v))}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse' && gesture.current?.mode !== 'drag') hoverIn(k);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === 'mouse') hoverOut(k);
+                }}
                 onPointerDown={() => {
                   pointerFocus.current = true;
                 }}
@@ -795,6 +814,12 @@ function DeckBody({
               zoom={zoom.current}
               slideW={slideW}
               slideH={slideH}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse' && hovered === active) window.clearTimeout(hoverTimer.current);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse' && active !== null) hoverOut(active);
+              }}
             />
           )}
         </div>
@@ -872,6 +897,32 @@ function DeckBody({
   );
 }
 
+type BadgeCorner = 'tr' | 'tl' | 'tc' | 'br' | 'bl';
+
+/**
+ * #84: where each hotspot's "?" badge goes. Later hotspots are drawn on top, so they keep the
+ * default top-right corner; an earlier one whose badge would sit under another badge (nested
+ * cards on a small phone slide) takes the first free corner or top centre, else the furthest one.
+ */
+function badgeCorners(rects: Rect[], scale: number): BadgeCorner[] {
+  const order: BadgeCorner[] = ['tr', 'tl', 'tc', 'br', 'bl'];
+  const point = ([x, y, w, h]: Rect, c: BadgeCorner) => [
+    (c === 'tc' ? x + w / 2 : c === 'tr' || c === 'br' ? x + w : x) * scale,
+    (c === 'br' || c === 'bl' ? y + h : y) * scale,
+  ];
+  const placed: number[][] = [];
+  const out: BadgeCorner[] = new Array(rects.length).fill('tr');
+  for (let k = rects.length - 1; k >= 0; k--) {
+    const gap = (c: BadgeCorner) => {
+      const [px, py] = point(rects[k], c);
+      return Math.min(Infinity, ...placed.map(([qx, qy]) => Math.hypot(px - qx, py - qy)));
+    };
+    out[k] = order.find((c) => gap(c) >= BADGE_GAP) ?? order.reduce((a, c) => (gap(c) > gap(a) ? c : a));
+    placed.push(point(rects[k], out[k]));
+  }
+  return out;
+}
+
 function Tooltip({
   id,
   label,
@@ -881,6 +932,8 @@ function Tooltip({
   zoom,
   slideW,
   slideH,
+  onPointerEnter,
+  onPointerLeave,
 }: {
   id: string;
   label: string;
@@ -890,6 +943,8 @@ function Tooltip({
   zoom: { z: number; tx: number; ty: number };
   slideW: number;
   slideH: number;
+  onPointerEnter?: (e: PointerEvent<HTMLDivElement>) => void;
+  onPointerLeave?: (e: PointerEvent<HTMLDivElement>) => void;
 }) {
   const [x, y, w, h] = [
     rect[0] * scale * zoom.z + zoom.tx,
@@ -899,13 +954,26 @@ function Tooltip({
   ];
   const width = Math.min(TIP_WIDTH, slideW - 16);
   const left = Math.max(8, Math.min(x + w / 2 - width / 2, slideW - width - 8));
-  // Prefer below the card; flip above when the card sits in the lower part of the slide.
-  const below = y + h + 140 < slideH || y < slideH / 2;
-  const style: CSSProperties = below
-    ? { left, width, top: Math.min(y + h + 10, slideH - 8) }
-    : { left, width, bottom: slideH - y + 10 };
+  // Below the card when there's room, else above it, else (tall cards like the Design panels)
+  // over the card's top. Never past the slide's edge: an overflowing tooltip changes the measured
+  // tablet height, which resizes the slide and moves the tooltip again (render loop, T-033).
+  const ROOM = 150;
+  let below = true;
+  let style: CSSProperties;
+  if (y + h + 10 + ROOM <= slideH) {
+    style = { left, width, top: y + h + 10 };
+  } else if (y - 10 >= ROOM) {
+    below = false;
+    style = { left, width, bottom: slideH - y + 10 };
+  } else {
+    style = { left, width, top: Math.max(8, Math.min(y + 28, slideH - ROOM)) };
+  }
   return (
-    <div id={id} role="tooltip" className={`deck__tip ${below ? 'deck__tip--below' : 'deck__tip--above'}`} style={style}>
+    <div id={id} role="tooltip" className={`deck__tip ${below ? 'deck__tip--below' : 'deck__tip--above'}`}
+      style={style}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+    >
       <strong className="deck__tip-label">{label}</strong>
       <span className="deck__tip-text">{text}</span>
     </div>
