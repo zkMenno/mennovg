@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | T-032 HUD + theme + load view
+- Loads straight into the Studio overview; exterior hold + glide removed.
+- Get in touch is a centred popup sharing the Settings shell (`HudDialog`); bigger rows (18/15 px), one popup at a time.
+- Default theme Light, manual picks stored in `mennovg:theme`; Day cycle 120 s, loops forever.
+- Files: `App.tsx`, `Hud.tsx`, `ContactMenu.tsx`, `contact.ts` (comment), `timeOfDay.ts`, `LivingRoomScene.tsx` (comment), `index.css` (contact popup block), collab notes.
+
 ## 2026-12-04 | Claude Opus 5.5 | T-030b About polish + live feedback batch
 - About Me: no Resume sub, bold 2-paragraph intro, portrait photo, one-line tabs + subtitle on phone, subtitle restored.
 - Flat Get in touch CTA; DM shadow beard; plants swapped corners; GL verb "Design your garden"; DT marked open source.

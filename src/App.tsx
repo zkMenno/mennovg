@@ -4,9 +4,17 @@ import { Canvas } from '@react-three/fiber';
 import { Hud, THEME_ORDER } from './components/Hud';
 import { CloseButton } from './components/CloseButton';
 import { AdminOverlay } from './admin/AdminOverlay';
-import { CYCLE_SECONDS, LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfDay';
+import {
+  CYCLE_SECONDS,
+  INITIAL_THEME,
+  LightingMode,
+  isDuskOrNight,
+  isNight,
+  timeState,
+  writeStoredTheme,
+} from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
-import { EXTERIOR_CAMERA, StationId, ViewMode } from './data/stations';
+import { OVERVIEW_CAMERA, StationId, ViewMode } from './data/stations';
 import { LivingRoomScene } from './scene/LivingRoomScene';
 import { GLIDE_DURATION } from './scene/CameraRig';
 import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
@@ -54,8 +62,9 @@ interface PropToastState {
 }
 
 export function App() {
-  const [viewMode, setViewMode] = useState<ViewMode>('exterior');
-  const [lightingMode, setLightingMode] = useState<LightingMode>('cycle');
+  // Opens straight inside the Studio (T-032 #76), in Light unless the visitor picked a theme before (#79).
+  const [viewMode, setViewMode] = useState<ViewMode>('overview');
+  const [lightingMode, setLightingMode] = useState<LightingMode>(INITIAL_THEME);
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
   const [duskActive, setDuskActive] = useState<boolean>(() => isDuskOrNight(timeState.hours));
   const [qualityTier, setQualityTier] = useState<QualityTier>(() => detectInitialTier());
@@ -63,8 +72,6 @@ export function App() {
   // Auto mode: ambience plays for one full day cycle after audio unlocks, then goes quiet.
   const [autoSoundDone, setAutoSoundDone] = useState(false);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
-  // Day cycle runs once, then follows the local clock unless the visitor picks a mode (T-019 #9).
-  const autoAfterFirstCycleRef = useRef(true);
   const [hasMoved, setHasMoved] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
   const [cameraResetNonce, setCameraResetNonce] = useState(0);
@@ -74,7 +81,6 @@ export function App() {
 
   const [sceneReady, setSceneReady] = useState(false);
 
-  const userInteractedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
   const propToastOpenRef = useRef(false);
   const toastSeqRef = useRef(0);
@@ -234,14 +240,6 @@ export function App() {
   // The live HUD clock updates inside its own tiny isolated component.
   useEffect(() => {
     const interval = window.setInterval(() => {
-      if (
-        autoAfterFirstCycleRef.current &&
-        timeState.mode === 'cycle' &&
-        timeState.cycleElapsed >= 24
-      ) {
-        autoAfterFirstCycleRef.current = false;
-        setLightingMode('auto');
-      }
       const nextEvening = isNight(timeState.hours);
       const nextDusk = isDuskOrNight(timeState.hours);
       setEvening((prev) => (prev === nextEvening ? prev : nextEvening));
@@ -251,15 +249,17 @@ export function App() {
   }, []);
 
   const cycleLighting = useCallback(() => {
-    // A manual pick always wins: no automatic switch to Auto later on.
-    autoAfterFirstCycleRef.current = false;
     // Same order as the settings Theme toggle: Day cycle, Light, Dark, Auto (T-028 #51).
-    setLightingMode((prev) => THEME_ORDER[(THEME_ORDER.indexOf(prev) + 1) % THEME_ORDER.length]);
+    setLightingMode((prev) => {
+      const next = THEME_ORDER[(THEME_ORDER.indexOf(prev) + 1) % THEME_ORDER.length];
+      writeStoredTheme(next);
+      return next;
+    });
   }, []);
 
   const pickLighting = useCallback((mode: LightingMode) => {
-    // A manual pick always wins: no automatic switch to Auto later on.
-    autoAfterFirstCycleRef.current = false;
+    // A manual pick is remembered and wins over the Light default on the next visit (T-032 #79).
+    writeStoredTheme(mode);
     setLightingMode(mode);
   }, []);
 
@@ -306,7 +306,6 @@ export function App() {
   }, []);
 
   const selectView = useCallback((mode: ViewMode) => {
-    userInteractedRef.current = true;
     setHasMoved(true);
     setViewMode(mode);
     setResetNonce((n) => n + 1);
@@ -318,7 +317,6 @@ export function App() {
   // Reset camera (HUD button / R): glide back to the load view. Inside the Studio that is the
   // overview (closing any open station); outside it is the exterior shot.
   const resetCamera = useCallback(() => {
-    userInteractedRef.current = true;
     setHasMoved(true);
     setViewMode((prev) => (prev === 'exterior' ? 'exterior' : 'overview'));
     setCameraResetNonce((n) => n + 1);
@@ -357,17 +355,6 @@ export function App() {
     },
     [],
   );
-
-  // Once the 3D scene is ready, show the sunlit Solarpunk property, then glide inside
-  useEffect(() => {
-    if (!sceneReady) return;
-    const timer = window.setTimeout(() => {
-      if (!userInteractedRef.current) {
-        setViewMode('overview');
-      }
-    }, 2400);
-    return () => window.clearTimeout(timer);
-  }, [sceneReady]);
 
   const viewModeRef = useRef(viewMode);
   viewModeRef.current = viewMode;
@@ -558,7 +545,7 @@ export function App() {
               toneMappingExposure: 1.08,
             }}
             camera={{
-              position: EXTERIOR_CAMERA.position,
+              position: OVERVIEW_CAMERA.position,
               fov: 38,
               near: 0.5,
               far: 170,

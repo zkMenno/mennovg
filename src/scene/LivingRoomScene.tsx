@@ -64,7 +64,7 @@ const NIGHT_AMB = new THREE.Color('#86a0c8');
 const DAY_FILL = new THREE.Color('#ffd6a2');
 const NIGHT_FILL = new THREE.Color('#f5b474');
 
-/** Advances the simulated clock: gentle pace in Day-cycle mode, smooth ease-out in static/Auto modes. */
+/** Advances the simulated clock: one day per CYCLE_SECONDS, looping forever, in Day-cycle mode; smooth ease-out in static/Auto modes. */
 function TimeDriver() {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);

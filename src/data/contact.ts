@@ -1,4 +1,4 @@
-/** Single source of truth for the "Get in touch" menu. */
+/** Single source of truth for the "Get in touch" popup rows (T-032). */
 export interface ContactLink {
   label: string;
   detail: string;
