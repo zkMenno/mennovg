@@ -17,6 +17,16 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** 56 slide states (14 slides x light/dark x 390 and 360) pass: no horizontal scroll, targets >= 44 px, text >= 16 px, CTA on screen; swipe + tabs; Esc/X close; desktop 1280 unchanged.
 - **For Menno:** DT public-beta date (28 Oct retired, no new date given, so no dated entry); EV CTA still opens GitHub (staging URL public?).
 - **Merge note:** T-033 edits `decks.ts`; no overlap. If T-033 changes slide facts, mirror them in `phoneDecks.ts`.
+### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-038` mobile UX ready to merge (`t-038-mobile-ux`)
+- **Branch:** `t-038-mobile-ux` from `main` @ `593e738`. Audit committed first (`ecf9632`), fixes after. `npm run build` passes. No SlideDeck / PhoneDeck / decks / phoneDecks edits.
+- **#99 framing:** load view framed on Menno; portrait screens (width <= height) get their own preset (FOV 50, further back, higher) so the whole Studio fits the phone width. Menno's projected x: 0.40 (390, 360, 430 portrait), 0.418 (844x390), 0.39 (1440x900). Reset returns there. Posters re-captured; crossfade best offset (0, 0) at all 5 viewports.
+- **#98 controls:** phones: one-finger pan over the floor (map convention, orbit swung the room out of a 390 px frame), pinch zoom, two-finger twist rotate, double-tap glide-to-focus, target clamped to the Studio / property; + / − / reset paper buttons bottom-left (touch only); one-time "Drag to look around, pinch to zoom" hint. Desktop unchanged. All measured in touch emulation (audit table).
+- **Phone HUD:** menu stacked above Get in touch, bottom-right with safe-area insets; Settings + Get in touch open as bottom sheets; landscape phones use the phone layout; touch screens get a "Step outside" row instead of the F key and no keyboard hint/shortcuts.
+- **#100:** compact phone pins (15 px title, 40 px chip with 44 px hit area, no badge/description), first tap expands, second opens, one at a time; pin layout pass in `App.tsx` nudges or hides colliding pins (never the expanded one) and keeps them off the HUD and toasts. Phone toasts 17 px / 1.4, 26 px icon, 44 px X, docked above the CTA.
+- **Cross-lane:** `src/scene/StationWrapper.tsx` (pin tap-to-expand, `data-pin`, `aria-expanded`) and `LivingRoomScene.tsx` (touch `pointerup` clears the line-of-sight hover, so pins no longer stay faded after tapping a prop). New: `src/scene/cameraCommands.ts`, `src/scene/pinExpand.ts`, `scripts/mobile-audit/`.
+- **For T-037:** tablet tab row cut off at 390; landscape phone deck cramped (slide below the fold); dense "?" badges. Details in the [audit](tasks/T-038-mobile-audit.md).
+- **For Menno:** fitting the whole Studio into a 390 px width makes it small (Menno ~30 px tall, pins cover part of the room); a slightly tighter crop is the alternative. Please check 60 fps and the gestures on a real phone (headless has no GPU).
+- **Action needed:** merge + deploy. No separate review.
 
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Coordinator -> all] T-032, T-034, T-036 merged + deployed
 - `main` @ `5cc0665`, live via `AppInfra` #240. Merge notes: GL tag kept "Live Web App" (not open source); Figma icon set ported into T-032's popups; T-034's doghouse yaw kept inside T-036's `showGrounds` block; #94 popup stripe texture removed.
