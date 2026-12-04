@@ -4,6 +4,7 @@ import { ContactMenu } from './ContactMenu';
 import { CloseButton } from './CloseButton';
 import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
 import type { SoundMode } from '../scene/soundEffects';
+import { Icon } from './Icon';
 
 interface HudProps {
   viewMode: ViewMode;
@@ -186,7 +187,7 @@ function SettingsPopup({
               onClose();
             }}
           >
-            <span className="hud-icon" aria-hidden="true">↺</span>
+            <span className="hud-icon" aria-hidden="true"><Icon name="reset" /></span>
             Reset view
           </button>
         )}
@@ -216,7 +217,7 @@ function SettingsPopup({
 
         <section className="settings-section" aria-labelledby="settings-sound">
           <h3 id="settings-sound" className="settings-section__title">
-            <span className="hud-icon" aria-hidden="true">{soundPlaying ? '🔊' : '🔈'}</span>
+            <span className="hud-icon" aria-hidden="true"><Icon name={soundPlaying ? 'sound-on' : 'sound-off'} /></span>
             Sound
           </h3>
           <div className="theme-seg theme-seg--3" role="radiogroup" aria-labelledby="settings-sound">
@@ -292,10 +293,8 @@ export function Hud({
       aria-label="Settings: theme, sound and shortcuts"
       onClick={onToggleSettings}
     >
-      <span className="hud-icon hud-icon--burger" aria-hidden="true">
-        <span />
-        <span />
-        <span />
+      <span className="hud-icon" aria-hidden="true">
+        <Icon name="menu" size={20} />
       </span>
     </button>
   );
@@ -314,7 +313,7 @@ export function Hud({
                 onClick={onResetCamera}
                 aria-keyshortcuts="R"
               >
-                <span className="hud-icon" aria-hidden="true">↺</span>
+                <span className="hud-icon" aria-hidden="true"><Icon name="reset" /></span>
                 Reset view
               </button>
               <ContactMenu />

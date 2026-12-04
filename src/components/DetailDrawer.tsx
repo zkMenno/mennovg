@@ -4,10 +4,10 @@ import { useContent } from '../data/contentStore';
 import { SlideDeck } from './SlideDeck';
 import { AboutMe } from './AboutMe';
 import { DECKS } from '../data/decks';
-import { PaperIcon } from './PaperIcon';
 import dtMark from '../assets/pins/dungeontracker-d20.png';
 import glMark from '../assets/pins/gardenlayer-mark.png';
 import evMark from '../assets/logos/ev-shortlist-mark.svg';
+import { Icon } from './Icon';
 
 interface DetailDrawerProps {
   stationId: StationId | null;
@@ -74,7 +74,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
           {/* No title in the bezel: a real tablet has no screen there (Menno, 3 Dec 2026). */}
           <span className="tablet-bezel__cam" aria-hidden="true" />
           <button type="button" className="drawer__close" onClick={onClose} aria-label="Close tablet">
-            ✕
+            <Icon name="close" size={20} />
           </button>
         </div>
 
@@ -146,11 +146,11 @@ function PhoneBar({ station, onClose, themeToggle }: { station: StationData; onC
           aria-label={brand ? brand.label : `Open ${station.title}`}
           title={brand ? brand.label : `Open ${station.title}`}
         >
-          {brand ? <img src={brand.mark} alt="" width={22} height={22} /> : <span aria-hidden="true">↗</span>}
+          {brand ? <img src={brand.mark} alt="" width={22} height={22} /> : <Icon name="external" size={20} />}
         </a>
       )}
       <button type="button" className="drawer__close deck-phonebar__close" onClick={onClose} aria-label="Close tablet">
-        ✕
+        <Icon name="close" size={20} />
       </button>
     </div>
   );
@@ -186,7 +186,7 @@ function ProjectLinks({ station }: { station: StationData }) {
         }
         return (
           <a key={link.label} href={link.href} target="_blank" rel="noreferrer noopener" className="project-link">
-            <PaperIcon name={link.href.includes('github.com') ? 'code' : 'globe'} size={24} />
+            <Icon name={link.href.includes('github.com') ? 'repo' : 'external'} size={22} />
             <span>{link.label}</span>
             <span aria-hidden="true">↗</span>
           </a>

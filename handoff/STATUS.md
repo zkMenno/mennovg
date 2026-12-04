@@ -5,6 +5,7 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
+- **UI icon set (4 Dec):** `src/components/Icon.tsx` (from the Figma icons board) now drives HUD, close buttons, contact menu, tablet links and About Me. Deployed direct to live.
 - **Live (`https://menno.vg`):** files from `mennovg` `main` @ `1a377dc` deployed via `AppInfra` PR #231 (`c86f9c8`, 2026-12-03 23:45). Waves 1 and 2 are in.
 - **Live:** loads again since `AppInfra` #232 (`6672519`): the static fallback answers 200 while the `mennovg` admin container is down (`T-015`). Known issue: two tablet button fonts (Fraunces, Bitter) are inlined by Vite as `data:` fonts, which the CSP (`font-src 'self'`) blocks, so those branded buttons fall back to the body font.
 - **Speed:** follow-up PR (4 Dec) adds compression + caching to that fallback (JS ~1.4 MB to ~0.4 MB per visit, repeat visits from cache) and a CSS-only "Reload the page" link on the loader after 15 s. The `mennovg:3000` admin container is still not running (`T-015`).

@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | UI icon set from Figma (direct to live)
+- New `src/components/Icon.tsx`: 39 line icons from the Figma "menno.vg — Icons" board (36) plus reset, sound-on, sound-off. 24 px grid, 2 px round stroke in currentColor, one accent piece via `--icon-accent` (sage) / `--icon-sun` set in `index.css`.
+- Wired in: HUD Reset view, Get in touch (chat), menu, settings sound title, close buttons (CloseButton, contact FAB, tablet, deck sheet), tablet project links (repo / external), contact menu email/GitHub/resume, About Me buttons, socials and tabs (PaperIcon no longer used there).
+- Left alone: SceneIcon prop toasts, admin emoji, LinkedIn and X glyphs in the contact menu, PaperIcon file (still used by the `?icons` preview).
+- Files: `Icon.tsx` (new), `Hud.tsx`, `ContactMenu.tsx`, `CloseButton.tsx`, `DetailDrawer.tsx`, `SlideDeck.tsx`, `AboutMe.tsx`, `index.css`.
+
 ## 2026-12-04 | Claude Opus 5.5 | T-030b About polish + live feedback batch
 - About Me: no Resume sub, bold 2-paragraph intro, portrait photo, one-line tabs + subtitle on phone, subtitle restored.
 - Flat Get in touch CTA; DM shadow beard; plants swapped corners; GL verb "Design your garden"; DT marked open source.

@@ -1,4 +1,5 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react';
+import { Icon } from './Icon';
 
 interface CloseButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'title'> {
   /** Accessible name, e.g. "Close message". Required: the button has no visible text. */
@@ -23,9 +24,7 @@ export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(funct
       aria-label={label}
       {...rest}
     >
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-        <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-      </svg>
+      <Icon name="close" size={18} />
     </button>
   );
 });

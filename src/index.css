@@ -20,6 +20,9 @@
   --tablet-accent-hover: #2f5a8c;
   --tablet-accent-text: #f7fbff;
   --sage: #5c7356;
+  /* UI icon set (src/components/Icon.tsx): one accent piece per icon. Sage, never terracotta. */
+  --icon-accent: var(--sage);
+  --icon-sun: #d99a2b;
   --shadow: 0 14px 36px rgba(46, 34, 22, 0.14);
 }
 
@@ -37,6 +40,7 @@
   --tablet-accent-hover: #a6c8ef;
   --tablet-accent-text: #0f1a26;
   --sage: #a2cc98;
+  --icon-sun: #f0c869;
   --shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
 }
 
@@ -248,7 +252,7 @@ body,
   20%, 40% { transform: rotate(-8deg); }
 }
 
-/* Icon slot: holds an emoji today, a custom icon (img/svg) later. */
+/* Icon slot: holds an Icon (src/components/Icon.tsx). */
 .hud-icon {
   display: inline-grid;
   place-items: center;
@@ -4212,4 +4216,12 @@ body:has(.scene-pin:hover) .cursor-tooltip {
     padding: 9px 9px 11px;
     font-size: 0.84rem;
   }
+}
+
+/* menno.vg UI icon set */
+.mv-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  overflow: visible;
 }

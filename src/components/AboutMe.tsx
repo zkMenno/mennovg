@@ -3,23 +3,23 @@ import { StationData } from '../data/stations';
 import { CONTACT_LINKS } from '../data/contact';
 import { useContent } from '../data/contentStore';
 import { InlineEditable } from '../admin/InlineEditable';
-import { PaperIcon, PaperIconName } from './PaperIcon';
+import { Icon, IconName } from './Icon';
 import './about.css';
 
 const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
 
 type TabId = 'focus' | 'past' | 'timeline';
 
-const TABS: { id: TabId; label: string; icon: PaperIconName }[] = [
-  { id: 'focus', label: 'Current focus', icon: 'spark' },
-  { id: 'past', label: 'Past experience', icon: 'book' },
-  { id: 'timeline', label: 'AI timeline', icon: 'path' },
+const TABS: { id: TabId; label: string; icon: IconName }[] = [
+  { id: 'focus', label: 'Current focus', icon: 'ai-agent' },
+  { id: 'past', label: 'Past experience', icon: 'time' },
+  { id: 'timeline', label: 'AI timeline', icon: 'workflow' },
 ];
 
-const SOCIALS: { label: string; icon: PaperIconName }[] = [
-  { label: 'LinkedIn', icon: 'linkedin' },
-  { label: 'GitHub', icon: 'github' },
-  { label: 'Substack', icon: 'substack' },
+const SOCIALS: { label: string; icon: IconName }[] = [
+  { label: 'LinkedIn', icon: 'about' },
+  { label: 'GitHub', icon: 'repo' },
+  { label: 'Substack', icon: 'design' },
 ];
 
 /**
@@ -86,12 +86,12 @@ export function AboutMe({ station }: { station: StationData }) {
                 </InlineEditable>
               </span>
               <a className="about__btn about__btn--contact" href={EMAIL_HREF}>
-                <PaperIcon name="mail" size={26} />
+                <Icon name="mail" size={24} />
                 <span className="about__btn-label">Get in touch</span>
               </a>
               {resume && (
                 <a className="about__btn about__btn--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
-                  <PaperIcon name="resume" size={26} />
+                  <Icon name="cv" size={24} />
                   <span className="about__btn-label">Resume</span>
                 </a>
               )}
@@ -102,7 +102,7 @@ export function AboutMe({ station }: { station: StationData }) {
               {socials.map((s) => (
                 <li key={s.label}>
                   <a className="about__social" href={s.link!.href} target="_blank" rel="noreferrer noopener">
-                    <PaperIcon name={s.icon} size={24} />
+                    <Icon name={s.icon} size={22} />
                     <span>{s.label}</span>
                   </a>
                 </li>
@@ -127,7 +127,7 @@ export function AboutMe({ station }: { station: StationData }) {
               className={`tablet-tab about__tab ${tab === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
             >
-              <PaperIcon name={t.icon} size={22} />
+              <Icon name={t.icon} size={20} />
               <span>{t.label}</span>
             </button>
           ))}

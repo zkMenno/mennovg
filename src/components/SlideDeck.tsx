@@ -13,6 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { Deck, Ratio, Rect, slideUrl } from '../data/decks';
 import './tablet.css';
+import { Icon } from './Icon';
 
 const SIZE: Record<Ratio, [number, number]> = { '169': [1200, 675], '43': [1024, 768] };
 /** Below this window width the tablet becomes a full-height phone sheet with the 4:3 slides. */
@@ -836,7 +837,7 @@ function DeckBody({
                 rootRef.current?.focus({ preventScroll: true });
               }}
             >
-              ✕
+              <Icon name="close" size={18} />
             </button>
           </div>
           <p className="deck__tip-text">{activeSpot.spot.tip}</p>
