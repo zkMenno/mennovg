@@ -22,3 +22,4 @@ Next task ID: T-039. Next feedback item: #102.
 
 ## Round 4 hub (https://claude.ai/code/session_01JuyZEUAhM3ffSKiXuWARMr)
 - 10:34 `5fe4d55` deployed (AppInfra #242). ~10:55 `ad9a2a8` (#101 + About Me phone fit) deployed (AppInfra #243). #84/#85 confirmed covered by T-033.
+- 11:05 Menno locked (round 4): builders "up to six" everywhere (#102); EV labels Prototype + Open source, EV button "View code on GitHub" (#103, EV is AGPL-3.0 code + CC BY 4.0 data); GL keeps no builder count; T-003 approved (STATUS.md only, CONTEXT.md retired). Builders out: T-039 (#102/#103), T-011 (perf), T-002+T-003 (docs). Next: "ship" = merge all three, deploy, close the site.
