@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | T-037 phone decks in code (`t-037-phone-decks`)
+- Phones get the DT, GL and EV decks as HTML (`PhoneDeck.tsx` + `phoneDecks.ts` + `src/styles/phone-deck.css`): tabs, swipe, inline tooltips, design crops, sticky CTA bar (#95, #96).
+- Locked values: DT public beta, open source, 9 weeks, up to six builders; GL invite-only beta, 9 weeks; Now = 4 Dec 2026.
+- 56 slide states checked headless (390 and 360, light and dark); screenshots in `collab/tasks/T-037/`.
+- Files: new PhoneDeck/phoneDecks/phone-deck.css + 2 fonts, `SlideDeck.tsx` phone branch. Deviation: EV has 4 slides (14, not 15); DT dated beta entry dropped (no new date).
+
 ## 2026-12-04 | Claude Opus 5.5 | UI icon set from Figma (direct to live)
 - New `src/components/Icon.tsx`: 39 line icons from the Figma "menno.vg — Icons" board (36) plus reset, sound-on, sound-off. 24 px grid, 2 px round stroke in currentColor, one accent piece via `--icon-accent` (sage) / `--icon-sun` set in `index.css`.
 - Wired in: HUD Reset view, Get in touch (chat), menu, settings sound title, close buttons (CloseButton, contact FAB, tablet, deck sheet), tablet project links (repo / external), contact menu email/GitHub/resume, About Me buttons, socials and tabs (PaperIcon no longer used there).
