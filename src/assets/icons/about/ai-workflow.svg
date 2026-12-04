@@ -1,0 +1,7 @@
+<!-- Placeholder until Figma export (PORTFOLIO page, paper-cutout icon for AI workflow implementation) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <path d="M12.5 9.5h11M10.5 12.5l5.5 11.5M25.5 12.5 20 24" stroke="#2a221c" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="9" cy="9.5" r="3.5" fill="#f8f3ea" stroke="#2a221c" stroke-width="2"/>
+  <circle cx="27" cy="9.5" r="3.5" fill="#f8f3ea" stroke="#2a221c" stroke-width="2"/>
+  <circle cx="18" cy="27" r="4" fill="#5c7356" stroke="#2a221c" stroke-width="2"/>
+</svg>

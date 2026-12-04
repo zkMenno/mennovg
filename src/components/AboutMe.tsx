@@ -1,9 +1,15 @@
 import { KeyboardEvent, useRef, useState } from 'react';
-import { StationData } from '../data/stations';
+import { FocusCardId, StationData } from '../data/stations';
 import { CONTACT_LINKS } from '../data/contact';
 import { useContent } from '../data/contentStore';
 import { InlineEditable } from '../admin/InlineEditable';
 import { Icon, IconName } from './Icon';
+import githubSvg from '../assets/icons/about/github.svg?raw';
+import linkedinSvg from '../assets/icons/about/linkedin.svg?raw';
+import substackSvg from '../assets/icons/about/substack.svg?raw';
+import productBuildingIcon from '../assets/icons/about/product-building.svg';
+import aiQaIcon from '../assets/icons/about/ai-qa.svg';
+import aiWorkflowIcon from '../assets/icons/about/ai-workflow.svg';
 import './about.css';
 
 const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
@@ -16,11 +22,17 @@ const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'past', label: 'Past experience', icon: 'time' },
 ];
 
-const SOCIALS: { label: string; icon: IconName }[] = [
-  { label: 'LinkedIn', icon: 'about' },
-  { label: 'GitHub', icon: 'repo' },
-  { label: 'Substack', icon: 'design' },
+const SOCIALS: { label: string; brand: 'linkedin' | 'github' | 'substack'; svg: string }[] = [
+  { label: 'LinkedIn', brand: 'linkedin', svg: linkedinSvg },
+  { label: 'GitHub', brand: 'github', svg: githubSvg },
+  { label: 'Substack', brand: 'substack', svg: substackSvg },
 ];
+
+const FOCUS_ICONS: Record<FocusCardId, string> = {
+  'product-building': productBuildingIcon,
+  'ai-qa': aiQaIcon,
+  'ai-workflow': aiWorkflowIcon,
+};
 
 /**
  * About Me tablet (T-030): tabs on the left (Current focus, with the AI timeline below it / Past experience)
@@ -85,10 +97,10 @@ export function AboutMe({ station }: { station: StationData }) {
                   {station.status}
                 </InlineEditable>
               </span>
-              <a className="about__btn about__btn--contact" href={EMAIL_HREF}>
-                <Icon name="mail" size={24} />
-                <span className="about__btn-label">Get in touch</span>
-                <Icon name="arrow-right" size={20} className="about__btn-trail about__btn-trail--arrow" />
+              <a className="cta-touch about__cta" href={EMAIL_HREF}>
+                <Icon name="mail" size={22} className="cta-touch__icon" />
+                <span className="cta-touch__label">Get in touch</span>
+                <Icon name="arrow-right" size={18} className="cta-touch__arrow" />
               </a>
               {resume && (
                 <a className="about__btn about__btn--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
@@ -104,9 +116,15 @@ export function AboutMe({ station }: { station: StationData }) {
             <ul className="about__socials">
               {socials.map((s) => (
                 <li key={s.label}>
-                  <a className="about__social" href={s.link!.href} target="_blank" rel="noreferrer noopener">
-                    <Icon name={s.icon} size={22} />
+                  <a
+                    className={`about__social about__social--${s.brand}`}
+                    href={s.link!.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    <span className="about__social-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: s.svg }} />
                     <span>{s.label}</span>
+                    <span className="sr-only"> (opens in new tab)</span>
                   </a>
                 </li>
               ))}
@@ -166,13 +184,50 @@ function FocusTab({ station }: { station: StationData }) {
         </InlineEditable>
       </div>
       <ul className="about__cards">
-        {(station.focusCards ?? []).map((card) => (
-          <li key={card.title} className="about__card">
-            <h3 className="about__card-title">{card.title}</h3>
-            <p className="about__card-line">{card.line}</p>
-            <p className="about__card-proof">{card.proof}</p>
-          </li>
-        ))}
+        {(station.focusCards ?? []).map((card) => {
+          const iconSrc = card.id ? FOCUS_ICONS[card.id] : undefined;
+          return (
+            <li key={card.title} className="about__card">
+              <div className="about__card-head">
+                {iconSrc && (
+                  <img
+                    src={iconSrc}
+                    alt=""
+                    aria-hidden="true"
+                    className="about__card-icon"
+                    width={36}
+                    height={36}
+                  />
+                )}
+                <h3 className="about__card-title">{card.title}</h3>
+              </div>
+              <p className="about__card-line">{card.line}</p>
+              <p className="about__card-proof">
+                {card.proofParts
+                  ? card.proofParts.map((part, idx) =>
+                      typeof part === 'string' ? (
+                        <span key={idx} className="about__proof-text">
+                          {part}
+                        </span>
+                      ) : (
+                        <a
+                          key={part.href + part.label}
+                          className="about__proof-link"
+                          href={part.href}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          <span>{part.label}</span>
+                          <span className="sr-only"> (opens in new tab)</span>
+                          <Icon name="external" size={15} className="about__proof-icon" />
+                        </a>
+                      ),
+                    )
+                  : card.proof}
+              </p>
+            </li>
+          );
+        })}
       </ul>
       {(station.timeline ?? []).length > 0 && (
         <section className="about__section" id="ai-timeline" aria-labelledby="about-ai-timeline">

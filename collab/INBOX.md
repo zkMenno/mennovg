@@ -10,6 +10,21 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-040` About Me + Get in touch ready to merge (`t-040-about-me`)
+- **Branch:** `t-040-about-me` from `main` @ `99fbedb`. `npm run build` and `npm test` (5/5) pass. Screenshots: [`collab/reviews/T-040/`](reviews/T-040/).
+- **What changed (#102, #104-#115):**
+  - **#104 Typography:** Phone intro 19 px, card body 18 px, card/section titles 24 px, proof/link lines 16 px, timeline dates 15 px (nothing under 15 px; zero horizontal scroll at 390 x 844 and 360 x 800). Desktop intro and card/experience body 1.125rem (18 px), card titles 1.35rem, proof/timeline dates 0.95rem.
+  - **#105 Focus card icons:** Wired left of each card title (`36 px` desktop, `32 px` phone, `aria-hidden="true"`) via static SVG imports in `src/assets/icons/about/` (placeholders ready for Figma drop-in; see Needs Figma below).
+  - **#106, #107, #102, #108, #111, #112 Copy:** Exact intro, focus card lines, Edge City/dClimate marketing line, RVO "Data analyst, electric vehicles", and EF2 "Front-end developer & graphic designer" + line. `rg -i "e-mobility|up to three" src/` returns zero matches.
+  - **#109 Proof links:** Focus card proof lines render as new-tab links with external-link icon, `(opens in new tab)` sr-only text, accent blue `#2f62a0` (`#8ab6e8` in dark), and 44 px min height on phone.
+  - **#110 AI timeline divider:** 1 px `var(--border)` full-width divider above AI timeline, 32 px above, 24 px below (light + dark).
+  - **#113 Social marks:** Real brand SVGs inlined from `src/assets/icons/about/` (no runtime dependency): GitHub + Substack from `simple-icons` (CC0), LinkedIn from `@tabler/icons` filled `brand-linkedin` (MIT), shapes unaltered, 26 px in site ink (`#2a221c` light / `#f6f1e9` dark), hover/focus brand colours (LinkedIn `#0A66C2`, Substack `#FF6719`, GitHub stays ink), labels under mark, >= 64 px tap targets.
+  - **#114 Status pill:** Kept `"Open to roles & freelance"`. Tested `"Open to roles & freelance jobs"` at 360, 390, and 1440 px with #104 sizes: fits at 1440 px (163/170 px) and 390 px (196/200 px), but overflows at 360 px (196 px in 171 px actions column, causing 8 px horizontal scroll). `"Open to roles & freelance"` fits on one line at all three widths (147/177 px at 1440, 176/208 px at 390, 176/178 px at 360, zero overflow).
+  - **#115 Unified Get in touch button:** Single `.cta-touch` definition in `src/index.css` used by About Me, desktop HUD, and phone dock (yellow About Me CTA removed). Leaf green `#2f7a3e` (5.28:1 AA contrast with white text/icons in light + dark), hover/focus `#256331` + arrow 3 px right (150 ms ease-out, none under reduced motion), 44 px desktop / 48-52 px phone.
+- **Needs Figma:** Replace the 3 placeholder SVGs in `src/assets/icons/about/` (`product-building.svg`, `ai-qa.svg`, `ai-workflow.svg`) with the ready-made paper-cutout icons from Figma "Menno - La Poterie and Portfolio" (PORTFOLIO page). No TSX or CSS edits needed once overwritten.
+- **Files:** `src/components/AboutMe.tsx`, `src/components/about.css`, `src/components/ContactMenu.tsx`, `src/data/stations.ts` (`FocusCard` + `me` entry only), `src/index.css` (Get in touch rules only), `src/assets/icons/about/*`, `collab/reviews/T-040/*`, `collab/INBOX.md`.
+- **Action needed:** Merge (last in round 4 order), drop in the 3 Figma focus-card SVGs, build, and deploy.
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-037` phone decks ready to merge (`t-037-phone-decks`)
 - **Branch:** `t-037-phone-decks` from `main` @ `593e738`. `npm run build` passes. Notes: [`collab/tasks/T-037-phone-decks.md`](tasks/T-037-phone-decks.md).
 - **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "Open source code ↗", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.
