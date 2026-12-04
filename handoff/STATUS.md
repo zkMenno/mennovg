@@ -15,6 +15,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 
 ## In progress / queued
 - **`T-027`** evals poster + Talk to Menno desk target: branch `t-027-poster-menno-desk` @ `ef8ffd4`, ready to merge (not deployed).
+- **`T-031`** scene props (dashboard X + Esc, carport opens dashboard, car + cat line rotation via `src/data/propLines.ts`, instant dog toast, sauna line): branch `t-031-scene-props`, stacked on local merges of T-026 + T-027; merge those first. Not deployed.
 - **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; `T-002`, `T-003` housekeeping.
 - **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`); `LivingRoomScene.tsx` still writes "Loading projects" into the now hidden `#boot-status`; EV open-app button points at GitHub until a live URL is set.
 
