@@ -123,10 +123,10 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
 }
 
 /** Per-project brand for the open-app button: own mark, colours and font (see index.css). */
-const BRANDS: Partial<Record<StationId, { label: string; mark: string; className: string; beta?: boolean }>> = {
-  dnd: { label: 'Open DungeonTracker', mark: dtMark, className: 'brand-btn--dt', beta: true },
-  garden: { label: 'Open GardenLayer', mark: glMark, className: 'brand-btn--gl', beta: true },
-  ev: { label: 'Open EV Shortlist', mark: evMark, className: 'brand-btn--ev' },
+const BRANDS: Partial<Record<StationId, { label: string; mark: string; className: string; tag?: string }>> = {
+  dnd: { label: 'Open DungeonTracker', mark: dtMark, className: 'brand-btn--dt', tag: 'Beta' },
+  garden: { label: 'Open GardenLayer', mark: glMark, className: 'brand-btn--gl', tag: 'Beta' },
+  ev: { label: 'View code on GitHub', mark: evMark, className: 'brand-btn--ev', tag: 'Prototype' },
 };
 
 /** Phone sheet top bar (T-029): project name, Light/Dark, a small open-app button and the X. */
@@ -177,7 +177,7 @@ function ProjectLinks({ station }: { station: StationData }) {
                 <img src={brand.mark} alt="" width={26} height={26} />
               </span>
               <span className="brand-btn__label">{brand.label}</span>
-              {brand.beta && <span className="brand-btn__beta">Beta</span>}
+              {brand.tag && <span className="brand-btn__beta">{brand.tag}</span>}
               <span className="brand-btn__arrow" aria-hidden="true">
                 ↗
               </span>

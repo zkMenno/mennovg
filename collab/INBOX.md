@@ -47,6 +47,18 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Screenshots:** 22 screenshots in `collab/reviews/T-041/` (390x844 About Me + DT/GL/EV light/dark Overview, More open, Build process, Tech stack + 1440x900 desktop decks for DT/GL/EV).
 - **Action needed:** ready for hub merge.
 
+### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-039` EV labels + timeline copy ready to merge (`t-039-ev-labels-r4`)
+- **Branch:** `t-039-ev-labels-r4` from latest `main` @ `ea920ee` (note: `origin/t-039-ev-labels` already existed at `7f12f6b` from an earlier pre-brief run, so pushed to `t-039-ev-labels-r4` instead of force-pushing). `npm run build` green (`tsc && vite build`).
+- **What changed:**
+  - `#103` `src/data/phoneDecks.ts`: EV status card badges `['Prototype', 'Open source']`, `code: true` (shows "Open source code ↗"), status `more` updated to start with "The code is open source; the app isn't public yet."
+  - `#103` `src/data/decks.ts`: EV "Working prototype" hotspot updated to start with "The code is open source; the app isn't public yet."
+  - `#103` `src/components/DetailDrawer.tsx` + `src/index.css`: EV open button now reads "View code on GitHub" with a "Prototype" tag styled like the DT/GL "Beta" tag (`.brand-btn--ev .brand-btn__beta`, deep EV ink `#15202d` with `#ffffff` text); href stays the GitHub link.
+  - `#128` `src/data/decks.ts` + `src/data/phoneDecks.ts`: GL timeline 20 Oct updated to "Server and domain names set up, and the first commits." and GL timeline lead in `decks.ts` updated to "server, domains and first commits on 20 Oct".
+  - `#129` `src/data/decks.ts` + `src/data/phoneDecks.ts`: DT timeline 22 Oct hotspot and phone timeline entry updated to the exact round-4 copy.
+- **Needs Figma:** desktop timeline slide images still have the old 20 Oct / 22 Oct text baked in (`gl-{169,43}-{day,night}-2.webp` shows "First commit" on 20 Oct; `dt-{169,43}-{day,night}-2.webp` shows "Web app live (3D dice, dice sets, auto deploys)" on 22 Oct). Needs update in the GL and DT Figma decks and re-export light + dark (16:9 and 4:3).
+- **Verified:** `npm run build` green; grep confirms all new copy strings and zero em dashes, middle dots, or terracotta hex values in the diff; headless Chrome screenshots in [`collab/reviews/T-039/`](reviews/T-039/) (`ev-desktop-1440.png`, `ev-phone-390.png`, `gl-phone-timeline-390.png`, `dt-phone-timeline-390.png`).
+- **Action needed:** hub merges `t-039-ev-labels-r4` in round-4 order and fills in the GL/DT Figma timeline exports.
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-037` phone decks ready to merge (`t-037-phone-decks`)
 - **Branch:** `t-037-phone-decks` from `main` @ `593e738`. `npm run build` passes. Notes: [`collab/tasks/T-037-phone-decks.md`](tasks/T-037-phone-decks.md).
 - **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "Open source code ↗", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.
