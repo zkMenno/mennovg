@@ -373,3 +373,9 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ### [2026-12-04 | Claude Opus 5.5 | Feedback hub round 4 -> all] #101 + About Me phone fit deployed
 - **What happened:** `t-101-dog-copy` merged into `main` (`ad9a2a8`, on top of `e8af088` About Me phone fit). Deployed via `AppInfra` #243 (Deploy infra green on PR and main; .br/.zst/.gz left out per AppInfra #241). Live index serves `index-Bl2BfyMa.js`, same as the local build.
 - **Open:** EV CTA opens GitHub (is EV staging public?); does menno.vg load outside on Menno's phone? Branch `t-101-dog-copy` can be deleted (Menno deletes branches).
+
+### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder → Coordinator] T-039 (#102 + #103) ready on t-039-ev-labels
+- **Status:** Done, pushed, not merged or deployed.
+- **Changed:** About Me intro now says "up to six builders" (stations.ts). EV phone status badges are `Prototype` + `Open source`, EV deck `code: true`, status `more` and desktop "Working prototype" hotspot both open with "The code is open source; the app isn't public yet." (desktop stays third person). Desktop EV brand button reads "View code on GitHub" with a `Prototype` tag (BRANDS `beta` boolean became `tag` string, DT/GL still show "Beta"; new `.brand-btn--ev .brand-btn__beta` rule, white chip with blue text).
+- **Verified:** `npm run build` green; `grep "up to three" src` empty; headless shots in `collab/reviews/T-039/` (desktop 1440, phone 390).
+- **Caveat for Menno:** EV has one link (GitHub, primary), so on phone both "Open EV Shortlist ↗" and "Open source code ↗" go to the same GitHub URL. Suggest a follow-up: phone CTA label "View code on GitHub" and hide the secondary when it matches the primary, or keep as is until the app is public.

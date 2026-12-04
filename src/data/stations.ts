@@ -142,7 +142,7 @@ export const STATIONS: Record<StationId, StationData> = {
     status: 'Open to roles & freelance',
     description:
       // About Me intro: blank line = new paragraph, **text** = bold (rendered by AboutMe.tsx).
-      "I design **the workflows that let AI agents ship real software**, and I'm **the quality gate**. Nothing counts as done until tests and screenshots pass, and anything touching stored data, sign-in or privacy waits for my sign-off.\n\nEach build runs as a small team of AI agents with fixed roles: a coordinator, up to three builders who never touch the same files, and a merge desk. When a bug slips through, I log which check should have caught it, and repeated misses become new review rules.\n\nBefore this: **data analysis, front-end and content marketing** in climate tech, e-mobility and web3.",
+      "I design **the workflows that let AI agents ship real software**, and I'm **the quality gate**. Nothing counts as done until tests and screenshots pass, and anything touching stored data, sign-in or privacy waits for my sign-off.\n\nEach build runs as a small team of AI agents with fixed roles: a coordinator, up to six builders who never touch the same files, and a merge desk. When a bug slips through, I log which check should have caught it, and repeated misses become new review rules.\n\nBefore this: **data analysis, front-end and content marketing** in climate tech, e-mobility and web3.",
     stats: [],
     highlights: [],
     focusCards: [

@@ -4099,6 +4099,10 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   width: 26px;
   height: 20px;
 }
+.brand-btn--ev .brand-btn__beta {
+  background: #ffffff;
+  color: #1f4a70;
+}
 .brand-btn--ev:hover {
   box-shadow: 0 8px 20px rgba(59, 120, 174, 0.4);
 }

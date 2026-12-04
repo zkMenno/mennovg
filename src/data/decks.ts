@@ -294,7 +294,7 @@ const EV_SHORTLIST: Deck = {
           h('Compare and shortlist', 'Put up to four cars side by side and save a shortlist to come back to.', [556, 444, 244, 72], [496, 412, 488, 63]),
           h('Every number has a source', 'Each figure traces to a fact with its source, date, confidence and licence, from 7 open data sources. Estimates are labelled.', [40, 533, 374, 103], [40, 491, 466, 76]),
           h('A finder, not a marketplace', 'EV Shortlist sells nothing. Once you know which car fits, it points you to real listings.', [426, 533, 374, 103], [518, 491, 466, 76]),
-          h('Working prototype', 'Not public yet. Menno walks the launch checklist and approves the three launch guides first.', [830, 90, 330, 127], [40, 583, 227, 145]),
+          h('Working prototype', 'The code is open source; the app isn\'t public yet. Menno walks the launch checklist and approves the three launch guides first.', [830, 90, 330, 127], [40, 583, 227, 145]),
           h('301 PRs merged', 'Merged pull requests in the EV Shortlist repo, each reviewed by a fresh agent before it landed.', [830, 229, 330, 127], [279, 583, 227, 145]),
           h('90 decisions logged', 'Every product and tech choice sits in DECISIONS.md with its date and reason, so no chat re-argues it.', [830, 369, 330, 127], [518, 583, 227, 145]),
           h('419 EVs', 'Variants on staging, each with range, charging and price figures that trace back to a source.', [830, 508, 330, 127], [757, 583, 227, 145]),

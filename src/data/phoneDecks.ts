@@ -598,7 +598,7 @@ const EV: PhoneDeckData = {
   prefix: 'ev',
   name: 'EV Shortlist',
   cta: 'Open EV Shortlist',
-  code: false,
+  code: true,
   slides: [
     {
       id: 'overview',
@@ -613,9 +613,9 @@ const EV: PhoneDeckData = {
           kind: 'status',
           title: 'Working prototype',
           url: 'staging.evshortlist.com',
-          badges: ['On staging'],
+          badges: ['Prototype', 'Open source'],
           meta: 'Launch go/no-go under way',
-          more: 'Not public yet. I walk the launch checklist and approve the three launch guides before the go.',
+          more: 'The code is open source; the app isn\'t public yet. I walk the launch checklist and approve the three launch guides before the go.',
         },
         {
           kind: 'cards',
