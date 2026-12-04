@@ -321,7 +321,8 @@ export const STATIONS: Record<StationId, StationData> = {
     ],
     stack: ['Next.js', 'TypeScript', 'Python Pipeline', 'JSON Schema', 'Postgres + PostGIS'],
     links: [
-      { label: 'View on GitHub', href: 'https://github.com/zkMenno/EV-Shortlist', primary: true, external: true },
+      { label: 'Visit EV Shortlist', href: 'https://evshortlist.com', primary: true, external: true },
+      { label: 'View code on GitHub', href: 'https://github.com/zkMenno/EV-Shortlist', external: true },
     ],
     camera: {
       position: [4.3, 2.95, 0.7],
