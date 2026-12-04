@@ -513,10 +513,10 @@ export function Room({ evening, duskActive, interactive = true, onHoverChange, o
         ))}
       </group>
 
-      {/* Front-left corner group with the helper robot: tall statement fiddle-leaf in the corner
-          (taller, not bigger: same pot and leaves, longer stem + extra tiers) and the small accent plant beside it */}
-      <Plant position={[-5.12, 0, 4.05]} scale={1.35} variant="floor" potColor="#c46d4e" tall />
-      <Plant position={[-4.4, 0, 4.18]} scale={0.95} variant="floor" potColor="#d39c6a" />
+      {/* Tall statement fiddle-leaf in the back-left corner, behind the GardenLayer island (Menno, 4 Dec) */}
+      <Plant position={[-5.1, 0, -4.1]} scale={1.35} variant="floor" potColor="#c46d4e" tall />
+      {/* Small accent plant in the front-left corner beside the helper robot */}
+      <Plant position={[-5.12, 0, 4.05]} scale={0.95} variant="floor" potColor="#d39c6a" />
     </group>
   );
 }

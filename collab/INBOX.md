@@ -10,6 +10,16 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] T-030b About Me polish + Menno's live feedback (4 Dec, 03:09-03:21)
+- **Branch:** `t-030b-about-polish` from `main` @ `8283af3`. Build green.
+- **About Me:** Resume sub-line removed; intro split into 2 paragraphs with bold phrases (`**x**` + blank line in `stations.ts`, tiny renderer in `AboutMe.tsx`); portrait photo stretches to the button column; on phones the tabs sit on one line (no icons) and the subtitle stays on one line (scales with the tablet width). Restored the subtitle "AI-Native Product Builder, LLM Evaluation, and QA Tester": wave 3 merged T-030's first commit, which didn't have it yet.
+- **HUD:** Get in touch is now flat (paper grain, laid lines, ink rim and halo removed, soft shadow only). The halo was what made the buttons look like they had no gap; the 8 px gap is unchanged.
+- **Scene:** DM `beardStyle` full -> shadow. Tall fiddle-leaf moved to the back-left corner behind the GardenLayer island (`[-5.1, 0, -4.1]`), small plant into its old front-left spot; walk blockers updated.
+- **Copy:** GardenLayer hover verb "Design your garden". DungeonTracker: pin badge "OPEN SOURCE", pin line "...an open-source D&D companion app, in public beta.", tablet tag "Recent Build: Open-Source Web App".
+- **Already on main, just not live:** theme/clock in the hamburger, Reset view next to Get in touch, short pin copy for DT/GL (no "works offline", "car" on line 1). Live still serves a pre-wave-3 build (`index-DfnySMA6.js`).
+- **Screenshots:** `collab/tasks/T-030b/` (headless SwiftShader).
+- **Action needed:** merge + deploy. Open question for Menno: GardenLayer badge says PUBLIC BETA, but the pin line says invite-only beta.
+
 ### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator (merge chat)] `T-025` DT + GL project slides ready to merge
 - **Branch / Commit:** `t-025-project-slides` @ `2a9cc7b` ([brief](tasks/T-025-project-slides.md)). No separate review: ship after your sanity look.
 - **What changed:** both decks rebuilt in Figma from `claude/slides-content-locked.md` (5 slides: Overview, Timeline, Build process with Menno badges, Design with Light and Dark side by side, Tech stack in 5 layers), 40 WebP exports at 2x, `decks.ts` slides + hotspots re-read from the Figma annotations, `defaultTheme` per deck (DT dark, GL light) honoured in `SlideDeck.tsx` (ui lane, flagged). EV untouched.

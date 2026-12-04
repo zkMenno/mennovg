@@ -227,7 +227,7 @@ export function StationDnD({
           hat="beanie"
           hatColor="#7a3b34"
           hasBeard
-          beardStyle="full"
+          beardStyle="shadow"
           beardColor="#4a3628"
           seated
           hasGlasses

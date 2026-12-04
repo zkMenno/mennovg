@@ -184,65 +184,43 @@ body,
   font-weight: 700;
   letter-spacing: 0.01em;
   /* Leaf-green CTA (Menno, 3 Dec 2026): blue stays the site accent, but Get in touch
-     gets its own colour so it pops off the wood. Dark ink rim = paper-cutout edge. */
+     gets its own colour so it pops off the wood. Flat fill like the rest of the UI
+     (Menno, 4 Dec 2026: paper texture, ink rim and halo removed). */
   border: 0;
   color: #ffffff;
-  /* Paper texture: fibre grain (inline SVG noise, CSP-safe data URI), faint laid lines, top sheen. */
-  --cta-paper: #2f7a3e;
-  background-color: var(--cta-paper);
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 52%),
-    repeating-linear-gradient(-12deg, rgba(10, 40, 16, 0.07) 0 1px, transparent 1px 5px),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.16 0 0 0 0 0.06 0 0 0 0.3 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-size: auto, auto, 140px 140px;
-  text-shadow: 0 1px 0 rgba(12, 40, 18, 0.55);
-  box-shadow:
-    inset 0 -2px 0 rgba(10, 40, 16, 0.35),
-    0 0 0 2.5px #16301c,
-    0 4px 0 2.5px #16301c,
-    0 0 0 6px rgba(205, 238, 190, 0.6),
-    0 14px 28px rgba(16, 40, 22, 0.42);
+  --cta-fill: #2f7a3e;
+  background: var(--cta-fill);
+  box-shadow: 0 6px 16px rgba(16, 40, 22, 0.3);
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 .hud-btn--cta:hover,
 .hud-btn--cta.is-open {
-  --cta-paper: #378a47;
-  background-color: var(--cta-paper);
+  --cta-fill: #378a47;
+  background: var(--cta-fill);
   color: #ffffff;
   transform: translateY(-1px);
 }
 
-/* Pressed: the sheet sinks onto its ink edge. */
 .hud-btn--cta:active {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 -1px 0 rgba(10, 40, 16, 0.35),
-    0 0 0 2.5px #16301c,
-    0 1px 0 2.5px #16301c,
-    0 0 0 6px rgba(205, 238, 190, 0.6),
-    0 6px 14px rgba(16, 40, 22, 0.36);
+  transform: translateY(1px);
+  box-shadow: 0 3px 8px rgba(16, 40, 22, 0.28);
 }
 
 .hud-btn--cta:focus-visible {
   outline: 2px solid var(--tablet-accent);
-  outline-offset: 6px;
+  outline-offset: 3px;
 }
 
 .theme-evening .hud-btn--cta {
-  --cta-paper: #3a8a49;
+  --cta-fill: #3a8a49;
   color: #ffffff;
-  box-shadow:
-    inset 0 -2px 0 rgba(10, 40, 16, 0.4),
-    0 0 0 2.5px rgba(6, 18, 9, 0.95),
-    0 4px 0 2.5px rgba(6, 18, 9, 0.95),
-    0 0 0 6px rgba(140, 210, 140, 0.35),
-    0 14px 28px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
 .theme-evening .hud-btn--cta:hover,
 .theme-evening .hud-btn--cta.is-open {
-  --cta-paper: #43995a;
+  --cta-fill: #43995a;
 }
 
 @media (prefers-reduced-motion: reduce) {
