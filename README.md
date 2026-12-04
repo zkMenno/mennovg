@@ -18,7 +18,7 @@ npm run dev
 
 ## Updating personal details & project cards
 
-Edit [`src/data/stations.ts`](src/data/stations.ts) to update your bio, social links, resume URL, project stats, highlights, or camera angles. Drop your resume PDF into `public/resume.pdf` and point the `Resume (PDF)` link to `/resume.pdf`.
+Edit [`src/data/stations.ts`](src/data/stations.ts) for station details, links and camera angles, [`src/data/decks.ts`](src/data/decks.ts) for the project slide decks, and [`src/data/contact.ts`](src/data/contact.ts) for contact links. To self-host the resume, drop the PDF into `public/resume.pdf` and point the Resume link in `src/data/contact.ts` to `/resume.pdf`.
 
 ## Production build & VPS deploy
 
