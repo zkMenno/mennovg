@@ -10,6 +10,7 @@ import substackSvg from '../assets/icons/about/substack.svg?raw';
 import productBuildingIcon from '../assets/icons/about/product-building.svg';
 import aiQaIcon from '../assets/icons/about/ai-qa.svg';
 import aiWorkflowIcon from '../assets/icons/about/ai-workflow.svg';
+import { BrandLockup } from './BrandMark';
 import './about.css';
 
 const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
@@ -130,6 +131,9 @@ export function AboutMe({ station }: { station: StationData }) {
               ))}
             </ul>
           )}
+          <a className="about__brand" href="https://menno.vg" aria-label="menno.vg">
+            <BrandLockup size={30} />
+          </a>
         </aside>
 
         <div className="about__tabs" role="tablist" aria-label="About Menno" onKeyDown={onTabKey}>

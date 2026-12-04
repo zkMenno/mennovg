@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | Logo: Pixel sprout rolled out (direct to main)
+- New logo (Figma PORTFOLIO page, Pixel sprout variations #01 plus two side veins in the natural leaf): `src/components/BrandMark.tsx` (`BrandMark`, `BrandLockup`), cuts are SVG mask holes so it works on any background; colour via `--brand-leaf` (sage day, sprout green evening).
+- Top-left HUD logo (`.hud-logo`, click resets the camera), signature lockup at the bottom of the About Me sidebar, loader mark replaced (leaves unfold with the existing `boot-leaf-unfold`).
+- Favicons: `public/favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192/512.png`, `site.webmanifest`; links sit before SEO_HEAD_START. An admin-uploaded favicon (server injection) would still override, if one exists.
+- Wordmark ".vg" in DM Mono 500 (self-hosted woff2 from @fontsource/dm-mono, OFL kept).
+
 ## 2026-12-04 | Gemini (Antigravity) | Merge Desk: Round 4 wave (`T-011`, `T-040`, `T-041`, `T-039`, `T-002`/`T-003`)
 - Merged all 5 finished Round 4 branches into `main` one at a time: `t-011-performance-smoothness` (instancing, warmup, twist sign, pin jitter fix, phone pin CTA), `t-040-about-me` (typography, copy, proof links, brand icons, unified leaf-green Get in touch), `t-041-phone-deck-frame` (device frame, per-brand DT/GL/EV tokens, More/Less, back-swipe), `t-039-ev-labels-r4` (EV Prototype/Open-source labels + GL/DT timeline copy), and `t-002-003-docs-tidy` (Studio wording + retired `collab/CONTEXT.md`).
 - Compared `origin/t-039-ev-labels-r4` vs `origin/t-039-ev-labels` (`7f12f6b`) and kept Menno's `https://evshortlist.com` primary link (`Visit EV Shortlist` + `Coming soon` desktop tag, `Visit EV Shortlist (coming soon)` phone CTA, GitHub secondary link) alongside the Round 4 Prototype/Open-source labels and GL/DT timeline copy.

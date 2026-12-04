@@ -670,3 +670,20 @@
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 }
+
+/* Logo signature at the bottom of the sidebar */
+.about__brand {
+  margin-top: auto;
+  align-self: flex-start;
+  color: var(--text);
+  text-decoration: none;
+  opacity: 0.9;
+}
+.about__brand:hover {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .about__brand {
+    display: none;
+  }
+}
