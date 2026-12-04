@@ -42,6 +42,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Done (2026-12-04)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
+| T-032, T-034, T-036, #94 | Load into Studio, Get in touch popup, Light default, 2-min day cycle (T-032); doghouse, GL pendants, invite-only beta, full-width + blue pin cards, DM + player 4 faces (T-034); poster-first load, scene split (T-036); settings stripe texture removed | `ui` / `scene` / `perf` | 2026-12-04 | `5cc0665`, deployed (`AppInfra` #240; precompressed sidecars left out, see AppInfra handoff issue) |
 | T-025..T-031 | Wave 3: DT/GL decks rebuilt (T-025), toast icons (T-026), evals poster (T-027), settings popup + theme toggle (T-028, Get in touch leaf green per Menno), tablet round 2 (T-029), About Me rebuild (T-030), scene props (T-031) | `ui` / `scene` / `content` | 2026-12-04 | `8283af3`, deployed (`AppInfra` #235) |
 
 ## Done (2026-12-03)

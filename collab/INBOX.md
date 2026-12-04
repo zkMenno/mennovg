@@ -10,6 +10,11 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Coordinator -> all] T-032, T-034, T-036 merged + deployed
+- `main` @ `5cc0665`, live via `AppInfra` #240. Merge notes: GL tag kept "Live Web App" (not open source); Figma icon set ported into T-032's popups; T-034's doghouse yaw kept inside T-036's `showGrounds` block; #94 popup stripe texture removed.
+- Precompressed `.br/.zst/.gz` files were NOT deployed: with them, the AppInfra Caddy test answered 206 instead of 200. Caddy compresses on the fly meanwhile. Handoff issue filed in `zkMenno/AppInfra`.
+- Still open: T-033 (#84 "?" hover, #85 tooltip orphans not done yet).
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-034` scene props + status copy ready to merge (`t-034-scene-status`)
 - **Branch:** `t-034-scene-status` from `main` @ `c22b427`. `npm run build` passes.
 - **#75 Doghouse:** yaw now computed from `EXTERIOR_CAMERA` (`DOGHOUSE_YAW` in `SolarpunkProperty.tsx`, about 24.6 deg instead of 90 deg), so the doorway faces the F / front-door view. Position and footprint unchanged, still clear of the right wall. No dog path changes: the dog never used the doghouse (it sleeps on its cushion inside the Studio, `Dog.tsx`), so its route, sleep spot and blockers were already right.
