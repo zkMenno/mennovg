@@ -92,10 +92,7 @@ export function AboutMe({ station }: { station: StationData }) {
               {resume && (
                 <a className="about__btn about__btn--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
                   <PaperIcon name="resume" size={26} />
-                  <span className="about__btn-text">
-                    <span className="about__btn-label">Resume</span>
-                    <span className="about__btn-sub">Two pages, Google Doc</span>
-                  </span>
+                  <span className="about__btn-label">Resume</span>
                 </a>
               )}
             </div>
@@ -156,16 +153,16 @@ function FocusTab({ station }: { station: StationData }) {
   const { updateStation } = useContent();
   return (
     <>
-      <p className="about__intro">
+      <div className="about__intro">
         <InlineEditable
           value={station.description}
           multiline
           label="Edit intro"
           onSave={(v) => updateStation(station.id, { description: v })}
         >
-          {station.description}
+          <RichText text={station.description} />
         </InlineEditable>
-      </p>
+      </div>
       <ul className="about__cards">
         {(station.focusCards ?? []).map((card) => (
           <li key={card.title} className="about__card">
@@ -175,6 +172,19 @@ function FocusTab({ station }: { station: StationData }) {
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+/** Tiny formatter for the intro: blank line = new paragraph, **text** = bold. No HTML injection. */
+function RichText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\n\s*\n/).map((para, i) => (
+        <p key={i}>
+          {para.split(/\*\*(.+?)\*\*/g).map((part, j) => (j % 2 === 1 ? <strong key={j}>{part}</strong> : part))}
+        </p>
+      ))}
     </>
   );
 }
