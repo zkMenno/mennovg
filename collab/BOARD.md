@@ -10,25 +10,10 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| T-030 | About Me rebuild: tabs, intro, 3 focus cards, past experience, slim sidebar, pin framing (#72-#74) | `content` / `ui` | Claude Opus 5.5 (claude.ai), 2026-12-04 | `t-030-about-me` | Brief in feedback hub chat (4 Dec) |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| T-037 | Phone decks in HTML: tabs, swipe, inline tooltips, sticky "Open <deck> ↗" CTA (#95, #96) | `ui` + `content` | Claude Opus 5.5 (claude.ai), 2026-12-04 | none (Coordinator sanity look) | `t-037-phone-decks` ([notes](tasks/T-037-phone-decks.md), screenshots [`T-037/`](tasks/T-037/)) |
-| T-038 | Mobile UX audit + 3D touch controls + landing framing + phone sizing (#97-#100): Menno-centred load view (portrait preset), pan/pinch/twist/double-tap, + / − / reset, one-time touch hint, phone dock + bottom sheets, compact tap-to-expand pins, collision pass, phone toasts, posters re-captured | `ui` + `scene` (camera) (+ `StationWrapper.tsx` pin tap) | Claude Opus 5.5 (claude.ai), 2026-12-04 | none (Coordinator sanity look) | `t-038-mobile-ux` ([audit](tasks/T-038-mobile-audit.md), screenshots [`T-038/`](tasks/T-038/)) |
-| T-034 | Doghouse faces the F view, GL pendants out of the hover area, GL invite-only beta copy, full-width pin cards, blue active pin, new DM look, player 4 no stubble (#75, #81, #88, #90-#93) | `scene` / `content` / `ui` (pin CSS) | Claude Opus 5.5 (claude.ai), 2026-12-04 | none (Coordinator sanity look) | `t-034-scene-status`, screenshots [`T-034/`](tasks/T-034/) |
-| T-033 | Slides fixes: DT timeline 9 weeks + Now, builders six, "?" badge hover/tap, tooltip orphans (#82, #84-#86), Design-panel crash fix | `content` + `ui` (deck) + Figma | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (merge chat ships) | `t-033-slides-fixes` ([notes](tasks/T-033-slides-fixes.md)) |
-| T-025 | DT + GL decks rebuilt (5 slides, timeline, Menno badges, light/dark design, deeper tech stack), exported and wired; per-deck default theme | `content` + Figma (+ `SlideDeck.tsx`) | Claude Opus 5.5 (Claude Code) | none (merge chat ships) | `t-025-project-slides` |
-| T-026 | Prop toasts show their own `SceneIcon` instead of an emoji; mower + dog line rotation | `ui` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code) | Coordinator (merge sanity) | `t-026-toast-icons` |
-| T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md)) |
-| T-028 | HUD + settings popup + sunflower accent + fonts + toast polish (feedback #47-#53, #55, #58, #71) | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-04 | Merge chat (sanity look) | `t-028-hud-settings`, notes [`T-028-hud-settings.md`](tasks/T-028-hud-settings.md) |
-| T-029 | Tablet shell round 2 (#62-#64, #66-#68) | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (self-checked) | `t-029-tablet-round2`, [notes](tasks/T-029-tablet-round2.md) |
-| T-026 | Prop toasts show their own `SceneIcon` instead of an emoji; mower + dog line rotation | `ui` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code) | Coordinator (merge sanity) | `t-026-toast-icons` |
-| T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md)) |
-| T-031 | Scene props: dashboard X + Esc, carport opens dashboard, car + cat line rotation, instant dog toast, sauna line (#54, #56, #57, #59-#61) | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-031-scene-props` ([brief](tasks/T-031-scene-props.md)), stacked on T-026 + T-027 |
-| T-036 | First-load speed (#89): shell/scene split, precompressed br/zst/gz, poster-first loader, inside first, deferred bloom + grounds | `ui` + `scene` (perf) | Claude Opus 5.5 (claude.ai), 2026-12-04 | none (Coordinator sanity look) | `t-036-first-load` ([brief](tasks/T-036-first-load.md)), stacked on `t-032-hud-theme` |
-| T-032 | HUD + theme + load view: load straight into the Studio, Get in touch popup (Settings twin), Light default, Day cycle 120 s on loop (#76-#80) | `ui` (+ `timeOfDay.ts`, `contact.ts`) | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-032-hud-theme` from `main` @ `c22b427` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
@@ -45,6 +30,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Done (2026-12-04)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
+| T-030, T-033, T-037, T-038 | About Me rebuild (T-030); slides fixes (T-033); phone decks in HTML with sticky CTA (T-037); mobile UX: Menno-centred phone load view, touch pan/pinch/twist/double-tap + on-screen controls, phone dock, pin tags under titles, collision pass, phone toasts, bigger popup text (T-038, incl. Menno's phone round 2) | `ui` / `content` / `scene` | 2026-12-04 | merged to `main`, deployed (see STATUS) |
 | T-032, T-034, T-036, #94 | Load into Studio, Get in touch popup, Light default, 2-min day cycle (T-032); doghouse, GL pendants, invite-only beta, full-width + blue pin cards, DM + player 4 faces (T-034); poster-first load, scene split (T-036); settings stripe texture removed | `ui` / `scene` / `perf` | 2026-12-04 | `5cc0665`, deployed (`AppInfra` #240; precompressed sidecars left out, see AppInfra handoff issue) |
 | T-025..T-031 | Wave 3: DT/GL decks rebuilt (T-025), toast icons (T-026), evals poster (T-027), settings popup + theme toggle (T-028, Get in touch leaf green per Menno), tablet round 2 (T-029), About Me rebuild (T-030), scene props (T-031) | `ui` / `scene` / `content` | 2026-12-04 | `8283af3`, deployed (`AppInfra` #235) |
 
