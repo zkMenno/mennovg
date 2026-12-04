@@ -4,6 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { sceneBus } from './sceneBus';
+import { GLIDE_DURATION } from './cameraTiming';
 import {
   EXTERIOR_CAMERA,
   OVERVIEW_CAMERA,
@@ -19,8 +20,7 @@ interface CameraRigProps {
   onDragChange?: (dragging: boolean) => void;
 }
 
-/** Seconds the camera takes to glide to a view; the tablet popup waits for it (App.tsx). */
-export const GLIDE_DURATION = 0.68;
+export { GLIDE_DURATION };
 /** Reset-camera glide (HUD button / R): ~600 ms, shorter under prefers-reduced-motion. */
 const RESET_GLIDE_DURATION = 0.6;
 const RESET_GLIDE_DURATION_REDUCED = 0.22;
@@ -29,14 +29,25 @@ function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 }
 
+function presetFor(viewMode: ViewMode) {
+  return viewMode === 'exterior'
+    ? EXTERIOR_CAMERA
+    : viewMode === 'overview'
+      ? OVERVIEW_CAMERA
+      : STATIONS[viewMode].camera;
+}
+
 export function CameraRig({ viewMode, resetNonce, cameraResetNonce = 0, onDragChange }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
 
-  const startPos = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.position));
-  const startTarget = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.target));
-  const desiredPos = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.position));
-  const desiredTarget = useRef(new THREE.Vector3(...EXTERIOR_CAMERA.target));
+  // Start on the preset of the first view (T-036: the site opens inside, on the overview).
+  const initialPreset = useRef(presetFor(viewMode)).current;
+  const startPos = useRef(new THREE.Vector3(...initialPreset.position));
+  const startTarget = useRef(new THREE.Vector3(...initialPreset.target));
+  const desiredPos = useRef(new THREE.Vector3(...initialPreset.position));
+  const desiredTarget = useRef(new THREE.Vector3(...initialPreset.target));
+  const firstRun = useRef(true);
 
   const isAnimating = useRef(false);
   const animElapsed = useRef(0);
@@ -45,12 +56,17 @@ export function CameraRig({ viewMode, resetNonce, cameraResetNonce = 0, onDragCh
   const lastCameraReset = useRef(cameraResetNonce);
 
   useEffect(() => {
-    const preset =
-      viewMode === 'exterior'
-        ? EXTERIOR_CAMERA
-        : viewMode === 'overview'
-          ? OVERVIEW_CAMERA
-          : STATIONS[viewMode].camera;
+    const preset = presetFor(viewMode);
+    // First mount: snap to the load view instead of gliding, so the first frame matches the poster.
+    if (firstRun.current) {
+      firstRun.current = false;
+      camera.position.set(...preset.position);
+      if (controlsRef.current) {
+        controlsRef.current.target.set(...preset.target);
+        controlsRef.current.update();
+      }
+      return;
+    }
 
     startPos.current.copy(camera.position);
     if (controlsRef.current) {

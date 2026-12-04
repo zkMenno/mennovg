@@ -1,9 +1,7 @@
-import * as THREE from 'three';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
 import { Hud, THEME_ORDER } from './components/Hud';
 import { CloseButton } from './components/CloseButton';
-import { AdminOverlay } from './admin/AdminOverlay';
+import { useContent } from './data/contentStore';
 import {
   CYCLE_SECONDS,
   INITIAL_THEME,
@@ -14,14 +12,12 @@ import {
   writeStoredTheme,
 } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
-import { OVERVIEW_CAMERA, StationId, ViewMode } from './data/stations';
-import { LivingRoomScene } from './scene/LivingRoomScene';
-import { GLIDE_DURATION } from './scene/CameraRig';
-import { detectInitialTier, QualityTier, tierDpr } from './scene/PerformanceGovernor';
+import { StationId, ViewMode } from './data/stations';
+import { GLIDE_DURATION } from './scene/cameraTiming';
+import { detectInitialTier, QualityTier } from './scene/qualityTier';
 import { soundscape } from './scene/soundscape';
 import { SoundMode, readSoundMode, soundEffects, writeSoundMode } from './scene/soundEffects';
 import { sceneBus } from './scene/sceneBus';
-import { nearestInteractable } from './scene/WalkingMenno';
 import { SceneIcon, SceneIconName } from './components/SceneIcon';
 
 /** Must match the close transition on .tablet-backdrop--closing in index.css. */
@@ -32,6 +28,33 @@ const PROP_TOAST_EXIT_MS = 150;
 const DetailDrawer = lazy(() =>
   import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
 );
+const AdminOverlay = lazy(() => import('./admin/AdminOverlay').then((m) => ({ default: m.AdminOverlay })));
+
+// T-036: three.js, the 3D scene and its helpers live in their own chunk. The fetch starts the
+// moment this module runs (in parallel with the poster), so the shell and HUD never wait for it.
+const studioChunk = import('./scene/StudioCanvas');
+type StudioModule = Awaited<typeof studioChunk>;
+let studioModule: StudioModule | null = null;
+void studioChunk.then((m) => {
+  studioModule = m;
+});
+const StudioCanvas = lazy(() => studioChunk);
+
+/** The site opens inside the Studio (T-032 #76); F / the front door go outside. */
+const INITIAL_VIEW: ViewMode = 'overview';
+/** Poster -> canvas crossfade; must match .boot-loader transition in index.html. */
+const POSTER_FADE_MS = 300;
+
+/** Admin UI only loads for a signed-in admin or the /admin login. */
+function LazyAdmin() {
+  const { isAdmin, showLoginModal } = useContent();
+  if (!isAdmin && !showLoginModal) return null;
+  return (
+    <Suspense fallback={null}>
+      <AdminOverlay />
+    </Suspense>
+  );
+}
 
 /**
  * `text-wrap: balance` shortens the lines but never shrinks the box, so a balanced 2-line
@@ -62,8 +85,8 @@ interface PropToastState {
 }
 
 export function App() {
-  // Opens straight inside the Studio (T-032 #76), in Light unless the visitor picked a theme before (#79).
-  const [viewMode, setViewMode] = useState<ViewMode>('overview');
+  const [viewMode, setViewMode] = useState<ViewMode>(INITIAL_VIEW);
+  // Light unless the visitor picked a theme before (T-032 #79).
   const [lightingMode, setLightingMode] = useState<LightingMode>(INITIAL_THEME);
   const [evening, setEvening] = useState<boolean>(() => isNight(timeState.hours));
   const [duskActive, setDuskActive] = useState<boolean>(() => isDuskOrNight(timeState.hours));
@@ -80,6 +103,9 @@ export function App() {
   const [propToast, setPropToast] = useState<PropToastState | null>(null);
 
   const [sceneReady, setSceneReady] = useState(false);
+  // Outdoor grounds mount on idle after the first frame; going outside waits for them (T-036).
+  const [groundsReady, setGroundsReady] = useState(false);
+  const pendingExteriorRef = useRef(false);
 
   const toastTimerRef = useRef<number | null>(null);
   const propToastOpenRef = useRef(false);
@@ -200,37 +226,37 @@ export function App() {
 
   // Safety net: never leave the loading screen up if WebGL or an asset stalls
   useEffect(() => {
-    const fallback = window.setTimeout(() => setSceneReady(true), 6000);
+    const fallback = window.setTimeout(() => setSceneReady(true), 12000);
     return () => window.clearTimeout(fallback);
   }, []);
 
-  // Fade out and remove the instant HTML boot splash once the first 3D frames render,
-  // then quietly preload the DetailDrawer chunk & click SFX on idle so interactions are instant.
+  // Crossfade the poster loader into the live canvas once the first 3D frame is up, then quietly
+  // preload the DetailDrawer chunk & click SFX so interactions are instant.
   useEffect(() => {
     if (!sceneReady) return;
     soundEffects.scheduleLazyPreload();
-    const loader = document.getElementById('boot-loader');
     const preloadTimer = window.setTimeout(() => {
       void import('./components/DetailDrawer');
     }, 1200);
+    const loader = document.getElementById('boot-loader');
     if (!loader) return () => window.clearTimeout(preloadTimer);
-    const bar = document.getElementById('boot-bar');
-    if (bar) {
-      bar.classList.add('has-progress');
-      bar.style.width = '100%';
-    }
-    const hideTimer = window.setTimeout(() => {
-      loader.classList.add('is-hidden');
-    }, 100);
-    const removeTimer = window.setTimeout(() => {
-      loader.remove();
-    }, 700);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    loader.classList.add('is-hidden');
+    const removeTimer = window.setTimeout(() => loader.remove(), reduced ? 0 : POSTER_FADE_MS + 60);
     return () => {
       window.clearTimeout(preloadTimer);
-      window.clearTimeout(hideTimer);
       window.clearTimeout(removeTimer);
     };
   }, [sceneReady]);
+
+  const handleGroundsReady = useCallback(() => {
+    setGroundsReady(true);
+    if (pendingExteriorRef.current) {
+      pendingExteriorRef.current = false;
+      setViewMode('exterior');
+      setResetNonce((n) => n + 1);
+    }
+  }, []);
 
   useEffect(() => {
     timeState.mode = lightingMode;
@@ -305,8 +331,16 @@ export function App() {
     if (dragging) setHasMoved(true);
   }, []);
 
+  const groundsReadyRef = useRef(groundsReady);
+  groundsReadyRef.current = groundsReady;
   const selectView = useCallback((mode: ViewMode) => {
     setHasMoved(true);
+    // Outside before the grounds have mounted: stay put and glide out as soon as they are in.
+    if (mode === 'exterior' && !groundsReadyRef.current) {
+      pendingExteriorRef.current = true;
+      return;
+    }
+    pendingExteriorRef.current = false;
     setViewMode(mode);
     setResetNonce((n) => n + 1);
     if (mode !== 'exterior' && mode !== 'overview') {
@@ -374,7 +408,8 @@ export function App() {
     let spaceDragged = false;
 
     const triggerNearbyInteraction = () => {
-      const target = nearestInteractable(sceneBus.mennoPos.x, sceneBus.mennoPos.z);
+      if (!studioModule) return;
+      const target = studioModule.nearestInteractable(sceneBus.mennoPos.x, sceneBus.mennoPos.z);
       if (!target) return;
       if (target.kind === 'station') {
         selectView(target.id);
@@ -535,23 +570,9 @@ export function App() {
         }}
       >
         <SceneErrorBoundary onError={handleSceneReady}>
-          <Canvas
-            shadows="soft"
-            dpr={tierDpr(qualityTier)}
-            gl={{
-              antialias: true,
-              powerPreference: 'high-performance',
-              toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.08,
-            }}
-            camera={{
-              position: OVERVIEW_CAMERA.position,
-              fov: 38,
-              near: 0.5,
-              far: 170,
-            }}
-          >
-            <LivingRoomScene
+          <Suspense fallback={null}>
+            <StudioCanvas
+              initialViewMode={INITIAL_VIEW}
               viewMode={viewMode}
               evening={evening}
               duskActive={duskActive}
@@ -563,9 +584,10 @@ export function App() {
               onHoverChange={handleHoverChange}
               onDragChange={handleDragChange}
               onInspectProp={handleInspectProp}
-              onSceneReady={handleSceneReady}
+              onFirstFrame={handleSceneReady}
+              onGroundsReady={handleGroundsReady}
             />
-          </Canvas>
+          </Suspense>
         </SceneErrorBoundary>
       </div>
 
@@ -622,7 +644,7 @@ export function App() {
         </Suspense>
       )}
 
-      <AdminOverlay />
+      <LazyAdmin />
     </main>
   );
 }
