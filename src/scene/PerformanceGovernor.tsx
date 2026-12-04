@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
+import { PERF_PROBE } from './PerfProbe';
 import { detectInitialTier, tierDpr, type QualityTier } from './qualityTier';
 
 export { detectInitialTier, tierDpr };
@@ -68,6 +69,9 @@ export function PerformanceGovernor({ tier, onTierChange }: PerformanceGovernorP
     if (frameCountRef.current % shadowStride === 0) {
       gl.shadowMap.needsUpdate = true;
     }
+
+    // `?perf-probe` profiles a fixed tier: software GL in headless runs would always step down.
+    if (PERF_PROBE) return;
 
     // Ignore tab-switch / shader-compile spikes > 150ms
     if (delta > 0.15 || delta <= 0) return;

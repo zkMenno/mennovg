@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -78,6 +78,30 @@ function isHighlightable(obj: THREE.Object3D): obj is THREE.Mesh {
   return !!geo?.getAttribute('position');
 }
 
+/**
+ * T-011: builds (and caches) the hull geometry of every highlightable mesh under `root` ahead of
+ * time, so the first hover of a station does not pay for mergeVertices + normals on that frame.
+ * Returns the meshes still to do when the idle deadline runs out (call again with them).
+ */
+export function prewarmHulls(meshes: THREE.Mesh[], deadline: () => number): THREE.Mesh[] {
+  let i = 0;
+  do if (i < meshes.length) hullGeometry(meshes[i++].geometry);
+  while (i < meshes.length && deadline() > 0);
+  return meshes.slice(i);
+}
+
+/** Highlightable meshes under `root`, whatever their current visibility. */
+export function highlightableMeshes(root: THREE.Object3D): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    if (isHighlightable(o)) out.push(o);
+  });
+  return out;
+}
+
+/** The one shared rim material, so the warm-up can compile its shader before the first hover. */
+export const hoverHullMaterial = makeMaterial();
+
 function visibleChain(obj: THREE.Object3D): boolean {
   let o: THREE.Object3D | null = obj;
   while (o) {
@@ -88,7 +112,7 @@ function visibleChain(obj: THREE.Object3D): boolean {
 }
 
 export function HoverHighlighter() {
-  const material = useMemo(makeMaterial, []);
+  const material = hoverHullMaterial;
   const current = useRef<THREE.Object3D | null>(null);
   const hulls = useRef<THREE.Mesh[]>([]);
   const fade = useRef(0);
@@ -99,10 +123,8 @@ export function HoverHighlighter() {
     current.current = null;
   };
 
-  useEffect(() => () => {
-    clear();
-    material.dispose();
-  }, [material]);
+  // The material is module-level (shared with the warm-up), so unmount only removes the shells.
+  useEffect(() => () => clear(), []);
 
   useFrame(({ clock }, delta) => {
     const station = sceneBus.hovered ? sceneBus.stationGroups[sceneBus.hovered] ?? null : null;
