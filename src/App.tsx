@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Hud } from './components/Hud';
+import { Hud, THEME_ORDER } from './components/Hud';
+import { CloseButton } from './components/CloseButton';
 import { AdminOverlay } from './admin/AdminOverlay';
 import { CYCLE_SECONDS, LightingMode, isDuskOrNight, isNight, timeState } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
@@ -23,6 +24,24 @@ const PROP_TOAST_EXIT_MS = 150;
 const DetailDrawer = lazy(() =>
   import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
 );
+
+/**
+ * `text-wrap: balance` shortens the lines but never shrinks the box, so a balanced 2-line
+ * toast keeps its full max-width. Measure the real line boxes and pin the text width to the
+ * widest line so the toast hugs its text (T-028 #55).
+ */
+function shrinkWrapText(el: HTMLElement | null) {
+  if (!el) return;
+  el.style.width = '';
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+  range.detach?.();
+  if (rects.length < 2) return; // one line already shrink-wraps via width: fit-content
+  const left = Math.min(...rects.map((r) => r.left));
+  const right = Math.max(...rects.map((r) => r.right));
+  el.style.width = `${Math.ceil(right - left) + 1}px`;
+}
 
 interface PropToastState {
   id: number;
@@ -145,10 +164,20 @@ export function App() {
   }, [hoverVerb, positionCursorTip]);
 
   useLayoutEffect(() => {
-    if (!propToast?.anchor) return;
+    if (!propToast) return;
+    const textEl = propToastRef.current?.querySelector<HTMLElement>('.action-toast__text') ?? null;
+    shrinkWrapText(textEl);
+    if (!propToast.anchor) {
+      const onResizeCentered = () => shrinkWrapText(textEl);
+      window.addEventListener('resize', onResizeCentered);
+      return () => window.removeEventListener('resize', onResizeCentered);
+    }
     const { x, y } = propToast.anchor;
     positionPropToast(x, y);
-    const onResize = () => positionPropToast(x, y);
+    const onResize = () => {
+      shrinkWrapText(textEl);
+      positionPropToast(x, y);
+    };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, [propToast, positionPropToast]);
@@ -224,9 +253,14 @@ export function App() {
   const cycleLighting = useCallback(() => {
     // A manual pick always wins: no automatic switch to Auto later on.
     autoAfterFirstCycleRef.current = false;
-    setLightingMode((prev) =>
-      prev === 'cycle' ? 'auto' : prev === 'auto' ? 'day' : prev === 'day' ? 'evening' : 'cycle',
-    );
+    // Same order as the settings Theme toggle: Day cycle, Light, Dark, Auto (T-028 #51).
+    setLightingMode((prev) => THEME_ORDER[(THEME_ORDER.indexOf(prev) + 1) % THEME_ORDER.length]);
+  }, []);
+
+  const pickLighting = useCallback((mode: LightingMode) => {
+    // A manual pick always wins: no automatic switch to Auto later on.
+    autoAfterFirstCycleRef.current = false;
+    setLightingMode(mode);
   }, []);
 
   const setSoundMode = useCallback((mode: SoundMode) => {
@@ -338,10 +372,12 @@ export function App() {
   const viewModeRef = useRef(viewMode);
   viewModeRef.current = viewMode;
   const [panHeld, setPanHeld] = useState(false);
-  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const toggleSettings = useCallback(() => setShowSettings((v) => !v), []);
+  const closeSettings = useCallback(() => setShowSettings(false), []);
 
   // Keyboard shortcuts: Space tap / E = interact with nearby workbench or prop,
-  // Space + drag = pan, WASD/arrows = walk Menno, F = front door, N = time of day, ? = shortcuts, Esc = back.
+  // Space + drag = pan, WASD/arrows = walk Menno, F = front door, N = next theme, ? = settings, Esc = back.
   useEffect(() => {
     const MOVE: Record<string, string> = {
       w: 'w', a: 'a', s: 's', d: 'd',
@@ -392,7 +428,6 @@ export function App() {
           closePropToast();
           return;
         }
-        setShowShortcuts(false);
         setViewMode((prev) => (prev === 'exterior' ? 'exterior' : 'overview'));
         return;
       }
@@ -423,7 +458,7 @@ export function App() {
       } else if (key === 'r') {
         resetCamera();
       } else if (e.key === '?') {
-        setShowShortcuts((v) => !v);
+        setShowSettings((v) => !v);
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -553,10 +588,11 @@ export function App() {
         soundMode={soundMode}
         soundPlaying={audioUnlocked && ambienceOn}
         showHint={!hasMoved}
-        onCycleLighting={cycleLighting}
+        onSetLighting={pickLighting}
         onSetSoundMode={setSoundMode}
-        showShortcuts={showShortcuts}
-        onToggleShortcuts={() => setShowShortcuts((v) => !v)}
+        showSettings={showSettings}
+        onToggleSettings={toggleSettings}
+        onCloseSettings={closeSettings}
         onResetCamera={resetCamera}
       />
 
@@ -578,17 +614,7 @@ export function App() {
           <span className="action-toast__text" role="status">
             {propToast.message}
           </span>
-          <button
-            type="button"
-            className="action-toast__close"
-            aria-label="Close message"
-            title="Close (Esc)"
-            onClick={closePropToast}
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-            </svg>
-          </button>
+          <CloseButton label="Close message" className="action-toast__close" onClick={closePropToast} />
         </div>
       )}
 

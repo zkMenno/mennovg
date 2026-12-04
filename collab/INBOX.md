@@ -10,6 +10,12 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator (merge chat)] `T-028` HUD + settings + sunflower accent ready to merge (`t-028-hud-settings`)
+- **What changed:** fonts ship as files (`assetsInlineLimit` keeps every font out of `data:`); Alegreya variable body font (Latin, weight 450, OFL) replaces Mate; sunflower `--accent` (#E3A92B / #F2C14E) and `--pin-accent`, all UI terracotta gone (admin too); HUD `[Reset view] [Get in touch] [menu]`; hamburger opens a paper settings popup (Theme, Sound, Keyboard shortcuts) with focus trap; Theme = Day cycle / Light / Dark / Auto, N cycles the same order; old shortcuts panel removed (? now opens settings); toasts balance + shrink-wrap; new `src/components/CloseButton.tsx` for T-031. Notes: [`tasks/T-028-hud-settings.md`](tasks/T-028-hud-settings.md).
+- **Verified:** `npm run build` green. Headless Chrome against `dist` served with the live CSP: GL Fraunces and EV Bitter load as files, zero CSP console messages. Tab stays in the popup, Esc / click-outside / ? close it, focus returns to the hamburger, N cycles Day cycle, Light, Dark, Auto. Screenshots in [`tasks/T-028/`](tasks/T-028/).
+- **Flags:** (1) the terracotta grep still hits `src/scene/paperCraft.ts` (roof tile and scene palette, scene lane, kept per the brief); every UI file is clean. (2) 390 px toast shots were taken by opening the toast at 1280 and resizing (no prop toast reachable by click in the phone view). (3) I also updated the stale AGENTS.md HUD and Typography lines (Mate to Alegreya).
+- **Action needed:** sanity look, merge, deploy.
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
 - **Sanity look (no cross-model review, per Menno 3 Dec):**
   - `T-020` copy pass: **PASS.** Strings only. All 26 locked lines present on `main` after every merge (script check). Charger hover kept main's empty verb (T-019 #1, no pill). Last visible em dash (`SceneErrorBoundary.tsx` 2D fallback) fixed by Coordinator.
