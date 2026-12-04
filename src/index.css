@@ -1082,13 +1082,20 @@ body,
   animation: prop-toast-out 0.15s ease-in both;
 }
 
-/* Reserved slot for a 20 to 24 px icon at the start of the toast (rendered in a later task). */
+/* Paper icon of the talking prop (T-026). The slot is one text line tall (toast line-height 1.35)
+   and the 22 px icon overflows it evenly, so it stays centred on the first line when the text wraps. */
 .action-toast__icon {
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 1.35em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+.action-toast__icon .scene-icon {
+  display: block;
+  flex: none;
 }
 
 .action-toast__text {

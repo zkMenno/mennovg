@@ -6,13 +6,14 @@ import { PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
 import { soundEffects } from '../soundEffects';
 import { HoverGlow } from './HoverGlow';
+import type { SceneIconName } from '../../components/SceneIcon';
 
 interface RobotProps {
   position: [number, number, number];
   rotation?: [number, number, number];
   interactive?: boolean;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 const SHELL = '#EFE6D6';
@@ -50,7 +51,7 @@ export function Robot({ position, rotation = [0, 0.7, 0], interactive = true, on
         if (!interactive) return;
         e.stopPropagation();
         soundEffects.play('robot');
-        onInspectProp?.("🤖 They don't know I'm three proofs into FrontierMath right now.");
+        onInspectProp?.("They don't know I'm three proofs into FrontierMath right now.", 'humanoid-robot');
       }}
       onPointerOver={(e) => {
         if (!interactive) return;

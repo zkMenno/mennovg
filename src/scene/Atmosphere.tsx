@@ -6,12 +6,13 @@ import { createSunbeamTexture } from './textures';
 import { createPaperVineTexture, prefersReducedMotion } from './paperCraft';
 import { duskFade, timeState } from './timeOfDay';
 import { getToonGradient, INK_OUTLINE } from './toon';
+import type { SceneIconName } from '../components/SceneIcon';
 
 interface AtmosphereProps {
   evening: boolean;
   showInteriorProps: boolean;
   onHoverChange?: (hovering: boolean, verb?: string) => void;
-  onInspectProp?: (message: string) => void;
+  onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
 const VINE_ANCHORS: [number, number, number, number][] = [
@@ -225,7 +226,7 @@ export function Atmosphere({
           if (!showInteriorProps) return;
           e.stopPropagation();
           setCatPurrUntil(Date.now() + 2600);
-          onInspectProp?.('😼 The only mouse I ever caught was charging upside down. *purr*');
+          onInspectProp?.('The only mouse I ever caught was charging upside down. *purr*', 'cat');
         }}
         onPointerOver={(e) => {
           if (!showInteriorProps) return;
