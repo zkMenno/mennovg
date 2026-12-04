@@ -18,7 +18,8 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Copy:** GardenLayer hover verb "Design your garden". DungeonTracker: pin badge "OPEN SOURCE", pin line "...an open-source D&D companion app, in public beta.", tablet tag "Recent Build: Open-Source Web App".
 - **Already on main, just not live:** theme/clock in the hamburger, Reset view next to Get in touch, short pin copy for DT/GL (no "works offline", "car" on line 1). Live still serves a pre-wave-3 build (`index-DfnySMA6.js`).
 - **Screenshots:** `collab/tasks/T-030b/` (headless SwiftShader).
-- **Action needed:** merge + deploy. Open question for Menno: GardenLayer badge says PUBLIC BETA, but the pin line says invite-only beta.
+- **Merged + deployed (Menno: ship everything to live):** `main` @ `9f91c4d`, `AppInfra` #236 + #237 (#237 fixes the GardenLayer badge, which #236 wrongly set to OPEN SOURCE). The first `Deploy infra` run hung for 23 min on the self-test step "Test copy-live-to-staging cleanup"; after a cancel and one re-run it passed in about 2 min. Worth watching. Live serves `index-KpeKE6Go.js`.
+- **Open question for Menno:** GardenLayer badge says PUBLIC BETA, but the pin line says invite-only beta.
 
 ### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator (merge chat)] `T-025` DT + GL project slides ready to merge
 - **Branch / Commit:** `t-025-project-slides` @ `2a9cc7b` ([brief](tasks/T-025-project-slides.md)). No separate review: ship after your sanity look.
