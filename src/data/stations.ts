@@ -138,7 +138,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'me',
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
-    pinDescription: "Hey, I'm Menno. I build real apps with AI agent teams and keep the quality bar high. Come say hi.",
+    pinDescription: "Hey, I'm Menno. I build real apps with AI agent teams from this little studio. Come say hi.",
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',
@@ -147,14 +147,14 @@ export const STATIONS: Record<StationId, StationData> = {
     status: 'Open to roles & freelance',
     description:
       // About Me intro: blank line = new paragraph, **text** = bold (rendered by AboutMe.tsx).
-      "Hey, I'm Menno. I build **real software with AI agent teams**, and I'm the human keeping the bar high. Good tools should feel thoughtful and actually work, so nothing ships until the tests and screenshots pass and I've tried it myself.\n\nMost of my builds run like a little agent studio: a coordinator, up to six builders working in parallel, and a merge desk. Whenever a bug slips through, it turns into a new review rule so the whole setup keeps getting smarter.\n\nBefore going all-in on AI, I worked across **data analysis, front-end and content marketing** in climate tech, EVs and web3. Different hats, same thread: practical, optimistic tech aimed at a brighter future.",
+      "Hey, I'm Menno. A few years ago I started tinkering with AI to speed up my day job, and somewhere along the way I realized I could use it to **build the software I always wished existed**. Today I run small teams of AI coding agents from my studio, shipping real apps and personally testing every release before it sees the light of day.\n\nEach project works a bit like a friendly workshop: a coordinator plans the work, up to six builders code in parallel, and a merge desk checks the results. When a bug sneaks past us, we don't just patch it; we turn it into a new rule so the next build is a little sharper.\n\nGetting here took a fun, winding path through **climate tech, electric vehicles, web3, data and front-end**. Different worlds, same curiosity: I love practical technology that nudges the future in a brighter direction.",
     stats: [],
     highlights: [],
     focusCards: [
       {
         id: 'product-building',
         title: 'Product building',
-        line: 'Specs, UX flows and working apps, shipped with AI agents from first sketch to live beta.\n\nI make the product calls; the agents write the code.',
+        line: 'Taking an idea from a rough sketch to a live beta with AI agents doing the heavy lifting.\n\nI shape the product and UX; the agents write the code.',
         proof: 'GardenLayer, Dungeon Tracker, EV Shortlist',
         proofParts: [
           { label: 'GardenLayer', href: 'https://app.gardenlayer.com' },
@@ -167,14 +167,14 @@ export const STATIONS: Record<StationId, StationData> = {
       {
         id: 'ai-qa',
         title: 'AI QA & evaluation',
-        line: 'Testing AI output and LLM answers, with bug reports backed by evidence.\n\nAnything touching stored data, sign-in or privacy waits for my sign-off.',
+        line: 'Putting AI outputs and LLM answers through their paces, with clear, evidence-backed bug reports.\n\nAnything touching stored data, sign-in or privacy always waits for my sign-off.',
         proof: 'QA tester at 0G.ai, 50+ issues',
         proofParts: ['QA tester at ', { label: '0G.ai', href: 'https://app.0g.ai' }, ', 50+ issues'],
       },
       {
         id: 'ai-workflow',
         title: 'AI workflow implementation',
-        line: 'Agent roles, risk lanes and review rules for teams, plus agentic knowledge bases in Markdown and Obsidian that agents read and keep up to date.',
+        line: 'Helping teams set up agent roles, risk lanes and review rules that actually hold up in practice.\n\nPlus Markdown and Obsidian knowledge bases that agents can read and keep fresh.',
         proof: 'The build process behind my apps',
         proofParts: [{ label: 'The build process behind my apps', href: 'https://github.com/zkMenno/DungeonTracker' }],
       },
