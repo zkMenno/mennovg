@@ -1,0 +1,402 @@
+/* About Me tablet (T-030). Imported by AboutMe.tsx; tab look comes from .tablet-tab in index.css. */
+
+.about {
+  flex: 1;
+  min-height: 0;
+  container-type: inline-size;
+  container-name: about;
+}
+
+.about__grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'head side'
+    'tabs side'
+    'panel side';
+}
+
+/* === Left column === */
+.about__head {
+  grid-area: head;
+  padding: 24px 28px 6px;
+}
+
+.about__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.about__subtitle {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.about__tabs {
+  grid-area: tabs;
+  display: flex;
+  gap: 4px;
+  padding: 10px 28px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.about__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about__panel {
+  grid-area: panel;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(138, 102, 72, 0.45) transparent;
+}
+
+.about__panel:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.about__intro {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  max-width: 68ch;
+}
+
+.about__cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 14px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 0 rgba(74, 58, 43, 0.08);
+}
+
+.about__card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.about__card-line {
+  margin: 0;
+  flex: 1;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.about__card-proof {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sage);
+}
+
+.about__jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.about__job {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.about__job-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.about__job-role {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.about__job-years {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sage);
+  white-space: nowrap;
+}
+
+.about__job-org {
+  margin: 2px 0 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.about__job-line {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* === Sidebar (fixed across tabs, fits 1280x720 without scrolling) === */
+.about__side {
+  grid-area: side;
+  min-height: 0;
+  padding: 24px 22px;
+  background: var(--surface-muted);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about__id {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.about__photo {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 20px;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  box-shadow: 0 8px 20px rgba(42, 34, 28, 0.16);
+}
+
+.about__actions {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about__badge {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sage) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sage) 45%, transparent);
+  color: var(--sage);
+  white-space: nowrap;
+}
+
+.about__btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
+}
+
+.about__btn:hover {
+  transform: translateY(-1px);
+}
+
+.about__btn:focus-visible,
+.about__social:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Sunflower accent with dark text, not the tablet blue. The tablet shell remaps --accent to
+   --tablet-accent, so this reads --brand-accent (site sunflower, T-028) with a sunflower fallback. */
+.about__btn--contact {
+  background: var(--brand-accent, #e7b04a);
+  color: #2a221c;
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(46, 34, 22, 0.2);
+}
+
+.about__btn--contact:hover {
+  filter: brightness(1.05);
+}
+
+.about__btn--resume {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+.about__btn--resume:hover {
+  background: var(--surface);
+}
+
+.about__btn-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.about__btn-label {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.15;
+}
+
+.about__btn-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.about__socials {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.about__social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.about__social:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__btn,
+  .about__social {
+    transition: none;
+  }
+  .about__btn:hover,
+  .about__social:hover {
+    transform: none;
+  }
+}
+
+/* Medium widths: cards in one column so they stay readable. */
+@container about (max-width: 900px) {
+  .about__cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === Phone: sidebar on top, tabs as chips, the whole tablet scrolls === */
+@container about (max-width: 559px) {
+  .about__grid {
+    height: 100%;
+    overflow-y: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'head'
+      'side'
+      'tabs'
+      'panel';
+  }
+
+  .about__head {
+    padding: 18px 18px 10px;
+  }
+
+  .about__name {
+    font-size: 1.6rem;
+  }
+
+  .about__subtitle {
+    font-size: 0.9rem;
+  }
+
+  .about__side {
+    padding: 14px 18px 16px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .about__photo {
+    width: 88px;
+    height: 88px;
+    border-radius: 16px;
+  }
+
+  .about__tabs {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 18px 0;
+    border-bottom: 0;
+  }
+
+  .about__tab {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    font-size: 0.82rem;
+  }
+
+  .about__tab.is-active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: transparent;
+  }
+
+  .about__tab.is-active::after {
+    display: none;
+  }
+
+  .about__panel {
+    overflow: visible;
+    padding: 14px 18px 22px;
+  }
+}
