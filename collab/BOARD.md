@@ -10,12 +10,12 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| T-029 | Tablet shell round 2 (#62-#64, #66-#68) | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-04 | `t-029-tablet-round2` | Brief in feedback hub chat (4 Dec) |
+| — | *(none)* | — | — | — | — |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-029 | Tablet shell round 2 (#62-#64, #66-#68) | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (self-checked) | `t-029-tablet-round2`, [notes](tasks/T-029-tablet-round2.md) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |

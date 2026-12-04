@@ -2799,19 +2799,6 @@ body,
   touch-action: pan-y;
 }
 
-.deck__viewport--phone {
-  align-items: stretch;
-}
-
-.deck--phone,
-.deck--phone .deck__viewport {
-  flex: none;
-}
-
-.tablet-body--deck .tablet-panel:has(.deck--phone) {
-  min-height: 0;
-}
-
 .deck__slide {
   position: relative;
   border-radius: 14px;
@@ -2889,96 +2876,9 @@ body,
   color: #1b1612;
 }
 
-.deck__nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.deck__dots {
-  display: flex;
-  gap: 8px;
-}
-
-.deck__dot {
-  width: 11px;
-  height: 11px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--text-muted);
-  background: transparent;
-  cursor: pointer;
-}
-
-.deck__dot.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.deck__hint {
-  margin: 0;
-  text-align: center;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.deck__phone {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-}
-
-.deck__phone-img {
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
-}
-
-.deck__phone-lead {
-  margin: 0;
-  color: var(--text);
-}
-
-.deck__phone-list {
-  margin: 0;
-  display: grid;
-  gap: 10px;
-}
-
-.deck__phone-list div {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-muted);
-}
-
-.deck__phone-list dt {
-  font-weight: 700;
-  color: var(--text);
-}
-
-.deck__phone-list dd {
-  margin: 4px 0 0;
-  color: var(--text-muted);
-  font-size: 0.92rem;
-}
-
-/* Full screen = the whole tablet screen (tabs and footer covered), never the whole page. */
+/* Anchor for absolutely placed tablet content. */
 .tablet-screen {
   position: relative;
-}
-
-.deck--full {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  padding: 18px 22px 14px;
-  background: #fbf7f0;
-}
-
-.theme-evening .deck--full {
-  background: #141922;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3612,12 +3512,6 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   padding-bottom: 7px;
   flex: none;
 }
-.deck__tool--icon {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-}
 .deck__tool:focus-visible,
 .deck__arrow:focus-visible,
 .deck__switch:focus-visible {
@@ -3675,12 +3569,6 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   transform: translateX(14px);
 }
 
-/* --- Stage: arrows in the side margins, vertically centred on the slide. --- */
-.deck__stage {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
 .deck__arrow {
   width: 44px;
   height: 44px;
@@ -3821,35 +3709,6 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   }
 }
 
-/* --- Phone: 4:3 slide on top with bigger "?" targets, notes underneath. --- */
-.deck--phone .deck__viewport {
-  display: block;
-}
-.deck--phone .deck__stage {
-  display: block;
-}
-.deck--phone .deck__frame {
-  box-shadow: 0 0 0 1px rgba(42, 33, 25, 0.16), 0 8px 20px rgba(30, 20, 10, 0.16);
-}
-.deck--phone .deck__spot-q {
-  width: 24px;
-  height: 24px;
-  top: -8px;
-  right: -8px;
-  font-size: 13px;
-}
-.deck--phone .deck__spot-q::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-.deck--phone .deck__bar {
-  flex-wrap: wrap;
-}
-.deck--phone .deck__tools {
-  margin-left: auto;
-}
-
 /* --- Branded open-app buttons: each project's own mark, colours and font. --- */
 .brand-btn {
   display: inline-flex;
@@ -3964,9 +3823,6 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   }
   .tablet-title__slide {
     font-size: 1.15rem;
-  }
-  .deck__tool-label {
-    display: none;
   }
 }
 

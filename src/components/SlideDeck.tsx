@@ -1,43 +1,83 @@
-import { CSSProperties, KeyboardEvent, PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  CSSProperties,
+  FocusEvent,
+  HTMLAttributes,
+  KeyboardEvent,
+  PointerEvent,
+  ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { Deck, Ratio, Rect, slideUrl } from '../data/decks';
+import './tablet.css';
 
 const SIZE: Record<Ratio, [number, number]> = { '169': [1200, 675], '43': [1024, 768] };
-/** Below this stage width the slides switch to the 4:3 layout with a readable notes list underneath. */
-const PHONE_WIDTH = 560;
+/** Below this window width the tablet becomes a full-height phone sheet with the 4:3 slides. */
+export const PHONE_WIDTH = 560;
 /** ~20% wider than the old 280 px tooltip. */
 const TIP_WIDTH = 336;
-/** Side arrows: button size + gap to the slide. Reserved on both sides so they never cover it. */
+/** Side arrows sit outside the bezel: page margin + button + gap to the bezel, on both sides. */
+const PAGE_GAP = 16;
 const ARROW = 44;
-const ARROW_GAP = 14;
-/** Paper mat drawn around the slide with box-shadow spread (index.css .deck__frame). */
-const MAT = 8;
+const ARROW_GAP = 12;
+const OUTSIDE = PAGE_GAP + ARROW + ARROW_GAP;
+const MAX_TABLET_W = 1320;
+const MIN_SLIDE_W = 360;
 const SLIDE_MS = 280;
 const SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+/** Pointer travel below this is a tap (hotspot "?" still opens). */
+const TAP_SLOP = 8;
+/** Release past this share of the slide width, or flick faster than FLICK_SPEED, to change slide. */
+const SWIPE_SHARE = 0.2;
+const FLICK_SPEED = 0.45; // px per ms
+const EDGE_RESIST = 0.3;
+const MAX_ZOOM = 3;
+
+/** Layers that are not the current slide: out of the tab order and the accessibility tree. */
+const INERT = { inert: '' } as unknown as HTMLAttributes<HTMLDivElement>;
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+const offsetPx = (el: HTMLElement) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+
+function useWindowSize() {
+  const read = () => ({ w: window.innerWidth, h: window.innerHeight });
+  const [size, setSize] = useState(read);
+  useEffect(() => {
+    const onResize = () => setSize(read());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return size;
+}
+
 /**
  * Interactive slide deck for a project popup: one Figma-exported WebP per slide, with focusable
- * hotspots over the cards that show their tooltip on hover, keyboard focus and tap (each hotspot
- * carries a small "?" badge so touch users can find them).
- * Full screen fills the tablet's screen, not the page.
- * Picks the 4:3 layout when the stage is narrower than 1.5 : 1, the 16:9 layout otherwise.
- * Pass `index` + `onIndexChange` when the popup picks the slide; the deck then shows the slide
- * tabs above the slide instead of its own title and dots.
+ * hotspots over the cards that show their tooltip on hover, keyboard focus and tap. Each hotspot
+ * carries a small "?" badge and lives inside its slide's layer, so it moves with the slide.
+ * Slides change with the arrows outside the bezel, the arrow keys, the tabs, or by dragging
+ * (mouse and touch); all of them share one interruptible WAAPI motion.
+ * Desktop and tablet: the slide fills the tablet screen side to side and the tablet sizes itself
+ * around it. Phones: full-height sheet, 4:3 slides, swipe, dots and pinch to zoom.
  */
 export function SlideDeck({
   deck,
   evening,
   index: controlledIndex,
   onIndexChange,
+  phoneHeader,
 }: {
   deck: Deck;
   evening: boolean;
   index?: number;
   onIndexChange?: (i: number) => void;
+  /** Sticky top bar for the phone sheet; receives the compact Light/Dark toggle. */
+  phoneHeader?: (themeToggle: ReactNode) => ReactNode;
 }) {
-  const [full, setFull] = useState(false);
   const [ownIndex, setOwnIndex] = useState(0);
   const controlled = controlledIndex !== undefined;
   const index = controlled ? controlledIndex : ownIndex;
@@ -47,13 +87,12 @@ export function SlideDeck({
   return (
     <DeckBody
       deck={deck}
-      full={full}
-      onToggleFull={() => setFull((f) => !f)}
       index={index}
       setIndex={setIndex}
       night={night}
       setNight={setNight}
       controlled={controlled}
+      phoneHeader={phoneHeader}
     />
   );
 }
@@ -69,32 +108,57 @@ interface SlideAnim {
   n: number;
 }
 
+interface Gesture {
+  id: number;
+  x: number;
+  y: number;
+  mode: 'pending' | 'drag' | 'pan' | 'none';
+  /** Slide offset (px) when the drag started: non-zero when a running transition was caught. */
+  base: number;
+  offset: number;
+  samples: { x: number; t: number }[];
+  tx0: number;
+  ty0: number;
+}
+
 function DeckBody({
   deck,
-  full,
-  onToggleFull,
   index,
   setIndex,
   night,
   setNight,
   controlled,
+  phoneHeader,
 }: {
   deck: Deck;
-  full: boolean;
-  onToggleFull: () => void;
   index: number;
   setIndex: (i: number) => void;
   night: boolean;
   setNight: (fn: (n: boolean) => boolean) => void;
   controlled: boolean;
+  phoneHeader?: (themeToggle: ReactNode) => ReactNode;
 }) {
   const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
-  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [boxW, setBoxW] = useState(0);
+  // Width and height of everything around the slide (bezel, title row, tabs, paddings).
+  const [chrome, setChrome] = useState({ w: 58, h: 230 });
+  const [modal, setModal] = useState<HTMLElement | null>(null);
+  // Neighbour slides are mounted while a drag (or its spring back) is in progress.
+  const [held, setHeld] = useState(false);
+  const win = useWindowSize();
   const viewportRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const zoomEl = useRef<HTMLDivElement | null>(null);
   const layerRefs = useRef(new Map<number, HTMLDivElement>());
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const gesture = useRef<Gesture | null>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d0: number; z0: number; cx: number; cy: number } | null>(null);
+  const zoom = useRef({ z: 1, tx: 0, ty: 0 });
+  const springToken = useRef(0);
+  const suppressClick = useRef(false);
   // Focus from a click shouldn't pin the tooltip before the click handler toggles it.
   const pointerFocus = useRef(false);
   // Crossfade the images only when the Light/Dark switch flips, not on every slide change.
@@ -107,43 +171,103 @@ function DeckBody({
     setAnim({ at: index, from: anim.at, dir: index > anim.at ? 1 : -1, n: anim.n + 1 });
   }
 
+  const count = deck.slides.length;
+  const slide = deck.slides[index];
+  const theme = night ? 'night' : 'day';
+  const phone = win.w < PHONE_WIDTH;
+
+  // --- Size: desktop and tablet fill the screen side to side and size the tablet around the
+  // slide; phones fill the sheet's width.
+  let ratio: Ratio;
+  let slideW: number;
+  if (phone) {
+    ratio = '43';
+    slideW = boxW;
+  } else {
+    const roomW = Math.max(0, Math.min(MAX_TABLET_W, win.w - 2 * OUTSIDE) - chrome.w);
+    const roomH = Math.max(0, win.h - 2 * PAGE_GAP - chrome.h);
+    ratio = roomH > 0 && roomW / roomH < 1.5 ? '43' : '169';
+    const [w, h] = SIZE[ratio];
+    slideW = Math.max(Math.min(MIN_SLIDE_W, roomW), Math.min(roomW, (roomH * w) / h));
+  }
+  const [W, H] = SIZE[ratio];
+  const scale = slideW / W;
+  const slideH = H * scale;
+  const active = pinned ?? hovered;
+
+  useLayoutEffect(() => {
+    setModal((rootRef.current?.closest('.tablet-modal') as HTMLElement | null) ?? null);
+  }, []);
+
   useLayoutEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setBox({ w: width, h: height });
-    });
+    const ro = new ResizeObserver(([entry]) => setBoxW(entry.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (full) rootRef.current?.focus();
-  }, [full]);
+  // Tell the tablet how wide to be and where the slide's middle is (for the outside arrows).
+  useLayoutEffect(() => {
+    if (!modal) return;
+    if (phone) modal.style.removeProperty('--deck-w');
+    else modal.style.setProperty('--deck-w', `${Math.round(slideW + chrome.w)}px`);
+    modal.style.setProperty('--slide-h', `${Math.round(slideH)}px`);
+  }, [modal, phone, slideW, slideH, chrome.w]);
+  useEffect(
+    () => () => {
+      modal?.style.removeProperty('--deck-w');
+      modal?.style.removeProperty('--slide-h');
+    },
+    [modal],
+  );
+
+  // Measure the chrome after every layout (title wrapping, fonts loading); converges in a step.
+  useLayoutEffect(() => {
+    if (phone || !modal) return;
+    const measure = () => {
+      const vp = viewportRef.current;
+      const scroller = rootRef.current?.closest('.tablet-scroll') as HTMLElement | null;
+      if (!vp || !scroller) return;
+      const w = modal.offsetWidth - vp.clientWidth;
+      const h = modal.offsetHeight - scroller.clientHeight + scroller.scrollHeight - vp.offsetHeight;
+      setChrome((c) => (Math.abs(c.w - w) > 1 || Math.abs(c.h - h) > 1 ? { w, h } : c));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    const bar = rootRef.current?.querySelector('.deck__bar');
+    const title = modal.querySelector('.tablet-titlebar');
+    if (bar) ro.observe(bar);
+    if (title) ro.observe(title);
+    return () => ro.disconnect();
+  });
 
   // Run the slide transition with the Web Animations API so it can be interrupted. Layers are
-  // keyed by slide index, so a slide that is still on screen (mid-flight or at rest) keeps its
-  // element: both layers start from wherever they are now. Only a freshly mounted slide starts
-  // off-screen on the side it comes from.
+  // keyed by slide index, so a slide that is still on screen (mid-flight, at rest or dragged in)
+  // keeps its element: both layers start from wherever they are now. Only a freshly mounted
+  // slide starts off-screen on the side it comes from.
   const shownLayers = useRef(new Set<number>([index]));
   useLayoutEffect(() => {
-    const before = shownLayers.current;
-    shownLayers.current = new Set(anim.from === null ? [anim.at] : [anim.from, anim.at]);
     if (anim.from === null) return;
+    const before = shownLayers.current;
     const incoming = layerRefs.current.get(anim.at);
     const leaving = layerRefs.current.get(anim.from);
     const opts: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: SLIDE_EASE, fill: 'both' };
     const n = anim.n;
     const done = () => setAnim((a) => (a.n === n ? { ...a, from: null } : a));
     const wasShown = before.has(anim.at);
+    const reset = (el?: HTMLElement) => {
+      if (!el) return;
+      el.getAnimations().forEach((a) => a.cancel());
+      el.style.transform = '';
+    };
 
     if (reducedMotion()) {
       const opacity = (el?: HTMLElement) => (el ? Number(getComputedStyle(el).opacity) : 1);
       const inFrom = wasShown ? opacity(incoming) : 0;
       const outFrom = opacity(leaving);
-      incoming?.getAnimations().forEach((a) => a.cancel());
-      leaving?.getAnimations().forEach((a) => a.cancel());
+      reset(incoming);
+      reset(leaving);
       leaving?.animate([{ opacity: outFrom }, { opacity: 0 }], { ...opts, easing: 'ease' });
       const a = incoming?.animate([{ opacity: inFrom }, { opacity: 1 }], { ...opts, easing: 'ease' });
       if (a) a.onfinish = done;
@@ -151,15 +275,12 @@ function DeckBody({
       return;
     }
 
-    // Current offset as a fraction of the layer width, including any running animation.
-    const offset = (el?: HTMLElement) => {
-      if (!el || !el.offsetWidth) return 0;
-      return new DOMMatrixReadOnly(getComputedStyle(el).transform).m41 / el.offsetWidth;
-    };
+    // Current offset as a fraction of the layer width: running animation or drag position.
+    const offset = (el?: HTMLElement) => (el && el.offsetWidth ? offsetPx(el) / el.offsetWidth : 0);
     const inFrom = wasShown ? offset(incoming) : anim.dir;
     const outFrom = offset(leaving);
-    incoming?.getAnimations().forEach((a) => a.cancel());
-    leaving?.getAnimations().forEach((a) => a.cancel());
+    reset(incoming);
+    reset(leaving);
     leaving?.animate(
       [{ transform: `translateX(${outFrom * 100}%)` }, { transform: `translateX(${-anim.dir * 100}%)` }],
       opts,
@@ -172,24 +293,20 @@ function DeckBody({
     else done();
   }, [anim]);
 
-  const count = deck.slides.length;
-  const slide = deck.slides[index];
-  const theme = night ? 'night' : 'day';
-  const phone = box.w > 0 && box.w < PHONE_WIDTH;
-  const sideSpace = phone ? 2 : 2 * (ARROW + ARROW_GAP + MAT);
-  const room = { w: Math.max(0, box.w - sideSpace), h: Math.max(0, box.h - 2 * MAT) };
-  const ratio: Ratio = phone || (room.h > 0 && room.w / room.h < 1.5) ? '43' : '169';
-  const [W, H] = SIZE[ratio];
-  // On a phone the slide is as wide as the screen and the page scrolls; elsewhere it fits the box.
-  const scale = phone ? room.w / W : room.w && room.h ? Math.min(room.w / W, room.h / H) : 0;
-  const active = pinned ?? hovered;
-  // Hotspots that exist in this layout, biggest first so nested cards sit on top of their parent.
-  const spots = slide.hotspots
-    .map((spot) => ({ spot, rect: ratio === '169' ? spot.r169 : spot.r43 }))
-    .filter((s): s is { spot: (typeof slide.hotspots)[number]; rect: Rect } => Boolean(s.rect))
-    .sort((a, b) => b.rect[2] * b.rect[3] - a.rect[2] * a.rect[3]);
+  // Which slides are mounted: the current one, the one leaving, and both neighbours mid-drag.
+  const mounted = new Set<number>([index]);
+  if (anim.from !== null) mounted.add(anim.from);
+  if (held) {
+    if (index > 0) mounted.add(index - 1);
+    if (index < count - 1) mounted.add(index + 1);
+  }
+  const order = [...mounted].sort((x, y) => x - y);
+  // Runs after the transition effect above, so that effect still sees the previous set.
+  useLayoutEffect(() => {
+    shownLayers.current = new Set(order);
+  });
 
-  // Warm the cache for the neighbouring slides so arrowing through feels instant.
+  // Warm the cache for the neighbouring slides so arrowing and dragging feel instant.
   useEffect(() => {
     for (const i of [index - 1, index + 1]) {
       if (i < 0 || i >= count) continue;
@@ -198,8 +315,43 @@ function DeckBody({
     }
   }, [deck.prefix, index, count, ratio, theme]);
 
+  // A new slide starts unzoomed.
+  useEffect(() => {
+    zoom.current = { z: 1, tx: 0, ty: 0 };
+    frameRef.current?.classList.remove('is-zoomed');
+    layerRefs.current.forEach((el) => {
+      const z = el.firstElementChild as HTMLElement | null;
+      if (z) z.style.transform = '';
+    });
+  }, [index, ratio]);
+
+  // Pinch and zoomed panning are ours: keep the browser from scrolling or zooming the page.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const onMove = (e: TouchEvent) => {
+      if (e.touches.length > 1 || zoom.current.z > 1.01 || gesture.current?.mode === 'drag') e.preventDefault();
+    };
+    el.addEventListener('touchmove', onMove, { passive: false });
+    return () => el.removeEventListener('touchmove', onMove);
+  }, []);
+
+  const spotsFor = (i: number) =>
+    deck.slides[i].hotspots
+      .map((spot) => ({ spot, rect: ratio === '169' ? spot.r169 : spot.r43 }))
+      .filter((s): s is { spot: (typeof slide.hotspots)[number]; rect: Rect } => Boolean(s.rect))
+      // Biggest first so nested cards sit on top of their parent.
+      .sort((a, b) => b.rect[2] * b.rect[3] - a.rect[2] * a.rect[3]);
+  const spots = spotsFor(index);
+
   const go = (next: number) => {
-    setIndex(Math.max(0, Math.min(count - 1, next)));
+    const target = Math.max(0, Math.min(count - 1, next));
+    // A focused hotspot on the leaving slide goes inert; keep focus in the deck for arrow keys.
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && focused.classList.contains('deck__spot')) {
+      rootRef.current?.focus({ preventScroll: true });
+    }
+    setIndex(target);
     setPinned(null);
     setHovered(null);
   };
@@ -211,28 +363,247 @@ function DeckBody({
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       go(index - 1);
-    } else if (e.key === 'Escape') {
-      if (active !== null) {
-        e.stopPropagation();
-        setPinned(null);
-        setHovered(null);
-      } else if (full) {
-        e.stopPropagation();
-        onToggleFull();
-      }
+    } else if (e.key === 'Escape' && active !== null) {
+      e.stopPropagation();
+      setPinned(null);
+      setHovered(null);
     }
   };
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') swipe.current = { x: e.clientX, y: e.clientY };
+  // --- Drag / swipe -------------------------------------------------------------------------
+  const frameWidth = () => frameRef.current?.offsetWidth || 1;
+
+  const placeLayers = (offset: number) => {
+    const w = frameWidth();
+    const place = (i: number, px: number) => {
+      const el = layerRefs.current.get(i);
+      if (el) el.style.transform = `translate3d(${px}px, 0, 0)`;
+    };
+    place(index, offset);
+    place(index - 1, offset - w);
+    place(index + 1, offset + w);
   };
-  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    const start = swipe.current;
-    swipe.current = null;
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
+
+  // Neighbours mount in the same commit that sets `held`: place them before the first paint.
+  useLayoutEffect(() => {
+    const g = gesture.current;
+    if (held && g?.mode === 'drag' && !reducedMotion()) placeLayers(g.offset);
+  }, [held]);
+
+  const springBack = () => {
+    const token = ++springToken.current;
+    if (reducedMotion()) {
+      setHeld(false);
+      return;
+    }
+    const w = frameWidth();
+    const opts: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: SLIDE_EASE, fill: 'both' };
+    let main: Animation | undefined;
+    for (const [i, target] of [
+      [index - 1, -w],
+      [index, 0],
+      [index + 1, w],
+    ]) {
+      const el = layerRefs.current.get(i);
+      if (!el) continue;
+      const from = offsetPx(el);
+      el.getAnimations().forEach((a) => a.cancel());
+      el.style.transform = '';
+      const a = el.animate(
+        [{ transform: `translateX(${from}px)` }, { transform: `translateX(${target}px)` }],
+        opts,
+      );
+      if (i === index) main = a;
+    }
+    const finish = () => {
+      if (springToken.current !== token) return;
+      layerRefs.current.get(index)?.getAnimations().forEach((a) => a.cancel());
+      setHeld(false);
+    };
+    if (main) main.onfinish = finish;
+    else finish();
+  };
+
+  const startDrag = (g: Gesture, pointerId: number) => {
+    g.mode = 'drag';
+    suppressClick.current = true;
+    springToken.current++;
+    try {
+      frameRef.current?.setPointerCapture(pointerId);
+    } catch {
+      /* pointer already gone */
+    }
+    frameRef.current?.classList.add('is-dragging');
+    setPinned(null);
+    setHovered(null);
+    if (reducedMotion()) return;
+    // Catch the slide wherever it is, including mid-transition.
+    const cur = layerRefs.current.get(index);
+    g.base = cur ? offsetPx(cur) : 0;
+    g.offset = g.base;
+    layerRefs.current.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    // A slide leaving from further away (a tab jump) has no place among the neighbours.
+    setAnim((a) => (a.from === null ? a : { ...a, from: null }));
+    placeLayers(g.base);
+    setHeld(true);
+  };
+
+  const setZoom = (z: number, tx: number, ty: number) => {
+    const fw = frameRef.current?.offsetWidth ?? 0;
+    const fh = frameRef.current?.offsetHeight ?? 0;
+    const cx = Math.min(0, Math.max(fw - fw * z, tx));
+    const cy = Math.min(0, Math.max(fh - fh * z, ty));
+    zoom.current = { z, tx: cx, ty: cy };
+    if (zoomEl.current) zoomEl.current.style.transform = z > 1.001 ? `translate(${cx}px, ${cy}px) scale(${z})` : '';
+    frameRef.current?.classList.toggle('is-zoomed', z > 1.01);
+  };
+
+  const pinchPoints = () => {
+    const rect = frameRef.current!.getBoundingClientRect();
+    const [a, b] = [...pointers.current.values()];
+    return {
+      d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+      mx: (a.x + b.x) / 2 - rect.left,
+      my: (a.y + b.y) / 2 - rect.top,
+    };
+  };
+
+  const startPinch = () => {
+    const g = gesture.current;
+    gesture.current = null;
+    if (g?.mode === 'drag') springBack();
+    frameRef.current?.classList.remove('is-dragging');
+    suppressClick.current = true;
+    setPinned(null);
+    setHovered(null);
+    for (const id of pointers.current.keys()) {
+      try {
+        frameRef.current?.setPointerCapture(id);
+      } catch {
+        /* ignore */
+      }
+    }
+    const { d, mx, my } = pinchPoints();
+    const { z, tx, ty } = zoom.current;
+    // The content point under the fingers stays under the fingers.
+    pinch.current = { d0: d, z0: z, cx: (mx - tx) / z, cy: (my - ty) / z };
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (pointers.current.size === 0) suppressClick.current = false;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2 && e.pointerType === 'touch') {
+      startPinch();
+      return;
+    }
+    if (pointers.current.size > 1) return;
+    gesture.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      mode: 'pending',
+      base: 0,
+      offset: 0,
+      samples: [{ x: e.clientX, t: e.timeStamp }],
+      tx0: zoom.current.tx,
+      ty0: zoom.current.ty,
+    };
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const p = pointers.current.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    const pz = pinch.current;
+    if (pz && pointers.current.size >= 2) {
+      const { d, mx, my } = pinchPoints();
+      const z = Math.min(MAX_ZOOM, Math.max(1, (pz.z0 * d) / pz.d0));
+      setZoom(z, mx - pz.cx * z, my - pz.cy * z);
+      return;
+    }
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (g.mode === 'pending') {
+      if (Math.hypot(dx, dy) < TAP_SLOP) return;
+      if (zoom.current.z > 1.01) {
+        g.mode = 'pan';
+        suppressClick.current = true;
+        try {
+          frameRef.current?.setPointerCapture(e.pointerId);
+        } catch {
+          /* ignore */
+        }
+      } else if (Math.abs(dx) > Math.abs(dy)) {
+        startDrag(g, e.pointerId);
+      } else {
+        // Mostly vertical: leave it to the page scroll.
+        g.mode = 'none';
+        return;
+      }
+    }
+    if (g.mode === 'pan') {
+      setZoom(zoom.current.z, g.tx0 + dx, g.ty0 + dy);
+    } else if (g.mode === 'drag') {
+      let off = g.base + dx;
+      if ((off > 0 && index === 0) || (off < 0 && index === count - 1)) off *= EDGE_RESIST;
+      g.offset = reducedMotion() ? dx : off;
+      g.samples.push({ x: e.clientX, t: e.timeStamp });
+      while (g.samples.length > 2 && e.timeStamp - g.samples[0].t > 100) g.samples.shift();
+      if (!reducedMotion()) placeLayers(off);
+    }
+  };
+
+  const endPointer = (e: PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    pointers.current.delete(e.pointerId);
+    if (pinch.current) {
+      if (pointers.current.size < 2) {
+        pinch.current = null;
+        if (zoom.current.z < 1.05) setZoom(1, 0, 0);
+        // A finger still down keeps panning from here.
+        const [rest] = [...pointers.current.entries()];
+        gesture.current = rest
+          ? {
+              id: rest[0],
+              x: rest[1].x,
+              y: rest[1].y,
+              mode: 'pending',
+              base: 0,
+              offset: 0,
+              samples: [],
+              tx0: zoom.current.tx,
+              ty0: zoom.current.ty,
+            }
+          : null;
+      }
+      return;
+    }
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    frameRef.current?.classList.remove('is-dragging');
+    if (g.mode !== 'drag') return;
+    const w = frameWidth();
+    const first = g.samples[0];
+    const last = g.samples[g.samples.length - 1];
+    const v = last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0;
+    const travel = reducedMotion() ? g.offset : g.offset - g.base;
+    let dir = 0;
+    if (!cancelled) {
+      if (Math.abs(g.offset) > w * SWIPE_SHARE) dir = g.offset < 0 ? 1 : -1;
+      else if (Math.abs(v) > FLICK_SPEED && Math.sign(v) === Math.sign(travel)) dir = v < 0 ? 1 : -1;
+    }
+    const next = index + dir;
+    if (dir !== 0 && next >= 0 && next < count) {
+      springToken.current++;
+      setHeld(false);
+      go(next);
+    } else {
+      springBack();
+    }
   };
 
   const tipId = `deck-tip-${deck.prefix}`;
@@ -240,28 +611,129 @@ function DeckBody({
     if (el) layerRefs.current.set(n, el);
     else layerRefs.current.delete(n);
   };
-  const layer = (i: number, leaving: boolean) => (
-    <div key={i} ref={setLayer(i)} className="deck__layer" aria-hidden={leaving || undefined}>
-      <img
-        key={`${ratio}-${theme}`}
-        className={`deck__img ${performance.now() - themeFlippedAt.current < 400 ? 'deck__img--fade' : ''}`}
-        src={slideUrl(deck.prefix, ratio, theme, i)}
-        alt=""
-        draggable={false}
-      />
-    </div>
+
+  const layer = (i: number) => {
+    const current = i === index;
+    return (
+      <div
+        key={i}
+        ref={setLayer(i)}
+        className={`deck__layer ${current ? '' : 'deck__layer--off'}`}
+        aria-hidden={current ? undefined : true}
+        {...(current ? {} : INERT)}
+      >
+        <div
+          className="deck__zoom"
+          ref={(el) => {
+            if (current) zoomEl.current = el;
+          }}
+        >
+          <img
+            key={`${ratio}-${theme}`}
+            className={`deck__img ${performance.now() - themeFlippedAt.current < 400 ? 'deck__img--fade' : ''}`}
+            src={slideUrl(deck.prefix, ratio, theme, i)}
+            alt=""
+            draggable={false}
+          />
+          {(current ? spots : spotsFor(i)).map(({ spot, rect }, k) => {
+            const [x, y, w, h] = rect;
+            const style: CSSProperties = { left: x * scale, top: y * scale, width: w * scale, height: h * scale };
+            if (!current) {
+              return (
+                <span key={spot.label} className="deck__spot" style={style} aria-hidden="true">
+                  <span className="deck__spot-q">?</span>
+                </span>
+              );
+            }
+            return (
+              <button
+                key={spot.label}
+                type="button"
+                className={`deck__spot ${active === k ? 'is-active' : ''}`}
+                style={style}
+                aria-label={spot.label}
+                aria-describedby={active === k ? tipId : undefined}
+                aria-expanded={pinned === k}
+                onPointerEnter={(e) =>
+                  e.pointerType === 'mouse' && gesture.current?.mode !== 'drag' && setHovered(k)
+                }
+                onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered((v) => (v === k ? null : v))}
+                onPointerDown={() => {
+                  pointerFocus.current = true;
+                }}
+                onFocus={() => {
+                  if (!pointerFocus.current) setPinned(k);
+                  pointerFocus.current = false;
+                }}
+                onBlur={(e: FocusEvent<HTMLButtonElement>) => {
+                  if (sheetRef.current?.contains(e.relatedTarget as Node | null)) return;
+                  setPinned((v) => (v === k ? null : v));
+                }}
+                onClick={(e) => {
+                  pointerFocus.current = false;
+                  // A second tap on the same card closes it.
+                  if (pinned === k && e.detail > 0) {
+                    setPinned(null);
+                    (e.currentTarget as HTMLButtonElement).blur();
+                  } else {
+                    setPinned(k);
+                  }
+                }}
+              >
+                <span className="deck__spot-q" aria-hidden="true">
+                  ?
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const themeToggle = (compact: boolean) => (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={night}
+      aria-label="Dark slides"
+      title={compact ? (night ? 'Dark slides' : 'Light slides') : undefined}
+      className={`deck__switch ${compact ? 'deck__switch--compact' : ''}`}
+      onClick={() => {
+        themeFlippedAt.current = performance.now();
+        setNight((n) => !n);
+      }}
+    >
+      {!compact && (
+        <span className={`deck__switch-text ${night ? '' : 'is-on'}`} aria-hidden="true">
+          Light
+        </span>
+      )}
+      <span className="deck__switch-track" aria-hidden="true">
+        <span className="deck__switch-thumb" />
+      </span>
+      {!compact && (
+        <span className={`deck__switch-text ${night ? 'is-on' : ''}`} aria-hidden="true">
+          Dark
+        </span>
+      )}
+    </button>
   );
+
+  const activeSpot = active !== null ? spots[active] : undefined;
 
   return (
     <div
       ref={rootRef}
-      className={`deck ${full ? 'deck--full' : ''} ${phone ? 'deck--phone' : ''}`}
+      className={`deck ${phone ? 'deck--phone' : ''}`}
       role="region"
       aria-roledescription="carousel"
       aria-label={`${deck.name} slides`}
       tabIndex={-1}
       onKeyDown={onKeyDown}
     >
+      {phone && phoneHeader?.(themeToggle(true))}
+
       <div className="deck__bar">
         {controlled ? (
           <div className="deck__tabs" role="tablist" aria-label={`${deck.name} slides`}>
@@ -289,148 +761,111 @@ function DeckBody({
             {slide.title}
           </p>
         )}
-        <div className="deck__tools">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={night}
-            aria-label="Dark slides"
-            className="deck__switch"
-            onClick={() => {
-              themeFlippedAt.current = performance.now();
-              setNight((n) => !n);
-            }}
-          >
-            <span className={`deck__switch-text ${night ? '' : 'is-on'}`} aria-hidden="true">
-              Light
-            </span>
-            <span className="deck__switch-track" aria-hidden="true">
-              <span className="deck__switch-thumb" />
-            </span>
-            <span className={`deck__switch-text ${night ? 'is-on' : ''}`} aria-hidden="true">
-              Dark
-            </span>
-          </button>
-          {!phone && (
-            <button
-              type="button"
-              className="deck__tool deck__tool--icon"
-              onClick={onToggleFull}
-              aria-pressed={full}
-              aria-label={full ? 'Exit full screen' : 'Full screen'}
-              title={full ? 'Exit full screen' : 'Full screen'}
-            >
-              {full ? <CollapseIcon /> : <ExpandIcon />}
-              <span className="deck__tool-label">{full ? 'Exit full screen' : 'Full screen'}</span>
-            </button>
+        {!phone && <div className="deck__tools">{themeToggle(false)}</div>}
+      </div>
+
+      <div ref={viewportRef} className="deck__viewport" style={{ height: slideH }}>
+        <div
+          ref={frameRef}
+          className="deck__frame"
+          style={{ width: slideW, height: slideH }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={(e) => endPointer(e, false)}
+          onPointerCancel={(e) => endPointer(e, true)}
+          onClickCapture={(e) => {
+            if (!suppressClick.current) return;
+            suppressClick.current = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          {/* Stable DOM order (by slide index) so a reversing slide keeps its element. */}
+          <div className="deck__track">{order.map(layer)}</div>
+          <p className="sr-only">{slide.lead}</p>
+          {!phone && activeSpot && (
+            <Tooltip
+              id={tipId}
+              label={activeSpot.spot.label}
+              text={activeSpot.spot.tip}
+              rect={activeSpot.rect}
+              scale={scale}
+              zoom={zoom.current}
+              slideW={slideW}
+              slideH={slideH}
+            />
           )}
         </div>
       </div>
 
-      <div
-        ref={viewportRef}
-        className={`deck__viewport ${phone ? 'deck__viewport--phone' : ''}`}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-      >
-        {scale > 0 && (
-          <div className="deck__stage">
-            {!phone && (
-              <button
-                type="button"
-                className="deck__arrow"
-                onClick={() => go(index - 1)}
-                disabled={index === 0}
-                aria-label="Previous slide"
-              >
-                <Chevron dir="left" />
-              </button>
-            )}
-            <div className="deck__frame" style={{ width: W * scale, height: H * scale }}>
-              <div className="deck__track">
-                {/* Stable DOM order (by slide index) so a reversing slide keeps its element. */}
-                {(anim.from === null ? [index] : [anim.from, index].sort((x, y) => x - y)).map((i) =>
-                  layer(i, i !== index),
-                )}
-              </div>
-              <p className="sr-only">{slide.lead}</p>
-              {spots.map(({ spot, rect }, i) => {
-                const [x, y, w, h] = rect;
-                const style: CSSProperties = {
-                  left: x * scale,
-                  top: y * scale,
-                  width: w * scale,
-                  height: h * scale,
-                };
-                return (
-                  <button
-                    key={`${index}-${spot.label}`}
-                    type="button"
-                    className={`deck__spot ${active === i ? 'is-active' : ''}`}
-                    style={style}
-                    aria-label={spot.label}
-                    aria-describedby={active === i ? tipId : undefined}
-                    aria-expanded={pinned === i}
-                    onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(i)}
-                    onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered((v) => (v === i ? null : v))}
-                    onPointerDown={() => {
-                      pointerFocus.current = true;
-                    }}
-                    onFocus={() => {
-                      if (!pointerFocus.current) setPinned(i);
-                      pointerFocus.current = false;
-                    }}
-                    onBlur={() => setPinned((v) => (v === i ? null : v))}
-                    onClick={(e) => {
-                      pointerFocus.current = false;
-                      // A second tap on the same card closes it.
-                      if (pinned === i && e.detail > 0) {
-                        setPinned(null);
-                        (e.currentTarget as HTMLButtonElement).blur();
-                      } else {
-                        setPinned(i);
-                      }
-                    }}
-                  >
-                    <span className="deck__spot-q" aria-hidden="true">
-                      ?
-                    </span>
-                  </button>
-                );
-              })}
-              {active !== null && spots[active] && (
-                <Tooltip
-                  id={tipId}
-                  label={spots[active].spot.label}
-                  text={spots[active].spot.tip}
-                  rect={spots[active].rect}
-                  scale={scale}
-                  slideW={W * scale}
-                  slideH={H * scale}
-                />
-              )}
-            </div>
-            {!phone && (
-              <button
-                type="button"
-                className="deck__arrow"
-                onClick={() => go(index + 1)}
-                disabled={index === count - 1}
-                aria-label="Next slide"
-              >
-                <Chevron dir="right" />
-              </button>
-            )}
+      {phone && (
+        <div className="deck__dots" role="group" aria-label="Choose a slide">
+          {deck.slides.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`deck__dot ${i === index ? 'is-active' : ''}`}
+              aria-label={`Slide ${i + 1}: ${s.title}`}
+              aria-current={i === index ? 'true' : undefined}
+              onClick={() => go(i)}
+            />
+          ))}
+        </div>
+      )}
+
+      {phone && activeSpot && (
+        <div
+          ref={sheetRef}
+          id={tipId}
+          className="deck__sheet"
+          role="dialog"
+          aria-label={activeSpot.spot.label}
+          tabIndex={-1}
+        >
+          <div className="deck__sheet-head">
+            <strong className="deck__tip-label">{activeSpot.spot.label}</strong>
+            <button
+              type="button"
+              className="deck__sheet-close"
+              aria-label="Close details"
+              onClick={() => {
+                setPinned(null);
+                setHovered(null);
+                rootRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              ✕
+            </button>
           </div>
+          <p className="deck__tip-text">{activeSpot.spot.tip}</p>
+        </div>
+      )}
+
+      {!phone &&
+        modal &&
+        createPortal(
+          <>
+            <button
+              type="button"
+              className="deck__arrow deck__arrow--outside deck__arrow--prev"
+              onClick={() => go(index - 1)}
+              disabled={index === 0}
+              aria-label="Previous slide"
+            >
+              <Chevron dir="left" />
+            </button>
+            <button
+              type="button"
+              className="deck__arrow deck__arrow--outside deck__arrow--next"
+              onClick={() => go(index + 1)}
+              disabled={index === count - 1}
+              aria-label="Next slide"
+            >
+              <Chevron dir="right" />
+            </button>
+          </>,
+          modal,
         )}
-      </div>
-
-      {phone && <PhoneNotes deck={deck} index={index} />}
-
-      <p className="deck__hint">
-        {phone ? 'Tap a ? for details, swipe for the next slide.' : 'Hover a card or click its ? for details. Arrow keys change slides.'}{' '}
-        Numbers as of {deck.snapshot}.
-      </p>
     </div>
   );
 }
@@ -441,6 +876,7 @@ function Tooltip({
   text,
   rect,
   scale,
+  zoom,
   slideW,
   slideH,
 }: {
@@ -449,10 +885,16 @@ function Tooltip({
   text: string;
   rect: Rect;
   scale: number;
+  zoom: { z: number; tx: number; ty: number };
   slideW: number;
   slideH: number;
 }) {
-  const [x, y, w, h] = rect.map((v) => v * scale);
+  const [x, y, w, h] = [
+    rect[0] * scale * zoom.z + zoom.tx,
+    rect[1] * scale * zoom.z + zoom.ty,
+    rect[2] * scale * zoom.z,
+    rect[3] * scale * zoom.z,
+  ];
   const width = Math.min(TIP_WIDTH, slideW - 16);
   const left = Math.max(8, Math.min(x + w / 2 - width / 2, slideW - width - 8));
   // Prefer below the card; flip above when the card sits in the lower part of the slide.
@@ -468,24 +910,6 @@ function Tooltip({
   );
 }
 
-/** Phone: the slide stays on top (with tappable "?" hotspots); the same text follows as a list. */
-function PhoneNotes({ deck, index }: { deck: Deck; index: number }) {
-  const slide = deck.slides[index];
-  return (
-    <div className="deck__phone">
-      <p className="deck__phone-lead">{slide.lead}</p>
-      <dl className="deck__phone-list">
-        {slide.hotspots.map((spot) => (
-          <div key={spot.label}>
-            <dt>{spot.label}</dt>
-            <dd>{spot.tip}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
 function Chevron({ dir }: { dir: 'left' | 'right' }) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
@@ -493,34 +917,6 @@ function Chevron({ dir }: { dir: 'left' | 'right' }) {
         d={dir === 'left' ? 'M14.5 5.5 8 12l6.5 6.5' : 'M9.5 5.5 16 12l-6.5 6.5'}
         stroke="currentColor"
         strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ExpandIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-      <path
-        d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CollapseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-      <path
-        d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
-        stroke="currentColor"
-        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

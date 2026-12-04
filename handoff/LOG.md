@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | `T-029` Tablet shell round 2 (`t-029-tablet-round2`, ready for merge chat)
+- Slide fills the tablet screen (16 px margins), tablet sizes around it, arrows outside the bezel, caption and Full screen gone.
+- Drag/swipe with mouse and touch on the shared WAAPI motion; "?" badges live in the slide layers.
+- Phone (< 560 px): full-height sheet, sticky top bar, chips, dots, pinch zoom, tooltip bottom sheet, text list removed.
+- Files: `SlideDeck.tsx`, `DetailDrawer.tsx`, new `components/tablet.css`, dead deck rules out of `index.css`. Notes: `collab/tasks/T-029-tablet-round2.md`.
+
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
 - `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).
