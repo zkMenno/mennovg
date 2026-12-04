@@ -126,7 +126,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
 const BRANDS: Partial<Record<StationId, { label: string; mark: string; className: string; tag?: string }>> = {
   dnd: { label: 'Open DungeonTracker', mark: dtMark, className: 'brand-btn--dt', tag: 'Beta' },
   garden: { label: 'Open GardenLayer', mark: glMark, className: 'brand-btn--gl', tag: 'Beta' },
-  ev: { label: 'View code on GitHub', mark: evMark, className: 'brand-btn--ev', tag: 'Prototype' },
+  ev: { label: 'Visit EV Shortlist', mark: evMark, className: 'brand-btn--ev', tag: 'Coming soon' },
 };
 
 /** Phone sheet top bar (T-029): project name, Light/Dark, a small open-app button and the X. */
