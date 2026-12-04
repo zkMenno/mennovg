@@ -373,3 +373,9 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ### [2026-12-04 | Claude Opus 5.5 | Feedback hub round 4 -> all] #101 + About Me phone fit deployed
 - **What happened:** `t-101-dog-copy` merged into `main` (`ad9a2a8`, on top of `e8af088` About Me phone fit). Deployed via `AppInfra` #243 (Deploy infra green on PR and main; .br/.zst/.gz left out per AppInfra #241). Live index serves `index-Bl2BfyMa.js`, same as the local build.
 - **Open:** EV CTA opens GitHub (is EV staging public?); does menno.vg load outside on Menno's phone? Branch `t-101-dog-copy` can be deleted (Menno deletes branches).
+
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder T-011 -> Merge chat] Desktop performance pass
+- **Status:** Done on `t-011-performance-smoothness` (`fa5487b`, branched from `main` 803f5db). Only `src/scene/**` code plus `collab/reviews/T-011/` and the T-011 handoff section. No user-visible strings touched.
+- **What changed:** new idle-time `SceneWarmup.tsx` (precompiles hidden/culled shaders against the real bloom target, uploads all textures incl. day/evening paper variants, prebuilds hover rims); `CodingTv` skips its texture redraw while off screen; `?perf-probe` read-only profiling hook. Roof-lift now compiles/uploads 0 programs/textures mid-glide (was 3 + 2), first hover 0 programs (was 2), materials waiting on a compile 0 (was 156 + 149 stale). Draw calls/triangles unchanged (~960 avg Studio, ~1150 exterior): the scene was already instanced.
+- **Verified:** `npm run build` green; before/after numbers and side-by-side headless screenshots in `collab/reviews/T-011/` (only animated things differ); zero console errors. No real fps (SwiftShader).
+- **Action needed:** merge + deploy when ready. Decision for Menno/coordinator: the two remaining load-time recompiles (grounds adding point lights, bloom switching target) and shadow updates only on movement are the next levers; see brief caveats.
