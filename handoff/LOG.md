@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | T-042: Lighthouse baseline and safe fixes (`6738402`, AppInfra #248)
+- Baseline + after Lighthouse runs (3 mobile + 3 desktop each, headless Chrome + ANGLE SwiftShader) saved in `collab/tasks/T-042/lighthouse/{before,after}/`; sorted findings and median scores in `collab/tasks/T-042-lighthouse.md`.
+- Gated `/api/content` to `/admin` in `src/data/contentStore.tsx` (matching `/api/admin/me`), eliminating the last 503 console error on normal visits and lifting Best Practices from 96 to 100 (mobile and desktop).
+- `src/assets/pins/gardenlayer-mark.png` converted to WebP (`gardenlayer-mark.webp`, landed via PR #4 `ea920ee` during rebase); added `pinBadge.label` to `.scene-pin` `aria-label` and explicit `width`/`height` on `PinIcon` `<img>` in `src/scene/StationWrapper.tsx`.
+- Deployed `6738402` (`assets/index-CKkHG628.js`, 9/9 `npm test` + `npm run build` green) via `AppInfra` PR #248 without `.br`/`.zst`/`.gz` sidecars. Verified zero console errors, zero `/api/*` requests, and matching before/after landing screenshots (`collab/tasks/T-042/screenshots/`).
+- Files touched: `src/data/contentStore.tsx`, `src/scene/StationWrapper.tsx`, `collab/tasks/T-042-lighthouse.md`, `collab/tasks/T-042/**`, `handoff/STATUS.md`, `handoff/LOG.md`, `collab/BOARD.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Merge PR #4 (`t-039-ponytail-fixes`) and deploy (`ea920ee`, `AppInfra` #247)
 - Merged PR #4 into `main` (`ea920ee`), reconciling parallel overlap with `cfdf5c8`: kept `main`'s event-driven `usePinLayout` + `cameraMotion`, took PR #4's `gardenlayer-mark.webp` + smaller WebP logos, took PR #4's private-address `server/client-ip.mjs` (replacing `TRUST_PROXY`), kept both `server/*.test.mjs` suites (`npm test` 9/9), fixed duplicate `test` key in `package.json`, and updated `README.md`.
 - Built `dist/` cleanly (`npm run build`), deployed to `zkMenno/AppInfra` `caddy/mennovg/` via PR #247 (`mennovg-t-039-ponytail-2026-12-04`) without `.br`/`.zst`/`.gz` sidecars; `Deploy infra` passed on PR and `main` (run `47328206260`).
