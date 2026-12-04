@@ -8,6 +8,12 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Favicon set, apple-touch-icon and 192/512 icons regenerated: white Pixel sprout on Studio green #2F7A3E (the Get in touch button colour). theme-color and manifest theme_color now #2F7A3E.
 - Figma: Studio green added to the logo palette (app icon, favicon, CTA); all sun app-icon tiles on the Logo system board and Brand Board switched to green with a white mark.
 
+## 2026-12-04 | Gemini (Antigravity) | Feedback hub: Design process 4-step copy + Build-only slide ? tooltips
+- Restricted slide `?` tooltips in `src/components/SlideDeck.tsx` to `id === 'build'` (Build process slide only) across DT, GL, and EV.
+- Updated the 4-step Design process copy across DT, GL, and EV in `src/data/phoneDecks.ts` and `src/data/decks.ts`: (1) Concepts & brand direction, (2) Style iteration with Figma MCP, (3) Brand identity & design system, (4) AI-assisted UX & user flows.
+- Added a **Needs Figma** item in `handoff/STATUS.md` to update the baked-in "HOW DESIGN WORKS" cards in Figma and re-export the desktop Design slide WebPs (`{dt,gl}-*-4.webp`, `ev-*-3.webp`).
+- Files touched: `src/components/SlideDeck.tsx`, `src/data/phoneDecks.ts`, `src/data/decks.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Feedback hub: warmer, story-driven About Me copy & site copy voice
 - Aligned About Me subtitle (`AI-Native Product Builder. LLM Evaluation. QA & UX Review.`) and intro (`STATIONS.me.description`) with Menno's final resume intro (warm, grounded, concrete), plus updated focus cards, pin description, and AI timeline intro in `src/data/stations.ts`.
 - Added the site-wide copy voice rule to `AGENTS.md` §3 so future copy stays aligned with Menno's personality.

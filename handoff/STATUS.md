@@ -19,9 +19,10 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Full details and technical guardrails (strict CSP, no coplanar faces, camera `near = 0.5`, no `logarithmicDepthBuffer`, `AppInfra` rules) live in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
-- **Needs Figma (from Round 4):**
+- **Needs Figma (from Round 4 + Feedback hub):**
   - Replace the 3 placeholder focus-card SVGs in `src/assets/icons/about/` (`product-building.svg`, `ai-qa.svg`, `ai-workflow.svg`) with the paper-cutout icons from Figma (`T-040`).
   - Update GL 20 Oct and DT 22 Oct text in the Figma timeline slides and re-export `gl-{169,43}-{day,night}-2.webp` and `dt-{169,43}-{day,night}-2.webp` (`T-039`).
+  - Update the 4 "HOW DESIGN WORKS" cards on the Design slides in Figma (DT `YW7SgtMdRKfDmxVHpqp2jM`, GL `X7HUDVXLlvu6c02vat1cOI`, EV `eVBs1ryKJ7gtiJcp8o1GQf`) to: (1) Concepts & brand direction, (2) Style iteration with Figma MCP, (3) Brand identity & design system, (4) AI-assisted UX, user flows & customer journey; then re-export `{dt,gl}-{169,43}-{day,night}-4.webp` and `ev-{169,43}-{day,night}-3.webp`. (Phone decks `phoneDecks.ts` and `decks.ts` metadata already updated.)
 - **`AGENTS.md` update owed:** pins/HUD lines still describe the desktop-only layout (phone dock, pin tags under titles, touch controls, unified leaf-green Get in touch).
 - **Fix 206 with precompressed files:** either change `mennovg.caddy` (`AppInfra` #241, needs reviewer + Menno's merge) or turn off the precompress plugin in `vite.config.ts`.
 - **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`).
