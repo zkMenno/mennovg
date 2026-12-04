@@ -205,7 +205,9 @@ function FocusTab({ station }: { station: StationData }) {
                 )}
                 <h3 className="about__card-title">{card.title}</h3>
               </div>
-              <p className="about__card-line">{card.line}</p>
+              <div className="about__card-line">
+                <RichText text={card.line} />
+              </div>
               <p className="about__card-proof">
                 {card.proofParts
                   ? card.proofParts.map((part, idx) =>

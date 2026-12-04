@@ -137,6 +137,14 @@
   color: var(--text);
 }
 
+.about__card-line p {
+  margin: 0;
+}
+
+.about__card-line p + p {
+  margin-top: 10px;
+}
+
 .about__card-proof {
   margin: 0;
   padding-top: 10px;

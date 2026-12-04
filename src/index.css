@@ -500,6 +500,11 @@ body,
   left: 0;
   bottom: 8px;
   transform: translateX(-50%);
+  transition: opacity 140ms ease;
+}
+
+.scene-pin-anchor--zooming {
+  transition: opacity 380ms ease-out;
 }
 
 .scene-pin-anchor--top {
@@ -674,26 +679,6 @@ body,
   outline-offset: 3px;
 }
 
-.scene-pin--active {
-  background: linear-gradient(180deg, #3a72b5, #2f62a0);
-  color: #fdf9f4;
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-.scene-pin--active::after {
-  background: #2f62a0;
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-/* An upward stem meets the top of the gradient. */
-.scene-pin--active.scene-pin--arrow-top::after {
-  background: #3a72b5;
-}
-
-.scene-pin--active .scene-pin__desc {
-  color: #fdf9f4;
-}
-
 .scene-pin--featured {
   border: 1.5px solid rgba(47, 98, 160, 0.45);
   box-shadow:
@@ -724,12 +709,6 @@ body,
   border-color: rgba(61, 143, 93, 0.32);
 }
 
-.scene-pin--active .scene-pin__badge {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fdf9f4;
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
 .scene-pin__dot {
   width: 6px;
   height: 6px;
@@ -739,12 +718,8 @@ body,
   flex: none;
 }
 
-.scene-pin--active .scene-pin__dot {
-  background: #ffffff;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .scene-pin-anchor,
   .scene-pin,
   .scene-pin__more {
     transition: none;
