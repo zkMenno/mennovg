@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signSession, verifySession, verifyTotp } from './totp.mjs';
+import { getClientIp } from './client-ip.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(process.env.DIST_DIR || path.join(__dirname, '..', 'dist'));
@@ -47,32 +48,6 @@ const ALLOWED_UPLOAD_SLOTS = {
   'favicon-32': { filename: 'favicon-32.png', mime: 'image/png' },
   'apple-touch-icon': { filename: 'apple-touch-icon.png', mime: 'image/png' },
 };
-
-/**
- * Client IP for rate limiting. X-Forwarded-For is client-controlled, so it is only trusted when the
- * server sits behind a reverse proxy that sets it (TRUST_PROXY=1, e.g. Caddy). Otherwise anyone could
- * send a fresh fake IP per request and dodge the login rate limit.
- */
-const TRUST_PROXY = process.env.TRUST_PROXY === '1';
-function getClientIp(req) {
-  if (TRUST_PROXY) {
-    const fwd = req.headers['x-forwarded-for'];
-    const first = typeof fwd === 'string' ? fwd.split(',')[0].trim() : '';
-    if (first) return first;
-  }
-  return req.socket.remoteAddress || 'unknown';
-}
-
-/** Parse a JSON request body; returns undefined (caller answers 400) when it is not valid JSON. */
-function parseJsonBody(raw, fallback) {
-  const text = raw.toString('utf8');
-  if (!text && fallback !== undefined) return fallback;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-}
 
 function isRateLimited(ip) {
   const entry = loginAttempts.get(ip);
@@ -129,6 +104,19 @@ function readBody(req, maxBytes) {
     req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
+}
+
+class BadJsonError extends Error {}
+
+/** Parse a request body as JSON; a broken body is the client's fault (400), not ours (500). */
+function parseJson(raw) {
+  const text = raw.toString('utf8');
+  if (!text.trim()) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new BadJsonError('BAD_JSON');
+  }
 }
 
 function sendJson(res, status, data, extraHeaders = {}) {
@@ -346,12 +334,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const raw = await readBody(req, 4096);
-      const body = parseJsonBody(raw, {});
-      if (body === undefined) {
-        sendJson(res, 400, { error: 'Invalid JSON' });
-        return;
-      }
-      const code = body && typeof body === 'object' ? body.code : undefined;
+      const { code } = parseJson(raw) || {};
       if (!verifyTotp(String(code || ''), TOTP_SECRET, 1)) {
         recordLoginFail(ip);
         sendJson(res, 401, { error: 'Invalid 6-digit code. Check your authenticator app and try again.' });
@@ -386,11 +369,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const raw = await readBody(req, MAX_JSON_BYTES);
-      const parsed = parseJsonBody(raw);
-      if (parsed === undefined) {
-        sendJson(res, 400, { error: 'Invalid JSON' });
-        return;
-      }
+      const parsed = parseJson(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         sendJson(res, 400, { error: 'Invalid content payload' });
         return;
@@ -499,6 +478,10 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
   } catch (err) {
+    if (err instanceof BadJsonError) {
+      sendJson(res, 400, { error: 'Invalid JSON' });
+      return;
+    }
     if (err && err.message === 'PAYLOAD_TOO_LARGE') {
       sendJson(res, 413, { error: 'Upload too large (max 2 MB).' });
       return;

@@ -373,3 +373,9 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 ### [2026-12-04 | Claude Opus 5.5 | Feedback hub round 4 -> all] #101 + About Me phone fit deployed
 - **What happened:** `t-101-dog-copy` merged into `main` (`ad9a2a8`, on top of `e8af088` About Me phone fit). Deployed via `AppInfra` #243 (Deploy infra green on PR and main; .br/.zst/.gz left out per AppInfra #241). Live index serves `index-Bl2BfyMa.js`, same as the local build.
 - **Open:** EV CTA opens GitHub (is EV staging public?); does menno.vg load outside on Menno's phone? Branch `t-101-dog-copy` can be deleted (Menno deletes branches).
+
+### [2026-12-04 | Claude Opus 5.5 | Builder T-039 -> Merge chat] Ponytail audit fixes
+- **Status:** Ready on `t-039-ponytail-fixes` (PR open). No visual changes.
+- **What changed:** (1) `/api/admin/me` only requested on `/admin` (visitors no longer get a 503 for it; an admin now has to open /admin to get edit mode). (2) 7 shipped logo/pin PNGs -> WebP, ~316 KB -> ~60 KB. (3) `usePinLayout` runs only while camera, pins, HUD or viewport change (+0.5 s settle), all reads before writes. (4) Login rate limit: X-Forwarded-For trusted only from private addresses (Caddy on the Docker net), last entry used; new `server/client-ip.mjs`. (5) Broken JSON body -> 400, not 500. (6) `server/auth.test.mjs` + `npm test` (4 tests, node:test).
+- **Verified:** `npm run build` green; `npm test` 4/4. Headless Chrome on the preview build at 1440 and 390 px: no console errors besides the expected `/api/content` 404 (vite preview has no server), no broken images, pins identical to `main` before and after a camera drag and a resize (0 overlaps), idle pin layout reads 28 -> 0 per 3 s. Not checked on a real phone.
+- **Action needed:** merge + deploy per AGENTS.md. Open with Menno: keep or drop the admin server (T-015), and the poster + "Enter the studio" idea for low-tier phones.

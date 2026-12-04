@@ -3,7 +3,7 @@ import gardenLogoDark from '../assets/logos/GardenLayer_logo_dark-mode.webp';
 import dtLogoLight from '../assets/logos/DungeonTracker_logo_horizontal_light-mode.webp';
 import dtLogoDark from '../assets/logos/DungeonTracker_logo_horizontal_dark-mode.webp';
 import dtMark from '../assets/pins/dungeontracker-d20.webp';
-import gardenMark from '../assets/pins/gardenlayer-mark.png';
+import gardenMark from '../assets/pins/gardenlayer-mark.webp';
 import mennoAvatar from '../assets/photos/menno-avatar.jpg';
 import mennoPortrait from '../assets/photos/menno-portrait.jpg';
 

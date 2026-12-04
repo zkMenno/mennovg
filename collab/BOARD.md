@@ -14,6 +14,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
+| T-039 | Ponytail audit fixes: admin check only on /admin, logos to WebP, pin layout only on change, login IP hardening, 400 on bad JSON, auth tests | `ui` / `content` / server | Claude Opus 5.5 (Claude app), 2026-12-04 | none (self-checked) | `t-039-ponytail-fixes` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
