@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | T-044: Housekeeping (`t-044-housekeeping`)
+- Updated `AGENTS.md` §3 pins, HUD/mobile layout (bottom-right phone dock, pin tags under titles), touch controls, poster-first load, and time-of-day defaults to match live.
+- Replaced remaining em dashes in `index.html` (title, meta, JSON-LD, SEO fallback), `public/llms.txt`, and `server/index.mjs` fallback SEO defaults.
+- Gated `vite.config.ts` `precompress()` behind `PRECOMPRESS=1` (off by default) so default `npm run build` emits 0 `.br`/`.zst`/`.gz` sidecars until `AppInfra` #233 lands; verified both default (0 sidecars) and `PRECOMPRESS=1` (36 sidecars), plus `npm test` 9/9.
+- Files touched: `AGENTS.md`, `index.html`, `public/llms.txt`, `server/index.mjs`, `vite.config.ts`, `collab/INBOX.md`, `handoff/STATUS.md`, `handoff/LOG.md`. Not deployed to `AppInfra`.
+
 ## 2026-12-04 | Gemini (Antigravity) | T-042: Lighthouse baseline and safe fixes (`6738402`, AppInfra #248)
 - Baseline + after Lighthouse runs (3 mobile + 3 desktop each, headless Chrome + ANGLE SwiftShader) saved in `collab/tasks/T-042/lighthouse/{before,after}/`; sorted findings and median scores in `collab/tasks/T-042-lighthouse.md`.
 - Gated `/api/content` to `/admin` in `src/data/contentStore.tsx` (matching `/api/admin/me`), eliminating the last 503 console error on normal visits and lifting Best Practices from 96 to 100 (mobile and desktop).
