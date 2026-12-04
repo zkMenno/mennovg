@@ -190,6 +190,9 @@ function SculptedEvMesh() {
 
 interface SolarpunkPropertyProps {
   isExterior: boolean;
+  /** Mount the outdoor grounds that are heavy or out of the load view (carport, dome, pond, forest,
+   * lake...). False only before the first Studio frame (T-036: inside first). */
+  showGrounds?: boolean;
   evening: boolean;
   duskActive: boolean;
   onEnterHouse: () => void;
@@ -1259,6 +1262,7 @@ function EvDayChart({ hours }: { hours: number }) {
  */
 export function SolarpunkProperty({
   isExterior,
+  showGrounds = true,
   evening,
   duskActive,
   onEnterHouse,
@@ -1498,7 +1502,11 @@ export function SolarpunkProperty({
       <MeadowGrassTufts evening={evening} />
 
       {/* Curvy country lane with edge lines and a dashed centre line */}
-      <CountryRoad evening={evening} />
+      {showGrounds && (
+        <>
+        <CountryRoad evening={evening} />
+        </>
+      )}
 
       {/* Layered cut-paper flagstone garden walkway with cream deckled border mat */}
       {/* Starts cleanly in front of the doorstep (z = 5.54) and ends at the road verge (z ≈ 12.97). */}
@@ -1609,174 +1617,190 @@ export function SolarpunkProperty({
         ))}
       </group>
 
-      {/* === Clickable Geodesic Tracing-Paper Greenhouse Dome (front yard, right of the entrance, pond behind) === */}
-      <group
-        position={[DOME_POS[0], -0.28, DOME_POS[1]]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onInspectProp?.('Geodesic greenhouse. Heirloom tomatoes, figs and spring seedlings at a steady 24°C.', 'greenhouse');
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredProp('greenhouse');
-          onHoverChange?.(true, 'Inspect the greenhouse');
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredProp(null);
-          onHoverChange?.(false);
-        }}
-      >
-        <HoverGlow active={hoveredProp === 'greenhouse'} radius={2.6} y={0.05} lightY={1.6} lightDistance={6} />
-        {/* Cream linen paper ground mat */}
-        <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[2.38, 24]} />
-          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
-        </mesh>
-        {/* Stacked paper-stone plinth */}
-        <mesh position={[0, 0.16, 0]} receiveShadow>
-          <cylinderGeometry args={[2.15, 2.25, 0.32, 12]} />
-          <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
-          <Outlines
-            thickness={hoveredProp === 'greenhouse' ? 0.036 : 0.018}
-            color={hoveredProp === 'greenhouse' ? '#fff0b3' : INK_OUTLINE}
-          />
-        </mesh>
-        {/* Translucent vellum / tracing-paper geodesic dome */}
-        <mesh position={[0, 0.28, 0]} castShadow>
-          <icosahedronGeometry args={[2.05, 1]} />
-          <meshStandardMaterial
-            color="#EDF5F6"
-            transparent
-            opacity={0.42}
-            roughness={0.62}
-            metalness={0.02}
-          />
-        </mesh>
-        <mesh position={[0, 0.28, 0]}>
-          <icosahedronGeometry args={[2.07, 1]} />
-          <meshBasicMaterial color={hoveredProp === 'greenhouse' ? '#F0C869' : PAPER_PALETTE.linenBright} wireframe />
-        </mesh>
-        {/* Layered cut-paper heirloom tomato & fig plants thriving inside */}
-        <mesh position={[-0.35, 0.92, -0.35]} rotation={[0, 0.72, 0]}>
-          <planeGeometry args={[1.85, 1.35]} />
-          <meshStandardMaterial
-            map={paperTomatoTex}
-            color={evening ? '#8FA0A8' : '#ffffff'}
-            alphaTest={0.45}
-            roughness={0.92}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-        <mesh position={[0.42, 0.82, 0.35]} rotation={[0, 0.85, 0]}>
-          <planeGeometry args={[1.55, 1.15]} />
-          <meshStandardMaterial
-            map={bushTex.sage}
-            color={evening ? '#8FA0A8' : '#ffffff'}
-            alphaTest={0.45}
-            roughness={0.92}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-      </group>
-
-      {/* === Solar Carport: clickable EV + clickable charger with its live mini dashboard === */}
-      <group position={[CARPORT_POS[0], -0.28, CARPORT_POS[1]]} rotation={[0, 0, 0]}>
-        {evDashOpen && <EvChargeBadge onClose={closeEvDash} />}
-
-        {/* The car itself */}
+      {showGrounds && (
+        <>
+        {/* === Clickable Geodesic Tracing-Paper Greenhouse Dome (front yard, right of the entrance, pond behind) === */}
         <group
+          position={[DOME_POS[0], -0.28, DOME_POS[1]]}
           onClick={(e) => {
             e.stopPropagation();
-            // The car talks; the dashboard belongs to the charger and carport (one popup at a time).
-            closeEvDash();
-            onInspectProp?.(nextPropLine('car'), 'car');
+            onInspectProp?.('Geodesic greenhouse. Heirloom tomatoes, figs and spring seedlings at a steady 24°C.', 'greenhouse');
           }}
           onPointerOver={(e) => {
             e.stopPropagation();
-            setHoveredProp('car');
-            onHoverChange?.(true, 'Check the car');
+            setHoveredProp('greenhouse');
+            onHoverChange?.(true, 'Inspect the greenhouse');
           }}
           onPointerOut={(e) => {
             e.stopPropagation();
             setHoveredProp(null);
-            onHoverChange?.(false, 'Check the car');
+            onHoverChange?.(false);
           }}
         >
-          <HoverGlow active={hoveredProp === 'car'} radius={2.0} y={0.07} />
-          <Suspense fallback={null}>
-            <SculptedEvMesh />
-          </Suspense>
-          {/* Charge-port LED on the front-right fender */}
-          <mesh position={[0.85, 0.62, 1.05]}>
-            <boxGeometry args={[0.04, 0.09, 0.12]} />
-            <meshStandardMaterial ref={evPortLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.2} />
+          <HoverGlow active={hoveredProp === 'greenhouse'} radius={2.6} y={0.05} lightY={1.6} lightDistance={6} />
+          {/* Cream linen paper ground mat */}
+          <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <circleGeometry args={[2.38, 24]} />
+            <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+          </mesh>
+          {/* Stacked paper-stone plinth */}
+          <mesh position={[0, 0.16, 0]} receiveShadow>
+            <cylinderGeometry args={[2.15, 2.25, 0.32, 12]} />
+            <meshStandardMaterial map={paperStoneTex} roughness={0.94} />
+            <Outlines
+              thickness={hoveredProp === 'greenhouse' ? 0.036 : 0.018}
+              color={hoveredProp === 'greenhouse' ? '#fff0b3' : INK_OUTLINE}
+            />
+          </mesh>
+          {/* Translucent vellum / tracing-paper geodesic dome */}
+          <mesh position={[0, 0.28, 0]} castShadow>
+            <icosahedronGeometry args={[2.05, 1]} />
+            <meshStandardMaterial
+              color="#EDF5F6"
+              transparent
+              opacity={0.42}
+              roughness={0.62}
+              metalness={0.02}
+            />
+          </mesh>
+          <mesh position={[0, 0.28, 0]}>
+            <icosahedronGeometry args={[2.07, 1]} />
+            <meshBasicMaterial color={hoveredProp === 'greenhouse' ? '#F0C869' : PAPER_PALETTE.linenBright} wireframe />
+          </mesh>
+          {/* Layered cut-paper heirloom tomato & fig plants thriving inside */}
+          <mesh position={[-0.35, 0.92, -0.35]} rotation={[0, 0.72, 0]}>
+            <planeGeometry args={[1.85, 1.35]} />
+            <meshStandardMaterial
+              map={paperTomatoTex}
+              color={evening ? '#8FA0A8' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <mesh position={[0.42, 0.82, 0.35]} rotation={[0, 0.85, 0]}>
+            <planeGeometry args={[1.55, 1.15]} />
+            <meshStandardMaterial
+              map={bushTex.sage}
+              color={evening ? '#8FA0A8' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
           </mesh>
         </group>
+        </>
+      )}
 
-        {/* Carport: cream-bordered gravel craft-paper pad, walnut timber posts & solar panel roof */}
-        <mesh position={[0.2, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[3.92, 4.92]} />
-          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
-        </mesh>
-        <mesh position={[0.2, 0.03, 0]} receiveShadow>
-          <boxGeometry args={[3.7, 0.05, 4.7]} />
-          <meshStandardMaterial map={pondShoreTex} roughness={0.95} />
-        </mesh>
-        <group {...evDashHandlers}>
-        {[
-          [-1.55, -2.1],
-          [1.95, -2.1],
-          [-1.55, 2.1],
-          [1.95, 2.1],
-        ].map(([x, z], i) => (
-          <mesh key={i} position={[x, 1.2, z]} castShadow>
-            <boxGeometry args={[0.16, 2.4, 0.16]} />
-            <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
-            <Outlines thickness={0.012} color={INK_OUTLINE} />
-          </mesh>
-        ))}
-        <group position={[0.2, 2.45, 0]} rotation={[0, 0, 0.06]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[4.0, 0.12, 4.9]} />
-            <meshStandardMaterial map={paperWoodWalnut} roughness={0.9} />
-            <Outlines thickness={0.014} color={INK_OUTLINE} />
-          </mesh>
-          {/* Solar array on the carport roof (all the panels live here, none on the car) */}
-          <mesh position={[0, 0.08, 0]}>
-            <boxGeometry args={[3.7, 0.05, 4.55]} />
-            <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
-          </mesh>
-        </group>
-        </group>
+      {showGrounds && (
+        <>
+        {/* === Solar Carport: clickable EV + clickable charger with its live mini dashboard === */}
+        <group position={[CARPORT_POS[0], -0.28, CARPORT_POS[1]]} rotation={[0, 0, 0]}>
+          {evDashOpen && <EvChargeBadge onClose={closeEvDash} />}
 
-        {/* Charger post beside the car's front fender + cable to the charge port */}
-        <group {...evDashHandlers}>
-          <mesh geometry={evCableGeom}>
-            <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.85} />
-          </mesh>
-          <group position={[1.5, 0, 1.62]}>
-            <HoverGlow active={hoveredProp === 'ev'} radius={0.5} y={0.07} />
-            <mesh position={[0, 0.65, 0]} castShadow>
-              <boxGeometry args={[0.22, 1.3, 0.22]} />
-              <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.92} />
-              <Outlines
-                thickness={hoveredProp === 'ev' ? 0.03 : 0.014}
-                color={hoveredProp === 'ev' ? '#fff0b3' : INK_OUTLINE}
-              />
-            </mesh>
-            {/* Wallbox LED faces the car (-x) */}
-            <mesh position={[-0.12, 0.95, 0]}>
-              <boxGeometry args={[0.02, 0.16, 0.12]} />
-              <meshStandardMaterial ref={evWallboxLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.6} />
+          {/* The car itself */}
+          <group
+            onClick={(e) => {
+              e.stopPropagation();
+              // The car talks; the dashboard belongs to the charger and carport (one popup at a time).
+              closeEvDash();
+              onInspectProp?.(nextPropLine('car'), 'car');
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setHoveredProp('car');
+              onHoverChange?.(true, 'Check the car');
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setHoveredProp(null);
+              onHoverChange?.(false, 'Check the car');
+            }}
+          >
+            <HoverGlow active={hoveredProp === 'car'} radius={2.0} y={0.07} />
+            <Suspense fallback={null}>
+              <SculptedEvMesh />
+            </Suspense>
+            {/* Charge-port LED on the front-right fender */}
+            <mesh position={[0.85, 0.62, 1.05]}>
+              <boxGeometry args={[0.04, 0.09, 0.12]} />
+              <meshStandardMaterial ref={evPortLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.2} />
             </mesh>
           </group>
+
+          {/* Carport: cream-bordered gravel craft-paper pad, walnut timber posts & solar panel roof */}
+          <mesh position={[0.2, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[3.92, 4.92]} />
+            <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+          </mesh>
+          <mesh position={[0.2, 0.03, 0]} receiveShadow>
+            <boxGeometry args={[3.7, 0.05, 4.7]} />
+            <meshStandardMaterial map={pondShoreTex} roughness={0.95} />
+          </mesh>
+          <group {...evDashHandlers}>
+          {[
+            [-1.55, -2.1],
+            [1.95, -2.1],
+            [-1.55, 2.1],
+            [1.95, 2.1],
+          ].map(([x, z], i) => (
+            <mesh key={i} position={[x, 1.2, z]} castShadow>
+              <boxGeometry args={[0.16, 2.4, 0.16]} />
+              <meshStandardMaterial map={paperWoodWalnut} roughness={0.92} />
+              <Outlines thickness={0.012} color={INK_OUTLINE} />
+            </mesh>
+          ))}
+          <group position={[0.2, 2.45, 0]} rotation={[0, 0, 0.06]}>
+            <mesh castShadow receiveShadow>
+              <boxGeometry args={[4.0, 0.12, 4.9]} />
+              <meshStandardMaterial map={paperWoodWalnut} roughness={0.9} />
+              <Outlines thickness={0.014} color={INK_OUTLINE} />
+            </mesh>
+            {/* Solar array on the carport roof (all the panels live here, none on the car) */}
+            <mesh position={[0, 0.08, 0]}>
+              <boxGeometry args={[3.7, 0.05, 4.55]} />
+              <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
+            </mesh>
+          </group>
+          </group>
+
+          {/* Charger post beside the car's front fender + cable to the charge port */}
+          <group {...evDashHandlers}>
+            <mesh geometry={evCableGeom}>
+              <meshStandardMaterial color={PAPER_PALETTE.ink} roughness={0.85} />
+            </mesh>
+            <group position={[1.5, 0, 1.62]}>
+              <HoverGlow active={hoveredProp === 'ev'} radius={0.5} y={0.07} />
+              <mesh position={[0, 0.65, 0]} castShadow>
+                <boxGeometry args={[0.22, 1.3, 0.22]} />
+                <meshStandardMaterial color={PAPER_PALETTE.linen} roughness={0.92} />
+                <Outlines
+                  thickness={hoveredProp === 'ev' ? 0.03 : 0.014}
+                  color={hoveredProp === 'ev' ? '#fff0b3' : INK_OUTLINE}
+                />
+              </mesh>
+              {/* Wallbox LED faces the car (-x) */}
+              <mesh position={[-0.12, 0.95, 0]}>
+                <boxGeometry args={[0.02, 0.16, 0.12]} />
+                <meshStandardMaterial ref={evWallboxLedRef} color="#57c995" emissive="#57c995" emissiveIntensity={1.6} />
+              </mesh>
+            </group>
+          </group>
         </group>
-      </group>
+        </>
+      )}
 
       {/* === Permaculture Cut-Paper Raised Beds === */}
-      <RaisedBed position={[-4.2, -0.28, 6.9]} size={[3.1, 0.44, 1.9]} evening={evening} crop="greens" />
-      <RaisedBed position={[-4.2, -0.28, 9.6]} size={[3.1, 0.44, 1.8]} evening={evening} crop="tomatoes" />
+      {showGrounds && (
+        <>
+        <RaisedBed position={[-4.2, -0.28, 6.9]} size={[3.1, 0.44, 1.9]} evening={evening} crop="greens" />
+        </>
+      )}
+      {showGrounds && (
+        <>
+        <RaisedBed position={[-4.2, -0.28, 9.6]} size={[3.1, 0.44, 1.8]} evening={evening} crop="tomatoes" />
+        </>
+      )}
 
       {/* Layered cut-paper lavender & marigold border tufts along walkway */}
       {(
@@ -1811,246 +1835,290 @@ export function SolarpunkProperty({
         </group>
       ))}
 
-      {/* === Sparkling Cut-Paper Garden Pond (shore rim, paper rocks, cattails & lily pads) === */}
-      <group position={[POND_POS[0], -0.26, POND_POS[1]]}>
-        {/* Outer cream linen paper rim + sandy craft-paper bank */}
-        <mesh position={[0, -0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[2.38, 32]} />
-          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
-        </mesh>
-        <mesh position={[0, -0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[2.24, 32]} />
-          <meshStandardMaterial map={pondShoreTex} roughness={0.95} />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0.2]}>
-          <circleGeometry args={[2.06, 32]} />
-          <GhibliWaterMaterial circular />
-        </mesh>
-        {/* 8 layered cut-paper river rocks around the bank */}
-        {[0, 0.72, 1.42, 2.15, 2.92, 3.78, 4.58, 5.42].map((a, i) => {
-          const rx = Math.cos(a) * 2.12;
-          const rz = Math.sin(a) * 2.12;
-          const s = 0.76 + (i % 3) * 0.14;
-          const tex = rockTex[i % 2];
-          const tint = evening ? '#82909A' : '#ffffff';
-          return (
-            <group key={i} position={[rx, 0.24 * s, rz]} rotation={[0, 0.78 + (i % 3 - 1) * 0.25, 0]}>
-              <mesh position={[0, 0, -0.05]} castShadow receiveShadow>
-                <planeGeometry args={[0.92 * s, 0.68 * s]} />
-                <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
-              </mesh>
-              <mesh position={[0.04, -0.03, 0.06]} rotation={[0, 0.24, 0]} castShadow receiveShadow>
-                <planeGeometry args={[0.72 * s, 0.54 * s]} />
-                <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
-              </mesh>
-            </group>
-          );
-        })}
-        {/* 3 upright cut-paper cattail & reed tufts along the back/side edges */}
-        {[
-          [-1.55, 0.52, -1.45, 0.65],
-          [1.62, 0.56, -1.32, 0.95],
-          [-1.85, 0.48, 0.95, 0.55],
-        ].map(([x, y, z, rot], i) => (
-          <mesh key={`reed-${i}`} position={[x, y, z]} rotation={[0, rot, 0]} castShadow>
-            <planeGeometry args={[0.92, 1.15]} />
+      {showGrounds && (
+        <>
+        {/* === Sparkling Cut-Paper Garden Pond (shore rim, paper rocks, cattails & lily pads) === */}
+        <group position={[POND_POS[0], -0.26, POND_POS[1]]}>
+          {/* Outer cream linen paper rim + sandy craft-paper bank */}
+          <mesh position={[0, -0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <circleGeometry args={[2.38, 32]} />
+            <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+          </mesh>
+          <mesh position={[0, -0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <circleGeometry args={[2.24, 32]} />
+            <meshStandardMaterial map={pondShoreTex} roughness={0.95} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0.2]}>
+            <circleGeometry args={[2.06, 32]} />
+            <GhibliWaterMaterial circular />
+          </mesh>
+          {/* 8 layered cut-paper river rocks around the bank */}
+          {[0, 0.72, 1.42, 2.15, 2.92, 3.78, 4.58, 5.42].map((a, i) => {
+            const rx = Math.cos(a) * 2.12;
+            const rz = Math.sin(a) * 2.12;
+            const s = 0.76 + (i % 3) * 0.14;
+            const tex = rockTex[i % 2];
+            const tint = evening ? '#82909A' : '#ffffff';
+            return (
+              <group key={i} position={[rx, 0.24 * s, rz]} rotation={[0, 0.78 + (i % 3 - 1) * 0.25, 0]}>
+                <mesh position={[0, 0, -0.05]} castShadow receiveShadow>
+                  <planeGeometry args={[0.92 * s, 0.68 * s]} />
+                  <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
+                </mesh>
+                <mesh position={[0.04, -0.03, 0.06]} rotation={[0, 0.24, 0]} castShadow receiveShadow>
+                  <planeGeometry args={[0.72 * s, 0.54 * s]} />
+                  <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
+                </mesh>
+              </group>
+            );
+          })}
+          {/* 3 upright cut-paper cattail & reed tufts along the back/side edges */}
+          {[
+            [-1.55, 0.52, -1.45, 0.65],
+            [1.62, 0.56, -1.32, 0.95],
+            [-1.85, 0.48, 0.95, 0.55],
+          ].map(([x, y, z, rot], i) => (
+            <mesh key={`reed-${i}`} position={[x, y, z]} rotation={[0, rot, 0]} castShadow>
+              <planeGeometry args={[0.92, 1.15]} />
+              <meshStandardMaterial
+                map={reedTex}
+                color={evening ? '#7D8E98' : '#ffffff'}
+                alphaTest={0.45}
+                roughness={0.92}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+          ))}
+          {/* Cut-paper floating lily pads (one with cream/sun water-lily blossom) */}
+          <mesh position={[-0.42, 0.025, 0.35]} rotation={[-Math.PI / 2, 0, 0.4]}>
+            <planeGeometry args={[0.78, 0.78]} />
             <meshStandardMaterial
-              map={reedTex}
-              color={evening ? '#7D8E98' : '#ffffff'}
+              map={lilyTex.blossom}
+              color={evening ? '#8496A0' : '#ffffff'}
               alphaTest={0.45}
               roughness={0.92}
-              side={THREE.DoubleSide}
             />
           </mesh>
-        ))}
-        {/* Cut-paper floating lily pads (one with cream/sun water-lily blossom) */}
-        <mesh position={[-0.42, 0.025, 0.35]} rotation={[-Math.PI / 2, 0, 0.4]}>
-          <planeGeometry args={[0.78, 0.78]} />
-          <meshStandardMaterial
-            map={lilyTex.blossom}
-            color={evening ? '#8496A0' : '#ffffff'}
-            alphaTest={0.45}
-            roughness={0.92}
-          />
-        </mesh>
-        <mesh position={[0.58, 0.025, -0.42]} rotation={[-Math.PI / 2, 0, 2.1]}>
-          <planeGeometry args={[0.62, 0.62]} />
-          <meshStandardMaterial
-            map={lilyTex.plain}
-            color={evening ? '#8496A0' : '#ffffff'}
-            alphaTest={0.45}
-            roughness={0.92}
-          />
-        </mesh>
-      </group>
+          <mesh position={[0.58, 0.025, -0.42]} rotation={[-Math.PI / 2, 0, 2.1]}>
+            <planeGeometry args={[0.62, 0.62]} />
+            <meshStandardMaterial
+              map={lilyTex.plain}
+              color={evening ? '#8496A0' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+            />
+          </mesh>
+        </group>
+        </>
+      )}
 
-      {/* === Clickable Paper-Craft Barrel Sauna (right side of the studio) === */}
-      <group
-        position={[SAUNA_POS[0], -0.28, SAUNA_POS[1]]}
-        rotation={[0, -0.35, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onInspectProp?.('Wood-fired cedar sauna, then a cold plunge. Essential after a day of building and QA.', 'sauna');
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredProp('sauna');
-          onHoverChange?.(true, 'Inspect the sauna');
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredProp(null);
-          onHoverChange?.(false);
-        }}
-      >
-        <HoverGlow active={hoveredProp === 'sauna'} radius={2.0} y={0.05} lightY={1.4} lightDistance={5} />
-        <BarrelSauna wood={paperWoodHoney} trim={paperWoodWalnut} evening={evening} />
-      </group>
+      {showGrounds && (
+        <>
+        {/* === Clickable Paper-Craft Barrel Sauna (right side of the studio) === */}
+        <group
+          position={[SAUNA_POS[0], -0.28, SAUNA_POS[1]]}
+          rotation={[0, -0.35, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            onInspectProp?.('Wood-fired cedar sauna, then a cold plunge. Essential after a day of building and QA.', 'sauna');
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredProp('sauna');
+            onHoverChange?.(true, 'Inspect the sauna');
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredProp(null);
+            onHoverChange?.(false);
+          }}
+        >
+          <HoverGlow active={hoveredProp === 'sauna'} radius={2.0} y={0.05} lightY={1.4} lightDistance={5} />
+          <BarrelSauna wood={paperWoodHoney} trim={paperWoodWalnut} evening={evening} />
+        </group>
+        </>
+      )}
 
       {/* Robot mower working the back lawn toward the lake */}
-      <RobotMower onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
+      {showGrounds && (
+        <>
+        <RobotMower onHoverChange={onHoverChange} onInspectProp={onInspectProp} />
+        </>
+      )}
 
       {/* === Three Paper-Craft 1 m3 Square IBC Rainwater Tanks along the back wall (taps face out) === */}
-      {IBC_ROW.map(([x, z]) => (
-        <group key={`ibc-${x}`} position={[x, -0.28, z]} rotation={[0, Math.PI / 2, 0]}>
-          <IbcWaterTank
-            ibcTex={paperIbcTex}
-            wood={paperWoodHoney}
-            trim={paperWoodWalnut}
-            evening={evening}
-          />
-        </group>
-      ))}
+      {showGrounds && (
+        <>
+        {IBC_ROW.map(([x, z]) => (
+          <group key={`ibc-${x}`} position={[x, -0.28, z]} rotation={[0, Math.PI / 2, 0]}>
+            <IbcWaterTank
+              ibcTex={paperIbcTex}
+              wood={paperWoodHoney}
+              trim={paperWoodWalnut}
+              evening={evening}
+            />
+          </group>
+        ))}
+        </>
+      )}
 
-      {/* === Clickable Paper-Craft Wooden Beehive === */}
-      <group
-        position={[12.6, -0.28, -6.6]}
-        onClick={(e) => {
-          e.stopPropagation();
-          soundEffects.play('beehive');
-          onInspectProp?.('Backyard beehive. Pollinates the apple and pear guilds all summer.', 'beehive');
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredProp('hive');
-          onHoverChange?.(true, 'Inspect the beehive');
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredProp(null);
-          onHoverChange?.(false);
-        }}
-      >
-        <HoverGlow active={hoveredProp === 'hive'} radius={0.85} y={0.05} lightY={1.0} lightDistance={3.2} />
-        <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[1.05, 1.0]} />
-          <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
-        </mesh>
-        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.78, 0.85, 0.72]} />
-          <meshStandardMaterial map={paperHiveTex} roughness={0.9} />
-          <Outlines
-            thickness={hoveredProp === 'hive' ? 0.036 : 0.016}
-            color={hoveredProp === 'hive' ? '#fff0b3' : INK_OUTLINE}
-          />
-        </mesh>
-        <mesh position={[0, 1.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[0.68, 0.34, 4]} />
-          <meshStandardMaterial color={PAPER_PALETTE.lake} roughness={0.9} />
-          <Outlines thickness={0.014} color={INK_OUTLINE} />
-        </mesh>
-      </group>
+      {showGrounds && (
+        <>
+        {/* === Clickable Paper-Craft Wooden Beehive === */}
+        <group
+          position={[12.6, -0.28, -6.6]}
+          onClick={(e) => {
+            e.stopPropagation();
+            soundEffects.play('beehive');
+            onInspectProp?.('Backyard beehive. Pollinates the apple and pear guilds all summer.', 'beehive');
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredProp('hive');
+            onHoverChange?.(true, 'Inspect the beehive');
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredProp(null);
+            onHoverChange?.(false);
+          }}
+        >
+          <HoverGlow active={hoveredProp === 'hive'} radius={0.85} y={0.05} lightY={1.0} lightDistance={3.2} />
+          <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[1.05, 1.0]} />
+            <meshStandardMaterial color={evening ? '#626D76' : PAPER_PALETTE.linen} roughness={0.96} />
+          </mesh>
+          <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.78, 0.85, 0.72]} />
+            <meshStandardMaterial map={paperHiveTex} roughness={0.9} />
+            <Outlines
+              thickness={hoveredProp === 'hive' ? 0.036 : 0.016}
+              color={hoveredProp === 'hive' ? '#fff0b3' : INK_OUTLINE}
+            />
+          </mesh>
+          <mesh position={[0, 1.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.68, 0.34, 4]} />
+            <meshStandardMaterial color={PAPER_PALETTE.lake} roughness={0.9} />
+            <Outlines thickness={0.014} color={INK_OUTLINE} />
+          </mesh>
+        </group>
+        </>
+      )}
 
       {/* === Instanced Cut-Paper Orchard (all 20 fruit trees in 6 draw calls) === */}
       <InstancedOrchard evening={evening} />
 
       {/* === BACKYARD EASTER EGGS (orbit behind the house to discover!) === */}
 
-      {/* 1. Cozy Wooden Dog House on the right side of the Studio (door faces the exterior camera) */}
-      <group
-        position={[DOGHOUSE_POS[0], -0.28, DOGHOUSE_POS[1]]}
-        rotation={[0, DOGHOUSE_YAW, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onInspectProp?.('Over-engineered cedar doghouse. Still loses to the studio floor.', 'doghouse');
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredProp('doghouse');
-          onHoverChange?.(true, 'Check the doghouse');
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredProp(null);
-          onHoverChange?.(false);
-        }}
-      >
-        <HoverGlow active={hoveredProp === 'doghouse'} radius={1.05} y={0.05} lightY={1.1} lightDistance={3.6} />
-        {/* Timber walls */}
-        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.05, 0.9, 1.2]} />
-          <meshToonMaterial color="#c4925e" gradientMap={grad} />
-          <Outlines
-            thickness={hoveredProp === 'doghouse' ? 0.036 : 0.016}
-            color={hoveredProp === 'doghouse' ? '#fff0b3' : INK_OUTLINE}
-          />
-        </mesh>
-        {/* Pitched terracotta roof */}
-        <mesh position={[0, 1.12, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[0.98, 0.58, 4]} />
-          <meshToonMaterial color="#c96544" gradientMap={grad} />
-          <Outlines thickness={0.016} color={INK_OUTLINE} />
-        </mesh>
-        {/* Cozy dark doorway */}
-        <mesh position={[0, 0.34, 0.61]}>
-          <boxGeometry args={[0.46, 0.62, 0.04]} />
-          <meshToonMaterial color="#2b211b" gradientMap={grad} />
-        </mesh>
-        {/* Little cream bone nameplate above door */}
-        <mesh position={[0, 0.74, 0.62]}>
-          <boxGeometry args={[0.36, 0.11, 0.03]} />
-          <meshToonMaterial color="#f5ecda" gradientMap={grad} />
-        </mesh>
-        {/* Dog water bowl outside */}
-        <mesh position={[0.68, 0.09, 0.42]} castShadow>
-          <cylinderGeometry args={[0.16, 0.2, 0.16, 12]} />
-          <meshToonMaterial color="#4e84a8" gradientMap={grad} />
-        </mesh>
-      </group>
+      {showGrounds && (
+        <>
+        {/* 1. Cozy Wooden Dog House on the right side of the Studio (door faces the exterior camera) */}
+        <group
+          position={[DOGHOUSE_POS[0], -0.28, DOGHOUSE_POS[1]]}
+          rotation={[0, DOGHOUSE_YAW, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            onInspectProp?.('Over-engineered cedar doghouse. Still loses to the studio floor.', 'doghouse');
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredProp('doghouse');
+            onHoverChange?.(true, 'Check the doghouse');
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredProp(null);
+            onHoverChange?.(false);
+          }}
+        >
+          <HoverGlow active={hoveredProp === 'doghouse'} radius={1.05} y={0.05} lightY={1.1} lightDistance={3.6} />
+          {/* Timber walls */}
+          <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.05, 0.9, 1.2]} />
+            <meshToonMaterial color="#c4925e" gradientMap={grad} />
+            <Outlines
+              thickness={hoveredProp === 'doghouse' ? 0.036 : 0.016}
+              color={hoveredProp === 'doghouse' ? '#fff0b3' : INK_OUTLINE}
+            />
+          </mesh>
+          {/* Pitched terracotta roof */}
+          <mesh position={[0, 1.12, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.98, 0.58, 4]} />
+            <meshToonMaterial color="#c96544" gradientMap={grad} />
+            <Outlines thickness={0.016} color={INK_OUTLINE} />
+          </mesh>
+          {/* Cozy dark doorway */}
+          <mesh position={[0, 0.34, 0.61]}>
+            <boxGeometry args={[0.46, 0.62, 0.04]} />
+            <meshToonMaterial color="#2b211b" gradientMap={grad} />
+          </mesh>
+          {/* Little cream bone nameplate above door */}
+          <mesh position={[0, 0.74, 0.62]}>
+            <boxGeometry args={[0.36, 0.11, 0.03]} />
+            <meshToonMaterial color="#f5ecda" gradientMap={grad} />
+          </mesh>
+          {/* Dog water bowl outside */}
+          <mesh position={[0.68, 0.09, 0.42]} castShadow>
+            <cylinderGeometry args={[0.16, 0.2, 0.16, 12]} />
+            <meshToonMaterial color="#4e84a8" gradientMap={grad} />
+          </mesh>
+        </group>
+        </>
+      )}
 
-      {/* 3. Hidden Garden Gnome building a birdhouse */}
-      <group
-        position={[-3.4, -0.28, -5.6]}
-        rotation={[0, Math.PI + 0.3, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onInspectProp?.('The garden gnome is building something. Nobody knows what, and nobody dares to ask.', 'gnome');
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredProp('gnome');
-          onHoverChange?.(true, 'Check on the gnome');
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredProp(null);
-          onHoverChange?.(false);
-        }}
-      >
-        <HoverGlow active={hoveredProp === 'gnome'} radius={0.85} y={0.05} lightY={0.95} lightDistance={3.2} offset={[0.15, 0.2]} />
-        {/* Gnome building himself a birdhouse; waves when you point at him */}
-        <Gnome hovered={hoveredProp === 'gnome'} />
-      </group>
+      {showGrounds && (
+        <>
+        {/* 3. Hidden Garden Gnome building a birdhouse */}
+        <group
+          position={[-3.4, -0.28, -5.6]}
+          rotation={[0, Math.PI + 0.3, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            onInspectProp?.('The garden gnome is building something. Nobody knows what, and nobody dares to ask.', 'gnome');
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredProp('gnome');
+            onHoverChange?.(true, 'Check on the gnome');
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            setHoveredProp(null);
+            onHoverChange?.(false);
+          }}
+        >
+          <HoverGlow active={hoveredProp === 'gnome'} radius={0.85} y={0.05} lightY={0.95} lightDistance={3.2} offset={[0.15, 0.2]} />
+          {/* Gnome building himself a birdhouse; waves when you point at him */}
+          <Gnome hovered={hoveredProp === 'gnome'} />
+        </group>
+        </>
+      )}
 
       {/* === Lake, river and distant hills === */}
-      <Landscape evening={evening} />
+      {showGrounds && (
+        <>
+        <Landscape evening={evening} />
+        </>
+      )}
 
       {/* === Tracing-paper polytunnel with cut-paper tomatoes and greens === */}
-      <Polytunnel position={[-8.2, -0.28, -8.6]} evening={evening} />
+      {showGrounds && (
+        <>
+        <Polytunnel position={[-8.2, -0.28, -8.6]} evening={evening} />
+        </>
+      )}
 
       {/* === Mixed cut-paper forest around the land + sunflower field === */}
-      <Forest evening={evening} />
-      <SunflowerField position={[16, -0.28, 3.6]} evening={evening} />
+      {showGrounds && (
+        <>
+        <Forest evening={evening} />
+        </>
+      )}
+      {showGrounds && (
+        <>
+        <SunflowerField position={[16, -0.28, 3.6]} evening={evening} />
+        </>
+      )}
 
       {/* === Timber studio (cutaway hides roof + front/right walls when inside) === */}
       <group
