@@ -27,11 +27,16 @@ export interface TimelineEntry {
   text: string;
 }
 
-/** About Me "Current focus" card: title, one line, small proof. */
+export type FocusCardId = 'product-building' | 'ai-qa' | 'ai-workflow';
+export type ProofPart = string | { label: string; href: string };
+
+/** About Me "Current focus" card: title, one line, small proof (with optional links). */
 export interface FocusCard {
+  id?: FocusCardId;
   title: string;
   line: string;
   proof: string;
+  proofParts?: ProofPart[];
 }
 
 /** About Me "Past experience" row. */
@@ -142,24 +147,36 @@ export const STATIONS: Record<StationId, StationData> = {
     status: 'Open to roles & freelance',
     description:
       // About Me intro: blank line = new paragraph, **text** = bold (rendered by AboutMe.tsx).
-      "I design **the workflows that let AI agents ship real software**, and I'm **the quality gate**. Nothing counts as done until tests and screenshots pass, and anything touching stored data, sign-in or privacy waits for my sign-off.\n\nEach build runs as a small team of AI agents with fixed roles: a coordinator, up to three builders who never touch the same files, and a merge desk. When a bug slips through, I log which check should have caught it, and repeated misses become new review rules.\n\nBefore this: **data analysis, front-end and content marketing** in climate tech, e-mobility and web3.",
+      "I design **workflows that let AI agents ship real software**, and I'm **the quality gate**. Nothing counts as done until tests and screenshots pass.\n\nEach build runs as a small agent team: a coordinator, up to six builders in parallel and a merge desk. Every missed bug becomes a new review rule.\n\nBefore this: **data analysis, front-end and content marketing** in climate tech, the electric vehicle sector and web3.",
     stats: [],
     highlights: [],
     focusCards: [
       {
+        id: 'product-building',
         title: 'Product building',
-        line: 'Specs, UX flows and apps shipped with AI agents.',
-        proof: 'GardenLayer, Dungeon Tracker',
+        line: 'Specs, UX flows and working apps, shipped with AI agents from first sketch to live beta. I make the product calls; the agents write the code.',
+        proof: 'GardenLayer, Dungeon Tracker, EV Shortlist',
+        proofParts: [
+          { label: 'GardenLayer', href: 'https://app.gardenlayer.com' },
+          ', ',
+          { label: 'Dungeon Tracker', href: 'https://dungeontracker.com' },
+          ', ',
+          { label: 'EV Shortlist', href: 'https://github.com/zkMenno/EV-Shortlist' },
+        ],
       },
       {
+        id: 'ai-qa',
         title: 'AI QA & evaluation',
-        line: 'Testing AI output and LLM answers, with bug reports backed by evidence.',
+        line: 'Testing AI output and LLM answers, with bug reports backed by evidence. Anything touching stored data, sign-in or privacy waits for my sign-off.',
         proof: 'QA tester at 0G.ai, 50+ issues',
+        proofParts: ['QA tester at ', { label: '0G.ai', href: 'https://0g.ai' }, ', 50+ issues'],
       },
       {
+        id: 'ai-workflow',
         title: 'AI workflow implementation',
-        line: 'Agent roles, risk lanes and review rules for teams.',
+        line: 'Agent roles, risk lanes and review rules for teams, plus agentic knowledge bases in Markdown and Obsidian that agents read and keep up to date.',
         proof: 'The build process behind my apps',
+        proofParts: [{ label: 'The build process behind my apps', href: 'https://github.com/zkMenno/DungeonTracker' }],
       },
     ],
     experience: [
@@ -167,10 +184,10 @@ export const STATIONS: Record<StationId, StationData> = {
         role: 'Content & growth marketing',
         org: 'Edge City, dClimate',
         years: '2023 to 2026',
-        line: "Grew Edge City's X account from 4k to 10k followers.",
+        line: "Wrote the newsletters and blog posts, ran social, and grew Edge City's X account from 4k to 10k followers.",
       },
       {
-        role: 'Data analyst, e-mobility',
+        role: 'Data analyst, electric vehicles',
         org: 'RVO',
         years: '2019 to 2022',
         line: 'Monthly reports on the Dutch EV market for the public and the ministry.',
@@ -182,10 +199,10 @@ export const STATIONS: Record<StationId, StationData> = {
         line: 'Blockchain for food supply chains with Common Source and Open Food Chain.',
       },
       {
-        role: 'Front-end developer',
+        role: 'Front-end developer & graphic designer',
         org: 'EF2',
         years: '2011 to 2013',
-        line: 'Drupal websites, UI reviews and UX testing.',
+        line: 'Drupal websites, UI reviews and UX testing, plus graphic design for print and web.',
       },
     ],
     timelineIntro:
