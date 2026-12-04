@@ -76,7 +76,7 @@ export function AdminOverlay() {
   const [seoTitle, setSeoTitle] = useState(seo.title || 'Menno van Ginkel: Solarpunk Maker Studio & Indie Projects');
   const [seoDesc, setSeoDesc] = useState(
     seo.description ||
-      'Menno van Ginkel: second-brain and agentic knowledge architect, indie builder. Creator of GardenLayer, DungeonTracker and EV Shortlist.',
+      'Menno van Ginkel: second-brain and agentic knowledge architect, indie builder. Creator of GardenLayer, Dungeon Tracker and EV Shortlist.',
   );
   const [ogTitle, setOgTitle] = useState(seo.ogTitle || '');
   const [ogDesc, setOgDesc] = useState(seo.ogDescription || '');
@@ -100,7 +100,7 @@ export function AdminOverlay() {
       setSeoTitle(seo.title || 'Menno van Ginkel: Solarpunk Maker Studio & Indie Projects');
       setSeoDesc(
         seo.description ||
-          'Menno van Ginkel: second-brain and agentic knowledge architect, indie builder. Creator of GardenLayer, DungeonTracker and EV Shortlist.',
+          'Menno van Ginkel: second-brain and agentic knowledge architect, indie builder. Creator of GardenLayer, Dungeon Tracker and EV Shortlist.',
       );
       setOgTitle(seo.ogTitle || '');
       setOgDesc(seo.ogDescription || '');

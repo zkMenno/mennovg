@@ -130,7 +130,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
 
 /** Per-project brand for the open-app button: own mark, colours and font (see index.css). */
 const BRANDS: Partial<Record<StationId, { label: string; mark: string; className: string; tag?: string }>> = {
-  dnd: { label: 'Open DungeonTracker', mark: dtMark, className: 'brand-btn--dt', tag: 'Beta' },
+  dnd: { label: 'Open Dungeon Tracker', mark: dtMark, className: 'brand-btn--dt', tag: 'Beta' },
   garden: { label: 'Open GardenLayer', mark: glMark, className: 'brand-btn--gl', tag: 'Beta' },
   ev: { label: 'Visit EV Shortlist', mark: evMark, className: 'brand-btn--ev', tag: 'Coming soon' },
 };

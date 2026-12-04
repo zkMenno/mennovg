@@ -26,7 +26,7 @@ Menno van Ginkel helps organizations design second brains and agentic knowledge 
 - Highlights: Aerial, terrain, and cadastre layers; nested guilds, water and shade maps; live seasonal planting guides.
 - Stack: SvelteKit, Svelte 5, TypeScript, PostgreSQL + PostGIS, MapLibre GL, Figma + Claude Design.
 
-### DungeonTracker (Live, public beta)
+### Dungeon Tracker (Live, public beta)
 - URL: https://dungeontracker.com
 - Repo: https://github.com/zkMenno/DungeonTracker
 - Summary: Fast, offline-first D&D 5e character sheets, 3D dice, shared party table, and live DM screen built for real tabletop game nights.

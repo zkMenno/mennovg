@@ -224,7 +224,7 @@ export function createApp(opts = {}) {
     const title = seo.title || 'Menno van Ginkel: Solarpunk Maker Studio & Indie Projects';
     const description =
       seo.description ||
-      'Menno van Ginkel: AI-native product builder, LLM evaluation and QA tester. Creator of GardenLayer, DungeonTracker and EV Shortlist.';
+      'Menno van Ginkel: AI-native product builder, LLM evaluation and QA tester. Creator of GardenLayer, Dungeon Tracker and EV Shortlist.';
     const ogTitle = seo.ogTitle || title;
     const ogDescription = seo.ogDescription || description;
     const canonical = safeHttpUrl(seo.canonical, 'https://menno.vg/');
@@ -272,7 +272,7 @@ export function createApp(opts = {}) {
         },
         {
           '@type': 'SoftwareApplication',
-          name: 'DungeonTracker',
+          name: 'Dungeon Tracker',
           applicationCategory: 'GameApplication',
           operatingSystem: 'Web',
           url: 'https://dungeontracker.com',

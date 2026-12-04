@@ -473,7 +473,7 @@ export function createSecondBrainMonitorTexture(): THREE.CanvasTexture {
     'Org Memory Graph',
     'Agent Retrieval Rules',
     'GardenLayer Guilds',
-    'DungeonTracker 5e',
+    'Dungeon Tracker 5e',
     'EV Shortlist Spec',
     'AppInfra Runbook',
   ];

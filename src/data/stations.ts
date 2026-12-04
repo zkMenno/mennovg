@@ -276,19 +276,19 @@ export const STATIONS: Record<StationId, StationData> = {
   },
   dnd: {
     id: 'dnd',
-    navLabel: 'DungeonTracker',
+    navLabel: 'Dungeon Tracker',
     hoverVerb: 'Join the Campaign',
     pinDescription: 'A side project that kept growing: an open-source D&D companion app, in public beta.',
     pinIcon: { kind: 'image', src: dtMark },
     pinBadge: { label: 'OPEN SOURCE', featured: true },
     tag: 'Recent Build: Open-Source Web App',
-    title: 'DungeonTracker',
+    title: 'Dungeon Tracker',
     subtitle: 'Fast, offline-first D&D 5e sheets, party tables & DM screen',
     status: 'Live in Public Beta',
     logo: {
       light: dtLogoLight,
       dark: dtLogoDark,
-      alt: 'DungeonTracker',
+      alt: 'Dungeon Tracker',
     },
     description:
       'Offline-first D&D 5e sheets, 3D dice and a live DM screen, built for real game nights at the table.',
@@ -304,7 +304,7 @@ export const STATIONS: Record<StationId, StationData> = {
     ],
     stack: ['Vanilla JS Engine', 'Three.js Dice', 'PocketBase', 'Go', 'PWA Offline', 'Figma + Claude Design'],
     links: [
-      { label: 'Visit DungeonTracker', href: 'https://dungeontracker.com', primary: true, external: true },
+      { label: 'Visit Dungeon Tracker', href: 'https://dungeontracker.com', primary: true, external: true },
       { label: 'View on GitHub', href: 'https://github.com/zkMenno/DungeonTracker', external: true },
     ],
     camera: {

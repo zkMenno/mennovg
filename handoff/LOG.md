@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Naming fix: Dungeon Tracker (two words)
+- Updated all user-facing `DungeonTracker` strings to two-word `Dungeon Tracker`, including the tablet header (`src/data/stations.ts`), the branded open button (`Open Dungeon Tracker` in `src/components/DetailDrawer.tsx`), `CodingTv.tsx`, `textures.ts`, `index.html`, `server/index.mjs`, `public/llms.txt`, and `AdminOverlay.tsx` (GitHub repo URLs and asset filenames kept unchanged).
+- Updated the Project names rule in `handoff/STATUS.md`.
+- Files touched: `src/data/stations.ts`, `src/components/DetailDrawer.tsx`, `src/scene/props/CodingTv.tsx`, `src/scene/textures.ts`, `index.html`, `server/index.mjs`, `public/llms.txt`, `src/admin/AdminOverlay.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Claude Opus 5.5 | Favicon on Studio green
 - Favicon set, apple-touch-icon and 192/512 icons regenerated: white Pixel sprout on Studio green #2F7A3E (the Get in touch button colour). theme-color and manifest theme_color now #2F7A3E.
 - Figma: Studio green added to the logo palette (app icon, favicon, CTA); all sun app-icon tiles on the Logo system board and Brand Board switched to green with a white mark.
