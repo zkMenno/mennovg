@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { CONTACT_LINKS, ContactLink } from '../data/contact';
+import { Icon } from './Icon';
 
 /**
  * "Get in touch" dropdown in the top-right HUD. Closes on outside click and Esc.
@@ -39,8 +40,7 @@ export function ContactMenu({ variant = 'header' }: { variant?: 'header' | 'fab'
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        {/* Icon slot: swap the emoji for a custom icon later. */}
-        <span className="hud-icon" aria-hidden="true">👋</span>
+        <span className="hud-icon" aria-hidden="true"><Icon name="chat" /></span>
         Get in touch
       </button>
 
@@ -58,9 +58,7 @@ export function ContactMenu({ variant = 'header' }: { variant?: 'header' | 'fab'
                 aria-label="Close contact options"
                 onClick={() => setOpen(false)}
               >
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-                </svg>
+                <Icon name="close" size={18} />
               </button>
             </div>
           )}
@@ -98,28 +96,14 @@ const stroke = {
 };
 
 const ICONS: Record<ContactLink['icon'], ReactNode> = {
-  email: (
-    <svg viewBox="0 0 24 24" width="18" height="18">
-      <rect x="3" y="5" width="18" height="14" rx="2.5" {...stroke} />
-      <path d="m4 7 8 6 8-6" {...stroke} />
-    </svg>
-  ),
+  email: <Icon name="mail" size={18} />,
   linkedin: (
     <svg viewBox="0 0 24 24" width="18" height="18">
       <rect x="3" y="3" width="18" height="18" rx="3.5" {...stroke} />
       <path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.7 1-2.6 2.3-2.6 1.4 0 2.2.9 2.2 2.6V16" {...stroke} />
     </svg>
   ),
-  github: (
-    <svg viewBox="0 0 24 24" width="18" height="18">
-      <path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" {...stroke} />
-    </svg>
-  ),
+  github: <Icon name="repo" size={18} />,
   x: <span className="contact-menu__glyph">X</span>,
-  resume: (
-    <svg viewBox="0 0 24 24" width="18" height="18">
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" {...stroke} />
-      <path d="M14 3v5h5M9 13h6M9 17h4" {...stroke} />
-    </svg>
-  ),
+  resume: <Icon name="cv" size={18} />,
 };
