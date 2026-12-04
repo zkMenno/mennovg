@@ -4,6 +4,7 @@ import {
   HTMLAttributes,
   KeyboardEvent,
   PointerEvent,
+  ReactNode,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -75,11 +76,13 @@ export function SlideDeck({
   evening,
   index: controlledIndex,
   onIndexChange,
+  extraTools,
 }: {
   deck: Deck;
   evening: boolean;
   index?: number;
   onIndexChange?: (i: number) => void;
+  extraTools?: ReactNode;
 }) {
   const [ownIndex, setOwnIndex] = useState(0);
   const controlled = controlledIndex !== undefined;
@@ -110,6 +113,7 @@ export function SlideDeck({
       night={night}
       setNight={setNight}
       controlled={controlled}
+      extraTools={extraTools}
     />
   );
 }
@@ -145,6 +149,7 @@ function DeckBody({
   night,
   setNight,
   controlled,
+  extraTools,
 }: {
   deck: Deck;
   index: number;
@@ -152,6 +157,7 @@ function DeckBody({
   night: boolean;
   setNight: (fn: (n: boolean) => boolean) => void;
   controlled: boolean;
+  extraTools?: ReactNode;
 }) {
   const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -796,7 +802,12 @@ function DeckBody({
             {slide.title}
           </p>
         )}
-        {!phone && <div className="deck__tools">{themeToggle(false)}</div>}
+        {!phone && (
+          <div className="deck__tools">
+            {themeToggle(false)}
+            {extraTools}
+          </div>
+        )}
       </div>
 
       <div ref={viewportRef} className="deck__viewport" style={{ height: slideH }}>

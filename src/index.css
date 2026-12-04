@@ -2533,9 +2533,15 @@ body:has(.scene-pin:hover) .cursor-tooltip {
 }
 .deck__tools {
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding-bottom: 7px;
   flex: none;
+}
+.deck__tools .project-link {
+  padding: 5px 12px 5px 10px;
+  gap: 6px;
+  font-size: 0.86rem;
+  line-height: 1.25;
 }
 .deck__tool:focus-visible,
 .deck__arrow:focus-visible,

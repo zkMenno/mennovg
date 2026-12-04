@@ -100,7 +100,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
                         {deck.slides[slide]?.title}
                       </span>
                     </h2>
-                    <ProjectLinks station={station} />
+                    <PrimaryProjectLink station={station} />
                   </div>
                   <div
                     className="tablet-panel"
@@ -114,6 +114,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
                       evening={evening}
                       index={slide}
                       onIndexChange={setSlide}
+                      extraTools={<SecondaryProjectLinks station={station} />}
                     />
                   </div>
                 </div>
@@ -135,42 +136,53 @@ const BRANDS: Partial<Record<StationId, { label: string; mark: string; className
   ev: { label: 'Visit EV Shortlist', mark: evMark, className: 'brand-btn--ev', tag: 'Coming soon' },
 };
 
-/** The app itself, branded as that project, plus the code link, next to the title. */
-function ProjectLinks({ station }: { station: StationData }) {
-  if (station.links.length === 0) return null;
+/** Branded open-app button in the top-right corner of the title row. */
+function PrimaryProjectLink({ station }: { station: StationData }) {
   const brand = BRANDS[station.id];
   const primary = station.links.find((l) => l.primary);
+  if (!primary) return null;
   return (
     <div className="tablet-tabs__links">
-      {station.links.map((link) => {
-        if (brand && link === primary) {
-          return (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className={`brand-btn ${brand.className}`}
-            >
-              <span className="brand-btn__mark">
-                <img src={brand.mark} alt="" width={26} height={26} />
-              </span>
-              <span className="brand-btn__label">{brand.label}</span>
-              {brand.tag && <span className="brand-btn__beta">{brand.tag}</span>}
-              <span className="brand-btn__arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          );
-        }
-        return (
-          <a key={link.label} href={link.href} target="_blank" rel="noreferrer noopener" className="project-link">
-            <Icon name={link.href.includes('github.com') ? 'repo' : 'external'} size={22} />
-            <span>{link.label}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        );
-      })}
+      {brand ? (
+        <a
+          href={primary.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className={`brand-btn ${brand.className}`}
+        >
+          <span className="brand-btn__mark">
+            <img src={brand.mark} alt="" width={26} height={26} />
+          </span>
+          <span className="brand-btn__label">{brand.label}</span>
+          {brand.tag && <span className="brand-btn__beta">{brand.tag}</span>}
+          <span className="brand-btn__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      ) : (
+        <a href={primary.href} target="_blank" rel="noreferrer noopener" className="project-link">
+          <Icon name="external" size={20} />
+          <span>{primary.label}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
     </div>
+  );
+}
+
+/** Secondary links (e.g. View on GitHub) in the tab row, right of the Light/Dark slide switch. */
+function SecondaryProjectLinks({ station }: { station: StationData }) {
+  const secondary = station.links.filter((l) => !l.primary);
+  if (secondary.length === 0) return null;
+  return (
+    <>
+      {secondary.map((link) => (
+        <a key={link.label} href={link.href} target="_blank" rel="noreferrer noopener" className="project-link">
+          <Icon name={link.href.includes('github.com') ? 'repo' : 'external'} size={18} />
+          <span>{link.label}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </>
   );
 }
