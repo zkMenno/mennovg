@@ -13,6 +13,7 @@ import { getToonGradient, INK_OUTLINE } from './toon';
 import { soundEffects } from './soundEffects';
 import { HoverGlow } from './props/HoverGlow';
 import { Gnome } from './props/Gnome';
+import { EXTERIOR_CAMERA } from '../data/stations';
 import {
   createPaperBrickTexture,
   createPaperBroadleafTreeTexture,
@@ -407,8 +408,13 @@ const IBC_ROW: [number, number][] = [
   [2.6, -5.42],
   [3.75, -5.42],
 ];
-/** Doghouse on the right-hand side of the Studio, under the eave, door facing out into the garden. */
+/** Doghouse on the right-hand side of the Studio, under the eave. */
 const DOGHOUSE_POS: [number, number] = [6.95, -2.45];
+/**
+ * Yaw that turns the doorway (local +z) toward the default exterior camera (EXTERIOR_CAMERA, the
+ * F / front-door view) so you look straight into the opening (T-034 #75). Footprint and position unchanged.
+ */
+const DOGHOUSE_YAW = Math.atan2(EXTERIOR_CAMERA.position[0] - DOGHOUSE_POS[0], EXTERIOR_CAMERA.position[2] - DOGHOUSE_POS[1]);
 
 function roadZ(x: number): number {
   return 14.2 + 1.7 * Math.sin(x * 0.16 + 0.6) + 0.6 * Math.sin(x * 0.07);
@@ -1960,10 +1966,10 @@ export function SolarpunkProperty({
 
       {/* === BACKYARD EASTER EGGS (orbit behind the house to discover!) === */}
 
-      {/* 1. Cozy Wooden Dog House on the right side of the Studio (door faces the garden) */}
+      {/* 1. Cozy Wooden Dog House on the right side of the Studio (door faces the exterior camera) */}
       <group
         position={[DOGHOUSE_POS[0], -0.28, DOGHOUSE_POS[1]]}
-        rotation={[0, Math.PI / 2, 0]}
+        rotation={[0, DOGHOUSE_YAW, 0]}
         onClick={(e) => {
           e.stopPropagation();
           onInspectProp?.('Over-engineered cedar doghouse. Still loses to the studio floor.', 'doghouse');

@@ -1,13 +1,13 @@
-import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Outlines } from '@react-three/drei';
-import * as THREE from 'three';
-import { StationId } from '../data/stations';
-import { createOakBeamTexture, createPermacultureTexture } from './textures';
-import { Plant } from './props/Plant';
-import { StationWrapper } from './StationWrapper';
-import { duskFade, timeState } from './timeOfDay';
-import { getToonGradient, INK_OUTLINE } from './toon';
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Outlines } from "@react-three/drei";
+import * as THREE from "three";
+import { StationId } from "../data/stations";
+import { createOakBeamTexture, createPermacultureTexture } from "./textures";
+import { Plant } from "./props/Plant";
+import { StationWrapper } from "./StationWrapper";
+import { duskFade, timeState } from "./timeOfDay";
+import { getToonGradient, INK_OUTLINE } from "./toon";
 
 interface StationGardenProps {
   active: boolean;
@@ -44,104 +44,134 @@ export function StationGarden({
   });
 
   return (
-    <StationWrapper
-      id="garden"
-      active={active}
-      showPin={showPin}
-      onSelect={onSelect}
-      onHoverChange={onHoverChange}
-    >
-      <group position={[-2.05, 0, -1.75]}>
-        {/* Cream painted shiplap island base */}
-        <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
-          <boxGeometry args={[2.85, 0.96, 1.48]} />
-          <meshToonMaterial color="#f4ede0" gradientMap={grad} />
-          <Outlines thickness={0.016} color={INK_OUTLINE} />
-        </mesh>
-
-        {/* Recessed farmhouse cabinet panels on front */}
-        {[-0.9, 0, 0.9].map((x, idx) => (
-          <group key={idx} position={[x, 0.5, 0.75]}>
-            <mesh>
-              <boxGeometry args={[0.74, 0.68, 0.03]} />
-              <meshToonMaterial color="#e8decb" gradientMap={grad} />
-            </mesh>
-            <mesh position={[0, 0.22, 0.03]}>
-              <boxGeometry args={[0.16, 0.025, 0.03]} />
-              <meshToonMaterial color="#2b2826" gradientMap={grad} />
-            </mesh>
-          </group>
-        ))}
-
-        {/* Thick butcher-block oak countertop with hand-planed wood grain */}
-        <mesh position={[0, 1.0, 0.04]} castShadow receiveShadow>
-          <boxGeometry args={[3.1, 0.1, 1.72]} />
-          <meshStandardMaterial map={oakTex} color="#d6aa76" roughness={0.74} />
-          <Outlines thickness={0.016} color={INK_OUTLINE} />
-        </mesh>
-
-        {/* Big unrolled permaculture design sheet (GardenLayer) */}
-        <mesh
-          position={[-0.12, 1.058, 0.02]}
-          rotation={[-Math.PI / 2, 0, 0.03]}
-          receiveShadow
-        >
-          <planeGeometry args={[2.05, 1.32]} />
-          <meshToonMaterial map={permacultureTex} gradientMap={grad} />
-        </mesh>
-
-        {/* Rolled blueprint edge / paper curl */}
-        <mesh position={[-1.14, 1.08, 0.05]} rotation={[Math.PI / 2, 0, 0.03]}>
-          <cylinderGeometry args={[0.04, 0.04, 1.32, 10]} />
-          <meshToonMaterial color="#f4ebda" gradientMap={grad} />
-        </mesh>
-
-        {/* Terracotta cup with colored drafting pencils */}
-        <group position={[1.15, 1.05, -0.38]}>
-          <mesh position={[0, 0.08, 0]}>
-            <cylinderGeometry args={[0.065, 0.055, 0.16, 10]} />
-            <meshToonMaterial color="#cf6d49" gradientMap={grad} />
+    <>
+      <StationWrapper
+        id="garden"
+        active={active}
+        showPin={showPin}
+        onSelect={onSelect}
+        onHoverChange={onHoverChange}
+      >
+        <group position={[-2.05, 0, -1.75]}>
+          {/* Cream painted shiplap island base */}
+          <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.85, 0.96, 1.48]} />
+            <meshToonMaterial color="#f4ede0" gradientMap={grad} />
+            <Outlines thickness={0.016} color={INK_OUTLINE} />
           </mesh>
-          {[
-            { pos: [-0.02, 0.16, 0.01], rot: [0.15, 0, 0.18], color: '#5f9a4b' },
-            { pos: [0.02, 0.17, -0.01], rot: [-0.12, 0, -0.2], color: '#cf6d49' },
-            { pos: [0.0, 0.165, 0.02], rot: [0.2, 0, -0.06], color: '#4c92ad' },
-          ].map((p, i) => (
-            <mesh
-              key={i}
-              position={p.pos as [number, number, number]}
-              rotation={p.rot as [number, number, number]}
-            >
-              <cylinderGeometry args={[0.008, 0.008, 0.22, 6]} />
-              <meshToonMaterial color={p.color} gradientMap={grad} />
-            </mesh>
+
+          {/* Recessed farmhouse cabinet panels on front */}
+          {[-0.9, 0, 0.9].map((x, idx) => (
+            <group key={idx} position={[x, 0.5, 0.75]}>
+              <mesh>
+                <boxGeometry args={[0.74, 0.68, 0.03]} />
+                <meshToonMaterial color="#e8decb" gradientMap={grad} />
+              </mesh>
+              <mesh position={[0, 0.22, 0.03]}>
+                <boxGeometry args={[0.16, 0.025, 0.03]} />
+                <meshToonMaterial color="#2b2826" gradientMap={grad} />
+              </mesh>
+            </group>
           ))}
-        </group>
 
-        {/* Small potted herb on the corner of the island */}
-        <Plant position={[1.2, 1.05, 0.36]} variant="table" scale={0.92} potColor="#cf7854" />
+          {/* Thick butcher-block oak countertop with hand-planed wood grain */}
+          <mesh position={[0, 1.0, 0.04]} castShadow receiveShadow>
+            <boxGeometry args={[3.1, 0.1, 1.72]} />
+            <meshStandardMaterial
+              map={oakTex}
+              color="#d6aa76"
+              roughness={0.74}
+            />
+            <Outlines thickness={0.016} color={INK_OUTLINE} />
+          </mesh>
 
-        {/* Two modern farmhouse bar stools with rattan seats */}
-        {[-0.72, 0.72].map((x, i) => (
-          <group key={i} position={[x, 0, 1.06]}>
-            <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[0.24, 0.22, 0.06, 14]} />
-              <meshToonMaterial color="#d4ae76" gradientMap={grad} />
+          {/* Big unrolled permaculture design sheet (GardenLayer) */}
+          <mesh
+            position={[-0.12, 1.058, 0.02]}
+            rotation={[-Math.PI / 2, 0, 0.03]}
+            receiveShadow
+          >
+            <planeGeometry args={[2.05, 1.32]} />
+            <meshToonMaterial map={permacultureTex} gradientMap={grad} />
+          </mesh>
+
+          {/* Rolled blueprint edge / paper curl */}
+          <mesh
+            position={[-1.14, 1.08, 0.05]}
+            rotation={[Math.PI / 2, 0, 0.03]}
+          >
+            <cylinderGeometry args={[0.04, 0.04, 1.32, 10]} />
+            <meshToonMaterial color="#f4ebda" gradientMap={grad} />
+          </mesh>
+
+          {/* Terracotta cup with colored drafting pencils */}
+          <group position={[1.15, 1.05, -0.38]}>
+            <mesh position={[0, 0.08, 0]}>
+              <cylinderGeometry args={[0.065, 0.055, 0.16, 10]} />
+              <meshToonMaterial color="#cf6d49" gradientMap={grad} />
             </mesh>
             {[
-              [-0.14, 0.34, -0.14],
-              [0.14, 0.34, -0.14],
-              [-0.14, 0.34, 0.14],
-              [0.14, 0.34, 0.14],
-            ].map((leg, j) => (
-              <mesh key={j} position={leg as [number, number, number]}>
-                <cylinderGeometry args={[0.018, 0.015, 0.68, 6]} />
-                <meshToonMaterial color="#2e2b29" gradientMap={grad} />
+              {
+                pos: [-0.02, 0.16, 0.01],
+                rot: [0.15, 0, 0.18],
+                color: "#5f9a4b",
+              },
+              {
+                pos: [0.02, 0.17, -0.01],
+                rot: [-0.12, 0, -0.2],
+                color: "#cf6d49",
+              },
+              {
+                pos: [0.0, 0.165, 0.02],
+                rot: [0.2, 0, -0.06],
+                color: "#4c92ad",
+              },
+            ].map((p, i) => (
+              <mesh
+                key={i}
+                position={p.pos as [number, number, number]}
+                rotation={p.rot as [number, number, number]}
+              >
+                <cylinderGeometry args={[0.008, 0.008, 0.22, 6]} />
+                <meshToonMaterial color={p.color} gradientMap={grad} />
               </mesh>
             ))}
           </group>
-        ))}
 
+          {/* Small potted herb on the corner of the island */}
+          <Plant
+            position={[1.2, 1.05, 0.36]}
+            variant="table"
+            scale={0.92}
+            potColor="#cf7854"
+          />
+
+          {/* Two modern farmhouse bar stools with rattan seats */}
+          {[-0.72, 0.72].map((x, i) => (
+            <group key={i} position={[x, 0, 1.06]}>
+              <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.24, 0.22, 0.06, 14]} />
+                <meshToonMaterial color="#d4ae76" gradientMap={grad} />
+              </mesh>
+              {[
+                [-0.14, 0.34, -0.14],
+                [0.14, 0.34, -0.14],
+                [-0.14, 0.34, 0.14],
+                [0.14, 0.34, 0.14],
+              ].map((leg, j) => (
+                <mesh key={j} position={leg as [number, number, number]}>
+                  <cylinderGeometry args={[0.018, 0.015, 0.68, 6]} />
+                  <meshToonMaterial color="#2e2b29" gradientMap={grad} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+      </StationWrapper>
+
+      {/* Pendant lights sit outside the station wrapper (T-034 #81): no outline, pin or click on them.
+        They still occlude, so pointing at a lamp never falls through to the island behind it. */}
+      <group position={[-2.05, 0, -1.75]}>
         {/* Two matte-black modern dome pendant lights */}
         {[-0.75, 0.75].map((x, idx) => (
           <group key={idx} position={[x, 2.95, 0]}>
@@ -178,6 +208,6 @@ export function StationGarden({
             />
           ))}
       </group>
-    </StationWrapper>
+    </>
   );
 }
