@@ -23,7 +23,7 @@ interface DetailDrawerProps {
  * Tactile wooden field-tablet popup (centered modal, click-outside / Esc to close).
  * Project stations lead with their interactive slide deck: the tabs are the four slides
  * (Overview, Build process, Design, Tech stack), designed in each project's Figma file.
- * About Me uses a focused single-column card with a profile sidebar.
+ * About Me renders AboutMe (tabs plus a slim contact sidebar).
  */
 export function DetailDrawer({ stationId, evening, onClose, open = true, origin = null }: DetailDrawerProps) {
   const { stations } = useContent();
