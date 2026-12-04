@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | T-036 first-load speed (`t-036-first-load`, stacked on T-032)
+- Shell/scene split: `StudioCanvas` lazy chunk, three-free `qualityTier.ts` + `cameraTiming.ts`; deferred bloom + admin; drei Environment -> `ProceduralEnvironment`.
+- Build: vendor chunks by consumer, no HTML modulepreload, `.br` / `.zst` / `.gz` precompress plugin.
+- Poster-first loader (`public/poster/*`, `public/boot.js`, `scripts/capture-poster/`), crossfade 300 ms; inside first with grounds on idle; dpr cap; `compileAsync` before first draw.
+- Initial JS gzip 408.6 -> 70.9 KB; first frame (SwiftShader) desktop 4990 -> 2806 ms.
+- Files: `App.tsx`, `index.html`, `vite.config.ts`, `src/scene/{StudioCanvas,ProceduralEnvironment,DeferredBloom,qualityTier,cameraTiming,LivingRoomScene,SolarpunkProperty,CameraRig,PerformanceGovernor}`, `public/`, `scripts/capture-poster/`. Deviation: edits outside the owned file list (items 5 and 6 need them).
+
 ## 2026-12-04 | Claude Opus 5.5 | T-032 HUD + theme + load view
 - Loads straight into the Studio overview; exterior hold + glide removed.
 - Get in touch is a centred popup sharing the Settings shell (`HudDialog`); bigger rows (18/15 px), one popup at a time.
