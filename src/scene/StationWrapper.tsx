@@ -50,7 +50,10 @@ export function StationWrapper({
   // faded while another target owns the hover, so only one label is ever on screen.
   const [pinSeen, setPinSeen] = useState(true);
   const [pinMuted, setPinMuted] = useState(false);
+  const pinSeenRef = useRef(true);
+  const pinMutedRef = useRef(false);
   const sightTimer = useRef(0);
+  const lastCamPose = useRef(new Float64Array(7).fill(NaN));
   const anchor = useRef(new THREE.Vector3());
 
   const sync = useCallback(() => {
@@ -83,18 +86,46 @@ export function StationWrapper({
     const muted =
       !sources.current.pin && !sources.current.mesh && (sceneBus.pointerOnTarget || sceneBus.hovered !== null) &&
       sceneBus.hovered !== id;
-    if (muted !== pinMuted) setPinMuted(muted);
+    if (muted !== pinMutedRef.current) {
+      pinMutedRef.current = muted;
+      setPinMuted(muted);
+    }
 
     sightTimer.current -= delta;
     if (sightTimer.current > 0) return;
     sightTimer.current = PIN_SIGHT_INTERVAL;
+
+    // Skip raycast when the camera hasn't moved since the last check (station anchor is static).
+    const cp = camera.position;
+    const cq = camera.quaternion;
+    const lc = lastCamPose.current;
+    if (
+      Math.abs(cp.x - lc[0]) <= 1e-4 &&
+      Math.abs(cp.y - lc[1]) <= 1e-4 &&
+      Math.abs(cp.z - lc[2]) <= 1e-4 &&
+      Math.abs(cq.x - lc[3]) <= 1e-4 &&
+      Math.abs(cq.y - lc[4]) <= 1e-4 &&
+      Math.abs(cq.z - lc[5]) <= 1e-4 &&
+      Math.abs(cq.w - lc[6]) <= 1e-4
+    ) {
+      return;
+    }
+    lc[0] = cp.x;
+    lc[1] = cp.y;
+    lc[2] = cp.z;
+    lc[3] = cq.x;
+    lc[4] = cq.y;
+    lc[5] = cq.z;
+    lc[6] = cq.w;
+
     const g = groupRef.current;
     if (!g) return;
     const [lx, ly, lz] = station.labelPosition;
     anchor.current.set(lx, ly, lz);
     g.localToWorld(anchor.current);
     const seen = canSeePoint(camera, scene, anchor.current, g);
-    if (seen !== pinSeen) {
+    if (seen !== pinSeenRef.current) {
+      pinSeenRef.current = seen;
       setPinSeen(seen);
       if (!seen) setSource('pin', false);
     }
@@ -224,8 +255,14 @@ export function StationWrapper({
                   </span>
                 )}
               </span>
-              <span className="scene-pin__more" aria-hidden="true">
-                <span className="scene-pin__desc">{station.pinDescription}</span>
+              <span className="scene-pin__more" aria-hidden={expanded ? undefined : true}>
+                <span className="scene-pin__more-inner">
+                  <span className="scene-pin__desc">{station.pinDescription}</span>
+                  <span className="scene-pin__open">
+                    <span>{id === 'me' ? 'Open About me' : 'Open project'}</span>
+                    <span className="scene-pin__open-arrow" aria-hidden="true">→</span>
+                  </span>
+                </span>
               </span>
             </button>
           </div>
