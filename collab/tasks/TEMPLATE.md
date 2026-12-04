@@ -16,7 +16,7 @@ One or two sentences describing the user-visible outcome.
 - [ ] CSP & `AGENTS.md` rules respected (no external assets, no coplanar z-fighting)
 
 ## Context & Constraints
-Links to relevant files, design notes, or decisions in `collab/CONTEXT.md`.
+Links to relevant files, design notes, or current state in `handoff/STATUS.md`.
 
 ## Handoff Notes (Builder)
 - **Commit SHA:** ``

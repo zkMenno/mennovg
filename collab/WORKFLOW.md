@@ -6,15 +6,15 @@ A lightweight, Markdown-first workflow for coordinating multiple agents and mode
 1. Pull latest `main`: `git pull --rebase origin main`.
 2. Read in order:
    1. [`AGENTS.md`](../AGENTS.md) — standing visual, CSP, content, and deploy rules (single source of truth).
-   2. [`collab/CONTEXT.md`](CONTEXT.md) — current live state, active focus, recent decisions, and gotchas.
-   3. [`collab/BOARD.md`](BOARD.md) — what is in progress, in review, or next.
-   4. [`collab/INBOX.md`](INBOX.md) — open messages, handoffs, and review requests.
+   2. [`handoff/STATUS.md`](../handoff/STATUS.md) - current live state, active focus, and open questions.
+   3. [`collab/BOARD.md`](BOARD.md) - what is in progress, in review, or next.
+   4. [`collab/INBOX.md`](INBOX.md) - open messages, handoffs, and review requests.
 
 ## 2. Roles
 
 | Role | Responsibility | Writes |
 |---|---|---|
-| **Coordinator** | Breaks requests into tasks, assigns lanes, keeps `BOARD.md` & `CONTEXT.md` fresh, merges PRs/branches, and runs `AppInfra` deploys | `collab/BOARD.md`, `collab/CONTEXT.md`, `collab/tasks/`, merges & deploys |
+| **Coordinator** | Breaks requests into tasks, assigns lanes, keeps `BOARD.md` & `handoff/STATUS.md` fresh, merges PRs/branches, and runs `AppInfra` deploys | `collab/BOARD.md`, `handoff/STATUS.md`, `collab/tasks/`, merges & deploys |
 | **Builder** | Claims **one** task, builds on a branch (`t-NNN-short-slug`), verifies (`npm run build` + visual check if UI/3D), posts handoff in `collab/INBOX.md` | Code in its lane + task handoff notes |
 | **Reviewer** | Optional. Only when Menno asks for one. Any model is fine | Review verdict in task file / `collab/INBOX.md` |
 
@@ -43,7 +43,7 @@ Next  →  Now (claimed)  →  Done (merged & deployed)
 4. **Handoff:** Push your branch (`t-NNN-short-slug`), open a PR (or leave the branch pushed), and append a short entry to `collab/INBOX.md` addressed to `Reviewer` or `Coordinator` with: branch/commit SHA, what changed, how it was verified, and any caveats.
 5. **Review (Menno, 3 Dec 2026):** this is a personal website, so no separate or cross-model review. The Builder self-checks (`npm run build`, a visual check for UI/3D, acceptance criteria) and the Coordinator does a quick sanity look while merging, then ships. A separate review only when Menno asks for one. Exception: `AppInfra` / Caddy config changes still follow the reviewer checklist in `AGENTS.md`.
 6. **Merge & Deploy (Coordinator):**
-   - Merge to `main`, mark task `Done` in `collab/BOARD.md`, and update `collab/CONTEXT.md` if a lasting decision or live state changed.
+   - Merge to `main`, mark task `Done` in `collab/BOARD.md`, and update `handoff/STATUS.md` if live state changed.
    - While **Pre-V1 Fast Lane** is active (`AGENTS.md` §1), Coordinator may batch or immediately deploy `dist/*` to `zkMenno/AppInfra/caddy/mennovg/` via PR.
 
 ## 5. Messaging Rules (`collab/INBOX.md`)
