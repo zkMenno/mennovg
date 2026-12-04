@@ -14,7 +14,6 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| T-039 | Ponytail audit fixes: admin check only on /admin, logos to WebP, pin layout only on change, login IP hardening, 400 on bad JSON, auth tests | `ui` / `content` / server | Claude Opus 5.5 (Claude app), 2026-12-04 | none (self-checked) | `t-039-ponytail-fixes` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
@@ -31,6 +30,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Done (2026-12-04)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
+| T-039 | Ponytail audit fixes (PR #4 `t-039-ponytail-fixes` merged with `cfdf5c8`): `/api/admin/me` only on `/admin`, all logo/pin PNGs to WebP (incl. `gardenlayer-mark.webp`), event-driven `usePinLayout`, private-address `X-Forwarded-For` (`server/client-ip.mjs`), 400 on bad JSON, `npm test` 9/9 | `ui` / `content` / server | 2026-12-04 | `ea920ee`, deployed (`AppInfra` #247, no precompressed sidecars) |
 | #101, About Me phone fit | Dog copy: Passivhaus line out, AGI mower + data lake outdoors, sniff test indoors, robot-mower line moved outdoors, 3-0 (#101); About Me popup fits phones, bigger type, 44 px taps, timeline under Current focus (e8af088) | `content` / `ui` | 2026-12-04 | `ad9a2a8`, deployed (`AppInfra` #243, no precompressed sidecars) |
 | T-030, T-033, T-037, T-038 | About Me rebuild (T-030); slides fixes (T-033); phone decks in HTML with sticky CTA (T-037); mobile UX: Menno-centred phone load view, touch pan/pinch/twist/double-tap + on-screen controls, phone dock, pin tags under titles, collision pass, phone toasts, bigger popup text (T-038, incl. Menno's phone round 2) | `ui` / `content` / `scene` | 2026-12-04 | `5fe4d55`, deployed (`AppInfra` #242) |
 | T-032, T-034, T-036, #94 | Load into Studio, Get in touch popup, Light default, 2-min day cycle (T-032); doghouse, GL pendants, invite-only beta, full-width + blue pin cards, DM + player 4 faces (T-034); poster-first load, scene split (T-036); settings stripe texture removed | `ui` / `scene` / `perf` | 2026-12-04 | `5cc0665`, deployed (`AppInfra` #240; precompressed sidecars left out, see AppInfra handoff issue) |

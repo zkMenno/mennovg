@@ -5,9 +5,9 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
-- **Live (4 Dec):** the Lighthouse-audit build on `main` (see LOG), on top of `ad9a2a8` (AppInfra #243). Admin server still not running, so `/api/*` answers 503.
-- **Console on a normal visit:** `/api/admin/me` is now only fetched on `/admin`. `/api/content` is still fetched everywhere and logs one 503 console error until it is gated too or the admin server runs.
-- **Pin layout:** event-driven (camera moved via `src/scene/cameraMotion.ts`, resize, pin expand, class/style changes on pins or HUD obstacles), no per-frame work with the camera idle.
+- **Live (4 Dec):** `T-039` merged build (`ea920ee`, `AppInfra` #247, no precompressed sidecars): combines `cfdf5c8`'s event-driven `usePinLayout` + `cameraMotion` with PR #4's `gardenlayer-mark.webp`, smaller WebP logos, and `server/client-ip.mjs` (`npm test` 9/9). Admin server still not running, so `/api/*` answers 503.
+- **Console on a normal visit:** `/api/admin/me` is only fetched on `/admin` (verified 0 requests on `/` at 1440 and 390 px). `/api/content` is still fetched everywhere until gated or the admin server runs.
+- **Pin layout:** event-driven (camera moved via `src/scene/cameraMotion.ts`, resize, pin expand, class/style changes on pins or HUD obstacles), no per-frame work with the camera idle. Note for mobile pass: at 390 px, an expanded `Join the Campaign` card (364 px) extends ~87 px past the right edge.
 - **Precompressed copies not shipped:** the build plugin's `.br` / `.zst` / `.gz` files make Caddy (`encode` + `file_server precompressed` in `mennovg.caddy`) answer 206, so deploys must leave them out (`find caddy/mennovg -regex '.*\.\(zst\|br\|gz\)$' -delete`) until the Caddy block or the plugin is fixed. Caddy still compresses on the fly.
 - **Phones (T-038):** portrait load view close on Menno at his desk (x 0.50), FOV 50; landscape/desktop framing x 0.39-0.42. One-finger pan, pinch, twist, double-tap, + / − / reset, one-time touch hint. Menu above Get in touch bottom-right; popups centred with larger text. Pins: title with the beta / open-source tag underneath; first tap expands, second opens; collision pass keeps pins off each other and the HUD. Audit: `collab/tasks/T-038-mobile-audit.md`, tools in `scripts/mobile-audit/`.
 - **Posters:** re-captured on the merged `main` (wide + tall, Light + Dark).
