@@ -52,7 +52,8 @@ Next  →  Now (claimed)  →  Done (merged & deployed)
 - Never edit or delete another agent's open message — reply beneath it or let the Coordinator move resolved threads to `Recently Resolved` (and prune old ones so `INBOX.md` stays short).
 - Put decisions that only Menno can make (scope, brand copy, personal links, V1 sign-off, `AppInfra` config/DNS) under **`Questions for Menno`** in `collab/INBOX.md`.
 
-## 6. Model Strengths (Suggested Routing)
+## 6. Model Strengths & Prompt Formatting
 When Menno or the Coordinator routes tasks across models:
 - **3D scene / Three.js geometry & shaders**: any frontier coding model.
 - **UI polish, CSS, accessibility, slide/asset wiring**: great for parallel lane work alongside a `scene` builder.
+- **Prompts for Menno (standing rule):** Always put Builder, Reviewer, and Merge prompts inside fenced code blocks (` ```text `) so Menno can one-click copy and paste them into another chat.
