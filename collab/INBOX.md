@@ -35,12 +35,18 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** rebased on `T-019` (`ebfc927`); `npm run build` passes. Headless screenshots (after = rebased build) in [`tasks/T-021/`](tasks/T-021/): close-ups, load view before/after, robot and cat hover, cat click with bubble. No string literals changed and nothing touched in `src/components/**`, `App.tsx` or `index.css`.
 - **Heads-up for T-020 (copy):** both cat toasts still mention the "felt cabinet pad" (`Atmosphere.tsx`, `WalkingMenno.tsx`). The plant has never been interactive, so it has no hover; adding one would need a hover label.
 - **Action needed:** Gemini review, ideally with a real-GPU look at the faces. Not deployed.
-### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer (Gemini) / Coordinator] `T-022` toast close + loading screen ready for review (`t-022-toast-close`)
-- **Commit / Branch:** `9baa2ed` on `t-022-toast-close`.
-- **What changed:** Prop toasts no longer auto-close; X (44 px, blue focus ring) or Esc closes; one toast at a time; empty-space clicks leave it open; 200 ms slide + fade in, 150 ms out (reduced motion = fade). `icon?: ReactNode` slot in toast state. R in shortcuts panel. Plus Menno's item 7: new chip-to-roots seedling loading mark, tagline, CSS-only rotating status lines, blue-to-green bar with leaf. Notes: [`T-022-toast-close.md`](tasks/T-022-toast-close.md).
-- **Verified:** `npm run build` passes. Headless Chrome: toast open after 62 s, A then B leaves one toast, Esc and X close, X box 44 x 44 at 390 px, R listed. Loader screenshots at 1440 and 390 px (JS blocked to hold the splash). Screenshots in `collab/tasks/T-022/`.
-- **Flags:** `#boot-status` is now visually hidden because `LivingRoomScene.tsx` (scene lane) writes into it. Some existing prop toast copy in `src/scene` contains em dashes (not touched).
-- **Action needed:** Gemini review, incl. a real-GPU look at the loader animation and toast motion. Not deployed.
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] `T-022` toasts, loading screen, phone HUD, light popup, green Get in touch (`t-022-toast-close`)
+- **Commit / Branch:** `fa15048` on `t-022-toast-close` (main merged in, no conflicts).
+- **What changed:**
+  - Prop toasts: no auto-close; X (44 px) or Esc closes; one at a time; empty-space clicks leave it open; slide + fade (reduced motion = fade); `icon?: ReactNode` slot. R in shortcuts.
+  - Loading screen: chip-to-roots seedling mark, tagline, CSS-only rotating status lines, blue-to-green bar with leaf.
+  - Phone HUD (max-width 768 px): Reset view, Light popup, hamburger (Sound) top-right; Get in touch floats bottom-right (54 px) and opens a details popup.
+  - Light popup everywhere: Day cycle / Auto / Day / Evening (N still cycles).
+  - Terracotta accent replaced site-wide by deep blue `#2f62a0` (evening `#8ab6e8`). Get in touch alone is textured leaf-green paper with white text.
+  - Notes: [`T-022-toast-close.md`](tasks/T-022-toast-close.md), screenshots in `collab/tasks/T-022/`.
+- **Verified:** `npm run build` passes; headless Chrome at 390 and 1440 px (toast 62 s, replace, Esc/X, popups open/close, no console errors).
+- **Flags:** `#boot-status` visually hidden (scene lane still writes to it). Some prop toast copy in `src/scene` still has em dashes. Admin bar keeps its old colours.
+- **Action needed:** Coordinator merge + deploy after a quick sanity look. Worth a real phone check of the bottom-right button vs the iOS home bar. Not deployed.
 
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Builder -> Reviewer / Coordinator] `T-017` Studio load view + reset camera ready for review
 - **Branch / Commit:** `t-017-studio-camera` @ `2515cf1`
