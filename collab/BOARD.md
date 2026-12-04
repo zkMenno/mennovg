@@ -24,6 +24,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 | T-026 | Prop toasts show their own `SceneIcon` instead of an emoji; mower + dog line rotation | `ui` (+ strings in `src/scene/**`) | Claude Opus 5.5 (Claude Code) | Coordinator (merge sanity) | `t-026-toast-icons` |
 | T-027 | Evals bar chart poster replaces pegboard; Talk to Menno targets the desk only, pin lower + wider card | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-027-poster-menno-desk` @ `ef8ffd4` ([brief](tasks/T-027-poster-menno-desk.md)) |
 | T-031 | Scene props: dashboard X + Esc, carport opens dashboard, car + cat line rotation, instant dog toast, sauna line (#54, #56, #57, #59-#61) | `scene` | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-031-scene-props` ([brief](tasks/T-031-scene-props.md)), stacked on T-026 + T-027 |
+| T-032 | HUD + theme + load view: load straight into the Studio, Get in touch popup (Settings twin), Light default, Day cycle 120 s on loop (#76-#80) | `ui` (+ `timeOfDay.ts`, `contact.ts`) | Claude Opus 5.5 (Claude Code), 2026-12-04 | none (Coordinator sanity look) | `t-032-hud-theme` from `main` @ `c22b427` |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |

@@ -9,6 +9,11 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Wired in: HUD Reset view, Get in touch (chat), menu, settings sound title, close buttons (CloseButton, contact FAB, tablet, deck sheet), tablet project links (repo / external), contact menu email/GitHub/resume, About Me buttons, socials and tabs (PaperIcon no longer used there).
 - Left alone: SceneIcon prop toasts, admin emoji, LinkedIn and X glyphs in the contact menu, PaperIcon file (still used by the `?icons` preview).
 - Files: `Icon.tsx` (new), `Hud.tsx`, `ContactMenu.tsx`, `CloseButton.tsx`, `DetailDrawer.tsx`, `SlideDeck.tsx`, `AboutMe.tsx`, `index.css`.
+## 2026-12-04 | Claude Opus 5.5 | T-032 HUD + theme + load view
+- Loads straight into the Studio overview; exterior hold + glide removed.
+- Get in touch is a centred popup sharing the Settings shell (`HudDialog`); bigger rows (18/15 px), one popup at a time.
+- Default theme Light, manual picks stored in `mennovg:theme`; Day cycle 120 s, loops forever.
+- Files: `App.tsx`, `Hud.tsx`, `ContactMenu.tsx`, `contact.ts` (comment), `timeOfDay.ts`, `LivingRoomScene.tsx` (comment), `index.css` (contact popup block), collab notes.
 
 ## 2026-12-04 | Claude Opus 5.5 | T-030b About polish + live feedback batch
 - About Me: no Resume sub, bold 2-paragraph intro, portrait photo, one-line tabs + subtitle on phone, subtitle restored.
