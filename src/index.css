@@ -4293,12 +4293,12 @@ body {
   animation: prop-toast-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* --- Phone popups: Settings + Get in touch open as bottom sheets, in thumb reach --- */
+/* --- Phone popups: Settings + Get in touch stay centred (Menno prefers it, round 2) with
+   larger text and 44 px+ targets --- */
 @media (max-width: 768px), (pointer: coarse) and (max-height: 520px) {
   .settings-backdrop {
-    place-items: end center;
-    padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
-      max(12px, env(safe-area-inset-left));
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 
   .settings-panel {
@@ -4311,6 +4311,42 @@ body {
     width: 44px;
     height: 44px;
   }
+
+  .settings-panel__title {
+    font-size: 1.9rem;
+  }
+
+  .settings-section__title {
+    font-size: 1.15rem;
+  }
+
+  .theme-seg__btn {
+    min-height: 44px;
+    font-size: 1.05rem;
+  }
+
+  .settings-row-btn {
+    min-height: 50px;
+    font-size: 1.12rem;
+  }
+
+  .contact-row {
+    min-height: 64px;
+    gap: 16px;
+  }
+
+  .contact-row .contact-menu__icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .contact-row__label {
+    font-size: 21px;
+  }
+
+  .contact-row__detail {
+    font-size: 17px;
+  }
 }
 
 /* --- #100 phone sizing: pins compact, toasts larger --- */
@@ -4319,14 +4355,44 @@ body {
     --pin-max: min(396px, calc(100vw - 24px));
     --pin-desc-max: calc(var(--pin-max) - 22px);
     min-height: 40px;
-    padding: 4px 13px 4px 4px;
+    padding: 4px 14px 4px 4px;
     border-radius: 20px;
     font-size: 15px;
     line-height: 1.2;
   }
 
+  /* Round 2: the beta / open-source tag sits under the title, so a pin is as narrow as its title. */
   .scene-pin__row {
-    gap: 8px;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 1px;
+  }
+
+  .scene-pin__row .scene-pin__icon {
+    grid-row: 1 / span 2;
+  }
+
+  .scene-pin__row:not(:has(.scene-pin__badge)) .scene-pin__icon {
+    grid-row: auto;
+  }
+
+  .scene-pin__text {
+    grid-column: 2;
+    align-self: end;
+  }
+
+  .scene-pin__badge,
+  .scene-pin--expanded .scene-pin__badge {
+    grid-column: 2;
+    justify-self: start;
+    align-self: start;
+    display: inline-flex;
+    margin-left: 0;
+    padding: 1px 7px;
+    font-size: 9.5px;
+    line-height: 1.35;
   }
 
   /* The chip is 40 px tall (#100); its tap area is 44 px. */
@@ -4352,22 +4418,14 @@ body {
     height: 100%;
   }
 
-  /* Compact by default: icon + title only. Hover (a touch tap fires it too) no longer opens it. */
-  .scene-pin__badge {
-    display: none;
-  }
-
+  /* Compact by default: icon, title, tag. Hover (a touch tap fires it too) no longer opens it. */
   .scene-pin--hover .scene-pin__more {
     grid-template-rows: 0fr;
     width: 0;
     opacity: 0;
   }
 
-  /* First tap expands: description + badge (same card rules as desktop #90). */
-  .scene-pin--expanded .scene-pin__badge {
-    display: inline-flex;
-  }
-
+  /* First tap expands: description (same card rules as desktop #90). */
   .scene-pin--expanded .scene-pin__more,
   .scene-pin:focus-visible .scene-pin__more {
     grid-template-rows: 1fr;
@@ -4377,7 +4435,7 @@ body {
   }
 
   .scene-pin__desc {
-    padding: 0 2px 0 38px;
+    padding: 0 2px 0 4px;
     font-size: 15px;
   }
 
