@@ -8,12 +8,12 @@ import './about.css';
 
 const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
 
-type TabId = 'focus' | 'past' | 'timeline';
+type TabId = 'focus' | 'past';
 
+/* The AI timeline lives under Current focus (Menno, 4 Dec 2026): scrolling beats a third tab. */
 const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'focus', label: 'Current focus', icon: 'ai-agent' },
   { id: 'past', label: 'Past experience', icon: 'time' },
-  { id: 'timeline', label: 'AI timeline', icon: 'workflow' },
 ];
 
 const SOCIALS: { label: string; icon: IconName }[] = [
@@ -23,7 +23,7 @@ const SOCIALS: { label: string; icon: IconName }[] = [
 ];
 
 /**
- * About Me tablet (T-030): tabs on the left (Current focus / Past experience / AI timeline)
+ * About Me tablet (T-030): tabs on the left (Current focus, with the AI timeline below it / Past experience)
  * and a slim sidebar that stays put across tabs (photo, badge, Get in touch, Resume, 3 socials).
  * Below a 560 px container width the sidebar stacks on top and the tabs become chips.
  */
@@ -88,11 +88,14 @@ export function AboutMe({ station }: { station: StationData }) {
               <a className="about__btn about__btn--contact" href={EMAIL_HREF}>
                 <Icon name="mail" size={24} />
                 <span className="about__btn-label">Get in touch</span>
+                <Icon name="arrow-right" size={20} className="about__btn-trail about__btn-trail--arrow" />
               </a>
               {resume && (
                 <a className="about__btn about__btn--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
                   <Icon name="cv" size={24} />
                   <span className="about__btn-label">Resume</span>
+                  <span className="sr-only"> (opens in new tab)</span>
+                  <Icon name="external" size={20} className="about__btn-trail about__btn-trail--external" />
                 </a>
               )}
             </div>
@@ -142,7 +145,6 @@ export function AboutMe({ station }: { station: StationData }) {
         >
           {tab === 'focus' && <FocusTab station={station} />}
           {tab === 'past' && <PastTab station={station} />}
-          {tab === 'timeline' && <TimelineTab station={station} />}
         </div>
       </div>
     </div>
@@ -172,6 +174,14 @@ function FocusTab({ station }: { station: StationData }) {
           </li>
         ))}
       </ul>
+      {(station.timeline ?? []).length > 0 && (
+        <section className="about__section" id="ai-timeline" aria-labelledby="about-ai-timeline">
+          <h3 className="about__section-title" id="about-ai-timeline">
+            AI timeline
+          </h3>
+          <TimelineSection station={station} />
+        </section>
+      )}
     </>
   );
 }
@@ -206,7 +216,7 @@ function PastTab({ station }: { station: StationData }) {
   );
 }
 
-function TimelineTab({ station }: { station: StationData }) {
+function TimelineSection({ station }: { station: StationData }) {
   const { updateStation } = useContent();
   const timeline = station.timeline ?? [];
   return (

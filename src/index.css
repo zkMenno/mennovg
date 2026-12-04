@@ -4520,3 +4520,34 @@ body {
     inset: 0;
   }
 }
+
+/* === 4 Dec 2026: About Me tablet fits the visible phone screen (toolbars included) ===
+   vh on iOS is the toolbar-less height, so 88vh ran under Brave/Safari's bottom bar. */
+@media (max-width: 640px) {
+  .tablet-backdrop:not(.tablet-backdrop--deck) {
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .tablet-modal--wide:not(.tablet-modal--deck) {
+    height: calc(100vh - 32px);
+    height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+    max-height: none;
+  }
+
+  /* 44 x 44 px tap area around the 32 px close button, same look. */
+  .tablet-modal:not(.tablet-modal--deck) .drawer__close {
+    position: relative;
+  }
+
+  .tablet-modal:not(.tablet-modal--deck) .drawer__close::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
