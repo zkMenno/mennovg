@@ -5,7 +5,7 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
-- **`main` (4 Dec, 10:30):** everything ready is merged: T-025..T-036 (earlier waves), plus T-030 About Me rebuild, T-033 slides fixes, T-037 phone decks (HTML, sticky CTA), T-038 mobile UX. Deploy: see the top `handoff/LOG.md` entry for the `AppInfra` PR.
+- **`main` (4 Dec, 10:30):** everything ready is merged: T-025..T-036 (earlier waves), plus T-030 About Me rebuild, T-033 slides fixes, T-037 phone decks (HTML, sticky CTA), T-038 mobile UX. **Not deployed yet** (AppInfra not reachable from the merge chat): live still runs the 593e738 build.
 - **Phones (T-038):** portrait load view close on Menno at his desk (x 0.50), FOV 50; landscape/desktop framing x 0.39-0.42. One-finger pan, pinch, twist, double-tap, + / − / reset, one-time touch hint. Menu above Get in touch bottom-right; popups centred with larger text. Pins: title with the beta / open-source tag underneath; first tap expands, second opens; collision pass keeps pins off each other and the HUD. Audit: `collab/tasks/T-038-mobile-audit.md`, tools in `scripts/mobile-audit/`.
 - **Posters:** re-captured on the merged `main` (wide + tall, Light + Dark).
 - **Live problem (unchanged):** the `mennovg` admin container is not running; Caddy's static fallback serves the site (`T-015`).
