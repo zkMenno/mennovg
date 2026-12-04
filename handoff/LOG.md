@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Tablet header layout: Open CTA top-right, Light/Dark + GitHub below
+- Split `ProjectLinks` in `src/components/DetailDrawer.tsx` so only the primary branded open button sits in the top-right corner of `.tablet-titlebar` across all projects (DT, GL, EV).
+- Moved secondary links (`View on GitHub` / `View code on GitHub`) into `.deck__tools` in `src/components/SlideDeck.tsx`, positioned to the right of the Light/Dark slide theme switch (directly under the primary CTA).
+- Styled `.deck__tools .project-link` in `src/index.css` to match the `.deck__switch` pill height and spacing.
+- Files touched: `src/components/DetailDrawer.tsx`, `src/components/SlideDeck.tsx`, `src/index.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Naming fix: Dungeon Tracker (two words)
 - Updated all user-facing `DungeonTracker` strings to two-word `Dungeon Tracker`, including the tablet header (`src/data/stations.ts`), the branded open button (`Open Dungeon Tracker` in `src/components/DetailDrawer.tsx`), `CodingTv.tsx`, `textures.ts`, `index.html`, `server/index.mjs`, `public/llms.txt`, and `AdminOverlay.tsx` (GitHub repo URLs and asset filenames kept unchanged).
 - Updated the Project names rule in `handoff/STATUS.md`.
