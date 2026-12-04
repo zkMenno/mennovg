@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ViewMode } from '../data/stations';
 import { ContactMenu } from './ContactMenu';
+import { CloseButton } from './CloseButton';
 import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
 import type { SoundMode } from '../scene/soundEffects';
 
@@ -12,10 +12,12 @@ interface HudProps {
   /** True while the ambient soundscape is actually audible (Auto stops after one day cycle). */
   soundPlaying: boolean;
   showHint: boolean;
-  onSetLightingMode: (mode: LightingMode) => void;
+  onSetLighting: (mode: LightingMode) => void;
   onSetSoundMode: (mode: SoundMode) => void;
-  showShortcuts: boolean;
-  onToggleShortcuts: () => void;
+  /** Settings popup (hamburger, or the ? key). */
+  showSettings: boolean;
+  onToggleSettings: () => void;
+  onCloseSettings: () => void;
   onResetCamera: () => void;
 }
 
@@ -39,112 +41,30 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-/** Shared outside-click + Esc close for the HUD popups. */
-function usePopoverClose(open: boolean, close: () => void, rootRef: RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) close();
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        close();
-      }
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
-  }, [open, close, rootRef]);
-}
-
-const LIGHTING_OPTIONS: { mode: LightingMode; icon: string; label: string; hint: string }[] = [
-  { mode: 'cycle', icon: '🔄', label: 'Day cycle', hint: 'A full day in 96 s, then your local time' },
-  { mode: 'auto', icon: '🕒', label: 'Auto', hint: 'Follows your local time' },
-  { mode: 'day', icon: '☀️', label: 'Day', hint: 'Fixed afternoon light' },
-  { mode: 'evening', icon: '🌙', label: 'Evening', hint: 'Fixed evening light' },
-];
-
 /**
- * Light popup (T-022c): pick Day cycle / Auto / Day / Evening, like Sound.
- * The live clock lives in here so ticking time never re-renders App or the 3D Canvas.
+ * Theme order (T-028 #51), shared by the segmented toggle and the N key (App.tsx).
+ * Internal modes keep their scene names: Light = 'day' (fixed afternoon), Dark = 'evening'.
  */
-function LightingMenu({
-  lightingMode,
-  onSetLightingMode,
-  compact = false,
-}: {
-  lightingMode: LightingMode;
-  onSetLightingMode: (mode: LightingMode) => void;
-  /** Phone header: icon + clock only. */
-  compact?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [clock, setClock] = useState(() => formatHours(timeState.hours));
-  const close = useCallback(() => setOpen(false), []);
-  usePopoverClose(open, close, rootRef);
+export const THEME_ORDER: LightingMode[] = ['cycle', 'day', 'evening', 'auto'];
 
+const THEME_OPTIONS: Record<LightingMode, { label: string; hint: string }> = {
+  cycle: { label: 'Day cycle', hint: 'Plays a full day in 96 seconds' },
+  day: { label: 'Light', hint: 'Sunny afternoon' },
+  evening: { label: 'Dark', hint: 'Evening, lamps on' },
+  auto: { label: 'Auto', hint: 'Follows your local time' },
+};
+
+/** Isolated ticking clock so time never re-renders App or the 3D Canvas. */
+function CycleClock() {
+  const [clock, setClock] = useState(() => formatHours(timeState.hours));
   useEffect(() => {
-    setClock(formatHours(timeState.hours));
-    if (lightingMode === 'day' || lightingMode === 'evening') return;
     const id = window.setInterval(() => {
       const next = formatHours(timeState.hours);
       setClock((prev) => (prev === next ? prev : next));
-    }, 500);
+    }, 250);
     return () => window.clearInterval(id);
-  }, [lightingMode]);
-
-  const current = LIGHTING_OPTIONS.find((o) => o.mode === lightingMode) ?? LIGHTING_OPTIONS[0];
-  const showClock = lightingMode === 'cycle' || lightingMode === 'auto';
-
-  return (
-    <div className="hud-menu" ref={rootRef}>
-      <button
-        type="button"
-        className={`hud-btn hud-btn--toggle hud-btn--pop ${open ? 'is-open' : ''}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`Light: ${current.label}${showClock ? `, ${clock}` : ''}`}
-        title="Light: day cycle, auto, day or evening (N cycles)"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span className="hud-icon" aria-hidden="true">{current.icon}</span>
-        {!compact && <span>{current.label}</span>}
-        {showClock && <span className="hud-btn__clock">{clock}</span>}
-        <span className="hud-caret" aria-hidden="true" />
-      </button>
-
-      {open && (
-        <div className="hud-menu__panel" role="menu" aria-label="Light">
-          <span className="hud-menu__heading">Light</span>
-          {LIGHTING_OPTIONS.map((o) => (
-            <button
-              key={o.mode}
-              type="button"
-              role="menuitemradio"
-              aria-checked={lightingMode === o.mode}
-              className={`hud-menu__item hud-menu__item--option ${lightingMode === o.mode ? 'is-active' : ''}`}
-              onClick={() => {
-                onSetLightingMode(o.mode);
-                setOpen(false);
-              }}
-            >
-              <span className="hud-icon" aria-hidden="true">{o.icon}</span>
-              <span className="hud-menu__text">
-                <span>{o.label}</span>
-                <span className="hud-menu__hint">{o.hint}</span>
-              </span>
-              <span className="hud-menu__check" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  }, []);
+  return <span className="theme-seg__clock">{clock}</span>;
 }
 
 const SOUND_OPTIONS: { mode: SoundMode; label: string; hint: string }[] = [
@@ -153,102 +73,187 @@ const SOUND_OPTIONS: { mode: SoundMode; label: string; hint: string }[] = [
   { mode: 'off', label: 'Off', hint: 'Muted' },
 ];
 
+const SHORTCUTS: { keys: string[]; label: string }[] = [
+  { keys: ['W', 'A', 'S', 'D'], label: 'Walk around the studio' },
+  { keys: ['Space', 'E'], label: 'Interact with a nearby workbench or prop' },
+  { keys: ['Space + drag'], label: 'Pan the view' },
+  { keys: ['F'], label: 'Toggle studio and exterior view' },
+  { keys: ['N'], label: 'Next theme' },
+  { keys: ['R'], label: 'Reset the camera' },
+  { keys: ['?'], label: 'Open or close settings' },
+  { keys: ['Esc'], label: 'Close, or back to the studio' },
+];
+
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
 /**
- * Hamburger menu in the top-right HUD: Sound (Auto / On / Off) and Shortkeys.
- * Icon slots are plain spans (`.hud-icon`) so custom icons can replace the emoji later.
+ * Settings popup (T-028 #49, #50): paper panel in the tablet family. X top-right, Esc and
+ * click-outside close, focus trapped inside, focus returns to the hamburger on close.
+ * Sections: Theme, Sound, Keyboard shortcuts (hidden on phones, where there is no keyboard).
  */
-function HudMenu({
+function SettingsPopup({
+  compact,
+  lightingMode,
   soundMode,
   soundPlaying,
+  onSetLighting,
   onSetSoundMode,
-  showShortcuts,
-  onToggleShortcuts,
-  compact = false,
-}: Pick<HudProps, 'soundMode' | 'soundPlaying' | 'onSetSoundMode' | 'showShortcuts' | 'onToggleShortcuts'> & {
-  /** Phone layout: no Shortkeys row (no keyboard). */
-  compact?: boolean;
+  onResetCamera,
+  onClose,
+}: Pick<HudProps, 'lightingMode' | 'soundMode' | 'soundPlaying' | 'onSetLighting' | 'onSetSoundMode' | 'onResetCamera'> & {
+  compact: boolean;
+  onClose: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
-    };
+    // Focus the active theme segment so arrow-free Tab order starts inside the panel.
+    const active = panelRef.current?.querySelector<HTMLElement>('.theme-seg__btn.is-active');
+    (active ?? closeRef.current)?.focus();
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      const panel = panelRef.current;
+      if (!panel) return;
+      if (e.key === 'Escape' || e.key === '?') {
+        e.preventDefault();
         e.stopPropagation();
-        setOpen(false);
+        onClose();
+        return;
       }
+      if (e.key === 'Tab') {
+        const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+          (el) => el.offsetParent !== null,
+        );
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        const current = document.activeElement as HTMLElement | null;
+        const inside = !!current && panel.contains(current);
+        if (e.shiftKey && (current === first || !inside)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (current === last || !inside)) {
+          e.preventDefault();
+          first.focus();
+        }
+        e.stopPropagation();
+        return;
+      }
+      // N still cycles the theme while the popup is open; other scene keys (WASD, F, R,
+      // Space) stay inside the dialog so Space and Enter activate its buttons.
+      if (e.key.toLowerCase() !== 'n') e.stopPropagation();
     };
-    window.addEventListener('pointerdown', onPointerDown);
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === ' ') e.stopPropagation();
+    };
     window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
     return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
     };
-  }, [open]);
+  }, [onClose]);
 
   return (
-    <div className="hud-menu" ref={rootRef}>
-      <button
-        type="button"
-        className={`hud-btn hud-btn--icon ${open ? 'is-open' : ''}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={compact ? 'Menu: sound' : 'Menu: sound and shortkeys'}
-        title={compact ? 'Sound' : 'Sound & shortkeys'}
-        onClick={() => setOpen((v) => !v)}
+    <div
+      className="settings-backdrop"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        className="settings-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
       >
-        <span className="hud-icon hud-icon--burger" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </span>
-      </button>
+        <div className="settings-panel__head">
+          <h2 id="settings-title" className="settings-panel__title">Settings</h2>
+          <CloseButton ref={closeRef} label="Close settings" className="settings-panel__close" onClick={onClose} />
+        </div>
 
-      {open && (
-        <div className="hud-menu__panel" role="menu" aria-label="Settings">
-          <div className="hud-menu__group" role="group" aria-label="Sound">
-            <span className="hud-menu__label">
-              <span className="hud-icon" aria-hidden="true">{soundPlaying ? '🔊' : '🔈'}</span>
-              Sound
-            </span>
-            <div className="hud-seg">
-              {SOUND_OPTIONS.map((o) => (
-                <button
-                  key={o.mode}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={soundMode === o.mode}
-                  className={`hud-seg__btn ${soundMode === o.mode ? 'is-active' : ''}`}
-                  title={o.hint}
-                  onClick={() => onSetSoundMode(o.mode)}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          {!compact && (
+        {compact && (
           <button
             type="button"
-            role="menuitemcheckbox"
-            aria-checked={showShortcuts}
-            className="hud-menu__item"
+            className="settings-row-btn"
             onClick={() => {
-              onToggleShortcuts();
-              setOpen(false);
+              onResetCamera();
+              onClose();
             }}
           >
-            <span className="hud-icon" aria-hidden="true">⌨️</span>
-            Shortkeys
-            <kbd className="hud-menu__kbd">?</kbd>
+            <span className="hud-icon" aria-hidden="true">↺</span>
+            Reset view
           </button>
-          )}
-        </div>
-      )}
+        )}
+
+        <section className="settings-section" aria-labelledby="settings-theme">
+          <h3 id="settings-theme" className="settings-section__title">Theme</h3>
+          <div className="theme-seg" role="radiogroup" aria-labelledby="settings-theme">
+            {THEME_ORDER.map((mode) => {
+              const active = lightingMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`theme-seg__btn${active ? ' is-active' : ''}`}
+                  title={THEME_OPTIONS[mode].hint}
+                  onClick={() => onSetLighting(mode)}
+                >
+                  {THEME_OPTIONS[mode].label}
+                  {mode === 'cycle' && active && <CycleClock />}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="settings-section" aria-labelledby="settings-sound">
+          <h3 id="settings-sound" className="settings-section__title">
+            <span className="hud-icon" aria-hidden="true">{soundPlaying ? '🔊' : '🔈'}</span>
+            Sound
+          </h3>
+          <div className="theme-seg theme-seg--3" role="radiogroup" aria-labelledby="settings-sound">
+            {SOUND_OPTIONS.map((o) => (
+              <button
+                key={o.mode}
+                type="button"
+                role="radio"
+                aria-checked={soundMode === o.mode}
+                className={`theme-seg__btn${soundMode === o.mode ? ' is-active' : ''}`}
+                title={o.hint}
+                onClick={() => onSetSoundMode(o.mode)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {!compact && (
+          <section className="settings-section" aria-labelledby="settings-keys">
+            <h3 id="settings-keys" className="settings-section__title">Keyboard shortcuts</h3>
+            <ul className="settings-keys">
+              {SHORTCUTS.map((s) => (
+                <li key={s.label}>
+                  <span className="settings-keys__keys">
+                    {s.keys.map((k) => (
+                      <kbd key={k}>{k}</kbd>
+                    ))}
+                  </span>
+                  <span className="settings-keys__label">{s.label}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
@@ -259,92 +264,87 @@ export function Hud({
   soundMode,
   soundPlaying,
   showHint,
-  onSetLightingMode,
+  onSetLighting,
   onSetSoundMode,
-  showShortcuts,
-  onToggleShortcuts,
+  showSettings,
+  onToggleSettings,
+  onCloseSettings,
   onResetCamera,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
   const compact = useMediaQuery(COMPACT_QUERY);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  // Return focus to the hamburger whenever the popup closes (X, Esc, click-outside, ?).
+  useEffect(() => {
+    if (wasOpen.current && !showSettings) burgerRef.current?.focus();
+    wasOpen.current = showSettings;
+  }, [showSettings]);
+
+  const burger = (
+    <button
+      ref={burgerRef}
+      type="button"
+      className={`hud-btn hud-btn--icon${showSettings ? ' is-open' : ''}`}
+      aria-haspopup="dialog"
+      aria-expanded={showSettings}
+      aria-label="Settings: theme, sound and shortcuts"
+      onClick={onToggleSettings}
+    >
+      <span className="hud-icon hud-icon--burger" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+    </button>
+  );
 
   return (
     <>
       <header className="hud-header">
         {/* The visible brand badge was removed (Menno, 3 Dec 2026); the page keeps its heading. */}
         <h1 className="sr-only">menno. Solarpunk Maker Studio</h1>
-        {compact ? (
-          // Phone (T-022c): Reset view + Light popup + hamburger (Sound). Get in touch floats bottom-right.
-          <div className="hud-actions hud-actions--compact">
-            <button
-              type="button"
-              className="hud-btn hud-btn--compact"
-              onClick={onResetCamera}
-              title="Reset the camera to the default view"
-            >
-              <span className="hud-icon" aria-hidden="true">↺</span>
-              Reset view
-            </button>
-            <LightingMenu compact lightingMode={lightingMode} onSetLightingMode={onSetLightingMode} />
-            <HudMenu
-              compact
-              soundMode={soundMode}
-              soundPlaying={soundPlaying}
-              onSetSoundMode={onSetSoundMode}
-              showShortcuts={showShortcuts}
-              onToggleShortcuts={onToggleShortcuts}
-            />
-          </div>
-        ) : (
-          <>
-            {/* Always-visible reset camera button (T-017), top-left corner, clear of the scene pins. */}
-            <button
-              type="button"
-              className="hud-btn"
-              style={{ pointerEvents: 'auto' }}
-              onClick={onResetCamera}
-              title="Reset the camera to the default view (R)"
-            >
-              ↺ Reset view
-            </button>
-
-            <div className="hud-actions">
-              <LightingMenu lightingMode={lightingMode} onSetLightingMode={onSetLightingMode} />
+        <div className={`hud-actions${compact ? ' hud-actions--compact' : ''}`}>
+          {!compact && (
+            <>
+              <button
+                type="button"
+                className="hud-btn hud-btn--reset"
+                onClick={onResetCamera}
+                aria-keyshortcuts="R"
+              >
+                <span className="hud-icon" aria-hidden="true">↺</span>
+                Reset view
+              </button>
               <ContactMenu />
-              <HudMenu
-                soundMode={soundMode}
-                soundPlaying={soundPlaying}
-                onSetSoundMode={onSetSoundMode}
-                showShortcuts={showShortcuts}
-                onToggleShortcuts={onToggleShortcuts}
-              />
-            </div>
-          </>
-        )}
+            </>
+          )}
+          {burger}
+        </div>
       </header>
 
       {/* Phone: Get in touch floats bottom-right for thumb reach, opens a details popup. */}
       {compact && <ContactMenu variant="fab" />}
 
-      {showShortcuts && (
-        <aside className="hud-shortcuts" aria-label="Shortkeys">
-          <ul>
-            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Walk around the studio</span></li>
-            <li><kbd>Space</kbd> / <kbd>E</kbd> <span>Interact with nearby workbench or prop</span></li>
-            <li><kbd>Space</kbd> + drag <span>Pan the view</span></li>
-            <li><kbd>F</kbd> <span>Toggle studio / exterior view</span></li>
-            <li><kbd>N</kbd> <span>Cycle time of day</span></li>
-            <li><kbd>R</kbd> <span>Reset the camera</span></li>
-            <li><kbd>Esc</kbd> <span>Close / back to studio</span></li>
-          </ul>
-        </aside>
+      {showSettings && (
+        <SettingsPopup
+          compact={compact}
+          lightingMode={lightingMode}
+          soundMode={soundMode}
+          soundPlaying={soundPlaying}
+          onSetLighting={onSetLighting}
+          onSetSoundMode={onSetSoundMode}
+          onResetCamera={onResetCamera}
+          onClose={onCloseSettings}
+        />
       )}
 
       {showHint && (isExterior || viewMode === 'overview') && (
         <p className="hud-hint" aria-live="polite">
           {isExterior
             ? 'Click the studio to explore Menno’s workspace & projects'
-            : 'WASD to walk, Space to interact, ? for shortkeys'}
+            : 'WASD to walk, Space to interact, ? for settings'}
         </p>
       )}
     </>
