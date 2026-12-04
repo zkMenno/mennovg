@@ -138,7 +138,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'me',
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
-    pinDescription: "About me: I direct AI agents to ship real products, and I'm the quality gate. Here's how to reach me.",
+    pinDescription: "Hey, I'm Menno. I build real apps with AI agent teams and keep the quality bar high. Come say hi.",
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',
@@ -147,7 +147,7 @@ export const STATIONS: Record<StationId, StationData> = {
     status: 'Open to roles & freelance',
     description:
       // About Me intro: blank line = new paragraph, **text** = bold (rendered by AboutMe.tsx).
-      "I design **workflows that let AI agents ship real software**, and I'm **the quality gate**. Nothing counts as done until tests and screenshots pass.\n\nEach build runs as a small agent team: a coordinator, up to six builders in parallel and a merge desk. Every missed bug becomes a new review rule.\n\nBefore this: **data analysis, front-end and content marketing** in climate tech, the electric vehicle sector and web3.",
+      "Hey, I'm Menno. I build **real software with AI agent teams**, and I'm the human keeping the bar high. Good tools should feel thoughtful and actually work, so nothing ships until the tests and screenshots pass and I've tried it myself.\n\nMost of my builds run like a little agent studio: a coordinator, up to six builders working in parallel, and a merge desk. Whenever a bug slips through, it turns into a new review rule so the whole setup keeps getting smarter.\n\nBefore going all-in on AI, I worked across **data analysis, front-end and content marketing** in climate tech, EVs and web3. Different hats, same thread: practical, optimistic tech aimed at a brighter future.",
     stats: [],
     highlights: [],
     focusCards: [
@@ -206,7 +206,7 @@ export const STATIONS: Record<StationId, StationData> = {
       },
     ],
     timelineIntro:
-      "I've used AI daily since early 2023. Here's how it went from first experiments to shipping real software with agent swarms.",
+      "I've been tinkering with AI every day since early 2023. Here's how it grew from curious first prompts into shipping live apps with agent teams.",
     timeline: [
       { date: 'Late 2022', text: 'First tests with ChatGPT right at launch' },
       { date: 'Early 2023', text: 'Daily driver for copywriting and marketing' },
