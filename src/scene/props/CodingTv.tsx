@@ -31,6 +31,21 @@ const LOG_LINES = [
   'agent/gemini  > pushing dist/* to AppInfra',
 ];
 
+const _frustum = new THREE.Frustum();
+const _viewProj = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
+
+/** Screen mesh rendered this frame: every ancestor visible and its bounds inside the camera frustum. */
+function screenVisible(mesh: THREE.Mesh | null, camera: THREE.Camera): boolean {
+  if (!mesh) return false;
+  for (let o: THREE.Object3D | null = mesh; o; o = o.parent) if (!o.visible) return false;
+  const geo = mesh.geometry;
+  if (!geo.boundingSphere) geo.computeBoundingSphere();
+  _sphere.copy(geo.boundingSphere!).applyMatrix4(mesh.matrixWorld);
+  _viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  return _frustum.setFromProjectionMatrix(_viewProj).intersectsSphere(_sphere);
+}
+
 function drawCodingScreen(ctx: CanvasRenderingContext2D, w: number, h: number, phase: number) {
   // Deep night-slate IDE canvas
   ctx.fillStyle = '#151b26';
@@ -175,11 +190,15 @@ export function CodingTv({
 
   const accumRef = useRef(0);
   const phaseRef = useRef(1.8);
+  const screenRef = useRef<THREE.Mesh>(null);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (reducedMotion || !interactive || !ctx || document.hidden) return;
     accumRef.current += delta;
     if (accumRef.current < 0.65) return;
+    // T-011: the redraw + 640x360 upload (with mipmaps) only matters when the screen can be seen,
+    // so skip it while the TV is hidden or outside the camera frustum.
+    if (!screenVisible(screenRef.current, camera)) return;
     accumRef.current = 0;
     phaseRef.current += 0.65;
     drawCodingScreen(ctx, canvas.width, canvas.height, phaseRef.current);
@@ -222,7 +241,7 @@ export function CodingTv({
       </mesh>
 
       {/* Live AI coding progress screen (+88 mm, well clear of bezel front at +82.5 mm) */}
-      <mesh position={[0, 0.01, 0.088]}>
+      <mesh ref={screenRef} position={[0, 0.01, 0.088]}>
         <planeGeometry args={[1.46, 0.82]} />
         <meshStandardMaterial
           map={texture}

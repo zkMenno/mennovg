@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { EXTERIOR_CAMERA, OVERVIEW_CAMERA_PORTRAIT, ViewMode, isPortraitAspect, overviewCameraFor } from '../data/stations';
 import { LivingRoomScene } from './LivingRoomScene';
 import { QualityTier, tierDpr } from './qualityTier';
+import { PerfProbe } from './PerfProbe';
 import type { SceneIconName } from '../components/SceneIcon';
 
 // Re-exported so the app shell reads it from this lazily loaded chunk (WalkingMenno pulls in three.js).
@@ -147,6 +148,7 @@ export default function StudioCanvas({
         groundsReady={groundsReady || initialViewMode === 'exterior'}
         afterFirstFrame={firstFrameDone}
       />
+      <PerfProbe />
       <FirstFrameGate
         setFrameloop={setFrameloop}
         onFirstFrame={() => {
