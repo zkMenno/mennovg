@@ -10,7 +10,7 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## Now (In Progress)
 | ID | Task | Lane | Owner (Model / Host) | Branch | Brief |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-030 | About Me rebuild: tabs, intro, 3 focus cards, past experience, slim sidebar, pin framing (#72-#74) | `content` / `ui` | Claude Opus 5.5 (claude.ai), 2026-12-04 | `t-030-about-me` | Brief in feedback hub chat (4 Dec) |
 
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
