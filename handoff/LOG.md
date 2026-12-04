@@ -4,6 +4,14 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Site-wide WCAG 2.2 AA contrast audit and fixes
+- Audited all CSS files (`index.css`, `about.css`, `tablet.css`, `phone-deck.css`, `admin.css`) across Day and Evening modes for text (4.5:1) and UI component (3:1) contrast.
+- Fixed `.ev-badge--solar .ev-badge__kw` (`#369464` 3.41:1 -> `#1f7048` 5.48:1) and `.ev-badge--v2h .ev-badge__kw` (`#b86c1e` 3.65:1 -> `#94510e` 5.52:1) in `src/index.css`.
+- Fixed Light/Dark slide switch UI contrast in `src/index.css`: darkened Day unchecked `.deck__switch-track` (`22%` -> `48%`, 1.78:1 -> 3.40:1 against `#fffdf8` thumb) and set `.theme-evening .deck__switch[aria-checked='true'] .deck__switch-thumb` to `var(--accent-text)` (1.83-2.17:1 -> 8.0-9.3:1).
+- Raised secondary text opacities in `src/index.css` (`.theme-seg__btn` 0.78 -> 0.86, `.settings-keys__label` 0.80 -> 0.88, `.contact-row__detail` 0.72 -> 0.82, `.ev-chart__legend` 0.75 -> 0.85).
+- Fixed social hover icon contrast in `src/components/about.css` (Substack Day `#ff6719` -> `#d94f04` 4.14:1; Evening LinkedIn `#6ab2f7` and Substack `#ff8547`) and dark-on-blue admin buttons in `src/admin/admin.css` (`.admin-primary-btn`, `.inline-edit-btn--save` `#1b1612` 2.88:1 -> `#ffffff` 6.22:1).
+- Files touched: `src/index.css`, `src/components/about.css`, `src/admin/admin.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Tablet header layout: Open CTA top-right, Light/Dark + GitHub below
 - Split `ProjectLinks` in `src/components/DetailDrawer.tsx` so only the primary branded open button sits in the top-right corner of `.tablet-titlebar` across all projects (DT, GL, EV).
 - Moved secondary links (`View on GitHub` / `View code on GitHub`) into `.deck__tools` in `src/components/SlideDeck.tsx`, positioned to the right of the Light/Dark slide theme switch (directly under the primary CTA).

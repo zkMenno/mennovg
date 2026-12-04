@@ -405,7 +405,7 @@ body,
 .contact-row__detail {
   font-size: 15px;
   line-height: 1.3;
-  opacity: 0.72;
+  opacity: 0.82;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1628,7 +1628,7 @@ body,
 }
 
 .ev-badge--solar .ev-badge__kw {
-  color: #369464;
+  color: #1f7048;
 }
 
 .theme-evening .ev-badge--solar .ev-badge__kw {
@@ -1691,11 +1691,11 @@ body,
   gap: 6px;
   margin-top: 3px;
   font-size: 0.66rem;
-  opacity: 0.75;
+  opacity: 0.85;
 }
 
 .ev-badge--v2h .ev-badge__kw {
-  color: #b86c1e;
+  color: #94510e;
 }
 
 .theme-evening .ev-badge--v2h .ev-badge__kw {
@@ -1860,7 +1860,7 @@ body,
   border-radius: 11px;
   background: transparent;
   color: inherit;
-  opacity: 0.78;
+  opacity: 0.86;
   font-family: var(--font-body);
   font-size: 0.88rem;
   font-weight: 600;
@@ -1938,7 +1938,7 @@ body,
 }
 
 .settings-keys__label {
-  opacity: 0.8;
+  opacity: 0.88;
 }
 
 .settings-keys kbd {
@@ -2579,8 +2579,11 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   width: 34px;
   height: 20px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 22%, transparent);
+  background: color-mix(in srgb, var(--text) 48%, transparent);
   transition: background-color 0.2s ease;
+}
+.theme-evening .deck__switch-track {
+  background: color-mix(in srgb, var(--text) 24%, transparent);
 }
 .deck__switch[aria-checked='true'] .deck__switch-track {
   background: var(--accent);
@@ -2594,7 +2597,10 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   border-radius: 50%;
   background: #fffdf8;
   box-shadow: 0 1px 3px rgba(20, 14, 8, 0.3);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+.theme-evening .deck__switch[aria-checked='true'] .deck__switch-thumb {
+  background: var(--accent-text);
 }
 .deck__switch[aria-checked='true'] .deck__switch-thumb {
   transform: translateX(14px);

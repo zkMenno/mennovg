@@ -123,7 +123,7 @@
 
 .admin-primary-btn {
   background: #2f62a0;
-  color: #1b1612;
+  color: #ffffff;
   border: none;
   border-radius: 10px;
   padding: 10px 16px;
@@ -310,7 +310,7 @@
 .inline-edit-btn--save {
   background: #2f62a0;
   border-color: #2f62a0;
-  color: #1b1612;
+  color: #ffffff;
   font-weight: 600;
 }
 
