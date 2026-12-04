@@ -16,13 +16,14 @@ export const ContactButton = forwardRef<
       <button
         ref={ref}
         type="button"
-        className={`hud-btn hud-btn--accent hud-btn--cta${open ? ' is-open' : ''}`}
+        className={`cta-touch hud-btn--cta${open ? ' is-open' : ''}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={onClick}
       >
-        <span className="hud-icon" aria-hidden="true"><Icon name="chat" /></span>
-        Get in touch
+        <Icon name="mail" size={22} className="cta-touch__icon" />
+        <span className="cta-touch__label">Get in touch</span>
+        <Icon name="arrow-right" size={18} className="cta-touch__arrow" />
       </button>
     </div>
   );
