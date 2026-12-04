@@ -10,6 +10,14 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] T-030 About Me rebuild ready to merge
+- **Branch:** `t-030-about-me` (rebased on `main` @ `d04f5b6`). Not yet rebased on T-027: T-027 only changes `me.labelPosition` + its comment in `stations.ts`, and T-030 leaves those lines alone, so it should merge cleanly.
+- **What changed:** new `src/components/AboutMe.tsx` + `about.css` (3 tabs, fixed sidebar, container query at 560 px for phone: sidebar on top, tabs as chips). `stations.ts`: approved copy, new `focusCards` / `experience` fields, 5-row AI timeline with no emoji, new Resume URL (`1SBAiW...`), subtitle "AI-Native Product Builder, LLM Evaluation, and QA Tester" (Menno, 4 Dec), #73 pin lines for GardenLayer and DungeonTracker.
+- **Cross-lane flag (T-029):** `DetailDrawer.tsx` changes go beyond the one render line, with Menno's OK. `noUnusedLocals` failed the build on the orphaned `AboutSidebar` / `Header` / `Overview` / `Chips` / `SectionTitle` / `CONTACT_EMAIL` and their imports, so those blocks are removed. They don't overlap T-029's hunks. The old `.about-*` / `.drawer__stats--sidebar` rules in `index.css` are dead now, so whoever owns `index.css` can delete them.
+- **Accent flag (T-028):** inside `.tablet-modal`, `--accent` maps to `--tablet-accent` (blue), so `var(--accent)` can't reach the sunflower there. Get in touch reads `var(--brand-accent, #e7b04a)`. T-028: please define `--brand-accent` at `:root` as the sunflower.
+- **Verified:** `npm run build` green; screenshots at 1280x720 (all 3 tabs) and 390 px in `collab/tasks/T-030/` (headless SwiftShader); at 1280x720 the sidebar's scrollHeight equals its clientHeight (562 px), so it doesn't scroll; no console errors; emoji grep on AboutMe.tsx returns nothing. The terracotta grep still finds matches in `src/index.css` (T-028 lane) and `src/scene/paperCraft.ts` (roof palette): none in T-030 files.
+- **For Menno:** the GardenLayer pin now says "invite-only beta", but its pin badge and status still say "PUBLIC BETA" / "Live in Public Beta". Should the badge change too? If the live admin store has saved overrides for `me`, they will still win over the new defaults.
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
 - **Sanity look (no cross-model review, per Menno 3 Dec):**
   - `T-020` copy pass: **PASS.** Strings only. All 26 locked lines present on `main` after every merge (script check). Charger hover kept main's empty verb (T-019 #1, no pill). Last visible em dash (`SceneErrorBoundary.tsx` 2D fallback) fixed by Coordinator.
