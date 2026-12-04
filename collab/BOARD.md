@@ -15,12 +15,11 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 ## In Review
 | ID | Task | Lane | Builder | Reviewer | Branch / PR |
 |---|---|---|---|---|---|
-| — | *(none)* | — | — | — | — |
+| T-028 | HUD + settings popup + sunflower accent + fonts + toast polish (feedback #47-#53, #55, #58, #71) | `ui` | Claude Opus 5.5 (Claude Code), 2026-12-04 | Merge chat (sanity look) | `t-028-hud-settings`, notes [`T-028-hud-settings.md`](tasks/T-028-hud-settings.md) |
 
 ## Next (Ready to Claim)
 | ID | Task | Lane | Priority | Notes / Brief |
 |---|---|---|---|---|
-| T-028 | HUD + settings popup + sunflower accent + fonts + toast polish (feedback #47-#53, #55, #58, #71) | `ui` | High (wave 3) | Brief in feedback hub chat (4 Dec) |
 | T-029 | Tablet shell round 2: no caption, bigger slide, arrows outside, drag/swipe, "?" moves with slide, no full screen, phone sheet (#62-#64, #66-#68) | `ui` | High (wave 3, rebase on T-025) | Brief in feedback hub chat (4 Dec) |
 | T-030 | About Me rebuild: tabs, intro, 3 focus cards, past experience, slim sidebar, pin framing (#72-#74) | `content` / `ui` | High (wave 3, rebase on T-027) | Brief in feedback hub chat (4 Dec) |
 | T-031 | Scene props: dashboard X, carport opens dashboard, car + cat line rotation, instant dog toast (#54, #56, #57, #60, #61) | `scene` | High (starts after T-026 + T-027 merge) | Brief in feedback hub chat (4 Dec) |

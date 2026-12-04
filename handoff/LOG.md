@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | `T-028` HUD + settings popup + sunflower accent + fonts + toast polish (in review)
+- Fonts as files (CSP fix for the Fraunces/Bitter buttons); Alegreya replaces Mate as body font (weight 450).
+- Sunflower yellow accent replaces terracotta in all UI CSS; AGENTS.md rule added.
+- HUD `[Reset view] [Get in touch] [menu]`; settings popup (Theme, Sound, Keyboard shortcuts); Theme Day cycle / Light / Dark / Auto, N same order.
+- Toasts: balanced, shrink-wrapped, reusable `CloseButton`.
+- Files: `Hud.tsx`, `CloseButton.tsx` (new), `App.tsx`, `index.css`, `fonts.css`, `vite.config.ts`, `src/assets/fonts/`, `AGENTS.md`.
+
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
 - `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).

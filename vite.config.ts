@@ -9,6 +9,9 @@ export default defineConfig({
   plugins: [react(), ...(isSingleFile ? [viteSingleFile()] : [])],
   build: {
     target: 'es2020',
+    // Fonts must ship as files: CSP font-src 'self' blocks data: URIs (T-028 #47).
+    // Other small assets keep Vite's default 4 KB inlining.
+    assetsInlineLimit: (filePath: string) => (/\.(woff2?|ttf|otf)$/i.test(filePath) ? false : undefined),
     rollupOptions: isSingleFile
       ? undefined
       : {
