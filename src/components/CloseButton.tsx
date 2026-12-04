@@ -24,7 +24,7 @@ export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(funct
       aria-label={label}
       {...rest}
     >
-      <Icon name="close" size={18} />
+      <Icon name="close" size={20} />
     </button>
   );
 });

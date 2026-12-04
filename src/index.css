@@ -15,6 +15,8 @@
   --accent: #2f62a0;
   --accent-hover: #26518a;
   --accent-text: #ffffff;
+  --close-hover-bg: #2f62a0;
+  --close-hover-text: #ffffff;
   /* Tablet shell accent (T-016): calm blue, used for every accent inside the project tablet. */
   --tablet-accent: #3b6ea8;
   --tablet-accent-hover: #2f5a8c;
@@ -36,6 +38,8 @@
   --accent: #8ab6e8;
   --accent-hover: #a6c8ef;
   --accent-text: #0f1a26;
+  --close-hover-bg: #8ab6e8;
+  --close-hover-text: #0f1a26;
   --tablet-accent: #8ab6e8;
   --tablet-accent-hover: #a6c8ef;
   --tablet-accent-text: #0f1a26;
@@ -1232,12 +1236,18 @@ body,
   font-size: 0.88rem;
   display: grid;
   place-items: center;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .drawer__close:hover {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--close-hover-bg);
+  color: var(--close-hover-text);
+  border-color: transparent;
+}
+
+.drawer__close:focus-visible {
+  outline: 2px solid var(--close-hover-bg);
+  outline-offset: 2px;
 }
 
 .drawer__title {
@@ -1525,23 +1535,27 @@ body,
 .ev-badge__close::before {
   content: '';
   position: absolute;
-  inset: 6px;
+  inset: 4px;
   border-radius: 50%;
-  background: rgba(127, 110, 86, 0.12);
-  transition: background-color 150ms ease;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .ev-badge__close svg {
   position: relative;
-  opacity: 0.82;
+  color: var(--text);
+  opacity: 1;
+  transition: color 150ms ease;
 }
 
 .ev-badge__close:hover::before {
-  background: rgba(127, 110, 86, 0.24);
+  background: var(--close-hover-bg);
+  border-color: transparent;
 }
 
 .ev-badge__close:hover svg {
-  opacity: 1;
+  color: var(--close-hover-text);
 }
 
 .ev-badge__close:focus-visible {
@@ -1549,8 +1563,8 @@ body,
 }
 
 .ev-badge__close:focus-visible::before {
-  outline: 2px solid #8ab6e8;
-  outline-offset: 1px;
+  outline: 2px solid var(--close-hover-bg);
+  outline-offset: 2px;
 }
 
 .ev-badge {
@@ -1728,24 +1742,24 @@ body,
   }
 }
 
-/* === Reusable close X (T-028 #58, src/components/CloseButton.tsx) ===
-   Visible: 28 px circle on hover. Hit area: 40 px via an invisible ::before. */
+/* === Reusable close X (src/components/CloseButton.tsx) ===
+   Same 32 px circular menno.vg close button as .drawer__close; 44 px hit area via ::before. */
 .close-btn {
   position: relative;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  opacity: 0.8;
+  background: var(--surface-muted);
+  color: var(--text);
+  opacity: 1;
   cursor: pointer;
   flex: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.14s ease, opacity 0.14s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .close-btn::before {
@@ -1756,13 +1770,13 @@ body,
 }
 
 .close-btn:hover {
-  opacity: 1;
-  background: color-mix(in srgb, currentColor 16%, transparent);
+  background: var(--close-hover-bg);
+  color: var(--close-hover-text);
+  border-color: transparent;
 }
 
 .close-btn:focus-visible {
-  opacity: 1;
-  outline: 2px solid var(--tablet-accent);
+  outline: 2px solid var(--close-hover-bg);
   outline-offset: 2px;
 }
 

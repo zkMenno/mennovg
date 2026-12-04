@@ -1116,10 +1116,21 @@
 }
 .pd-lightbox__close {
   position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
-  right: 8px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface-muted);
+}
+.pd-lightbox__close:hover {
+  background: var(--close-hover-bg);
+  color: var(--close-hover-text);
+  border-color: transparent;
 }
 .pd-lightbox__img {
   max-width: 100%;
