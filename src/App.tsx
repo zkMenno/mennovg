@@ -19,6 +19,7 @@ import { soundscape } from './scene/soundscape';
 import { SoundMode, readSoundMode, soundEffects, writeSoundMode } from './scene/soundEffects';
 import { sceneBus } from './scene/sceneBus';
 import { SceneIcon, SceneIconName } from './components/SceneIcon';
+import { pinExpand } from './scene/pinExpand';
 
 /** Must match the close transition on .tablet-backdrop--closing in index.css. */
 const TABLET_CLOSE_MS = 180;
@@ -72,6 +73,102 @@ function shrinkWrapText(el: HTMLElement | null) {
   const left = Math.min(...rects.map((r) => r.left));
   const right = Math.max(...rects.map((r) => r.right));
   el.style.width = `${Math.ceil(right - left) + 1}px`;
+}
+
+/** Pin priority when two collide (T-038): the expanded one, then About Me, then the projects. */
+const PIN_PRIORITY = ['me', 'garden', 'dnd', 'ev'];
+/** HUD pieces the pins keep clear of. */
+const PIN_OBSTACLES = '.hud-actions, .hud-dock, .view-controls, .touch-hint, .hud-hint, .action-toast';
+const PIN_MARGIN = 6;
+
+interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+const hit = (a: Box, b: Box) =>
+  a.l < b.r + PIN_MARGIN && a.r > b.l - PIN_MARGIN && a.t < b.b + PIN_MARGIN && a.b > b.t - PIN_MARGIN;
+
+/**
+ * Keeps scene pins off each other and off the HUD (T-038): every frame, pins are placed in
+ * priority order and a colliding pin is nudged up or down (and back on screen); one that fits
+ * nowhere is hidden until there is room (its prop stays tappable). Collapsed chip size is used for
+ * hovered pins so a desktop hover never shoves its neighbours; an expanded phone pin uses its full card.
+ */
+function usePinLayout(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    let raf = 0;
+    const offsets = new Map<HTMLElement, { x: number; y: number }>();
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const placed: Box[] = [];
+      document.querySelectorAll<HTMLElement>(PIN_OBSTACLES).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height && getComputedStyle(el).visibility !== 'hidden') {
+          placed.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+        }
+      });
+      const expandedId = pinExpand.get();
+      const pins = Array.from(document.querySelectorAll<HTMLButtonElement>('.scene-pin[data-pin]'))
+        .map((btn) => ({ btn, anchor: btn.parentElement as HTMLElement, id: btn.dataset.pin ?? '' }))
+        .filter(({ anchor }) => anchor && anchor.style.visibility !== 'hidden' && anchor.style.opacity !== '0')
+        .sort((a, b) => {
+          const pa = a.id === expandedId ? -1 : PIN_PRIORITY.indexOf(a.id);
+          const pb = b.id === expandedId ? -1 : PIN_PRIORITY.indexOf(b.id);
+          return pa - pb;
+        });
+      for (const { btn, anchor, id } of pins) {
+        const prev = offsets.get(anchor) ?? { x: 0, y: 0 };
+        let box: Box;
+        if (id === expandedId || !btn.classList.contains('scene-pin--hover')) {
+          const r = btn.getBoundingClientRect();
+          box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        } else {
+          // Chip = label row + the pin padding, whatever the hover state.
+          const row = (btn.querySelector('.scene-pin__row') ?? btn).getBoundingClientRect();
+          const cs = getComputedStyle(btn);
+          box = {
+            l: row.left - parseFloat(cs.paddingLeft),
+            t: row.top - parseFloat(cs.paddingTop),
+            r: row.right + parseFloat(cs.paddingRight),
+            b: row.bottom + parseFloat(cs.paddingBottom),
+          };
+        }
+        // Natural position (without the current nudge).
+        box = { l: box.l - prev.x, r: box.r - prev.x, t: box.t - prev.y, b: box.b - prev.y };
+        const h = box.b - box.t + PIN_MARGIN;
+        const shiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
+        let chosen: { x: number; y: number } | null = null;
+        for (const dy of [0, -h, h, -2 * h, 2 * h]) {
+          const c = { l: box.l + shiftX, r: box.r + shiftX, t: box.t + dy, b: box.b + dy };
+          if (c.t < 8 || c.b > vh - 8) continue;
+          if (placed.some((p) => hit(c, p))) continue;
+          chosen = { x: shiftX, y: dy };
+          placed.push(c);
+          break;
+        }
+        const bumped = !chosen && id !== expandedId;
+        anchor.classList.toggle('scene-pin-anchor--bumped', bumped);
+        const next = chosen ?? { x: 0, y: 0 };
+        if (next.x !== prev.x || next.y !== prev.y) {
+          anchor.style.translate = next.x || next.y ? `${Math.round(next.x)}px ${Math.round(next.y)}px` : '';
+          offsets.set(anchor, next);
+        }
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.querySelectorAll<HTMLElement>('.scene-pin-anchor').forEach((a) => {
+        a.style.translate = '';
+        a.classList.remove('scene-pin-anchor--bumped');
+      });
+    };
+  }, [enabled]);
 }
 
 interface PropToastState {
@@ -516,6 +613,13 @@ export function App() {
   const activeStation: StationId | null =
     viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
 
+  usePinLayout(sceneReady && !activeStation && viewMode !== 'exterior');
+
+  // An expanded phone pin collapses when a station opens or the view changes.
+  useEffect(() => {
+    pinExpand.set(null);
+  }, [viewMode]);
+
   // A station's tablet hides the toast; drop it so a stale toast does not reappear when the tablet closes.
   useEffect(() => {
     if (!activeStation) return;
@@ -567,6 +671,8 @@ export function App() {
         onWheel={() => setHasMoved(true)}
         onPointerDownCapture={(e) => {
           lastScenePointer.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+          // A tap anywhere but a pin collapses the expanded phone pin (T-038 #100).
+          if (!(e.target as HTMLElement).closest?.('.scene-pin')) pinExpand.set(null);
         }}
       >
         <SceneErrorBoundary onError={handleSceneReady}>
@@ -603,6 +709,8 @@ export function App() {
         onToggleSettings={toggleSettings}
         onCloseSettings={closeSettings}
         onResetCamera={resetCamera}
+        onToggleExterior={() => selectView(viewModeRef.current === 'exterior' ? 'overview' : 'exterior')}
+        sceneReady={sceneReady}
       />
 
       {/* A hovered station already shows its expanded pin card: one label at a time (T-018). */}

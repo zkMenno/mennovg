@@ -1,0 +1,47 @@
+{
+  "390x844": {
+    "poster": "studio-light-tall.webp",
+    "meanDiffAtZero": 4.27,
+    "best": {
+      "dx": 0,
+      "dy": 0,
+      "d": 4.27
+    }
+  },
+  "360x780": {
+    "poster": "studio-light-tall.webp",
+    "meanDiffAtZero": 4.2,
+    "best": {
+      "dx": 0,
+      "dy": 0,
+      "d": 4.2
+    }
+  },
+  "430x932": {
+    "poster": "studio-light-tall.webp",
+    "meanDiffAtZero": 4.47,
+    "best": {
+      "dx": 0,
+      "dy": 0,
+      "d": 4.47
+    }
+  },
+  "844x390": {
+    "poster": "studio-light-wide.webp",
+    "meanDiffAtZero": 4.31,
+    "best": {
+      "dx": 0,
+      "dy": 0,
+      "d": 4.31
+    }
+  },
+  "1440x900": {
+    "poster": "studio-light-wide.webp",
+    "meanDiffAtZero": 4.85,
+    "best": {
+      "dx": 0,
+      "dy": 0,
+      "d": 4.85
+    }
+  }
+}

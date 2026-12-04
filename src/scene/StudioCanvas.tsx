@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { EXTERIOR_CAMERA, OVERVIEW_CAMERA, ViewMode } from '../data/stations';
+import { EXTERIOR_CAMERA, OVERVIEW_CAMERA_PORTRAIT, ViewMode, isPortraitAspect, overviewCameraFor } from '../data/stations';
 import { LivingRoomScene } from './LivingRoomScene';
 import { QualityTier, tierDpr } from './qualityTier';
 import type { SceneIconName } from '../components/SceneIcon';
@@ -97,7 +97,14 @@ export default function StudioCanvas({
   // Canvas re-applies its props on every render, so the loop mode lives in state here.
   const [frameloop, setFrameloop] = useState<'always' | 'never'>('never');
   const [groundsReady, setGroundsReady] = useState(false);
-  const [initialCamera] = useState(() => (initialViewMode === 'exterior' ? EXTERIOR_CAMERA : OVERVIEW_CAMERA));
+  // Portrait screens start on the portrait load view and its wider lens (T-038 #99); CameraRig keeps
+  // both in sync on rotation.
+  const [initialCamera] = useState(() =>
+    initialViewMode === 'exterior' ? EXTERIOR_CAMERA : overviewCameraFor(window.innerWidth, window.innerHeight),
+  );
+  const [initialFov] = useState(() =>
+    isPortraitAspect(window.innerWidth, window.innerHeight) ? OVERVIEW_CAMERA_PORTRAIT.fov : 38,
+  );
 
   // Inside first (T-036): mount the outdoor grounds once the first frame is up and the main thread is idle.
   useEffect(() => {
@@ -129,7 +136,7 @@ export default function StudioCanvas({
       }}
       camera={{
         position: initialCamera.position,
-        fov: 38,
+        fov: initialFov,
         near: 0.5,
         far: 170,
       }}
