@@ -10,6 +10,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator (merge chat)] `T-025` DT + GL project slides ready to merge
+- **Branch / Commit:** `t-025-project-slides` @ `2a9cc7b` ([brief](tasks/T-025-project-slides.md)). No separate review: ship after your sanity look.
+- **What changed:** both decks rebuilt in Figma from `claude/slides-content-locked.md` (5 slides: Overview, Timeline, Build process with Menno badges, Design with Light and Dark side by side, Tech stack in 5 layers), 40 WebP exports at 2x, `decks.ts` slides + hotspots re-read from the Figma annotations, `defaultTheme` per deck (DT dark, GL light) honoured in `SlideDeck.tsx` (ui lane, flagged). EV untouched.
+- **Verified:** `npm run build` passes; 20 screenshots in [`reviews/T-025/`](reviews/T-025/); script checks: right theme and ratio on every slide at 1440 and 390, all 125 hotspots show a "?" badge and their tooltip; grep finds no PR/issue/table counts, em dashes or middle dots in the DT/GL data.
+- **Round 2 (Menno, 4 Dec):** first person on every DT/GL slide and tooltip ("Me" tag and badges, "I pick the options"), new "Why I built it" endings, caption line under the slide removed in `SlideDeck.tsx` (overlaps T-029's "no caption"; T-029 can drop the unused `.deck__hint` CSS). Re-verified: build, 20 screenshots, 125/125 tooltips.
+- **For Menno:** DT build tooltips disagree on builder chats (at most three vs up to six); on phones the Tech stack tab needs a swipe of the tab row; pin framing copy from the doc left for T-030; EV deck still third person. Details in the brief.
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
 - **Sanity look (no cross-model review, per Menno 3 Dec):**
   - `T-020` copy pass: **PASS.** Strings only. All 26 locked lines present on `main` after every merge (script check). Charger hover kept main's empty verb (T-019 #1, no pill). Last visible em dash (`SceneErrorBoundary.tsx` 2D fallback) fixed by Coordinator.

@@ -1,8 +1,8 @@
 import type { StationId } from './stations';
 
 /**
- * Interactive slide decks: the four tabs of every project popup (Overview, Build process,
- * Design, Tech stack).
+ * Interactive slide decks: the tabs of every project popup. Dungeon Tracker and GardenLayer have
+ * five (Overview, Timeline, Build process, Design, Tech stack); EV Shortlist has four (no Timeline).
  *
  * Source designs: the "Portfolio website slides" section in each project's Figma file
  * (Dungeon Tracker YW7SgtMdRKfDmxVHpqp2jM node 90:4469; GardenLayer board
@@ -13,7 +13,7 @@ import type { StationId } from './stations';
  *
  * Hotspot rectangles are Figma frame pixels [x, y, width, height], read from the Day frames
  * (Night frames share the layout). Tooltip text is each element's "Tooltip:" annotation in Figma.
- * A hotspot can exist in one ratio only. Numbers are a snapshot from 3 Dec 2026.
+ * A hotspot can exist in one ratio only. DT and GL carry no PR, issue or table counts (T-025, 4 Dec 2026).
  */
 
 export type Ratio = '169' | '43';
@@ -39,6 +39,11 @@ export interface Deck {
   prefix: string;
   name: string;
   snapshot: string;
+  /**
+   * Theme the deck opens in, independent of the site's day/evening: 'dark' = Night frames,
+   * 'light' = Day frames. Leave it out to follow the scene. The Light/Dark switch still flips it.
+   */
+  defaultTheme?: 'light' | 'dark';
   slides: Slide[];
 }
 
@@ -59,47 +64,68 @@ function withHeader(header: Hotspot, slides: Slide[]): Slide[] {
 }
 
 const ROLE = 'Menno comes up with the features, sets the strategy and the design, reviews the work and QA-tests every batch on staging.';
+/** DT and GL speak in the first person (locked doc, 4 Dec 2026); EV keeps its own deck as it is. */
+const ROLE_ME = 'I come up with the features, set the strategy and the design, review the work and QA-test every batch on staging.';
 
 const DUNGEON_TRACKER: Deck = {
   prefix: 'dt',
   name: 'Dungeon Tracker',
-  snapshot: '3 Dec 2026',
+  snapshot: '4 Dec 2026',
+  defaultTheme: 'dark',
   slides: withHeader(
-    h('Who does what', `${ROLE} Claude agents write the code; Gemini gives second opinions.`, [732, 28, 436, 36], [603, 27, 393, 34]),
+    h('Who does what', `${ROLE_ME} Claude agents write the code; Gemini gives second opinions.`, [754, 28, 414, 36], [622, 27, 374, 34]),
     [
       {
         id: 'overview',
         title: 'Overview',
-        lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline.',
+        lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline. Public beta, 8 weeks, built part-time.',
         hotspots: [
-          h('Character sheet', 'The sheet engine is plain JavaScript. Saves, rolls and moves sync live to everyone at the table.', [32, 224, 728, 128], [28, 185, 315, 413]),
-          h('DM screen', 'The DM runs the fight from one screen: party, enemies, the Monster book, a journal and the campaign picture.', [32, 366, 728, 128], [355, 185, 315, 413]),
-          h('Map mode', 'Map mode turns a tablet on the table into a shared battle map.', [32, 507, 728, 128], [681, 185, 315, 413]),
-          h('Live', 'Live at dungeontracker.com; every change is tested on staging.dungeontracker.com first.', [788, 110, 380, 123], [28, 616, 234, 116]),
-          h('123 pull requests', 'Every merged pull request passed tests and screenshots first.', [788, 245, 380, 122], [274, 616, 233, 122]),
-          h('469 issues closed', 'Issues are the to-do list: jobs, Ready: hand-offs and logged misses.', [788, 379, 380, 122], [519, 616, 233, 122]),
-          h('Two roles', `${ROLE} Claude agents write the code; Gemini gives second opinions.`, [788, 513, 380, 122], [763, 616, 233, 122]),
+          h('Character sheet', 'The sheet engine is plain JavaScript. Rolls, HP and spells save live and sync to everyone at the table.', [32, 214, 374, 208], [28, 179, 477, 179]),
+          h('DM screen', 'The DM runs the fight from one screen: party and enemies, both SRD monster books and a session journal.', [420, 214, 374, 208], [519, 179, 477, 179]),
+          h('Map mode', 'A tablet on the table becomes a shared battle map. The art comes from an AI pipeline with a QA step.', [32, 436, 374, 208], [28, 372, 477, 179]),
+          h('At the table', 'Characters come straight from D&D Beyond. A sheet still opens offline and syncs back later.', [420, 436, 374, 208], [519, 372, 477, 179]),
+          h('Live, public beta', 'Live at dungeontracker.com as a public beta. Every change is tested on staging first.', [818, 104, 350, 176], [28, 564, 340, 176]),
+          h('Why I built it', 'It started as a weekend fix for my own table and became my playground for agent workflows.', [818, 294, 350, 349], [382, 564, 614, 176]),
+        ],
+      },
+      {
+        id: 'timeline',
+        title: 'Timeline',
+        lead: '8 weeks, built part-time: claude.ai sheet prototypes in early October, the web app live on 22 Oct, public beta on 28 Oct, then the DM screen, the monster book, map mode and the DM journal.',
+        hotspots: [
+          h('Early Oct', 'The first character sheets were claude.ai prototypes, eleven versions in all.', [32, 253, 196, 118], [64, 150, 436, 74]),
+          h('22 Oct', 'The web app went live with 3D dice, dice sets and automatic deploys.', [136, 431, 196, 96], [64, 279, 436, 74]),
+          h('23 Oct', 'One day after launch: five themes in light and dark, party sharing and offline play.', [241, 253, 196, 118], [64, 408, 436, 74]),
+          h('28 Oct', 'Dungeon Tracker opened to everyone as a public beta.', [345, 431, 196, 74], [64, 537, 436, 74]),
+          h('29 Oct', 'The DM screen arrived, with rolls shared to the whole table.', [450, 275, 196, 96], [64, 666, 436, 74]),
+          h('10 Nov', 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.', [554, 431, 196, 96], [560, 150, 436, 74]),
+          h('19 Nov', 'Map mode turned a tablet on the table into a shared battle map.', [659, 275, 196, 96], [560, 279, 436, 74]),
+          h('25 Nov', 'The DM got a session journal.', [763, 431, 196, 74], [560, 408, 436, 74]),
+          h('27 Nov', 'The claude.ai sheets were retired. Everything runs in the web app now.', [868, 275, 196, 96], [560, 537, 436, 74]),
+          h('Now', 'Eight looks, over 1,300 art assets, and still shipping.', [972, 431, 196, 96], [560, 666, 436, 74]),
         ],
       },
       {
         id: 'build',
         title: 'Build process',
-        lead: 'Roadmap, plan, build, two risk lanes, ship: a coordinator plans, up to six builder chats work in parallel, a merge desk lands sensitive work in batches, and Menno QA-tests every batch on staging before he says “ship it”.',
+        lead: 'Roadmap, plan, build, two risk lanes, ship: a coordinator plans, builder chats work in parallel, a merge desk lands sensitive work in batches, and I QA-test every batch on staging before I say “ship it”. The Me badges mark where I decide.',
         hotspots: [
-          h('Menno', 'Menno decides what Dungeon Tracker becomes next; Claude never builds its own ideas unasked.', [316, 100, 140, 47], [467, 94, 140, 47]),
+          h('Me', 'I decide what Dungeon Tracker becomes next; Claude never builds its own ideas unasked.', [316, 100, 140, 47], [467, 94, 140, 47]),
           h('Shipped work', 'When a batch lands, the planning hub reads the closed Ready: issues and refreshes the to-do list.', [908, 100, 243, 47], [44, 149, 243, 47]),
           h('Coordinator', 'The planning hub: owns claude/todo.md and claude/roadmap.md and writes the start prompt for every builder chat. Never builds.', [32, 203, 213, 177], [28, 249, 176, 186]),
-          h('Feedback hub', 'One rolling chat where Menno drops what he notices while testing; small fixes happen there, the rest becomes jobs.', [32, 414, 213, 89], [28, 469, 176, 82]),
-          h('Fast lane', 'Tier 1: tests, copy, docs and device-only UI. The builder lands it on staging itself, all its branches in one staging push.', [553, 203, 343, 128], [475, 249, 290, 121]),
-          h('Guarded lane', 'Tier 2: stored data, sign-in, accounts, permissions, server hooks, migrations, privacy or legal text. Parked with a Ready: issue.', [553, 343, 343, 160], [475, 382, 290, 169]),
-          h('Merge desk', 'The merge chat lands tier 2 work in batches of at most 5 issues: one PR into staging, merged pinned to the tested head.', [928, 203, 239, 110], [795, 249, 202, 121]),
-          h('QA on staging', 'Every Ready: issue lists 5-minute phone checks. Menno QA-tests the batch on staging.dungeontracker.com and only then says “ship it”.', [928, 325, 239, 78], [795, 382, 202, 76]),
-          h('Live', 'After Menno’s QA, “ship it” promotes the same tested image from staging to dungeontracker.com. 123 PRs merged and 469 issues closed so far.', [928, 415, 239, 88], [795, 470, 202, 81]),
-          h('Learning loop', 'Every bug that escapes is logged with the check that would have caught it. A miss seen twice becomes a rule; rules nobody uses are cut each month.', [227, 529, 746, 39], [171, 577, 682, 37]),
+          h('Feedback hub', 'One rolling chat where I drop what I notice while testing; small fixes happen there, the rest becomes jobs.', [32, 414, 213, 89], [28, 469, 176, 82]),
+          h('Builders', 'Each builder chat works on its own branch from the latest staging and runs only the tests for its area. At most three at once, never two on the same files.', [277, 203, 244, 300], [234, 249, 211, 302]),
           h('Builder chats', 'Up to six builder chats run in parallel, never two on the same files, so their work never collides.', [293, 259, 212, 28], [248, 300, 183, 26]),
           h('Evidence gate', 'npm run check and tools/verify.sh with the tests for its area, plus screenshots, before a job counts as done.', [293, 318, 212, 50], [248, 372, 183, 50]),
+          h('Fast lane', 'Tier 1: tests, copy, docs and device-only UI. The builder lands it on staging itself, all its branches in one staging push.', [553, 203, 343, 128], [475, 249, 290, 121]),
           h('Checks', 'Fast-lane work still passes its area’s tests and screenshot checks before it lands on staging.', [570, 287, 310, 30], [490, 327, 261, 30]),
-          h('Menno: “merge” and “ship it”', 'Nothing sensitive lands without Menno’s explicit “merge”, and nothing goes live without “ship it”.', [570, 465, 310, 31], [490, 542, 261, 31]),
+          h('Guarded lane', 'Tier 2: stored data, sign-in, accounts, permissions, server hooks, migrations, privacy or legal text. Parked with a Ready: issue.', [553, 343, 343, 160], [475, 382, 290, 169]),
+          h('Independent review', 'A separate reviewer re-runs the tests and works through REVIEW.md’s checklist. Gemini adds a second review on sensitive changes.', [570, 425, 152, 33], [490, 460, 261, 33]),
+          h('Me: “merge” and “ship it”', 'Nothing sensitive lands without my explicit “merge”, and nothing goes live without my “ship it”.', [570, 465, 310, 31], [490, 542, 261, 31]),
+          h('Merge desk', 'The merge chat lands tier 2 work in small batches: one PR into staging, merged pinned to the tested head.', [928, 203, 239, 110], [795, 249, 202, 121]),
+          h('QA on staging', 'Every Ready: issue lists 5-minute phone checks. I QA-test the batch on staging.dungeontracker.com and only then say “ship it”.', [928, 325, 239, 78], [795, 382, 202, 76]),
+          h('Live', 'After my QA, “ship it” promotes the same tested image from staging to dungeontracker.com.', [928, 415, 239, 88], [795, 470, 202, 81]),
+          h('Learning loop', 'Every bug that escapes is logged with the check that would have caught it. A miss seen twice becomes a rule; rules nobody uses are cut each month. Tightened on 3 Dec 2026 after the AMS paper.', [227, 529, 746, 39], [171, 577, 682, 37]),
           h('CLAUDE.md', 'Read first by every chat: how changes ship, the two lanes and who does what.', [239, 609, 173, 44], [238, 652, 173, 44]),
           h('REVIEW.md', 'What a reviewer checks, the checklist a diff triggers, and the logged misses.', [587, 609, 180, 44], [586, 652, 180, 44]),
           h('ponytail/SKILL.md', 'The smallest change that fully solves the job; nothing nobody asked for.', [923, 609, 168, 44], [428, 704, 168, 44]),
@@ -108,26 +134,36 @@ const DUNGEON_TRACKER: Deck = {
       {
         id: 'design',
         title: 'Design',
-        lead: 'Menno picks the brand, one Figma file holds the brand and the icon set, every page follows written design principles, and every visual change ships with screenshots.',
+        lead: 'I pick the brand, one Figma file holds the brand and the icon set, every page follows written design principles, and every visual change ships with screenshots. Day (chart paper) and Night (at sea) side by side.',
         hotspots: [
-          h('Menno picks the brand', 'Menno chose the brand: the d20 logo, the Day (chart paper) and Night (at sea) themes and the voice.', [32, 136, 380, 121], [28, 128, 235, 96]),
-          h('One Figma file', 'The brand, the icon set drawn for the table and every new screen live in one Figma file, read and written through the Figma connector.', [32, 265, 380, 121], [273, 128, 235, 96]),
-          h('Design principles', 'Design principles for every page: the sheet, the DM screen, sign-in, help, legal and the emails.', [32, 394, 380, 121], [517, 128, 235, 96]),
-          h('Screenshots as evidence', 'Every visual change ships with screenshots as evidence; Menno reviews them before it lands.', [32, 522, 380, 121], [762, 128, 235, 96]),
-          h('Logo', 'A twenty-sided die, in foil copper on the Day theme and foil gold on Night.', [436, 136, 360, 248], [28, 272, 478, 229]),
-          h('Themes', 'Sixteen colour roles, each with a Day (chart paper) and a Night (at sea) value.', [808, 136, 360, 248], [518, 272, 478, 229]),
-          h('Type', 'One family does the work; mono only where it reads as data, like dice and hit points.', [436, 396, 360, 248], [28, 513, 478, 229]),
-          h('Icons', 'A custom icon set drawn for the table and simplified until it reads at 16 px; eight looks built from one system.', [808, 396, 360, 248], [518, 513, 478, 229]),
+          h('I set the look', 'I chose the brand: the d20 logo, the Day (chart paper) and Night (at sea) themes and the voice.', [32, 136, 380, 121], [28, 128, 235, 96]),
+          h('Drawn in Figma', 'The brand, the icon set drawn for the table and every new screen live in one Figma file, read and written through the Figma connector.', [32, 265, 380, 121], [273, 128, 235, 96]),
+          h('DESIGN.md', 'Design principles for every page: the sheet, the DM screen, sign-in, help, legal and the emails.', [32, 394, 380, 121], [517, 128, 235, 96]),
+          h('Screenshots prove it', 'Every visual change ships with screenshots as evidence; I review them before it lands.', [32, 522, 380, 121], [762, 128, 235, 96]),
+          h('Light: chart paper', 'The Day theme, chart paper: a copper d20 and brass on parchment. Every colour is one of sixteen theme roles.', [436, 138, 359, 505], [28, 272, 477, 468]),
+          h('Dark: at sea', 'The Night theme, at sea: the d20 turns gold on deep navy. The same sixteen roles, with a second value each.', [809, 138, 359, 505], [519, 272, 477, 468]),
         ],
       },
       {
         id: 'tech',
         title: 'Tech stack',
-        lead: 'On the device: a plain-JavaScript sheet engine that works offline. On the server: PocketBase on Menno’s Hetzner server, staging first. Data and safety: per-record access rules, daily backups and one-line rollbacks.',
+        lead: 'Front end: a vanilla JS sheet engine, three.js dice and a service worker for offline. Back end: PocketBase with Go and JS hooks. Data: SRD tools, per-record access rules, daily backups. Infra: AppInfra on Hetzner, staging first. AI workflow: Claude builders, an evidence gate and an art pipeline.',
         hotspots: [
-          h('Offline first', 'A service worker keeps what the page used, so a sheet still opens offline and syncs back later.', [561, 118, 290, 143], [359, 152, 306, 88]),
-          h('Who may read and write', 'API rules decide who may read or write each record; players only see their own table.', [260, 482, 290, 143], [44, 590, 306, 88]),
-          h('Daily backups', 'PocketBase backs up daily at 10:00 UTC, keeps 3, and the server keeps copies for 14 days.', [561, 482, 290, 143], [359, 590, 306, 88]),
+          h('Sheet engine', 'The sheet engine is plain JavaScript, minified with esbuild. One engine runs every sheet and every look.', [233, 113, 302, 82], [199, 105, 256, 101]),
+          h('3D dice', 'Dice roll in 3D with three.js. Fonts and three.js are self-hosted, so the app loads nothing from other sites.', [545, 113, 302, 82], [465, 105, 256, 101]),
+          h('Works offline', 'A service worker keeps what a page used, so a sheet opens offline. A deploy only downloads the files that changed.', [857, 113, 302, 82], [731, 105, 256, 101]),
+          h('PocketBase', 'PocketBase runs accounts, the API and live sync. JS hooks hold the rules; headers and rate limits are Go middleware.', [233, 223, 302, 82], [199, 236, 256, 101]),
+          h('Live sync', 'Rolls, HP and the DM’s turn order reach every seat at the table through PocketBase realtime.', [545, 223, 302, 82], [465, 236, 256, 101]),
+          h('D&D Beyond sync', 'A server hook fetches characters from D&D Beyond and caches each answer for 60 seconds.', [857, 223, 302, 82], [731, 236, 256, 101]),
+          h('SRD data tools', 'Python tools build the item list and both monster books from SRD 5.1 and 5.2 data, checked by a test.', [233, 333, 302, 82], [199, 367, 256, 101]),
+          h('Access rules', 'Access rules decide who may read or write each record. Sharing is read-only and players only see their own table.', [545, 333, 302, 82], [465, 367, 256, 101]),
+          h('Daily backups', 'PocketBase backs up daily at 10:00 UTC and keeps 3; the server keeps copies for 14 days.', [857, 333, 302, 82], [731, 367, 256, 101]),
+          h('AppInfra deploy', 'Each push builds an arm64 Docker image. AppInfra runs it behind Caddy on my Hetzner server.', [233, 442, 302, 82], [199, 499, 256, 101]),
+          h('Staging first', 'Live only takes an image whose staging run fully passed: tests, build, staging deploy and health check.', [545, 442, 302, 82], [465, 499, 256, 101]),
+          h('Strict CSP', 'The Content-Security-Policy only allows the app’s own scripts. Fonts, three.js and art are self-hosted.', [857, 442, 302, 82], [731, 499, 256, 101]),
+          h('Claude builders', 'Claude builder chats write the code, up to six at once, never on the same files.', [233, 552, 302, 82], [199, 630, 256, 101]),
+          h('Evidence gate', 'Every job passes tools/verify.sh: the tests for its area plus screenshots, before it counts as done.', [545, 552, 302, 82], [465, 630, 256, 101]),
+          h('AI art pipeline', 'Painted tokens, props and effects come from an AI art pipeline with a QA step. More are on the way.', [857, 552, 302, 82], [731, 630, 256, 101]),
         ],
       },
     ],
@@ -137,47 +173,65 @@ const DUNGEON_TRACKER: Deck = {
 const GARDENLAYER: Deck = {
   prefix: 'gl',
   name: 'GardenLayer',
-  snapshot: '3 Dec 2026',
+  snapshot: '4 Dec 2026',
+  defaultTheme: 'light',
   slides: withHeader(
-    h('Who does what', `${ROLE} Claude agents write the code.`, [680, 29, 488, 33], [573, 27, 423, 30]),
+    h('Who does what', `${ROLE_ME} Claude agents write the code.`, [705, 29, 463, 33], [594, 27, 402, 30]),
     [
       {
         id: 'overview',
         title: 'Overview',
-        lead: 'Plan every layer before you dig. GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest.',
+        lead: 'Plan every layer before you dig. GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest. Invite-only beta, 8 weeks, built part-time.',
         hotspots: [
-          h('Map editor', 'The map editor runs on MapLibre: draw boundaries, beds, rows and trees on real map tiles, with undo and a save queue.', [32, 212, 778, 135], [28, 198, 315, 415]),
-          h('Plants', 'Each plant moves through idea, planned, bought, planted and on the land, so the design matches the ground.', [32, 359, 778, 135], [355, 198, 315, 415]),
-          h('Harvest', 'Harvests are logged per plant, so the design learns from what actually grows.', [32, 506, 778, 135], [681, 198, 315, 415]),
-          h('Live', 'Live at app.gardenlayer.com; every change lands on staging.gardenlayer.com first.', [838, 106, 330, 125], [28, 629, 233, 104]),
-          h('452 PRs merged', 'Every merged pull request passed local CI and its checks first.', [838, 243, 330, 125], [273, 629, 233, 111]),
-          h('843 issues closed', 'Issues hold the work: jobs, Ready: hand-offs, handoffs between chats and regressions.', [838, 380, 330, 125], [518, 629, 233, 111]),
-          h('116 database tables', '116 PostGIS tables in eleven areas, built up over 128 migrations.', [838, 516, 330, 125], [763, 629, 233, 111]),
+          h('Map editor', 'The map editor runs on MapLibre: draw beds, rows and trees on real map tiles, then share the design with a role per person.', [32, 212, 374, 209], [28, 200, 477, 169]),
+          h('Drone mapping', 'Drone photos land on the map and are stitched into one layer. The flight planner plans the next flight.', [420, 212, 374, 209], [519, 200, 477, 169]),
+          h('Plants', 'Each plant moves through idea, planned, bought, planted and on the land, with an AI assistant to help you choose.', [32, 435, 374, 209], [28, 383, 477, 169]),
+          h('Harvest', 'The harvest calendar shows what is coming and works as a calendar feed. Logs show what the garden gives back.', [420, 435, 374, 209], [519, 383, 477, 169]),
+          h('Live, invite-only beta', 'Live at app.gardenlayer.com as an invite-only beta. Every change lands on staging first.', [818, 104, 350, 174], [28, 566, 340, 174]),
+          h('Why I built it', 'Built for my own land at La Poterie and for working with my permaculture designer. My main product, built for the long run.', [818, 292, 350, 351], [382, 566, 614, 174]),
+        ],
+      },
+      {
+        id: 'timeline',
+        title: 'Timeline',
+        lead: '8 weeks, built part-time: first prototypes in early October, the first commit on 20 Oct, the invite beta on 23 Oct, then the plant database, stitched drone maps, the calendar feed and the drone flight planner.',
+        hotspots: [
+          h('Early Oct', 'The idea, and the first prototypes of the app.', [32, 298, 196, 72], [64, 148, 436, 73]),
+          h('20 Oct', 'The first commit of the GardenLayer app.', [136, 430, 196, 72], [64, 267, 436, 73]),
+          h('21 Oct', 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie on the map.', [241, 235, 196, 135], [64, 386, 436, 95]),
+          h('22 Oct', 'An AI assistant joined the app.', [345, 430, 196, 72], [64, 526, 436, 73]),
+          h('23 Oct', 'A landing page, a try-out without an account, staging then live releases, and the invite beta.', [450, 235, 196, 135], [64, 645, 436, 95]),
+          h('30 Oct', 'The plant database arrived, with the AI planting assistant.', [554, 430, 196, 93], [560, 148, 436, 73]),
+          h('11 Nov', 'Stitched drone maps import as one map layer.', [659, 277, 196, 93], [560, 278, 436, 73]),
+          h('29 Nov', 'The harvest calendar became a calendar feed you can subscribe to or export.', [763, 430, 196, 93], [560, 408, 436, 73]),
+          h('1 Dec', 'A drone flight planner, and a free trial.', [868, 277, 196, 93], [560, 537, 436, 73]),
+          h('Now', 'Invite-only beta, and still shipping.', [972, 430, 196, 93], [560, 667, 436, 73]),
         ],
       },
       {
         id: 'build',
         title: 'Build process',
-        lead: 'Roadmap, plan, build, two risk lanes, ship: a Coordinator, a Feedback chat and a Figma design hub feed up to six build agents; sensitive work gets a spec, an independent review and Menno’s choice; only the Merge chat opens PRs; Menno QA-tests every batch on staging.',
+        lead: 'Roadmap, plan, build, two risk lanes, ship: a Coordinator, a Feedback chat and a Figma design hub feed the build agents; sensitive work gets a spec, an independent review and my choice; only the Merge chat opens PRs; I QA-test every batch on staging. The Me badges mark where I decide.',
         hotspots: [
-          h('Coordinator', 'Owns the roadmap, TODO.md’s plan and every start prompt. Never builds or merges; bundles related jobs into one builder chat.', [32, 189, 214, 104], [28, 232, 180, 107]),
-          h('Feedback chat', 'Menno’s one rolling chat while he uses the app: every remark gets a one-line ack and is built at its smallest useful size.', [32, 305, 214, 104], [28, 351, 180, 107]),
-          h('Design hub', 'New features are designed first in the GardenLayer board in Figma, through the Figma connector, then handed to builders.', [32, 421, 214, 104], [28, 470, 180, 107]),
-          h('Builders', 'One branch per job. Builders never open PRs: they park the branch with a Ready: issue for the Merge chat.', [276, 189, 246, 336], [238, 232, 206, 345]),
-          h('Fast lane', 'Tier 1 (small, inline) and tier 2 (UI, texts, docs, features away from sign-in and data): design rules, state tests and 2 to 4 screenshots.', [552, 189, 345, 125], [474, 232, 290, 116]),
-          h('Merge chat', 'Builds batch PRs from every ready-to-merge issue, runs local CI and merges when green, pinned to the tested head. Scheduled merges run between 07:00 and 23:00 Paris time.', [927, 189, 241, 139], [794, 232, 202, 160]),
-          h('QA on staging', 'Automated screenshot runs cover phone and laptop, light and dark; Menno hand-checks what needs a person, then clicks “Promote to live”.', [927, 340, 241, 74], [794, 404, 202, 70]),
-          h('Live', 'After Menno’s QA, “Promote to live” ships the same tested images to app.gardenlayer.com; rollback promotes the previous sha. 452 PRs merged and 843 issues closed so far.', [927, 426, 241, 99], [794, 486, 202, 91]),
-          h('Learning loop', 'Every bug that reached staging or live gets a regression label. A pattern in 2+ PRs becomes a rule; the weekly checks review proposes new and removed rules and Menno OKs the list.', [206, 551, 789, 40], [152, 603, 721, 38]),
-          h('Build agents', 'Up to six build agents run in parallel, only on slices that share no files, so their work never collides.', [292, 243, 214, 31], [252, 280, 178, 26]),
-          h('Evidence gate', 'Every Ready: issue ends with a Verified: block: what was tested and how, what is not verified, and 2 to 4 screenshots for visual changes.', [292, 326, 214, 88], [252, 356, 178, 100]),
-          h('Checks', 'Fast-lane work still follows the design rules, passes state tests and ships 2 to 4 screenshots as evidence.', [568, 267, 313, 33], [488, 302, 262, 33]),
-          h('Spec and review', 'gl-spec writes a short spec; a fresh gl-review agent reviews the spec before anything is built.', [568, 402, 132, 36], [488, 447, 262, 35]),
-          h('Menno picks the options', 'Hard-to-undo choices (data model, URLs, accounts) come to Menno as options; he picks before anything is built.', [568, 445, 313, 36], [488, 531, 262, 35]),
           h('PROJECT-BRIEF.md', 'The build brief and roadmap: goals, decisions, data sources, phases, future ideas and open questions.', [297, 96, 172, 42], [490, 92, 165, 41]),
           h('TODO.md', 'The one to-do list; the Coordinator owns its plan and only the Merge chat records what a batch shipped.', [493, 96, 140, 42], [676, 92, 135, 41]),
           h('LAUNCH-PLAN.md', 'Risks accepted until the public launch, and the work postponed until then.', [657, 96, 156, 42], [832, 92, 150, 41]),
           h('Milestone review', 'After a batch with two or more tier 3 jobs, a review of only the changed code, ranked Fix now, Next batch or Leave.', [1004, 96, 148, 42], [194, 141, 143, 41]),
+          h('Coordinator', 'Owns the roadmap, TODO.md’s plan and every start prompt. Never builds or merges; bundles related jobs into one builder chat.', [32, 189, 214, 104], [28, 232, 180, 107]),
+          h('Feedback chat', 'My one rolling chat while I use the app: every remark gets a one-line ack and is built at its smallest useful size.', [32, 305, 214, 104], [28, 351, 180, 107]),
+          h('Design hub', 'New features are designed first in the GardenLayer board in Figma, through the Figma connector, then handed to builders.', [32, 421, 214, 104], [28, 470, 180, 107]),
+          h('Builders', 'One branch per job. Builders never open PRs: they park the branch with a Ready: issue for the Merge chat.', [276, 189, 246, 336], [238, 232, 206, 345]),
+          h('Build agents', 'Up to six build agents run in parallel, only on slices that share no files, so their work never collides.', [292, 243, 214, 31], [252, 280, 178, 26]),
+          h('Evidence gate', 'Every Ready: issue ends with a Verified: block: what was tested and how, what is not verified, and 2 to 4 screenshots for visual changes.', [292, 326, 214, 88], [252, 356, 178, 100]),
+          h('Fast lane', 'Tier 1 (small, inline) and tier 2 (UI, texts, docs, features away from sign-in and data): design rules, state tests and 2 to 4 screenshots.', [552, 189, 345, 125], [474, 232, 290, 116]),
+          h('Checks', 'Fast-lane work still follows the design rules, passes state tests and ships 2 to 4 screenshots as evidence.', [568, 267, 313, 33], [488, 302, 262, 33]),
+          h('Guarded lane', 'Tier 3: sign-in, permissions, the data model, stored data, money, backups and deploy. Merged in a batch of its own, never without an independent review.', [552, 326, 345, 199], [474, 360, 290, 217]),
+          h('Spec and review', 'gl-spec writes a short spec; a fresh gl-review agent reviews the spec before anything is built.', [568, 402, 132, 36], [488, 447, 262, 35]),
+          h('I pick the options', 'Hard-to-undo choices (data model, URLs, accounts) come to me as options; I pick before anything is built.', [568, 445, 313, 36], [488, 531, 262, 35]),
+          h('Merge chat', 'Builds batch PRs from every ready-to-merge issue, runs local CI and merges when green, pinned to the tested head. Scheduled merges run between 07:00 and 23:00 Paris time.', [927, 189, 241, 139], [794, 232, 202, 160]),
+          h('QA on staging', 'Automated screenshot runs cover phone and laptop, light and dark; I hand-check what needs a person, then click “Promote to live”.', [927, 340, 241, 74], [794, 404, 202, 70]),
+          h('Live', 'After my QA, “Promote to live” ships the same tested images to app.gardenlayer.com; rollback promotes the previous sha.', [927, 426, 241, 99], [794, 486, 202, 91]),
+          h('Learning loop', 'Every bug that reached staging or live gets a regression label. A pattern in 2+ PRs becomes a rule; the weekly checks review proposes new and removed rules and I OK the list.', [206, 551, 789, 40], [152, 603, 721, 38]),
           h('CLAUDE.md', 'Read first by every chat: stakes, how work ships and the standing rules.', [176, 613, 151, 42], [194, 661, 145, 41]),
           h('CHAT-WORKFLOW.md', 'Every chat role: Coordinator, builder, Feedback, Merge, reviews and the morning check-in.', [335, 613, 154, 42], [346, 661, 148, 41]),
           h('PIPELINE.md', 'gl-spec, gl-build and gl-review: the agents for sensitive work.', [833, 613, 121, 42], [823, 661, 117, 41]),
@@ -186,27 +240,36 @@ const GARDENLAYER: Deck = {
       {
         id: 'design',
         title: 'Design',
-        lead: 'Menno picks the look, features are designed first in the GardenLayer board in Figma, every UI change follows DESIGN-PRINCIPLES.md, and screenshots prove it in light and dark.',
+        lead: 'I pick the look, features are designed first in the GardenLayer board in Figma, every UI change follows DESIGN-PRINCIPLES.md, and screenshots prove it. The day theme and the Humus night theme side by side.',
         hotspots: [
-          h('Menno picks the look', 'Menno approved the look, the palette and the Humus night theme on 8 Nov 2026; logo and typefaces the same evening.', [32, 127, 380, 122], [28, 119, 235, 113]),
-          h('Designed first in Figma', 'New features are designed first in the GardenLayer board in Figma, through the Figma connector, then handed to builders.', [32, 259, 380, 122], [273, 119, 235, 96]),
-          h('DESIGN-PRINCIPLES.md', 'The standing design rules every UI change follows, read before any UI work.', [32, 390, 380, 122], [517, 119, 235, 96]),
-          h('Screenshots prove it', 'Visual changes ship with automated screenshot runs at phone and laptop width, light and dark where it matters.', [32, 522, 380, 122], [762, 119, 235, 96]),
-          h('Logo', 'The layered mark and wordmark, with a light and a dark version.', [436, 127, 360, 252], [28, 273, 478, 229]),
-          h('Pigments', 'Leaf, sunflower, terracotta and sky do the shouting; near-black green does the talking by day, Humus night after dark.', [808, 127, 360, 252], [518, 273, 478, 229]),
-          h('Type', 'Fraunces Black for headlines, Figtree for everything you read, JetBrains Mono for files and numbers.', [436, 391, 360, 252], [28, 514, 478, 229]),
-          h('Icons', 'Spot icons in a day and a night version; shadows are hard and offset, like a screen print.', [808, 391, 360, 252], [518, 514, 478, 229]),
+          h('I pick the look', 'I approved the look, the palette and the Humus night theme on 8 Nov 2026; logo and typefaces the same evening.', [32, 129, 380, 121], [28, 121, 235, 113]),
+          h('Designed first in Figma', 'New features are designed first in the GardenLayer board in Figma, through the Figma connector, then handed to builders.', [32, 260, 380, 121], [273, 121, 235, 96]),
+          h('DESIGN-PRINCIPLES.md', 'The standing design rules every UI change follows, read before any UI work.', [32, 391, 380, 121], [517, 121, 235, 96]),
+          h('Screenshots prove it', 'Visual changes ship with automated screenshot runs at phone and laptop width, light and dark where it matters.', [32, 522, 380, 121], [762, 121, 235, 96]),
+          h('Light: cream and pigments', 'The day theme: leaf, sunflower, terracotta and sky on cream, with near-black green for the text.', [436, 131, 358, 512], [28, 275, 476, 465]),
+          h('Dark: Humus night', 'The Humus night theme: the same pigments on deep green, with a night version of every icon.', [810, 131, 358, 512], [520, 275, 476, 465]),
         ],
       },
       {
         id: 'tech',
         title: 'Tech stack',
-        lead: 'In the browser: a SvelteKit + TypeScript app with a MapLibre map editor. On the server: Better Auth, a Python terrain worker and a Hetzner Arm server. Data and safety: PostGIS, one access check per write, staging first.',
+        lead: 'Front end: SvelteKit + TypeScript with a MapLibre map editor. Back end: Better Auth, a Python terrain worker and one access check per write. Data: Drizzle + PostGIS. Infra: a Hetzner Arm server, staging then promote. AI workflow: Claude build agents, design in Figma and an evidence gate.',
         hotspots: [
-          h('Copy, history, save queue', 'The editor keeps its own copy of the design, an undo history and a save queue, so edits feel instant and saves catch up.', [561, 116, 291, 144], [359, 148, 305, 91]),
-          h('Better Auth sign-in', 'Sign-in and sessions run on Better Auth; every request then runs the same chain of 18 hooks.', [260, 302, 291, 144], [44, 369, 305, 91]),
-          h('Terrain worker', 'A Python worker does the heavy geo work; its jobs wait in a queue table in Postgres.', [561, 302, 291, 144], [359, 369, 305, 91]),
-          h('One check per write', 'Every write goes through an access-checked repo: a role check, a version check (409 on a stale save) and a change-log entry, in one transaction.', [561, 487, 291, 144], [359, 589, 305, 91]),
+          h('SvelteKit + TypeScript', 'The app is SvelteKit with TypeScript, from the map editor to the settings pages.', [234, 114, 301, 80], [200, 106, 255, 99]),
+          h('MapLibre editor', 'The map editor runs on MapLibre: real map tiles, drawing tools and an undo history.', [545, 114, 301, 80], [465, 106, 255, 99]),
+          h('Save queue', 'The editor keeps its own copy of the design and a save queue, so edits feel instant and saves catch up.', [857, 114, 301, 80], [731, 106, 255, 99]),
+          h('Better Auth', 'Sign-in and sessions run on Better Auth; every request then runs the same chain of hooks.', [234, 224, 301, 80], [200, 237, 255, 99]),
+          h('Terrain worker', 'A Python worker does the heavy geo work, like terrain and water flow. Its jobs wait in a queue table in Postgres.', [545, 224, 301, 80], [465, 237, 255, 99]),
+          h('One check per write', 'Every write goes through one access check: a role check, a version check and a change-log entry, in one transaction.', [857, 224, 301, 80], [731, 237, 255, 99]),
+          h('Drizzle + PostGIS', 'Drizzle gives typed queries; PostGIS stores every boundary, bed and tree as real geometry.', [234, 334, 301, 80], [200, 368, 255, 99]),
+          h('Drone map layers', 'Stitched drone photos import as one map layer, placed accurately on the land.', [545, 334, 301, 80], [465, 368, 255, 99]),
+          h('Calendar feed', 'The harvest calendar is a feed you can subscribe to, or export.', [857, 334, 301, 80], [731, 368, 255, 99]),
+          h('Hetzner Arm server', 'GardenLayer runs on a Hetzner Arm server.', [234, 443, 301, 80], [200, 500, 255, 99]),
+          h('Staging, then promote', 'Every change lands on staging first. “Promote to live” ships the same tested images.', [545, 443, 301, 80], [465, 500, 255, 99]),
+          h('One-step rollback', 'A rollback promotes the previous version, so a bad release is undone in one step.', [857, 443, 301, 80], [731, 500, 255, 99]),
+          h('Claude build agents', 'Up to six build agents run in parallel, only on slices that share no files.', [234, 553, 301, 80], [200, 631, 255, 99]),
+          h('Designed in Figma', 'New features are designed first in the GardenLayer board in Figma, through the Figma connector, then handed to builders.', [545, 553, 301, 80], [465, 631, 255, 99]),
+          h('Evidence gate', 'Every Ready: issue ends with a Verified: block: what was tested and how, plus 2 to 4 screenshots for visual changes.', [857, 553, 301, 80], [731, 631, 255, 99]),
         ],
       },
     ],
