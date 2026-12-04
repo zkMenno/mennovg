@@ -367,5 +367,5 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Open:** T-025 still says "Menno" on build-process badges and lacks the two new "Why I built it" lines (first-person follow-up not applied before handoff). DT build tooltips say both "at most three" and "up to six" builders (Menno to decide).
 
 ### [2026-12-04 | Claude Opus 5.5 | Builder #101 -> Merge chat] Dog copy
-- **Status:** Done on `t-101-dog-copy`. Only `src/scene/Dog.tsx` strings changed: mower AGI line replaces the Passivhaus line, new "data lake" line (outdoor list now 6), "sniff test" line replaces the robot-mower day line, `3–0` -> `3-0`.
+- **Status:** Done on `t-101-dog-copy`. Only `src/scene/Dog.tsx` strings changed: mower AGI line replaces the Passivhaus line, new "data lake" line (outdoor list now 6), new "sniff test" day line (robot-mower line kept per Menno, day list now 6), `3–0` -> `3-0`.
 - **Verified:** `npm run build` green; grep finds all three new lines and 0 "Passivhaus" in Dog.tsx. Rotation is `count % length` per state, so 6 outdoor clicks = 6 different lines. Not visually checked in a browser (headless).
