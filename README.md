@@ -14,6 +14,7 @@ On load, the camera frames the sunlit Solarpunk property (living green roof with
 ```bash
 npm install
 npm run dev
+npm test        # admin server auth checks (TOTP, session, client IP), node:test, no deps
 ```
 
 ## Updating personal details & project cards
@@ -41,6 +42,7 @@ Environment variables:
 | `ADMIN_TOTP_SECRET` | Base32 TOTP secret (`npm run admin:totp-init` creates one). |
 | `ADMIN_SESSION_SECRET` | HMAC key for the session cookie. |
 | `PORT` | Listen port (default 3000). |
-| `TRUST_PROXY` | Set to `1` only when the server sits behind a reverse proxy (Caddy) that sets `X-Forwarded-For`. The login rate limit then keys on the first `X-Forwarded-For` value. Leave it unset when the server is reachable directly: the header is client-controlled and would let anyone dodge the rate limit. |
+
+Login rate limiting (`server/client-ip.mjs`) trusts `X-Forwarded-For` (last entry) only when the request comes from a private address (Caddy on the Docker network); direct requests use the socket address.
 
 Tests (no extra dependencies, `node:test`): `npm test`.
