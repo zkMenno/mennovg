@@ -33,7 +33,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 ## Naming decisions
 - The building is always called **"Studio"** (never "cottage", "home", or "living room").
 - Brand subtitle in HUD: `Solarpunk Maker Studio`.
-- Project names: `GardenLayer`, `DungeonTracker`, `EV Shortlist` (repo id stays `ev-finder`).
+- Project names: `GardenLayer`, `Dungeon Tracker` (two words; repo stays `zkMenno/DungeonTracker`), `EV Shortlist` (repo id stays `ev-finder`).
 - Never use the middle dot character in any file; never say "Easter Egg" or "Secret" in any toast or hover label.
 
 ## Recent decisions (do not revert without asking)

@@ -17,7 +17,7 @@ interface CodingTvProps {
 
 const TASKS = [
   { label: 'GardenLayer: PostGIS layers', done: true },
-  { label: 'DungeonTracker: Offline 5e sync', done: true },
+  { label: 'Dungeon Tracker: Offline 5e sync', done: true },
   { label: 'EV-Shortlist: Pipeline schema', done: true },
   { label: 'mennovg: Studio 3D scene', done: false },
 ];
