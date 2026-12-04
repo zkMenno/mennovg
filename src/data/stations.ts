@@ -89,10 +89,43 @@ export const EXTERIOR_CAMERA = {
   target: [0.3, 1.3, 0.8] as [number, number, number],
 };
 
-export const OVERVIEW_CAMERA = {
-  position: [8.8, 7.2, 9.2] as [number, number, number],
-  target: [0.1, 0.9, 0.2] as [number, number, number],
+export interface CameraPreset {
+  position: [number, number, number];
+  target: [number, number, number];
+  /** Vertical field of view in degrees. */
+  fov: number;
+}
+
+/**
+ * Load view = overview (T-038 #99): framed on Menno at his desk with the Studio around him.
+ * The target sits ~0.8 m toward Menno from the room centre, so he lands in the middle third
+ * on every landscape screen (projected x ~0.39 at 16:10, ~0.42 at 21:9).
+ */
+export const OVERVIEW_CAMERA: CameraPreset = {
+  position: [8.67, 7.52, 10.22],
+  target: [-0.47, 0.9, 0.77],
+  fov: 38,
 };
+
+/**
+ * Portrait screens (width <= height, same rule as the tall poster): a more frontal, higher and
+ * wider view, far enough back that the whole Studio interior fits a 9:19.5 phone width with
+ * Menno in the middle third (x ~0.40). Fixed FOV, so the 1:1 tall poster still frames exactly.
+ */
+export const OVERVIEW_CAMERA_PORTRAIT: CameraPreset = {
+  position: [11.15, 28.95, 25.75],
+  target: [-0.3, 0.9, 1.2],
+  fov: 50,
+};
+
+/** Portrait rule shared with the poster (`max-aspect-ratio: 1/1` in index.html). */
+export function isPortraitAspect(width: number, height: number): boolean {
+  return width <= height;
+}
+
+export function overviewCameraFor(width: number, height: number): CameraPreset {
+  return isPortraitAspect(width, height) ? OVERVIEW_CAMERA_PORTRAIT : OVERVIEW_CAMERA;
+}
 
 export const STATIONS: Record<StationId, StationData> = {
   me: {

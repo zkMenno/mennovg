@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | T-038 mobile UX audit + 3D controls + landing framing + phone sizing (#97-#100)
+- Audit first (`collab/tasks/T-038-mobile-audit.md`, `scripts/mobile-audit/audit.mjs`, before/after screenshots at 390x844, 360x780, 430x932, 844x390): 5 blockers, 7 annoying, 6 polish, 3 left for T-037.
+- Load view framed on Menno (desktop preset moved 0.8 m toward him; portrait preset FOV 50, whole Studio in the phone width); Menno at x 0.39-0.42 everywhere; posters re-captured, crossfade offset (0, 0).
+- Touch: pan / pinch / twist / double-tap, clamp, + / − / reset, one-time hint; phone dock bottom-right, bottom sheets, Step outside row; compact tap-to-expand pins + collision pass; phone toasts 17 px.
+- Files: `App.tsx`, `Hud.tsx`, `CameraRig.tsx`, `StudioCanvas.tsx`, `LivingRoomScene.tsx`, `StationWrapper.tsx` (cross-lane), `stations.ts` (presets), `index.css`, `public/poster/*`, new `cameraCommands.ts`, `pinExpand.ts`, `scripts/mobile-audit/`.
 ## 2026-12-04 | Claude Opus 5.5 | UI icon set from Figma (direct to live)
 - New `src/components/Icon.tsx`: 39 line icons from the Figma "menno.vg — Icons" board (36) plus reset, sound-on, sound-off. 24 px grid, 2 px round stroke in currentColor, one accent piece via `--icon-accent` (sage) / `--icon-sun` set in `index.css`.
 - Wired in: HUD Reset view, Get in touch (chat), menu, settings sound title, close buttons (CloseButton, contact FAB, tablet, deck sheet), tablet project links (repo / external), contact menu email/GitHub/resume, About Me buttons, socials and tabs (PaperIcon no longer used there).

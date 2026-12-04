@@ -228,10 +228,19 @@ function LineOfSightEvents() {
     const onLeave = () => {
       sceneBus.pointerOnTarget = false;
     };
+    // Touch has no hover (T-038): once a finger lifts nothing is under the pointer any more, so
+    // the other pins must not stay faded out after a tap on a prop.
+    const onTouchEnd = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') window.setTimeout(onLeave, 0);
+    };
     dom.addEventListener('pointerleave', onLeave);
+    window.addEventListener('pointerup', onTouchEnd, { passive: true });
+    window.addEventListener('pointercancel', onTouchEnd, { passive: true });
     return () => {
       setEvents({ filter: undefined });
       dom.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('pointerup', onTouchEnd);
+      window.removeEventListener('pointercancel', onTouchEnd);
     };
   }, [setEvents, dom]);
   return null;

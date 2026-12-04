@@ -5,6 +5,7 @@ import { CloseButton } from './CloseButton';
 import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
 import type { SoundMode } from '../scene/soundEffects';
 import { Icon } from './Icon';
+import { CAMERA_GESTURE_EVENT, sendCameraCommand } from '../scene/cameraCommands';
 
 interface HudProps {
   viewMode: ViewMode;
@@ -20,10 +21,36 @@ interface HudProps {
   onToggleSettings: () => void;
   onCloseSettings: () => void;
   onResetCamera: () => void;
+  /** Go outside / back into the Studio (F on keyboards; a settings row on touch screens). */
+  onToggleExterior: () => void;
+  /** The first 3D frame is up: the touch hint may show. */
+  sceneReady: boolean;
 }
 
-/** Phone layout (T-022b): header shows only the hamburger; Get in touch floats bottom-right. */
-const COMPACT_QUERY = '(max-width: 768px)';
+/**
+ * Phone layout (T-022b, T-038): the menu and Get in touch sit bottom-right for one-handed use,
+ * the view controls bottom-left. Landscape phones (short + touch) count as phones too.
+ */
+const COMPACT_QUERY = '(max-width: 768px), (pointer: coarse) and (max-height: 520px)';
+/** Touch screens: no keyboard shortcuts or WASD hint; on-screen view controls instead. */
+const TOUCH_QUERY = '(pointer: coarse)';
+const TOUCH_HINT_KEY = 'mennovg:touch-hint';
+
+function touchHintSeen(): boolean {
+  try {
+    return localStorage.getItem(TOUCH_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markTouchHintSeen() {
+  try {
+    localStorage.setItem(TOUCH_HINT_KEY, '1');
+  } catch {
+    /* storage blocked: the hint simply shows again next visit */
+  }
+}
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() =>
@@ -208,8 +235,13 @@ function SettingsPopup({
   onSetSoundMode,
   onResetCamera,
   onClose,
-}: Pick<HudProps, 'lightingMode' | 'soundMode' | 'soundPlaying' | 'onSetLighting' | 'onSetSoundMode' | 'onResetCamera'> & {
+  touch,
+  isExterior,
+  onToggleExterior,
+}: Pick<HudProps, 'lightingMode' | 'soundMode' | 'soundPlaying' | 'onSetLighting' | 'onSetSoundMode' | 'onResetCamera' | 'onToggleExterior'> & {
   compact: boolean;
+  touch: boolean;
+  isExterior: boolean;
   onClose: () => void;
 }) {
   return (
@@ -233,6 +265,20 @@ function SettingsPopup({
         >
           <span className="hud-icon" aria-hidden="true"><Icon name="reset" /></span>
           Reset view
+        </button>
+      )}
+      {touch && (
+        // F has no touch equivalent besides finding the front door: one tap here.
+        <button
+          type="button"
+          className="settings-row-btn"
+          onClick={() => {
+            onToggleExterior();
+            onClose();
+          }}
+        >
+          <span className="hud-icon" aria-hidden="true"><Icon name={isExterior ? 'home' : 'leaf'} /></span>
+          {isExterior ? 'Back into the Studio' : 'Step outside'}
         </button>
       )}
 
@@ -281,7 +327,7 @@ function SettingsPopup({
         </div>
       </section>
 
-      {!compact && (
+      {!compact && !touch && (
         <section className="settings-section" aria-labelledby="settings-keys">
           <h3 id="settings-keys" className="settings-section__title">Keyboard shortcuts</h3>
           <ul className="settings-keys">
@@ -314,9 +360,25 @@ export function Hud({
   onToggleSettings,
   onCloseSettings,
   onResetCamera,
+  onToggleExterior,
+  sceneReady,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
   const compact = useMediaQuery(COMPACT_QUERY);
+  const touch = useMediaQuery(TOUCH_QUERY);
+
+  // One-time touch hint (T-038 #98): shows once the scene is up, goes on the first gesture, never again.
+  const [touchHint, setTouchHint] = useState(false);
+  useEffect(() => {
+    if (!touch || !sceneReady || touchHintSeen()) return;
+    setTouchHint(true);
+    const dismiss = () => {
+      setTouchHint(false);
+      markTouchHintSeen();
+    };
+    window.addEventListener(CAMERA_GESTURE_EVENT, dismiss, { once: true });
+    return () => window.removeEventListener(CAMERA_GESTURE_EVENT, dismiss);
+  }, [touch, sceneReady]);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const contactRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -367,9 +429,9 @@ export function Hud({
       <header className="hud-header">
         {/* The visible brand badge was removed (Menno, 3 Dec 2026); the page keeps its heading. */}
         <h1 className="sr-only">menno. Solarpunk Maker Studio</h1>
-        <div className={`hud-actions${compact ? ' hud-actions--compact' : ''}`}>
-          {!compact && (
-            <>
+        {!compact && (
+        <div className="hud-actions">
+          <>
               <button
                 type="button"
                 className="hud-btn hud-btn--reset"
@@ -380,14 +442,38 @@ export function Hud({
                 Reset view
               </button>
               <ContactButton ref={contactRef} open={showContact} onClick={toggleContact} />
-            </>
-          )}
+          </>
           {burger}
         </div>
+        )}
       </header>
 
-      {/* Phone: Get in touch floats bottom-right for thumb reach and opens the same centred popup. */}
-      {compact && <ContactButton ref={contactRef} variant="fab" open={showContact} onClick={toggleContact} />}
+      {/* Phone: menu + Get in touch dock bottom-right for thumb reach (both popups open as bottom
+          sheets); zoom + reset bottom-left. */}
+      {compact && (
+        <div className="hud-dock">
+          {burger}
+          <ContactButton ref={contactRef} variant="fab" open={showContact} onClick={toggleContact} />
+        </div>
+      )}
+      {touch && (
+        <div className="view-controls" role="group" aria-label="View">
+          <button type="button" className="view-controls__btn" data-action="zoom-in" aria-label="Zoom in" onClick={() => sendCameraCommand('zoom-in')}>
+            <span aria-hidden="true">+</span>
+          </button>
+          <button type="button" className="view-controls__btn" data-action="zoom-out" aria-label="Zoom out" onClick={() => sendCameraCommand('zoom-out')}>
+            <span aria-hidden="true">{'\u2212'}</span>
+          </button>
+          <button type="button" className="view-controls__btn" data-action="reset" aria-label="Reset view" onClick={onResetCamera}>
+            <Icon name="reset" size={18} />
+          </button>
+        </div>
+      )}
+      {touchHint && (
+        <p className="touch-hint" role="status">
+          Drag to look around, pinch to zoom
+        </p>
+      )}
 
       {showSettings && (
         <SettingsPopup
@@ -398,6 +484,9 @@ export function Hud({
           onSetLighting={onSetLighting}
           onSetSoundMode={onSetSoundMode}
           onResetCamera={onResetCamera}
+          touch={touch}
+          isExterior={isExterior}
+          onToggleExterior={onToggleExterior}
           onClose={onCloseSettings}
         />
       )}
@@ -415,7 +504,7 @@ export function Hud({
         </HudDialog>
       )}
 
-      {showHint && (isExterior || viewMode === 'overview') && (
+      {showHint && !touch && (isExterior || viewMode === 'overview') && (
         <p className="hud-hint" aria-live="polite">
           {isExterior
             ? 'Click the studio to explore Menno’s workspace & projects'
