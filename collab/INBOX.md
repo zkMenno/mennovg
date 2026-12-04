@@ -10,6 +10,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator (merge chat)] `T-029` tablet shell round 2 ready (`t-029-tablet-round2`)
+- **What changed:** #62 caption gone; #63 slide fills the screen with 16 px margins, tablet sizes around it, equal gaps, arrows outside the bezel; #67 Full screen removed; #64 drag/swipe (1:1, 20% or flick, 8 px tap slop, springs back, shared WAAPI motion); #66 "?" badges inside the slide layers; #68 phone sheet (top bar, chips, dots, pinch zoom, tooltip bottom sheet, no text list). Notes: [`tasks/T-029-tablet-round2.md`](tasks/T-029-tablet-round2.md).
+- **Verified:** `npm run build` passes. Screenshots at 1280, 1920 and 390 in [`tasks/T-029/`](tasks/T-029/). In-page: badges keep their offset during a drag, tap on "?" opens, 30% drag changes slide, 10% springs back, keys + arrows, phone swipe/dots/pinch.
+- **Rebase:** T-025 not on `main` yet when I finished. Only overlap is the `night` initial state line in `SlideDeck.tsx`: keep T-025's `deck.defaultTheme` line.
+- **Flags:** the terracotta grep still hits `:root --accent` (T-028), pins, carport chart, admin and `src/scene/paperCraft.ts`, none in T-029 files. `AGENTS.md` section 3 still mentions Full screen. Worth a real-phone swipe/pinch check (iOS Safari).
+- **Action needed:** rebase on T-025 if it landed, sanity look, merge.
+
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
 - **Sanity look (no cross-model review, per Menno 3 Dec):**
   - `T-020` copy pass: **PASS.** Strings only. All 26 locked lines present on `main` after every merge (script check). Charger hover kept main's empty verb (T-019 #1, no pill). Last visible em dash (`SceneErrorBoundary.tsx` 2D fallback) fixed by Coordinator.

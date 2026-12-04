@@ -59,13 +59,13 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
 
   return (
     <div
-      className={`tablet-backdrop ${shown ? 'tablet-backdrop--open' : ''} ${open ? '' : 'tablet-backdrop--closing'}`}
+      className={`tablet-backdrop ${deck ? 'tablet-backdrop--deck' : ''} ${shown ? 'tablet-backdrop--open' : ''} ${open ? '' : 'tablet-backdrop--closing'}`}
       aria-hidden={!shown}
       onClick={onClose}
     >
       <aside
         ref={modalRef}
-        className={`tablet-modal tablet-modal--wide ${shown ? 'tablet-modal--open' : ''}`}
+        className={`tablet-modal tablet-modal--wide ${deck ? 'tablet-modal--deck' : ''} ${shown ? 'tablet-modal--open' : ''}`}
         style={modalStyle}
         role="dialog"
         aria-modal="true"
@@ -101,7 +101,16 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
                     id="panel-deck"
                     aria-labelledby={`tab-${deck.slides[slide]?.id}`}
                   >
-                    <SlideDeck key={station.id} deck={deck} evening={evening} index={slide} onIndexChange={setSlide} />
+                    <SlideDeck
+                      key={station.id}
+                      deck={deck}
+                      evening={evening}
+                      index={slide}
+                      onIndexChange={setSlide}
+                      phoneHeader={(themeToggle) => (
+                        <PhoneBar station={station} onClose={onClose} themeToggle={themeToggle} />
+                      )}
+                    />
                   </div>
                 </div>
               </div>
@@ -232,6 +241,33 @@ const BRANDS: Partial<Record<StationId, { label: string; mark: string; className
   garden: { label: 'Open GardenLayer', mark: glMark, className: 'brand-btn--gl', beta: true },
   ev: { label: 'Open EV Shortlist', mark: evMark, className: 'brand-btn--ev' },
 };
+
+/** Phone sheet top bar (T-029): project name, Light/Dark, a small open-app button and the X. */
+function PhoneBar({ station, onClose, themeToggle }: { station: StationData; onClose: () => void; themeToggle: ReactNode }) {
+  const brand = BRANDS[station.id];
+  const primary = station.links.find((l) => l.primary);
+  return (
+    <div className="deck-phonebar">
+      <h2 className="deck-phonebar__name">{station.title}</h2>
+      {themeToggle}
+      {primary && (
+        <a
+          className={`deck-phonebar__app ${brand ? brand.className : ''}`}
+          href={primary.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          aria-label={brand ? brand.label : `Open ${station.title}`}
+          title={brand ? brand.label : `Open ${station.title}`}
+        >
+          {brand ? <img src={brand.mark} alt="" width={22} height={22} /> : <span aria-hidden="true">↗</span>}
+        </a>
+      )}
+      <button type="button" className="drawer__close deck-phonebar__close" onClick={onClose} aria-label="Close tablet">
+        ✕
+      </button>
+    </div>
+  );
+}
 
 /** The app itself, branded as that project, plus the code link, next to the title. */
 function ProjectLinks({ station }: { station: StationData }) {
