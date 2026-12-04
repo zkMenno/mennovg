@@ -1,0 +1,244 @@
+import { KeyboardEvent, useRef, useState } from 'react';
+import { StationData } from '../data/stations';
+import { CONTACT_LINKS } from '../data/contact';
+import { useContent } from '../data/contentStore';
+import { InlineEditable } from '../admin/InlineEditable';
+import { PaperIcon, PaperIconName } from './PaperIcon';
+import './about.css';
+
+const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
+
+type TabId = 'focus' | 'past' | 'timeline';
+
+const TABS: { id: TabId; label: string; icon: PaperIconName }[] = [
+  { id: 'focus', label: 'Current focus', icon: 'spark' },
+  { id: 'past', label: 'Past experience', icon: 'book' },
+  { id: 'timeline', label: 'AI timeline', icon: 'path' },
+];
+
+const SOCIALS: { label: string; icon: PaperIconName }[] = [
+  { label: 'LinkedIn', icon: 'linkedin' },
+  { label: 'GitHub', icon: 'github' },
+  { label: 'Substack', icon: 'substack' },
+];
+
+/**
+ * About Me tablet (T-030): tabs on the left (Current focus / Past experience / AI timeline)
+ * and a slim sidebar that stays put across tabs (photo, badge, Get in touch, Resume, 3 socials).
+ * Below a 560 px container width the sidebar stacks on top and the tabs become chips.
+ */
+export function AboutMe({ station }: { station: StationData }) {
+  const { updateStation } = useContent();
+  const [tab, setTab] = useState<TabId>('focus');
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const resume = station.links.find((l) => l.label === 'Resume');
+  const socials = SOCIALS.map((s) => ({ ...s, link: station.links.find((l) => l.label === s.label) })).filter(
+    (s) => s.link,
+  );
+
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = TABS.findIndex((t) => t.id === tab);
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (i + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = TABS.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(TABS[next].id);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <div className="tablet-body about">
+      <div className="about__grid">
+        <header className="about__head">
+          <h2 className="about__name">
+            <InlineEditable value={station.title} label="Edit name" onSave={(v) => updateStation(station.id, { title: v })}>
+              {station.title}
+            </InlineEditable>
+          </h2>
+          <p className="about__subtitle">
+            <InlineEditable
+              value={station.subtitle}
+              label="Edit subtitle"
+              onSave={(v) => updateStation(station.id, { subtitle: v })}
+            >
+              {station.subtitle}
+            </InlineEditable>
+          </p>
+        </header>
+
+        <aside className="about__side" aria-label="Contact Menno">
+          <div className="about__id">
+            {station.photo && (
+              <img src={station.photo.src} alt={station.photo.alt} className="about__photo" width={112} height={112} />
+            )}
+            <div className="about__actions">
+              <span className="about__badge">
+                <InlineEditable
+                  value={station.status}
+                  label="Edit status"
+                  onSave={(v) => updateStation(station.id, { status: v })}
+                >
+                  {station.status}
+                </InlineEditable>
+              </span>
+              <a className="about__btn about__btn--contact" href={EMAIL_HREF}>
+                <PaperIcon name="mail" size={26} />
+                <span className="about__btn-label">Get in touch</span>
+              </a>
+              {resume && (
+                <a className="about__btn about__btn--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
+                  <PaperIcon name="resume" size={26} />
+                  <span className="about__btn-text">
+                    <span className="about__btn-label">Resume</span>
+                    <span className="about__btn-sub">Two pages, Google Doc</span>
+                  </span>
+                </a>
+              )}
+            </div>
+          </div>
+          {socials.length > 0 && (
+            <ul className="about__socials">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a className="about__social" href={s.link!.href} target="_blank" rel="noreferrer noopener">
+                    <PaperIcon name={s.icon} size={24} />
+                    <span>{s.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+
+        <div className="about__tabs" role="tablist" aria-label="About Menno" onKeyDown={onTabKey}>
+          {TABS.map((t, i) => (
+            <button
+              key={t.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`about-tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`about-panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
+              className={`tablet-tab about__tab ${tab === t.id ? 'is-active' : ''}`}
+              onClick={() => setTab(t.id)}
+            >
+              <PaperIcon name={t.icon} size={22} />
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div
+          className="about__panel"
+          role="tabpanel"
+          id={`about-panel-${tab}`}
+          aria-labelledby={`about-tab-${tab}`}
+          tabIndex={0}
+        >
+          {tab === 'focus' && <FocusTab station={station} />}
+          {tab === 'past' && <PastTab station={station} />}
+          {tab === 'timeline' && <TimelineTab station={station} />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FocusTab({ station }: { station: StationData }) {
+  const { updateStation } = useContent();
+  return (
+    <>
+      <p className="about__intro">
+        <InlineEditable
+          value={station.description}
+          multiline
+          label="Edit intro"
+          onSave={(v) => updateStation(station.id, { description: v })}
+        >
+          {station.description}
+        </InlineEditable>
+      </p>
+      <ul className="about__cards">
+        {(station.focusCards ?? []).map((card) => (
+          <li key={card.title} className="about__card">
+            <h3 className="about__card-title">{card.title}</h3>
+            <p className="about__card-line">{card.line}</p>
+            <p className="about__card-proof">{card.proof}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function PastTab({ station }: { station: StationData }) {
+  return (
+    <ol className="about__jobs">
+      {(station.experience ?? []).map((job) => (
+        <li key={`${job.role}-${job.years}`} className="about__job">
+          <div className="about__job-head">
+            <h3 className="about__job-role">{job.role}</h3>
+            <span className="about__job-years">{job.years}</span>
+          </div>
+          <p className="about__job-org">{job.org}</p>
+          <p className="about__job-line">{job.line}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function TimelineTab({ station }: { station: StationData }) {
+  const { updateStation } = useContent();
+  const timeline = station.timeline ?? [];
+  return (
+    <>
+      {station.timelineIntro && (
+        <p className="ai-timeline__intro">
+          <InlineEditable
+            value={station.timelineIntro}
+            multiline
+            label="Edit timeline intro"
+            onSave={(v) => updateStation(station.id, { timelineIntro: v })}
+          >
+            {station.timelineIntro}
+          </InlineEditable>
+        </p>
+      )}
+      <ol className="ai-timeline">
+        {timeline.map((entry, idx) => (
+          <li
+            key={entry.date}
+            className={`ai-timeline__item ${idx === timeline.length - 1 ? 'ai-timeline__item--current' : ''}`}
+          >
+            <span className="ai-timeline__date">{entry.date}</span>
+            <span className="ai-timeline__rail" aria-hidden="true">
+              <span className="ai-timeline__dot" />
+            </span>
+            <span className="ai-timeline__text">
+              <InlineEditable
+                value={entry.text}
+                multiline
+                label={`Edit timeline ${entry.date}`}
+                onSave={(v) => {
+                  const copy = timeline.map((t, i) => (i === idx ? { ...t, text: v } : t));
+                  return updateStation(station.id, { timeline: copy });
+                }}
+              >
+                {entry.text}
+              </InlineEditable>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}

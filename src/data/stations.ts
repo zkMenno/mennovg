@@ -27,6 +27,21 @@ export interface TimelineEntry {
   text: string;
 }
 
+/** About Me "Current focus" card: title, one line, small proof. */
+export interface FocusCard {
+  title: string;
+  line: string;
+  proof: string;
+}
+
+/** About Me "Past experience" row. */
+export interface ExperienceEntry {
+  role: string;
+  org: string;
+  years: string;
+  line: string;
+}
+
 /** Icon shown in the floating scene pin: a bundled image, or a built-in SVG glyph. */
 export type StationPinIcon =
   | { kind: 'image'; src: string; round?: boolean }
@@ -58,6 +73,8 @@ export interface StationData {
   highlights: string[];
   timelineIntro?: string;
   timeline?: TimelineEntry[];
+  focusCards?: FocusCard[];
+  experience?: ExperienceEntry[];
   stack: string[];
   links: StationLink[];
   camera: {
@@ -85,50 +102,74 @@ export const STATIONS: Record<StationId, StationData> = {
     pinDescription: "About me: I direct AI agents to ship real products, and I'm the quality gate. Here's how to reach me.",
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
-    tag: '☀️ About: Builder Studio',
+    tag: 'About: Builder Studio',
     title: 'Menno van Ginkel',
-    subtitle: '🧠 Second-brain & agentic knowledge architect, indie builder',
-    status: '✨ Open to consulting & collaborations',
+    subtitle: 'AI-Native Product Builder | LLM Evaluation & QA',
+    status: 'Open to roles & freelance',
     description:
-      'I help organizations design second brains and agentic knowledge bases. I turn scattered docs, notes and know-how into systems that people and AI agents can reason over, connected through MCP workflows across Figma, Google Workspace and GitHub.',
-    stats: [
-      { label: 'Specialty', value: 'Agentic KBs & MCP' },
-      { label: 'Indie Builds', value: '3 Live Apps' },
-      { label: 'Hosting', value: 'Self-hosted EU' },
+      "I design the workflows that let AI agents ship real software, and I'm the quality gate. Nothing counts as done until tests and screenshots pass, and anything touching stored data, sign-in or privacy waits for my sign-off. Before this: data analysis, front-end and content marketing in climate tech, e-mobility and web3.",
+    stats: [],
+    highlights: [],
+    focusCards: [
+      {
+        title: 'Product building',
+        line: 'Specs, UX flows and apps shipped with AI agents.',
+        proof: 'GardenLayer, Dungeon Tracker',
+      },
+      {
+        title: 'AI QA & evaluation',
+        line: 'Testing AI output and LLM answers, with bug reports backed by evidence.',
+        proof: 'QA tester at 0G.ai, 50+ issues',
+      },
+      {
+        title: 'AI workflow implementation',
+        line: 'Agent roles, risk lanes and review rules for teams.',
+        proof: 'The build process behind my apps',
+      },
     ],
-    highlights: [
-      '🧠 Designs second-brain systems & agentic knowledge bases for organizations (structured memory, retrieval, and AI-assisted workflows)',
-      '🤖 Runs specialized multi-agent hubs via MCP (coding hubs + a Figma Designer Hub for UI components, UX flows, slide decks & tech docs)',
-      '🎨 Uses Gemini / Nano Banana as the main image engine across AI workflows, with Midjourney and open-source models via OpenRouter or Venice as backups',
-      '🛠️ Self-hosts the whole stack on a lean Hetzner Arm VPS in the EU (AppInfra + Caddy + Postgres)',
+    experience: [
+      {
+        role: 'Content & growth marketing',
+        org: 'Edge City, dClimate',
+        years: '2023 to 2026',
+        line: "Grew Edge City's X account from 4k to 10k followers.",
+      },
+      {
+        role: 'Data analyst, e-mobility',
+        org: 'RVO',
+        years: '2019 to 2022',
+        line: 'Monthly reports on the Dutch EV market for the public and the ministry.',
+      },
+      {
+        role: 'Sustainability & innovation analyst',
+        org: 'Freelance',
+        years: '2016 to 2019',
+        line: 'Blockchain for food supply chains with Common Source and Open Food Chain.',
+      },
+      {
+        role: 'Front-end developer',
+        org: 'EF2',
+        years: '2011 to 2013',
+        line: 'Drupal websites, UI reviews and UX testing.',
+      },
     ],
     timelineIntro:
-      "⚡ I've used AI daily since early 2023. Here's how it went from first experiments to shipping real software with agent swarms.",
+      "I've used AI daily since early 2023. Here's how it went from first experiments to shipping real software with agent swarms.",
     timeline: [
-      { date: 'Late 2022', text: '🌱 First tests with ChatGPT right at launch' },
-      { date: 'Early 2023', text: '✍️ Daily driver for copywriting and marketing' },
-      { date: 'Mid 2024', text: '🔒 Added Venice AI as a second, privacy-first system next to ChatGPT' },
-      { date: 'Late 2024', text: '🧩 Custom instructions, a master prompt, and ChatGPT Projects' },
-      { date: 'Early 2025', text: '🔎 Deep research and structured document analysis' },
-      { date: 'Mid 2025', text: '🎨 Content pipelines in Notion + visual work in Midjourney' },
+      { date: 'Late 2022', text: 'First tests with ChatGPT right at launch' },
+      { date: 'Early 2023', text: 'Daily driver for copywriting and marketing' },
+      { date: 'Late 2024', text: 'Custom instructions, a master prompt, and ChatGPT Projects' },
       {
         date: 'Early 2026',
-        text: '🧠 Switched to Claude as daily driver, then Claude Cowork, Markdown file systems, Obsidian second brains, and Claude artifacts',
+        text: 'Switched to Claude as daily driver, then Claude Cowork, Markdown file systems, Obsidian second brains, and Claude artifacts',
       },
-      { date: 'Late 2026', text: '🚀 Building and shipping live web apps with multi-model AI coding agents (Claude & Gemini)' },
+      { date: 'Late 2026', text: 'Building and shipping live web apps with multi-model AI coding agents (Claude & Gemini)' },
     ],
-    stack: [
-      '🧠 Second Brains',
-      '📚 Agentic Knowledge Bases',
-      '🔌 MCP (Figma, Google Suite)',
-      '🍌 Gemini / Nano Banana',
-      '🎨 Midjourney, OpenRouter, Venice',
-      '🖥️ EU Self-Hosting',
-    ],
+    stack: [],
     links: [
       {
         label: 'Resume',
-        href: 'https://docs.google.com/document/d/1ATlf-6SjqPYJw80JMXzw02fpAdhrwMg0YyeET9B5_L8/edit?tab=t.0#heading=h.jk4v1648ih6h',
+        href: 'https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit',
         external: true,
       },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mennovg/', external: true },
@@ -146,8 +187,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'garden',
     navLabel: 'GardenLayer',
     hoverVerb: 'Regrow your land',
-    pinDescription:
-      'GardenLayer: a permaculture design tool for gardeners and homesteaders. Map your land, plan the layers, and enjoy the harvest.',
+    pinDescription: 'My main product: a permaculture design platform, in invite-only beta.',
     pinIcon: { kind: 'image', src: gardenMark },
     pinBadge: { label: 'PUBLIC BETA', featured: true },
     tag: 'Recent Build: Live Web App',
@@ -185,8 +225,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'dnd',
     navLabel: 'DungeonTracker',
     hoverVerb: 'Join the Campaign',
-    pinDescription:
-      'Dungeon Tracker: everything your table needs to play D&D. 3D dice, a DM screen and a shared battle map. Works offline too.',
+    pinDescription: 'A side project that kept growing: a D&D companion app, in public beta.',
     pinIcon: { kind: 'image', src: dtMark },
     pinBadge: { label: 'PUBLIC BETA', featured: true },
     tag: 'Recent Build: Live Web App',
