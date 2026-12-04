@@ -5,28 +5,59 @@
 export type LightingMode = 'cycle' | 'auto' | 'day' | 'evening';
 
 /**
- * One full 24 h day in this many seconds: 1 real second = 15 simulated minutes
- * (4 s per hour, 96 s per full day).
+ * One full 24 h day in this many seconds: 1 real second = 12 simulated minutes
+ * (5 s per hour, 120 s per full day). Day cycle loops forever (T-032 #80).
  */
-export const CYCLE_SECONDS = 96;
+export const CYCLE_SECONDS = 120;
 
-/** Always open on a bright sunlit morning (08:30) so visitors see daytime, garden play, and sunset in order. */
+/** Day cycle starts on a bright sunlit morning (08:30) so visitors see daytime, garden play, and sunset in order. */
 export const START_HOUR = 8.5;
 
-export const timeState = {
-  hours: START_HOUR,
-  mode: 'cycle' as LightingMode,
-  /** Simulated hours played in Day-cycle mode since load (drives the one-cycle-then-Auto switch). */
-  cycleElapsed: 0,
-};
+/** Fixed hours used by the static modes. */
+export const FIXED_HOURS: Record<'day' | 'evening', number> = { day: 15, evening: 21.5 };
 
 export function localHours(): number {
   const d = new Date();
   return d.getHours() + d.getMinutes() / 60;
 }
 
-/** Fixed hours used by the static modes. */
-export const FIXED_HOURS: Record<'day' | 'evening', number> = { day: 15, evening: 21.5 };
+const THEME_KEY = 'mennovg:theme';
+const MODES: LightingMode[] = ['cycle', 'day', 'evening', 'auto'];
+
+/** The visitor's last manual theme pick, if any (T-032 #79). */
+export function readStoredTheme(): LightingMode | null {
+  try {
+    const v = window.localStorage.getItem(THEME_KEY);
+    return v && (MODES as string[]).includes(v) ? (v as LightingMode) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredTheme(mode: LightingMode): void {
+  try {
+    window.localStorage.setItem(THEME_KEY, mode);
+  } catch {
+    /* storage blocked: the pick still applies for this visit */
+  }
+}
+
+/** Default theme is Light ('day'); a stored manual pick wins. */
+export const INITIAL_THEME: LightingMode = readStoredTheme() ?? 'day';
+
+function hoursFor(mode: LightingMode): number {
+  if (mode === 'cycle') return START_HOUR;
+  if (mode === 'auto') return localHours();
+  return FIXED_HOURS[mode];
+}
+
+export const timeState = {
+  /** Starts at the initial theme's hour, so the first frame shows it without a time-lapse. */
+  hours: hoursFor(INITIAL_THEME),
+  mode: INITIAL_THEME,
+  /** Simulated hours played in Day-cycle mode since load. */
+  cycleElapsed: 0,
+};
 
 /** Sun height: +1 at noon, 0 at 06:00/18:00, −1 at midnight. */
 export function sunElevation(hours: number): number {

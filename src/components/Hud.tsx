@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { ViewMode } from '../data/stations';
-import { ContactMenu } from './ContactMenu';
+import { ContactButton, ContactRows } from './ContactMenu';
 import { CloseButton } from './CloseButton';
 import { LightingMode, formatHours, timeState } from '../scene/timeOfDay';
 import type { SoundMode } from '../scene/soundEffects';
@@ -48,7 +48,7 @@ function useMediaQuery(query: string) {
 export const THEME_ORDER: LightingMode[] = ['cycle', 'day', 'evening', 'auto'];
 
 const THEME_OPTIONS: Record<LightingMode, { label: string; hint: string }> = {
-  cycle: { label: 'Day cycle', hint: 'Plays a full day in 96 seconds' },
+  cycle: { label: 'Day cycle', hint: 'A full day every 2 minutes, on loop' },
   day: { label: 'Light', hint: 'Sunny afternoon' },
   evening: { label: 'Dark', hint: 'Evening, lamps on' },
   auto: { label: 'Auto', hint: 'Follows your local time' },
@@ -88,37 +88,52 @@ const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
- * Settings popup (T-028 #49, #50): paper panel in the tablet family. X top-right, Esc and
- * click-outside close, focus trapped inside, focus returns to the hamburger on close.
- * Sections: Theme, Sound, Keyboard shortcuts (hidden on phones, where there is no keyboard).
+ * Shared popup shell (T-028 #49, #50; reused by Get in touch in T-032 #77): paper panel in the
+ * tablet family that follows the theme, blurred backdrop, script title, X top-right. Esc and
+ * click-outside close, focus is trapped inside; the HUD returns focus to the opener on close.
  */
-function SettingsPopup({
-  compact,
-  lightingMode,
-  soundMode,
-  soundPlaying,
-  onSetLighting,
-  onSetSoundMode,
-  onResetCamera,
+function HudDialog({
+  id,
+  title,
+  closeLabel,
+  initialFocus,
+  className,
+  closeKeys = ['Escape'],
+  passKeys = [],
   onClose,
-}: Pick<HudProps, 'lightingMode' | 'soundMode' | 'soundPlaying' | 'onSetLighting' | 'onSetSoundMode' | 'onResetCamera'> & {
-  compact: boolean;
+  children,
+}: {
+  id: string;
+  title: string;
+  closeLabel: string;
+  /** Selector inside the panel to focus first; falls back to the X. */
+  initialFocus?: string;
+  className?: string;
+  /** Keys that close the dialog (Settings also closes on ?). */
+  closeKeys?: string[];
+  /** Lower-case keys that still reach the scene while open (Settings lets N cycle the theme). */
+  passKeys?: string[];
   onClose: () => void;
+  children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const closeKeysRef = useRef(closeKeys);
+  closeKeysRef.current = closeKeys;
+  const passKeysRef = useRef(passKeys);
+  passKeysRef.current = passKeys;
 
   useEffect(() => {
-    // Focus the active theme segment so arrow-free Tab order starts inside the panel.
-    const active = panelRef.current?.querySelector<HTMLElement>('.theme-seg__btn.is-active');
-    (active ?? closeRef.current)?.focus();
+    const first = initialFocus ? panelRef.current?.querySelector<HTMLElement>(initialFocus) : null;
+    (first ?? closeRef.current)?.focus();
+    // Only on open.
   }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const panel = panelRef.current;
       if (!panel) return;
-      if (e.key === 'Escape' || e.key === '?') {
+      if (closeKeysRef.current.includes(e.key)) {
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -143,9 +158,9 @@ function SettingsPopup({
         e.stopPropagation();
         return;
       }
-      // N still cycles the theme while the popup is open; other scene keys (WASD, F, R,
-      // Space) stay inside the dialog so Space and Enter activate its buttons.
-      if (e.key.toLowerCase() !== 'n') e.stopPropagation();
+      // Other scene keys (WASD, F, R, Space) stay inside the dialog so Space and Enter
+      // activate its controls.
+      if (!passKeysRef.current.includes(e.key.toLowerCase())) e.stopPropagation();
     };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.key === ' ') e.stopPropagation();
@@ -167,94 +182,122 @@ function SettingsPopup({
     >
       <div
         ref={panelRef}
-        className="settings-panel"
+        className={`settings-panel${className ? ` ${className}` : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="settings-title"
+        aria-labelledby={`${id}-title`}
       >
         <div className="settings-panel__head">
-          <h2 id="settings-title" className="settings-panel__title">Settings</h2>
-          <CloseButton ref={closeRef} label="Close settings" className="settings-panel__close" onClick={onClose} />
+          <h2 id={`${id}-title`} className="settings-panel__title">{title}</h2>
+          <CloseButton ref={closeRef} label={closeLabel} className="settings-panel__close" onClick={onClose} />
         </div>
-
-        {compact && (
-          <button
-            type="button"
-            className="settings-row-btn"
-            onClick={() => {
-              onResetCamera();
-              onClose();
-            }}
-          >
-            <span className="hud-icon" aria-hidden="true">↺</span>
-            Reset view
-          </button>
-        )}
-
-        <section className="settings-section" aria-labelledby="settings-theme">
-          <h3 id="settings-theme" className="settings-section__title">Theme</h3>
-          <div className="theme-seg" role="radiogroup" aria-labelledby="settings-theme">
-            {THEME_ORDER.map((mode) => {
-              const active = lightingMode === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  className={`theme-seg__btn${active ? ' is-active' : ''}`}
-                  title={THEME_OPTIONS[mode].hint}
-                  onClick={() => onSetLighting(mode)}
-                >
-                  {THEME_OPTIONS[mode].label}
-                  {mode === 'cycle' && active && <CycleClock />}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="settings-section" aria-labelledby="settings-sound">
-          <h3 id="settings-sound" className="settings-section__title">
-            <span className="hud-icon" aria-hidden="true">{soundPlaying ? '🔊' : '🔈'}</span>
-            Sound
-          </h3>
-          <div className="theme-seg theme-seg--3" role="radiogroup" aria-labelledby="settings-sound">
-            {SOUND_OPTIONS.map((o) => (
-              <button
-                key={o.mode}
-                type="button"
-                role="radio"
-                aria-checked={soundMode === o.mode}
-                className={`theme-seg__btn${soundMode === o.mode ? ' is-active' : ''}`}
-                title={o.hint}
-                onClick={() => onSetSoundMode(o.mode)}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {!compact && (
-          <section className="settings-section" aria-labelledby="settings-keys">
-            <h3 id="settings-keys" className="settings-section__title">Keyboard shortcuts</h3>
-            <ul className="settings-keys">
-              {SHORTCUTS.map((s) => (
-                <li key={s.label}>
-                  <span className="settings-keys__keys">
-                    {s.keys.map((k) => (
-                      <kbd key={k}>{k}</kbd>
-                    ))}
-                  </span>
-                  <span className="settings-keys__label">{s.label}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {children}
       </div>
     </div>
+  );
+}
+
+/** Settings popup: Theme, Sound, Keyboard shortcuts (hidden on phones, where there is no keyboard). */
+function SettingsPopup({
+  compact,
+  lightingMode,
+  soundMode,
+  soundPlaying,
+  onSetLighting,
+  onSetSoundMode,
+  onResetCamera,
+  onClose,
+}: Pick<HudProps, 'lightingMode' | 'soundMode' | 'soundPlaying' | 'onSetLighting' | 'onSetSoundMode' | 'onResetCamera'> & {
+  compact: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <HudDialog
+      id="settings"
+      title="Settings"
+      closeLabel="Close settings"
+      initialFocus=".theme-seg__btn.is-active"
+      closeKeys={['Escape', '?']}
+      passKeys={['n']}
+      onClose={onClose}
+    >
+      {compact && (
+        <button
+          type="button"
+          className="settings-row-btn"
+          onClick={() => {
+            onResetCamera();
+            onClose();
+          }}
+        >
+          <span className="hud-icon" aria-hidden="true">↺</span>
+          Reset view
+        </button>
+      )}
+
+      <section className="settings-section" aria-labelledby="settings-theme">
+        <h3 id="settings-theme" className="settings-section__title">Theme</h3>
+        <div className="theme-seg" role="radiogroup" aria-labelledby="settings-theme">
+          {THEME_ORDER.map((mode) => {
+            const active = lightingMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={`theme-seg__btn${active ? ' is-active' : ''}`}
+                title={THEME_OPTIONS[mode].hint}
+                onClick={() => onSetLighting(mode)}
+              >
+                {THEME_OPTIONS[mode].label}
+                {mode === 'cycle' && active && <CycleClock />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="settings-section" aria-labelledby="settings-sound">
+        <h3 id="settings-sound" className="settings-section__title">
+          <span className="hud-icon" aria-hidden="true">{soundPlaying ? '🔊' : '🔈'}</span>
+          Sound
+        </h3>
+        <div className="theme-seg theme-seg--3" role="radiogroup" aria-labelledby="settings-sound">
+          {SOUND_OPTIONS.map((o) => (
+            <button
+              key={o.mode}
+              type="button"
+              role="radio"
+              aria-checked={soundMode === o.mode}
+              className={`theme-seg__btn${soundMode === o.mode ? ' is-active' : ''}`}
+              title={o.hint}
+              onClick={() => onSetSoundMode(o.mode)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {!compact && (
+        <section className="settings-section" aria-labelledby="settings-keys">
+          <h3 id="settings-keys" className="settings-section__title">Keyboard shortcuts</h3>
+          <ul className="settings-keys">
+            {SHORTCUTS.map((s) => (
+              <li key={s.label}>
+                <span className="settings-keys__keys">
+                  {s.keys.map((k) => (
+                    <kbd key={k}>{k}</kbd>
+                  ))}
+                </span>
+                <span className="settings-keys__label">{s.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </HudDialog>
   );
 }
 
@@ -274,13 +317,33 @@ export function Hud({
   const isExterior = viewMode === 'exterior';
   const compact = useMediaQuery(COMPACT_QUERY);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const contactRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  const wasContactOpen = useRef(false);
+  // Get in touch popup (T-032 #77). Only one popup at a time: opening it closes Settings,
+  // and Settings opening (hamburger or ?) closes it.
+  const [showContact, setShowContact] = useState(false);
+  const closeContact = useCallback(() => setShowContact(false), []);
+  const toggleContact = useCallback(() => {
+    if (!showContact) onCloseSettings();
+    setShowContact(!showContact);
+  }, [showContact, onCloseSettings]);
 
-  // Return focus to the hamburger whenever the popup closes (X, Esc, click-outside, ?).
   useEffect(() => {
-    if (wasOpen.current && !showSettings) burgerRef.current?.focus();
-    wasOpen.current = showSettings;
+    if (showSettings) setShowContact(false);
   }, [showSettings]);
+
+  // Return focus to the hamburger whenever Settings closes (X, Esc, click-outside, ?).
+  useEffect(() => {
+    if (wasOpen.current && !showSettings && !showContact) burgerRef.current?.focus();
+    wasOpen.current = showSettings;
+  }, [showSettings, showContact]);
+
+  // Return focus to the Get in touch button whenever its popup closes.
+  useEffect(() => {
+    if (wasContactOpen.current && !showContact && !showSettings) contactRef.current?.focus();
+    wasContactOpen.current = showContact;
+  }, [showContact, showSettings]);
 
   const burger = (
     <button
@@ -317,15 +380,15 @@ export function Hud({
                 <span className="hud-icon" aria-hidden="true">↺</span>
                 Reset view
               </button>
-              <ContactMenu />
+              <ContactButton ref={contactRef} open={showContact} onClick={toggleContact} />
             </>
           )}
           {burger}
         </div>
       </header>
 
-      {/* Phone: Get in touch floats bottom-right for thumb reach, opens a details popup. */}
-      {compact && <ContactMenu variant="fab" />}
+      {/* Phone: Get in touch floats bottom-right for thumb reach and opens the same centred popup. */}
+      {compact && <ContactButton ref={contactRef} variant="fab" open={showContact} onClick={toggleContact} />}
 
       {showSettings && (
         <SettingsPopup
@@ -338,6 +401,19 @@ export function Hud({
           onResetCamera={onResetCamera}
           onClose={onCloseSettings}
         />
+      )}
+
+      {showContact && (
+        <HudDialog
+          id="contact"
+          title="Get in touch"
+          closeLabel="Close Get in touch"
+          initialFocus=".contact-row"
+          className="settings-panel--contact"
+          onClose={closeContact}
+        >
+          <ContactRows onPick={closeContact} />
+        </HudDialog>
       )}
 
       {showHint && (isExterior || viewMode === 'overview') && (
