@@ -9,6 +9,7 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - Exported 40 frames at 2x WebP (`src/assets/slides/dt-*`, `gl-*`, now 5 slides each); `decks.ts` slides, leads and hotspots re-read from the Day frames' "Tooltip:" annotations; no PR/issue/table counts left.
 - `defaultTheme` per deck (DT dark, GL light), honoured in `SlideDeck.tsx` (cross-lane, flagged).
 - Files touched: `src/assets/slides/{dt,gl}-*`, `src/data/decks.ts`, `src/components/SlideDeck.tsx`, `collab/*`, `handoff/*`.
+- Round 2 (4 Dec): first person on every DT/GL slide and tooltip ("Me" tag and badges), new "Why I built it" endings, 40 frames re-exported, caption line under the slide removed.
 - Deviations: feature cards have title + bullets, no separate one-liner (the doc locks only the bullets); DT has no design step on its build slide, so the design-direction badge sits on "Art assets".
 
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
