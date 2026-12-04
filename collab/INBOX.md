@@ -26,6 +26,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
   - **#93 player 4:** stubble removed (hasBeard + beardColor), nothing else.
   - **Screenshots 09-14:** pins at 1280/390 (pins off-screen at 390 skipped), active pins Light/Dark, Menno vs DM (load view + sprite heads), player 4 face (sprite texture: his face points away from the load camera).
   - Also touched: `src/index.css` (`.scene-pin*` + the admin button line), `src/scene/StationDnD.tsx`.
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] T-032 HUD + theme + load view (#76-#80)
+- **Branch:** `t-032-hud-theme` from `main` @ `c22b427`. `npm run build` green. Headless screenshots checked (desktop 1440 and phone 390, Light and Dark).
+- **#76:** first frame is the Studio overview (`viewMode` starts at `overview`, Canvas camera starts at `OVERVIEW_CAMERA`); the 2.4 s exterior hold + glide effect is gone. R and F unchanged.
+- **#77 / #78:** Settings shell extracted into `HudDialog` (Hud.tsx); Settings and Get in touch both use it, no forked styles. Get in touch rows: full-width links, dashed dividers, label 18 px, detail 15 px, focus trap, Esc / X / outside click close, focus back on the button. Opening one closes the other. Old dropdown CSS removed. Icon tiles now take the panel text colour instead of sunflower (yellow on cream was too faint).
+- **#79:** default theme Light. New `mennovg:theme` localStorage key, written on any manual pick (toggle or N), so a stored pick wins next visit. `timeState` starts at the theme's hour, so no time-lapse on load.
+- **#80:** `CYCLE_SECONDS` 120, Day cycle loops forever (the one-cycle-then-Auto switch is removed). Sound Auto still stops after one cycle (now 120 s).
+- **Action needed:** merge + deploy; update `AGENTS.md` §3 "Entry flow" and "Time of day" (both still describe the exterior glide and one 96 s cycle then Auto). I left them alone (collab lane).
 
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] T-030b About Me polish + Menno's live feedback (4 Dec, 03:09-03:21)
 - **Branch:** `t-030b-about-polish` from `main` @ `8283af3`. Build green.

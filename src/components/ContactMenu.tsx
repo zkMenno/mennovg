@@ -1,89 +1,60 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, forwardRef } from 'react';
 import { CONTACT_LINKS, ContactLink } from '../data/contact';
 import { Icon } from './Icon';
 
 /**
- * "Get in touch" dropdown in the top-right HUD. Closes on outside click and Esc.
- * `variant="fab"` (phones): floating bottom-right button, popup opens upward with a title row and close button.
+ * "Get in touch" CTA (T-032 #77). It opens a centred popup, a twin of the Settings popup
+ * (Hud.tsx owns the open state and the shared dialog shell). `variant="fab"` (phones):
+ * floating bottom-right button for thumb reach.
  */
-export function ContactMenu({ variant = 'header' }: { variant?: 'header' | 'fab' }) {
-  const fab = variant === 'fab';
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        // Keep Esc from also closing an open station tablet underneath.
-        e.stopPropagation();
-        setOpen(false);
-      }
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
-  }, [open]);
-
+export const ContactButton = forwardRef<
+  HTMLButtonElement,
+  { variant?: 'header' | 'fab'; open: boolean; onClick: () => void }
+>(function ContactButton({ variant = 'header', open, onClick }, ref) {
   return (
-    <div className={`contact-menu${fab ? ' contact-menu--fab' : ''}`} ref={rootRef}>
+    <div className={`contact-menu${variant === 'fab' ? ' contact-menu--fab' : ''}`}>
       <button
+        ref={ref}
         type="button"
-        className={`hud-btn hud-btn--accent hud-btn--cta ${open ? 'is-open' : ''}`}
-        aria-haspopup="menu"
+        className={`hud-btn hud-btn--accent hud-btn--cta${open ? ' is-open' : ''}`}
+        aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={onClick}
       >
         <span className="hud-icon" aria-hidden="true"><Icon name="chat" /></span>
         Get in touch
       </button>
-
-      {open && (
-        <div className="contact-menu__panel" role="menu" aria-label="Contact options">
-          {fab && (
-            <div className="contact-menu__head">
-              <span className="contact-menu__title">
-                <span className="contact-menu__name">Menno van Ginkel</span>
-                <span className="contact-menu__sub">Pick whatever channel suits you</span>
-              </span>
-              <button
-                type="button"
-                className="contact-menu__close"
-                aria-label="Close contact options"
-                onClick={() => setOpen(false)}
-              >
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-          )}
-          {CONTACT_LINKS.map((link) => (
-            <a
-              key={link.label}
-              role="menuitem"
-              className="contact-menu__item"
-              href={link.href}
-              target={link.external ? '_blank' : undefined}
-              rel={link.external ? 'noreferrer noopener' : undefined}
-              onClick={() => setOpen(false)}
-            >
-              <span className="contact-menu__icon" aria-hidden="true">
-                {ICONS[link.icon]}
-              </span>
-              <span className="contact-menu__text">
-                <span className="contact-menu__label">{link.label}</span>
-                <span className="contact-menu__detail">{link.detail}</span>
-              </span>
-            </a>
-          ))}
-        </div>
-      )}
     </div>
+  );
+});
+
+/**
+ * Rows of the Get in touch popup: one full-width link per channel, dashed dividers between.
+ * Email is a mailto; the rest open in a new tab.
+ */
+export function ContactRows({ onPick }: { onPick: () => void }) {
+  return (
+    <ul className="contact-rows">
+      {CONTACT_LINKS.map((link) => (
+        <li key={link.label}>
+          <a
+            className="contact-row"
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+            onClick={onPick}
+          >
+            <span className="contact-menu__icon" aria-hidden="true">
+              {ICONS[link.icon]}
+            </span>
+            <span className="contact-row__text">
+              <span className="contact-row__label">{link.label}</span>
+              <span className="contact-row__detail">{link.detail}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
