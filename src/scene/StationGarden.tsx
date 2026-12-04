@@ -6,8 +6,26 @@ import { StationId } from "../data/stations";
 import { createOakBeamTexture, createPermacultureTexture } from "./textures";
 import { Plant } from "./props/Plant";
 import { StationWrapper } from "./StationWrapper";
+import { StaticInstanced, type StaticInstanceTransform } from "./StaticInstanced";
 import { duskFade, timeState } from "./timeOfDay";
 import { getToonGradient, INK_OUTLINE } from "./toon";
+
+const CABINET_PANELS: StaticInstanceTransform[] = [-0.9, 0, 0.9].map((x) => ({
+  position: [x, 0.5, 0.75],
+}));
+const CABINET_HANDLES: StaticInstanceTransform[] = [-0.9, 0, 0.9].map((x) => ({
+  position: [x, 0.72, 0.78],
+}));
+const STOOL_LEGS: StaticInstanceTransform[] = [-0.72, 0.72].flatMap((sx) =>
+  [
+    [-0.14, 0.34, -0.14],
+    [0.14, 0.34, -0.14],
+    [-0.14, 0.34, 0.14],
+    [0.14, 0.34, 0.14],
+  ].map(([lx, ly, lz]) => ({
+    position: [sx + lx, ly, 1.06 + lz] as [number, number, number],
+  })),
+);
 
 interface StationGardenProps {
   active: boolean;
@@ -32,9 +50,13 @@ export function StationGarden({
   const lightRef1 = useRef<THREE.PointLight>(null);
   const bulbMat0 = useRef<THREE.MeshStandardMaterial>(null);
   const bulbMat1 = useRef<THREE.MeshStandardMaterial>(null);
+  const lastHourRef = useRef(Number.NaN);
 
   useFrame(() => {
-    const fade = duskFade(timeState.hours, 0.38, 0.66);
+    const h = timeState.hours;
+    if (Math.abs(h - lastHourRef.current) < 1e-4) return;
+    lastHourRef.current = h;
+    const fade = duskFade(h, 0.38, 0.66);
     // Each pendant lights its own pool on the island at dusk.
     if (lightRef0.current) lightRef0.current.intensity = fade * 2.8;
     if (lightRef1.current) lightRef1.current.intensity = fade * 2.8;
@@ -61,18 +83,14 @@ export function StationGarden({
           </mesh>
 
           {/* Recessed farmhouse cabinet panels on front */}
-          {[-0.9, 0, 0.9].map((x, idx) => (
-            <group key={idx} position={[x, 0.5, 0.75]}>
-              <mesh>
-                <boxGeometry args={[0.74, 0.68, 0.03]} />
-                <meshToonMaterial color="#e8decb" gradientMap={grad} />
-              </mesh>
-              <mesh position={[0, 0.22, 0.03]}>
-                <boxGeometry args={[0.16, 0.025, 0.03]} />
-                <meshToonMaterial color="#2b2826" gradientMap={grad} />
-              </mesh>
-            </group>
-          ))}
+          <StaticInstanced instances={CABINET_PANELS}>
+            <boxGeometry args={[0.74, 0.68, 0.03]} />
+            <meshToonMaterial color="#e8decb" gradientMap={grad} />
+          </StaticInstanced>
+          <StaticInstanced instances={CABINET_HANDLES}>
+            <boxGeometry args={[0.16, 0.025, 0.03]} />
+            <meshToonMaterial color="#2b2826" gradientMap={grad} />
+          </StaticInstanced>
 
           {/* Thick butcher-block oak countertop with hand-planed wood grain */}
           <mesh position={[0, 1.0, 0.04]} castShadow receiveShadow>
@@ -148,24 +166,15 @@ export function StationGarden({
 
           {/* Two modern farmhouse bar stools with rattan seats */}
           {[-0.72, 0.72].map((x, i) => (
-            <group key={i} position={[x, 0, 1.06]}>
-              <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.24, 0.22, 0.06, 14]} />
-                <meshToonMaterial color="#d4ae76" gradientMap={grad} />
-              </mesh>
-              {[
-                [-0.14, 0.34, -0.14],
-                [0.14, 0.34, -0.14],
-                [-0.14, 0.34, 0.14],
-                [0.14, 0.34, 0.14],
-              ].map((leg, j) => (
-                <mesh key={j} position={leg as [number, number, number]}>
-                  <cylinderGeometry args={[0.018, 0.015, 0.68, 6]} />
-                  <meshToonMaterial color="#2e2b29" gradientMap={grad} />
-                </mesh>
-              ))}
-            </group>
+            <mesh key={i} position={[x, 0.68, 1.06]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.24, 0.22, 0.06, 14]} />
+              <meshToonMaterial color="#d4ae76" gradientMap={grad} />
+            </mesh>
           ))}
+          <StaticInstanced instances={STOOL_LEGS}>
+            <cylinderGeometry args={[0.018, 0.015, 0.68, 6]} />
+            <meshToonMaterial color="#2e2b29" gradientMap={grad} />
+          </StaticInstanced>
         </group>
       </StationWrapper>
 

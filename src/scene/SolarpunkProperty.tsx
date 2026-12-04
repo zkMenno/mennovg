@@ -13,6 +13,7 @@ import { getToonGradient, INK_OUTLINE } from './toon';
 import { soundEffects } from './soundEffects';
 import { HoverGlow } from './props/HoverGlow';
 import { Gnome } from './props/Gnome';
+import { StaticInstanced, type StaticInstanceTransform } from './StaticInstanced';
 import { EXTERIOR_CAMERA } from '../data/stations';
 import {
   createPaperBrickTexture,
@@ -1036,6 +1037,38 @@ function BarrelSauna({ wood, trim, evening }: { wood: THREE.Texture; trim: THREE
  * with rainwater level, galvanized steel grid cage, top screw cap, and bottom butterfly tap valve.
  * All stacked and parallel layers keep >= 4 mm separation to prevent z-fighting.
  */
+const IBC_SKID_INSTANCES: StaticInstanceTransform[] = [-0.44, 0, 0.44].map((x) => ({
+  position: [x, 0.05, 0],
+}));
+
+const IBC_CAGE_INSTANCES: StaticInstanceTransform[] = [
+  ...(
+    [
+      [-0.495, -0.495],
+      [0.495, -0.495],
+      [-0.495, 0.495],
+      [0.495, 0.495],
+      [0, -0.495],
+      [0, 0.495],
+      [-0.495, 0],
+      [0.495, 0],
+    ] as const
+  ).map(([x, z]) => ({
+    position: [x, 0.626, z] as [number, number, number],
+    scale: [0.024, 0.96, 0.024] as [number, number, number],
+  })),
+  ...[0.22, 0.626, 1.03].flatMap((ry) => [
+    ...([-0.495, 0.495] as const).map((z) => ({
+      position: [0, ry, z] as [number, number, number],
+      scale: [0.966, 0.02, 0.02] as [number, number, number],
+    })),
+    ...([-0.495, 0.495] as const).map((x) => ({
+      position: [x, ry, 0] as [number, number, number],
+      scale: [0.02, 0.02, 0.966] as [number, number, number],
+    })),
+  ]),
+];
+
 function IbcWaterTank({
   ibcTex,
   wood,
@@ -1048,28 +1081,14 @@ function IbcWaterTank({
   evening: boolean;
 }) {
   const cageColor = evening ? '#6E7780' : '#9CA4AA';
-  const cagePosts: [number, number][] = [
-    [-0.495, -0.495],
-    [0.495, -0.495],
-    [-0.495, 0.495],
-    [0.495, 0.495],
-    [0, -0.495],
-    [0, 0.495],
-    [-0.495, 0],
-    [0.495, 0],
-  ];
-  const ringYs = [0.22, 0.626, 1.03];
 
   return (
     <group>
-      {/* Wooden pallet base: 3 skids + top deck (4 mm vertical clearance) */}
-      {[-0.44, 0, 0.44].map((x) => (
-        <mesh key={`skid-${x}`} position={[x, 0.05, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.12, 0.1, 1.04]} />
-          <meshStandardMaterial map={trim} roughness={0.92} />
-          <Outlines thickness={0.01} color={INK_OUTLINE} />
-        </mesh>
-      ))}
+      {/* Wooden pallet base: 3 instanced skids + top deck (4 mm vertical clearance) */}
+      <StaticInstanced instances={IBC_SKID_INSTANCES} castShadow receiveShadow>
+        <boxGeometry args={[0.12, 0.1, 1.04]} />
+        <meshStandardMaterial map={trim} roughness={0.92} />
+      </StaticInstanced>
       <mesh position={[0, 0.122, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.04, 0.036, 1.04]} />
         <meshStandardMaterial map={wood} roughness={0.9} />
@@ -1088,29 +1107,11 @@ function IbcWaterTank({
         <Outlines thickness={0.014} color={INK_OUTLINE} />
       </mesh>
 
-      {/* Galvanized steel grid cage (25 mm outside tank faces, bars butt cleanly at posts) */}
-      {cagePosts.map(([x, z], i) => (
-        <mesh key={`post-${i}`} position={[x, 0.626, z]} castShadow>
-          <boxGeometry args={[0.024, 0.96, 0.024]} />
-          <meshStandardMaterial color={cageColor} roughness={0.42} metalness={0.55} />
-        </mesh>
-      ))}
-      {ringYs.map((ry, ri) => (
-        <group key={`ring-${ri}`} position={[0, ry, 0]}>
-          {[-0.495, 0.495].map((z) => (
-            <mesh key={`z-${z}`} position={[0, 0, z]}>
-              <boxGeometry args={[0.966, 0.02, 0.02]} />
-              <meshStandardMaterial color={cageColor} roughness={0.42} metalness={0.55} />
-            </mesh>
-          ))}
-          {[-0.495, 0.495].map((x) => (
-            <mesh key={`x-${x}`} position={[x, 0, 0]}>
-              <boxGeometry args={[0.02, 0.02, 0.966]} />
-              <meshStandardMaterial color={cageColor} roughness={0.42} metalness={0.55} />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      {/* Galvanized steel grid cage (20 bars instanced into 1 draw call) */}
+      <StaticInstanced instances={IBC_CAGE_INSTANCES} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={cageColor} roughness={0.42} metalness={0.55} />
+      </StaticInstanced>
 
       {/* Stamped galvanized ID plate on front (+X) side of cage (5 mm proud of cage) */}
       <mesh position={[0.516, 0.72, 0]} castShadow>
@@ -1255,6 +1256,84 @@ function EvDayChart({ hours }: { hours: number }) {
     </figure>
   );
 }
+
+const STEPPING_STONE_INSTANCES: StaticInstanceTransform[] = [
+  [1.1, -0.266, 5.4],
+  [2.4, -0.266, 5.2],
+  [4.1, -0.266, 5.0],
+  [5.4, -0.266, 4.7],
+].map(([x, y, z], i) => ({
+  position: [x, y, z],
+  rotation: [-Math.PI / 2, 0, i * 0.65],
+}));
+
+const BOLLARD_COORDS: [number, number, number][] = [
+  [-1.85, -0.28, 5.8],
+  [0.65, -0.28, 6.2],
+  [-1.85, -0.28, 9.4],
+  [0.65, -0.28, 9.6],
+  [3.3, -0.28, 5.6],
+  [6.1, -0.28, 3.6],
+];
+const BOLLARD_POST_INSTANCES: StaticInstanceTransform[] = BOLLARD_COORDS.map(([x, y, z]) => ({
+  position: [x, y + 0.24, z],
+}));
+const BOLLARD_CAP_INSTANCES: StaticInstanceTransform[] = BOLLARD_COORDS.map(([x, y, z]) => ({
+  position: [x, y + 0.61, z],
+}));
+
+const POND_ROCK_ANGLES = [0, 0.72, 1.42, 2.15, 2.92, 3.78, 4.58, 5.42];
+function buildPondRockInstances(variant: 0 | 1): StaticInstanceTransform[] {
+  const out: StaticInstanceTransform[] = [];
+  POND_ROCK_ANGLES.forEach((a, i) => {
+    if (i % 2 !== variant) return;
+    const rx = Math.cos(a) * 2.12;
+    const rz = Math.sin(a) * 2.12;
+    const s = 0.76 + (i % 3) * 0.14;
+    const ry = 0.78 + ((i % 3) - 1) * 0.25;
+    const cy = Math.cos(ry);
+    const sy = Math.sin(ry);
+    // Back layer (local [0, 0, -0.05])
+    out.push({
+      position: [rx + sy * -0.05, 0.24 * s, rz + cy * -0.05],
+      rotation: [0, ry, 0],
+      scale: [0.92 * s, 0.68 * s, 1],
+    });
+    // Front layer (local [0.04, -0.03, 0.06], rotY +0.24)
+    out.push({
+      position: [rx + cy * 0.04 + sy * 0.06, 0.24 * s - 0.03, rz - sy * 0.04 + cy * 0.06],
+      rotation: [0, ry + 0.24, 0],
+      scale: [0.72 * s, 0.54 * s, 1],
+    });
+  });
+  return out;
+}
+const POND_ROCK_0_INSTANCES = buildPondRockInstances(0);
+const POND_ROCK_1_INSTANCES = buildPondRockInstances(1);
+
+const POND_REED_INSTANCES: StaticInstanceTransform[] = [
+  [-1.55, 0.52, -1.45, 0.65],
+  [1.62, 0.56, -1.32, 0.95],
+  [-1.85, 0.48, 0.95, 0.55],
+].map(([x, y, z, rot]) => ({
+  position: [x, y, z],
+  rotation: [0, rot, 0],
+}));
+
+const ROOF_PV_RAIL_INSTANCES: StaticInstanceTransform[] = [-1.95, -0.85].flatMap((rz) =>
+  [-0.32, 0.32].map((dz) => ({
+    position: [0, 0.13, rz + dz] as [number, number, number],
+  })),
+);
+const ROOF_PV_PANEL_INSTANCES: StaticInstanceTransform[] = [-1.95, -0.85].flatMap((rz) =>
+  [-3.56, -1.78, 0, 1.78, 3.56].map((px) => ({
+    position: [px, 0.185, rz] as [number, number, number],
+  })),
+);
+
+const TERRACE_SEAM_INSTANCES: StaticInstanceTransform[] = Array.from({ length: 9 }, (_, i) => ({
+  position: [-1.62 + i * 0.405, -0.035, 0],
+}));
 
 /**
  * Rural Solarpunk grounds surrounding Menno's studio.
@@ -1518,57 +1597,38 @@ export function SolarpunkProperty({
         <planeGeometry args={[2.1, 7.3]} />
         <meshStandardMaterial map={flagstoneTex} color={evening ? '#7D8A92' : '#ffffff'} roughness={0.94} />
       </mesh>
-      {/* Cut-paper stepping stones branching to the herb spiral & pond */}
-      {[
-        [1.1, -0.266, 5.4],
-        [2.4, -0.266, 5.2],
-        [4.1, -0.266, 5.0],
-        [5.4, -0.266, 4.7],
-      ].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]} rotation={[-Math.PI / 2, 0, i * 0.65]} receiveShadow>
-          <planeGeometry args={[0.88, 0.88]} />
-          <meshStandardMaterial
-            map={steppingStoneTex}
-            color={evening ? '#849098' : '#ffffff'}
-            alphaTest={0.45}
-            roughness={0.94}
-          />
-        </mesh>
-      ))}
+      {/* Cut-paper stepping stones branching to the pond */}
+      <StaticInstanced instances={STEPPING_STONE_INSTANCES} receiveShadow>
+        <planeGeometry args={[0.88, 0.88]} />
+        <meshStandardMaterial
+          map={steppingStoneTex}
+          color={evening ? '#849098' : '#ffffff'}
+          alphaTest={0.45}
+          roughness={0.94}
+        />
+      </StaticInstanced>
 
       {/* === Warm Solar Garden Path Bollards (fade on organically one by one at dusk) === */}
-      {[
-        [-1.85, -0.28, 5.8],
-        [0.65, -0.28, 6.2],
-        [-1.85, -0.28, 9.4],
-        [0.65, -0.28, 9.6],
-        [3.3, -0.28, 5.6],
-        [6.1, -0.28, 3.6],
-      ].map(([x, y, z], i) => (
-        <group key={i} position={[x, y, z]}>
-          {/* Dark timber/metal bollard post */}
-          <mesh position={[0, 0.24, 0]} castShadow>
-            <cylinderGeometry args={[0.055, 0.065, 0.48, 8]} />
-            <meshToonMaterial color="#3b332d" gradientMap={grad} />
-          </mesh>
-          {/* Warm glowing lantern head */}
-          <mesh position={[0, 0.52, 0]}>
-            <cylinderGeometry args={[0.075, 0.065, 0.14, 10]} />
-            <meshStandardMaterial
-              ref={(el) => {
-                bollardMatsRef.current[i] = el;
-              }}
-              color="#fff1c4"
-              emissive="#ffbc59"
-              emissiveIntensity={0.2}
-            />
-          </mesh>
-          {/* Tiny solar cap */}
-          <mesh position={[0, 0.61, 0]}>
-            <cylinderGeometry args={[0.095, 0.095, 0.035, 10]} />
-            <meshToonMaterial color="#2f2a27" gradientMap={grad} />
-          </mesh>
-        </group>
+      <StaticInstanced instances={BOLLARD_POST_INSTANCES} castShadow>
+        <cylinderGeometry args={[0.055, 0.065, 0.48, 8]} />
+        <meshToonMaterial color="#3b332d" gradientMap={grad} />
+      </StaticInstanced>
+      <StaticInstanced instances={BOLLARD_CAP_INSTANCES}>
+        <cylinderGeometry args={[0.095, 0.095, 0.035, 10]} />
+        <meshToonMaterial color="#2f2a27" gradientMap={grad} />
+      </StaticInstanced>
+      {BOLLARD_COORDS.map(([x, y, z], i) => (
+        <mesh key={i} position={[x, y + 0.52, z]}>
+          <cylinderGeometry args={[0.075, 0.065, 0.14, 10]} />
+          <meshStandardMaterial
+            ref={(el) => {
+              bollardMatsRef.current[i] = el;
+            }}
+            color="#fff1c4"
+            emissive="#ffbc59"
+            emissiveIntensity={0.2}
+          />
+        </mesh>
       ))}
 
       {/* Warm evening garden & greenhouse pools of light (mounted at dusk at intensity 0, then staggered fade-in) */}
@@ -1852,43 +1912,38 @@ export function SolarpunkProperty({
             <circleGeometry args={[2.06, 32]} />
             <GhibliWaterMaterial circular />
           </mesh>
-          {/* 8 layered cut-paper river rocks around the bank */}
-          {[0, 0.72, 1.42, 2.15, 2.92, 3.78, 4.58, 5.42].map((a, i) => {
-            const rx = Math.cos(a) * 2.12;
-            const rz = Math.sin(a) * 2.12;
-            const s = 0.76 + (i % 3) * 0.14;
-            const tex = rockTex[i % 2];
-            const tint = evening ? '#82909A' : '#ffffff';
-            return (
-              <group key={i} position={[rx, 0.24 * s, rz]} rotation={[0, 0.78 + (i % 3 - 1) * 0.25, 0]}>
-                <mesh position={[0, 0, -0.05]} castShadow receiveShadow>
-                  <planeGeometry args={[0.92 * s, 0.68 * s]} />
-                  <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
-                </mesh>
-                <mesh position={[0.04, -0.03, 0.06]} rotation={[0, 0.24, 0]} castShadow receiveShadow>
-                  <planeGeometry args={[0.72 * s, 0.54 * s]} />
-                  <meshStandardMaterial map={tex} color={tint} alphaTest={0.45} roughness={0.92} side={THREE.DoubleSide} />
-                </mesh>
-              </group>
-            );
-          })}
+          {/* 8 layered cut-paper river rocks around the bank (instanced per texture variant) */}
+          <StaticInstanced instances={POND_ROCK_0_INSTANCES} castShadow receiveShadow>
+            <planeGeometry args={[1, 1]} />
+            <meshStandardMaterial
+              map={rockTex[0]}
+              color={evening ? '#82909A' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
+          </StaticInstanced>
+          <StaticInstanced instances={POND_ROCK_1_INSTANCES} castShadow receiveShadow>
+            <planeGeometry args={[1, 1]} />
+            <meshStandardMaterial
+              map={rockTex[1]}
+              color={evening ? '#82909A' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
+          </StaticInstanced>
           {/* 3 upright cut-paper cattail & reed tufts along the back/side edges */}
-          {[
-            [-1.55, 0.52, -1.45, 0.65],
-            [1.62, 0.56, -1.32, 0.95],
-            [-1.85, 0.48, 0.95, 0.55],
-          ].map(([x, y, z, rot], i) => (
-            <mesh key={`reed-${i}`} position={[x, y, z]} rotation={[0, rot, 0]} castShadow>
-              <planeGeometry args={[0.92, 1.15]} />
-              <meshStandardMaterial
-                map={reedTex}
-                color={evening ? '#7D8E98' : '#ffffff'}
-                alphaTest={0.45}
-                roughness={0.92}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
-          ))}
+          <StaticInstanced instances={POND_REED_INSTANCES} castShadow>
+            <planeGeometry args={[0.92, 1.15]} />
+            <meshStandardMaterial
+              map={reedTex}
+              color={evening ? '#7D8E98' : '#ffffff'}
+              alphaTest={0.45}
+              roughness={0.92}
+              side={THREE.DoubleSide}
+            />
+          </StaticInstanced>
           {/* Cut-paper floating lily pads (one with cream/sun water-lily blossom) */}
           <mesh position={[-0.42, 0.025, 0.35]} rotation={[-Math.PI / 2, 0, 0.4]}>
             <planeGeometry args={[0.78, 0.78]} />
@@ -2306,23 +2361,14 @@ export function SolarpunkProperty({
                   </mesh>
                   {/* Rooftop solar array (2 x 5 panels) on aluminium rails, upper part of the slope.
                       Rails sit 4 mm+ above the tiles and panels above the rails: no coplanar faces. */}
-                  {[-1.95, -0.85].map((rz) => (
-                    <group key={`pv-row-${rz}`}>
-                      {[-0.32, 0.32].map((dz) => (
-                        <mesh key={`rail-${dz}`} position={[0, 0.13, rz + dz]}>
-                          <boxGeometry args={[8.95, 0.05, 0.06]} />
-                          <meshStandardMaterial color="#b9bec4" roughness={0.5} metalness={0.4} />
-                        </mesh>
-                      ))}
-                      {[-3.56, -1.78, 0, 1.78, 3.56].map((px) => (
-                        <mesh key={`pv-${px}`} position={[px, 0.185, rz]} castShadow receiveShadow>
-                          <boxGeometry args={[1.7, 0.05, 1.02]} />
-                          <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
-                          <Outlines thickness={0.01} color={INK_OUTLINE} />
-                        </mesh>
-                      ))}
-                    </group>
-                  ))}
+                  <StaticInstanced instances={ROOF_PV_RAIL_INSTANCES}>
+                    <boxGeometry args={[8.95, 0.05, 0.06]} />
+                    <meshStandardMaterial color="#b9bec4" roughness={0.5} metalness={0.4} />
+                  </StaticInstanced>
+                  <StaticInstanced instances={ROOF_PV_PANEL_INSTANCES} castShadow receiveShadow>
+                    <boxGeometry args={[1.7, 0.05, 1.02]} />
+                    <meshStandardMaterial map={paperSolarTex} roughness={0.55} metalness={0.12} />
+                  </StaticInstanced>
                   {/* Cream linen cut-paper fascia board along the eave */}
                   <mesh position={[0, -0.06, 3.56]}>
                     <boxGeometry args={[12.56, 0.24, 0.08]} />
@@ -2439,12 +2485,10 @@ export function SolarpunkProperty({
                   <meshStandardMaterial map={paperWoodHoney} roughness={0.9} />
                   <Outlines thickness={0.016} color={INK_OUTLINE} />
                 </mesh>
-                {Array.from({ length: 9 }).map((_, i) => (
-                  <mesh key={i} position={[-1.62 + i * 0.405, -0.035, 0]}>
-                    <boxGeometry args={[0.025, 0.01, 8.76]} />
-                    <meshStandardMaterial color={PAPER_PALETTE.walnutDeep} roughness={0.92} />
-                  </mesh>
-                ))}
+                <StaticInstanced instances={TERRACE_SEAM_INSTANCES}>
+                  <boxGeometry args={[0.025, 0.01, 8.76]} />
+                  <meshStandardMaterial color={PAPER_PALETTE.walnutDeep} roughness={0.92} />
+                </StaticInstanced>
                 {/* Posts + beam */}
                 {[-4.15, 0, 4.15].map((z) => (
                   <mesh key={z} position={[-1.65, 1.5, z]} castShadow>

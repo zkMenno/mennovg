@@ -26,12 +26,29 @@ Profile and optimize the 3D scene so `menno.vg` runs buttery smooth (steady 60 f
 - Keep `AGENTS.md` §5 constraints intact: camera `near = 0.5`, do not enable `logarithmicDepthBuffer`.
 
 ## Handoff Notes (Builder)
-- **Commit SHA:** ``
-- **Before metrics (draw calls / triangles / fps):**
-- **After metrics (draw calls / triangles / fps):**
+- **Commit SHA:** `(see branch t-011-performance-smoothness head)`
+- **Before metrics (1440x900 desktop, `?cam-probe` `renderer.info`):**
+  - Studio load view: `547` draw calls, `39,936` triangles, `52` textures, `550` geometries, `32` programs, `dpr = 1`
+  - Exterior view (`F`): `762` draw calls, `55,340` triangles, `72` textures, `812` geometries, `37` programs, `dpr = 1`
+- **After metrics (1440x900 desktop, `?cam-probe` `renderer.info`):**
+  - Studio load view: `470` draw calls (`-77`, `-14.1%`), `40,154` triangles, `52` textures, `468` geometries (`-82`), `36` programs, `dpr = 1`
+  - Exterior view (`F`): `614` draw calls (`-148`, `-19.4%`), `55,456` triangles, `72` textures, `642` geometries (`-170`), `42` programs, `dpr = 1`
 - **What changed:**
+  - **Performance (`src/scene/**`):**
+    - Added reusable `src/scene/StaticInstanced.tsx` and instanced repeated static props with zero visual change: IBC tank steel cages + pallet skids (`SolarpunkProperty.tsx`, -72 calls across 3 tanks), rooftop solar panels + rails (-22 calls), pond river rocks + reeds (-16 calls), solar path bollard posts + caps (-10 calls), terrace deck plank seams (-8 calls), stepping stones (-3 calls), D&D dining chairs + character sheets (`StationDnD.tsx`, -30 calls), Studio acoustic wall slats + track spots (`Room.tsx`, -22 calls), kitchen island cabinet panels/handles + bar stool legs (`StationGarden.tsx`, -11 calls).
+    - `useFrame` & textures: guarded `StationWrapper.tsx` `setPinMuted`/`setPinSeen` with refs and skipped idle `canSeePoint` raycasts when the camera pose hasn't moved; skipped idle `timeState.hours` material updates in `Clouds.tsx`, `Room.tsx`, `StationGarden.tsx`, `StationEV.tsx`; cached 2D canvas context in `CodingTv.tsx`, skipped redraws when `!interactive` or `document.hidden`, and throttled cadence from 0.45s to 0.65s; cached `createPlasterWallTexture()` in `textures.ts`; reduced shadow map cadence in `PerformanceGovernor.tsx` to 20Hz on high (stride 3) and 15Hz on medium (stride 4). Preserved `near = 0.5`, no `logarithmicDepthBuffer`, and existing `tierDpr` caps (1.5 high, 1.15 medium, 1 phone/low).
+  - **#116 Two-finger twist (`src/scene/CameraRig.tsx`):** flipped twist delta sign from `-d` to `d` in `applyAxisAngle(THREE.Object3D.DEFAULT_UP, d)` so a clockwise screen twist orbits the camera CCW around +Y and rotates the room clockwise with the fingers (matching Google Maps). Pan and pinch already match Google Maps and were left untouched.
+  - **#117 DT pin idle jitter (`src/App.tsx`):** diagnosed as a self-sustaining 1 px oscillation (`translate: -98px <-> -99px` on every frame) caused by three compounding bugs in `usePinLayout`: (1) `offsets` stored unrounded floats while `anchor.style.translate` wrote `Math.round()`, feeding a +/-0.45 px error back across the 0.5 rounding boundary; (2) writing `anchor.style.translate` triggered the `MutationObserver` watching `style` on `.scene-pin-anchor`, extending `settleUntil` forever; (3) reading `getBoundingClientRect()` during `transition: translate 0.16s ease` subtracted target offset instead of live rendered translate. Fixed by parsing live `getComputedStyle(anchor).translate`, rounding offsets to whole pixels before storing, adding 4 px hysteresis for valid existing nudges, and calling `observer.takeRecords()` after writes to drain self-mutations.
+  - **#118 Expanded phone pin CTA (`src/scene/StationWrapper.tsx`, `src/index.css`):** added a touch-only (`@media (pointer: coarse)`) 44 px accent-blue (`#2f62a0`) button row at the bottom of expanded pins: `"Open project →"` (DT, GL, EV) and `"Open About me →"` (Menno), arrow right. Wrapped description + CTA in `.scene-pin__more-inner` so `0fr -> 1fr` collapses cleanly; desktop pins are unchanged and second tap anywhere on the expanded pin still opens the station.
 - **Verified how:**
+  - `npm run build` (`tsc && vite build`) and `npm test` (5/5) pass cleanly.
+  - Headless Chrome (`?cam-probe`) before/after `renderer.info` and side-by-side 1440x900 screenshots (`collab/reviews/T-011/before-*.png`, `after-*.png`) confirm zero visual change.
+  - Synthetic two-finger +45 deg (+0.785 rad) clockwise twist at 390x844: before `azimuth 0.768 -> -0.017` (`-0.785`), after `azimuth 0.768 -> 1.553` (`+0.785`).
+  - DT pin (`[data-pin="dnd"]`) over 120 idle frames at 390x844: before `uniqueCount: 2` (`208.55,615.75` <-> `207.55,615.75`), after `uniqueCount: 1` (`207.55,615.75` on all 120/120 frames).
+  - Expanded DT and Menno phone pin screenshots (`collab/reviews/T-011/after-phone-dt-expanded.png`, `after-phone-me-expanded.png`): both `340 x 44 px`, `#2f62a0`, exact copy, fully inside 390x844 viewport.
 - **Caveats / follow-ups:**
+  - Headless Chrome runs on SwiftShader (CPU WebGL), so real-GPU 60 fps pacing should be spot-checked on desktop/laptop hardware.
+  - `?cam-probe` now also exposes read-only `rendererInfo()` on `window.__mennovgProbe` (zero overhead when `?cam-probe` is absent).
 
 ## Review (Reviewer — prefer different model family)
 - **Reviewer:** ``
