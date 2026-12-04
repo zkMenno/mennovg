@@ -188,7 +188,11 @@ export function StationWrapper({
               } ${wide ? 'scene-pin--wide' : ''} ${expanded ? 'scene-pin--expanded' : ''}`}
               data-pin={id}
               aria-expanded={compact ? expanded : undefined}
-              aria-label={`${station.hoverVerb}: ${station.pinDescription}`}
+              aria-label={
+                station.pinBadge
+                  ? `${station.hoverVerb} ${station.pinBadge.label}: ${station.pinDescription}`
+                  : `${station.hoverVerb}: ${station.pinDescription}`
+              }
               onClick={(e) => {
                 e.stopPropagation();
                 // Phones (T-038 #100): first tap expands the compact pin, second tap opens it.
@@ -233,9 +237,10 @@ export function StationWrapper({
 
 function PinIcon({ icon }: { icon: StationPinIcon }) {
   if (icon.kind === 'image') {
+    const size = icon.round ? 34 : 25;
     return (
       <span className={`scene-pin__icon ${icon.round ? 'scene-pin__icon--photo' : ''}`}>
-        <img src={icon.src} alt="" draggable={false} />
+        <img src={icon.src} alt="" width={size} height={size} draggable={false} />
       </span>
     );
   }
