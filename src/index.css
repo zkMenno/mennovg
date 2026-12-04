@@ -752,29 +752,41 @@ body,
   text-align: left;
 }
 
-/* One-sentence description that opens under the label on hover or keyboard focus.
-   The text is laid out at its final width from the start, so it never re-wraps while
-   the box grows; only the clip (rows + max-width) animates. */
+/* One-sentence description that opens under the label on hover or keyboard focus (T-034 #90).
+   Card width = the wider of the label row and the description, capped at --pin-max (396px).
+   The description is laid out at its final width from the start (one line, or the cap), so it
+   never re-wraps while the box grows; only the clip (rows + width) animates. It also stretches
+   to the row width when the row is the wider one, so the text always fills the card. */
+.scene-pin {
+  --pin-max: 396px;
+  /* Card padding (6 + 19) + border (1.5 x 2) */
+  --pin-desc-max: calc(var(--pin-max) - 28px);
+  max-width: var(--pin-max);
+  interpolate-size: allow-keywords;
+}
+
 .scene-pin__more {
   display: grid;
   grid-template-rows: 0fr;
-  /* Real width (not just max-width): short pins like "Talk to Menno" must grow to fit the text. */
+  justify-self: stretch;
   width: 0;
-  max-width: 0;
+  min-width: 0;
   opacity: 0;
   overflow: hidden;
   transition:
     grid-template-rows 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
     width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
-    max-width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.18s ease;
 }
 
 .scene-pin__desc {
   min-height: 0;
-  width: 264px;
+  width: max-content;
+  max-width: var(--pin-desc-max);
+  min-width: 100%;
   padding: 6px 2px 4px 47px;
   white-space: normal;
+  text-wrap: pretty;
   text-align: left;
   font-size: 14px;
   font-weight: 500;
@@ -785,28 +797,14 @@ body,
 .scene-pin--hover .scene-pin__more,
 .scene-pin:focus-visible .scene-pin__more {
   grid-template-rows: 1fr;
-  width: 264px;
-  max-width: 264px;
+  width: max-content;
+  min-width: 100%;
   opacity: 1;
 }
 
-/* Wider description card (Talk to Menno, T-027): the sentence fits on 2 lines. */
-.scene-pin--wide .scene-pin__desc {
-  width: 396px;
-}
-
-.scene-pin--wide.scene-pin--hover .scene-pin__more,
-.scene-pin--wide:focus-visible .scene-pin__more {
-  width: 396px;
-  max-width: 396px;
-}
-
 @media (max-width: 640px) {
-  .scene-pin--wide .scene-pin__desc,
-  .scene-pin--wide.scene-pin--hover .scene-pin__more,
-  .scene-pin--wide:focus-visible .scene-pin__more {
-    width: 264px;
-    max-width: 264px;
+  .scene-pin {
+    --pin-desc-max: 264px;
   }
 }
 
@@ -824,14 +822,19 @@ body,
 }
 
 .scene-pin--active {
-  background: linear-gradient(180deg, #c46b4c, #a9563a);
+  background: linear-gradient(180deg, #3a72b5, #2f62a0);
   color: #fdf9f4;
   border-color: rgba(255, 255, 255, 0.35);
 }
 
 .scene-pin--active::after {
-  background: #a9563a;
+  background: #2f62a0;
   border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* An upward stem meets the top of the gradient. */
+.scene-pin--active.scene-pin--arrow-top::after {
+  background: #3a72b5;
 }
 
 .scene-pin--active .scene-pin__desc {
@@ -884,7 +887,8 @@ body,
 }
 
 .scene-pin--active .scene-pin__dot {
-  background: #d7f5df;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3453,9 +3457,9 @@ body:has(.scene-pin:hover) .cursor-tooltip {
 }
 
 .admin-bar__btn.is-active {
-  background: #d87b48;
-  border-color: #f1a774;
-  color: #1f1712;
+  background: #2f62a0;
+  border-color: #6f9bd1;
+  color: #ffffff;
   font-weight: 600;
 }
 

@@ -19,6 +19,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Not touched, flag for Menno:** GL `tag` still reads 'Recent Build: Open-Source Web App' (outside the status/pinBadge fields I own). Other em dashes remain in `llms.txt` / `index.html` title, meta and intro lines.
 - **Screenshots:** [`tasks/T-034/`](tasks/T-034/) (headless SwiftShader, 1440x900).
 - **Action needed:** merge + deploy. No separate review.
+- **Round 2 (#90-#93, same branch):**
+  - **#90 pin cards:** fixed 264px description width gone; card = wider of label row and description, capped at 396px (`--pin-max`), description stretches to the card and gets `text-wrap: pretty`. Width still animates (`interpolate-size`, Chromium; other browsers snap open). Phones keep the 264px description cap. `.scene-pin--wide` CSS folded in; the class is still set in `StationWrapper.tsx` (not my file) and is now a no-op, safe to drop later. Measured: 1280 all cards 395px, text 7-11px from the inner edge (EV 36px: "lifestyle," doesn't fit), DT 2 lines; 390: 10-41px, the larger gaps are word-wrap leftovers, not empty halves. No card ends on a single word.
+  - **#91 active pin:** gradient #3a72b5 -> #2f62a0, arrow #2f62a0 (upward stem #3a72b5 so it meets the gradient top), white dot on the badge. Hue scan of all UI CSS: also swapped `.admin-bar__btn.is-active` #d87b48 to blue. Left alone: walnut tablet frame browns and the admin error red #b42d25.
+  - **#92 DM:** black `japanese-bun` (#1c1a1d), no beanie, no beard, skin #eac7a0, teal shirt #3d6b68, same face construction. **Kept rect glasses:** Menno already wears the round tortoise + gold-bridge pair (the default style), so round on the DM would have made them match. Round vs rect still holds, the other way round.
+  - **#93 player 4:** stubble removed (hasBeard + beardColor), nothing else.
+  - **Screenshots 09-14:** pins at 1280/390 (pins off-screen at 390 skipped), active pins Light/Dark, Menno vs DM (load view + sprite heads), player 4 face (sprite texture: his face points away from the load camera).
+  - Also touched: `src/index.css` (`.scene-pin*` + the admin button line), `src/scene/StationDnD.tsx`.
 
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] T-030b About Me polish + Menno's live feedback (4 Dec, 03:09-03:21)
 - **Branch:** `t-030b-about-polish` from `main` @ `8283af3`. Build green.
