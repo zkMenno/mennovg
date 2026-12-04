@@ -170,7 +170,7 @@ export const STATIONS: Record<StationId, StationData> = {
     links: [
       {
         label: 'Resume',
-        href: 'https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit',
+        href: 'https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit?usp=sharing',
         external: true,
       },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mennovg/', external: true },

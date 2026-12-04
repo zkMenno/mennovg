@@ -38,7 +38,7 @@ export const CONTACT_LINKS: ContactLink[] = [
   {
     label: 'Resume',
     detail: 'View my CV',
-    href: 'https://docs.google.com/document/d/1ATlf-6SjqPYJw80JMXzw02fpAdhrwMg0YyeET9B5_L8/edit?tab=t.0',
+    href: 'https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit?usp=sharing',
     icon: 'resume',
     external: true,
   },
