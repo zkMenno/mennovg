@@ -27,7 +27,7 @@ Profile and optimize the 3D scene so `menno.vg` runs buttery smooth (steady 60 f
 
 ## Handoff Notes (Builder)
 - **Builder:** Claude Opus 5.5 (Claude Code), 2026-12-04, branch `t-011-performance-smoothness`
-- **Commit SHA:** see `collab/INBOX.md` handoff (branch head)
+- **Commit SHA:** `fa5487b` (code + evidence), handoff notes in the follow-up commit
 - **How measured:** `collab/reviews/T-011/measure.mjs` on built `dist/`, headless Chrome + SwiftShader, 1440x900 at dpr 1, tier `high` (2048 shadow map, bloom on), theme pinned with N, numbers summed over every render pass in a frame (`?perf-probe`, new read-only hook in `src/scene/PerfProbe.tsx`). "Before" is `main` 803f5db plus only the probe. Raw JSON: `collab/reviews/T-011/{before,after}-metrics.json`.
 
 | | Studio before | Studio after | Exterior before | Exterior after |
