@@ -232,6 +232,22 @@
         0%, 19.9% { opacity: 1; }
         20%, 100% { opacity: 0; }
       }
+      /* Safety net (CSS only, the CSP blocks inline scripts): if the site has not started after 15 s,
+         offer a reload instead of an endless loader. Hidden for good once the app hides #boot-loader. */
+      .boot-stuck {
+        margin: 6px 0 0;
+        font-size: 0.95rem;
+        opacity: 0;
+        visibility: hidden;
+        animation: boot-stuck-show 0.4s ease 15s forwards;
+      }
+      .boot-stuck a {
+        color: #3b6ea8;
+        font-weight: 600;
+      }
+      @keyframes boot-stuck-show {
+        to { opacity: 1; visibility: visible; }
+      }
       /* Visual only: real progress takes over as soon as the scene reports it. */
       @keyframes boot-creep {
         from { width: 4%; }
@@ -306,6 +322,7 @@
       <div class="boot-track">
         <div id="boot-bar" class="boot-bar"></div>
       </div>
+      <p class="boot-stuck">Taking longer than usual? <a href="/">Reload the page</a></p>
     </div>
     <div id="root">
       <!-- SEO_FALLBACK_START -->
