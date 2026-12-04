@@ -86,8 +86,9 @@ export function StationWrapper({
   useFrame(({ camera, scene }, delta) => {
     if (!showPin) return;
     const muted =
-      !sources.current.pin && !sources.current.mesh && (sceneBus.pointerOnTarget || sceneBus.hovered !== null) &&
-      sceneBus.hovered !== id;
+      sceneBus.selected !== null ||
+      (!sources.current.pin && !sources.current.mesh && (sceneBus.pointerOnTarget || sceneBus.hovered !== null) &&
+        sceneBus.hovered !== id);
     if (muted !== pinMutedRef.current) {
       pinMutedRef.current = muted;
       setPinMuted(muted);
@@ -203,22 +204,23 @@ export function StationWrapper({
           {/* Anchored at the stem tip (not centred), so the pin grows away from its prop
               when the description opens instead of sliding over it. */}
           <div
-            className={`scene-pin-anchor ${arrowTop ? 'scene-pin-anchor--top' : ''}`}
+            className={`scene-pin-anchor ${arrowTop ? 'scene-pin-anchor--top' : ''} ${
+              active ? 'scene-pin-anchor--zooming' : ''
+            }`}
             style={{
-              opacity: pinSeen && !pinMuted ? 1 : 0,
-              pointerEvents: pinSeen && !pinMuted ? undefined : 'none',
+              opacity: pinSeen && !pinMuted && !active ? 1 : 0,
+              pointerEvents: pinSeen && !pinMuted && !active ? undefined : 'none',
               visibility: pinSeen ? undefined : 'hidden',
-              transition: 'opacity 140ms ease',
             }}
-            aria-hidden={pinSeen ? undefined : true}
+            aria-hidden={pinSeen && !active ? undefined : true}
           >
             <button
               type="button"
-              className={`scene-pin ${active ? 'scene-pin--active' : ''} ${
-                isHovering ? 'scene-pin--hover' : ''
-              } ${station.pinBadge?.featured ? 'scene-pin--featured' : ''} ${
-                arrowTop ? 'scene-pin--arrow-top' : ''
-              } ${wide ? 'scene-pin--wide' : ''} ${expanded ? 'scene-pin--expanded' : ''}`}
+              className={`scene-pin ${isHovering ? 'scene-pin--hover' : ''} ${
+                station.pinBadge?.featured ? 'scene-pin--featured' : ''
+              } ${arrowTop ? 'scene-pin--arrow-top' : ''} ${wide ? 'scene-pin--wide' : ''} ${
+                expanded ? 'scene-pin--expanded' : ''
+              }`}
               data-pin={id}
               aria-expanded={compact ? expanded : undefined}
               aria-label={

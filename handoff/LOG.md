@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Feedback hub: pin fade-out on click, 0G link, focus card spacing
+- Removed blue `.scene-pin--active` styling in `src/index.css` and `src/scene/StationWrapper.tsx`; clicking a station now fades its pin out smoothly (380 ms ease-out, none under reduced motion) while zooming in and mutes the other pins while a station is selected.
+- Updated the AI QA & evaluation proof link in `src/data/stations.ts` from `https://0g.ai` to `https://app.0g.ai`.
+- Added a blank line (`\n\n`) before the last sentence in the Product building and AI QA & evaluation focus cards (`src/data/stations.ts`), rendered via existing `RichText` in `src/components/AboutMe.tsx` with `10px` paragraph spacing in `src/components/about.css`.
+- Verified `npm test` (8/8) and `npm run build` (`tsc && vite build`), pushed to `main`, and deployed `dist/*` (without `.br`/`.zst`/`.gz` sidecars) via `AppInfra` PR.
+- Files touched: `src/scene/StationWrapper.tsx`, `src/index.css`, `src/data/stations.ts`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | T-043: Full ponytail audit and fixes
 - Full read-only audit saved in `collab/tasks/T-043-ponytail-audit.md`; then applied all Fix now and Next wave fixes (-2,200+ net lines, -1.2 MB unused legacy assets, render-blocking `index.css` trimmed by ~18 KB).
 - Fixed `StudioCanvas` / `PerformanceGovernor` frameloop conflict, `soundscape.playSfx()` silence after 2 min in Auto mode, `DetailDrawer` modal focus trap (`useDialogFocusTrap.ts`), `StationWrapper` CMS overrides, `contentStore` save rollback + stale closures, `AdminOverlay` objectURL leak, `SceneErrorBoundary` markdown `**`, and WebGL disposal in `HoverHighlighter` + `Room`.

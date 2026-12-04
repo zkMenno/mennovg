@@ -154,7 +154,7 @@ export const STATIONS: Record<StationId, StationData> = {
       {
         id: 'product-building',
         title: 'Product building',
-        line: 'Specs, UX flows and working apps, shipped with AI agents from first sketch to live beta. I make the product calls; the agents write the code.',
+        line: 'Specs, UX flows and working apps, shipped with AI agents from first sketch to live beta.\n\nI make the product calls; the agents write the code.',
         proof: 'GardenLayer, Dungeon Tracker, EV Shortlist',
         proofParts: [
           { label: 'GardenLayer', href: 'https://app.gardenlayer.com' },
@@ -167,9 +167,9 @@ export const STATIONS: Record<StationId, StationData> = {
       {
         id: 'ai-qa',
         title: 'AI QA & evaluation',
-        line: 'Testing AI output and LLM answers, with bug reports backed by evidence. Anything touching stored data, sign-in or privacy waits for my sign-off.',
+        line: 'Testing AI output and LLM answers, with bug reports backed by evidence.\n\nAnything touching stored data, sign-in or privacy waits for my sign-off.',
         proof: 'QA tester at 0G.ai, 50+ issues',
-        proofParts: ['QA tester at ', { label: '0G.ai', href: 'https://0g.ai' }, ', 50+ issues'],
+        proofParts: ['QA tester at ', { label: '0G.ai', href: 'https://app.0g.ai' }, ', 50+ issues'],
       },
       {
         id: 'ai-workflow',
