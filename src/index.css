@@ -10,9 +10,10 @@
   --border: rgba(74, 58, 43, 0.14);
   --text: #2a221c;
   --text-muted: #65574b;
-  --accent: #b85f41;
-  --accent-hover: #9f4f34;
-  --accent-text: #fdf9f4;
+  /* Accent is deep blue (Menno, 3 Dec 2026: no terracotta; it blends into the wood). */
+  --accent: #2f62a0;
+  --accent-hover: #26518a;
+  --accent-text: #ffffff;
   /* Tablet shell accent (T-016): calm blue, used for every accent inside the project tablet. */
   --tablet-accent: #3b6ea8;
   --tablet-accent-hover: #2f5a8c;
@@ -28,9 +29,9 @@
   --border: rgba(242, 230, 212, 0.22);
   --text: #f6f1e9;
   --text-muted: #d0c8bd;
-  --accent: #e8946e;
-  --accent-hover: #f2a480;
-  --accent-text: #1b1612;
+  --accent: #8ab6e8;
+  --accent-hover: #a6c8ef;
+  --accent-text: #0f1a26;
   --tablet-accent: #8ab6e8;
   --tablet-accent-hover: #a6c8ef;
   --tablet-accent-text: #0f1a26;
@@ -169,14 +170,81 @@ body,
 .hud-btn--cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px 10px 16px;
-  font-size: 0.95rem;
+  gap: 9px;
+  min-height: 46px;
+  padding: 11px 22px 11px 17px;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.01em;
+  /* Leaf-green CTA (Menno, 3 Dec 2026): blue stays the site accent, but Get in touch
+     gets its own colour so it pops off the wood. Dark ink rim = paper-cutout edge. */
+  border: 0;
+  color: #ffffff;
+  /* Paper texture: fibre grain (inline SVG noise, CSP-safe data URI), faint laid lines, top sheen. */
+  --cta-paper: #2f7a3e;
+  background-color: var(--cta-paper);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 52%),
+    repeating-linear-gradient(-12deg, rgba(10, 40, 16, 0.07) 0 1px, transparent 1px 5px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.16 0 0 0 0 0.06 0 0 0 0.3 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: auto, auto, 140px 140px;
+  text-shadow: 0 1px 0 rgba(12, 40, 18, 0.55);
   box-shadow:
-    0 0 0 3px rgba(184, 95, 65, 0.18),
-    0 10px 26px rgba(184, 95, 65, 0.32);
+    inset 0 -2px 0 rgba(10, 40, 16, 0.35),
+    0 0 0 2.5px #16301c,
+    0 4px 0 2.5px #16301c,
+    0 0 0 6px rgba(205, 238, 190, 0.6),
+    0 14px 28px rgba(16, 40, 22, 0.42);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.hud-btn--cta:hover,
+.hud-btn--cta.is-open {
+  --cta-paper: #378a47;
+  background-color: var(--cta-paper);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Pressed: the sheet sinks onto its ink edge. */
+.hud-btn--cta:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 -1px 0 rgba(10, 40, 16, 0.35),
+    0 0 0 2.5px #16301c,
+    0 1px 0 2.5px #16301c,
+    0 0 0 6px rgba(205, 238, 190, 0.6),
+    0 6px 14px rgba(16, 40, 22, 0.36);
+}
+
+.hud-btn--cta:focus-visible {
+  outline: 2px solid var(--tablet-accent);
+  outline-offset: 6px;
+}
+
+.theme-evening .hud-btn--cta {
+  --cta-paper: #3a8a49;
+  color: #ffffff;
+  box-shadow:
+    inset 0 -2px 0 rgba(10, 40, 16, 0.4),
+    0 0 0 2.5px rgba(6, 18, 9, 0.95),
+    0 4px 0 2.5px rgba(6, 18, 9, 0.95),
+    0 0 0 6px rgba(140, 210, 140, 0.35),
+    0 14px 28px rgba(0, 0, 0, 0.5);
+}
+
+.theme-evening .hud-btn--cta:hover,
+.theme-evening .hud-btn--cta.is-open {
+  --cta-paper: #43995a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-btn--cta,
+  .hud-btn--cta:hover,
+  .hud-btn--cta:active {
+    transform: none;
+    transition: none;
+  }
 }
 
 .hud-btn--cta .hud-icon {
@@ -440,6 +508,92 @@ body,
   white-space: nowrap;
 }
 
+/* === Light popup (T-022c): Day cycle / Auto / Day / Evening === */
+.hud-btn--pop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud-btn--pop.is-open {
+  background: var(--surface-strong);
+}
+
+.hud-btn__clock {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.hud-caret {
+  width: 6px;
+  height: 6px;
+  margin: -3px 1px 0 2px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.6;
+  transition: transform 0.16s ease;
+}
+
+.hud-btn--pop.is-open .hud-caret {
+  transform: translateY(3px) rotate(-135deg);
+}
+
+.hud-menu__heading {
+  padding: 6px 8px 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hud-menu__item--option {
+  min-height: 48px;
+}
+
+.hud-menu__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hud-menu__hint {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.hud-menu__check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+}
+
+.hud-menu__item--option.is-active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.hud-menu__item--option.is-active .hud-menu__check {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 4px, transparent 4.5px);
+}
+
+.hud-menu__item--option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-caret {
+    transition: none;
+  }
+}
+
 /* === Phone HUD (T-022b): hamburger top-right, Get in touch bottom-right === */
 .hud-actions--compact {
   margin-left: auto;
@@ -450,16 +604,20 @@ body,
   height: 44px;
 }
 
-.hud-menu__extras {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border);
+.hud-actions--compact {
+  gap: 6px;
 }
 
-.hud-menu__item--toggle {
-  font-variant-numeric: tabular-nums;
+.hud-actions--compact .hud-btn--compact,
+.hud-actions--compact .hud-btn--pop {
+  min-height: 44px;
+  padding: 0 13px;
+}
+
+.hud-btn--compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .hud-actions--compact .hud-menu__panel {
@@ -487,8 +645,9 @@ body,
 }
 
 .contact-menu--fab .hud-btn--cta {
-  min-height: 48px;
-  padding: 11px 20px 11px 16px;
+  min-height: 54px;
+  padding: 12px 24px 12px 18px;
+  font-size: 1.04rem;
 }
 
 .contact-menu--fab .contact-menu__panel {
@@ -618,7 +777,7 @@ body,
 
 .scene-pin {
   --pin-ink: #2a221c;
-  --pin-accent: #b85f41;
+  --pin-accent: #2f62a0;
   position: relative;
   display: grid;
   justify-items: start;
@@ -781,10 +940,10 @@ body,
 }
 
 .scene-pin--featured {
-  border: 1.5px solid rgba(184, 95, 65, 0.45);
+  border: 1.5px solid rgba(47, 98, 160, 0.45);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.92) inset,
-    0 10px 26px rgba(184, 95, 65, 0.22),
+    0 10px 26px rgba(47, 98, 160, 0.22),
     0 3px 6px rgba(34, 24, 15, 0.14);
 }
 
@@ -2557,13 +2716,13 @@ body,
 }
 
 .ev-chart__now {
-  stroke: #b85f41;
+  stroke: #2f62a0;
   stroke-width: 1.4;
   stroke-dasharray: 2 2;
 }
 
 .ev-chart__now-dot {
-  fill: #b85f41;
+  fill: #2f62a0;
 }
 
 .ev-chart__legend {
