@@ -143,7 +143,9 @@ function usePinLayout(enabled: boolean) {
         const h = box.b - box.t + PIN_MARGIN;
         const shiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
         let chosen: { x: number; y: number } | null = null;
-        for (const dy of [0, -h, h, -2 * h, 2 * h]) {
+        // A pin whose prop is off-screen would point at the wrong thing if dragged back in: hide it.
+        const offscreenAnchor = Math.abs(shiftX) > 48;
+        for (const dy of offscreenAnchor ? [] : [0, -h, h, -2 * h, 2 * h]) {
           const c = { l: box.l + shiftX, r: box.r + shiftX, t: box.t + dy, b: box.b + dy };
           if (c.t < 8 || c.b > vh - 8) continue;
           if (placed.some((p) => hit(c, p))) continue;
