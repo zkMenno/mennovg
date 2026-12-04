@@ -1,7 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, useProgress } from '@react-three/drei';
-import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import { ContactShadows, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { StationId, ViewMode } from '../data/stations';
 import { Atmosphere } from './Atmosphere';
@@ -11,6 +10,7 @@ import { Dog } from './Dog';
 import { HoverHighlighter } from './HoverHighlighter';
 import { lineOfSightFilter } from './lineOfSight';
 import { PerformanceGovernor, QualityTier } from './PerformanceGovernor';
+import { ProceduralEnvironment } from './ProceduralEnvironment';
 import { SkyDome } from './SkyDome';
 import { StationFx } from './StationFx';
 import { sceneBus } from './sceneBus';
@@ -25,6 +25,9 @@ import { Printer3D } from './props/Printer3D';
 import { Robot } from './props/Robot';
 import type { SceneIconName } from '../components/SceneIcon';
 
+// Postprocessing loads after the first Studio frame (T-036).
+const DeferredBloom = lazy(() => import('./DeferredBloom'));
+
 interface LivingRoomSceneProps {
   viewMode: ViewMode;
   evening: boolean;
@@ -37,7 +40,10 @@ interface LivingRoomSceneProps {
   onHoverChange?: (hovering: boolean, verb?: string) => void;
   onDragChange?: (dragging: boolean) => void;
   onInspectProp?: (message: string, icon?: SceneIconName) => void;
-  onSceneReady?: () => void;
+  /** Outdoor grounds are mounted (T-036: inside first, grounds on idle after the first frame). */
+  groundsReady: boolean;
+  /** True once the first Studio frame is on screen. */
+  afterFirstFrame: boolean;
 }
 
 // Warm Ghibli summer day (Menno, 3 Dec 2026: midday read pale and cold).
@@ -201,34 +207,15 @@ function DayNightLighting({ qualityTier }: { qualityTier: QualityTier }) {
   );
 }
 
-/** Drives the HTML boot-loader progress bar and fires once 3D assets & first frames are ready. */
-function SceneReadyWatcher({ onReady }: { onReady?: () => void }) {
-  const { active, progress } = useProgress();
-  const firedRef = useRef(false);
-  const readyFramesRef = useRef(0);
-
+/** Drives the boot-loader progress bar while textures and fonts load. */
+function LoadProgress() {
+  const { progress } = useProgress();
   useEffect(() => {
     const bar = document.getElementById('boot-bar');
-    const status = document.getElementById('boot-status');
-    if (bar) {
-      bar.classList.add('has-progress');
-      const pct = Math.min(96, Math.round(45 + progress * 0.51));
-      bar.style.width = `${pct}%`;
-    }
-    if (status && progress > 10) {
-      status.textContent = 'Loading projects…';
-    }
+    if (!bar) return;
+    bar.classList.add('has-progress');
+    bar.style.width = `${Math.min(96, Math.round(60 + progress * 0.36))}%`;
   }, [progress]);
-
-  useFrame(() => {
-    if (firedRef.current || active) return;
-    readyFramesRef.current += 1;
-    if (readyFramesRef.current >= 2) {
-      firedRef.current = true;
-      onReady?.();
-    }
-  });
-
   return null;
 }
 
@@ -262,7 +249,8 @@ export function LivingRoomScene({
   onHoverChange,
   onDragChange,
   onInspectProp,
-  onSceneReady,
+  groundsReady,
+  afterFirstFrame,
 }: LivingRoomSceneProps) {
   const isExterior = viewMode === 'exterior';
   const activeStation: StationId | null =
@@ -271,7 +259,7 @@ export function LivingRoomScene({
 
   return (
     <>
-      <SceneReadyWatcher onReady={onSceneReady} />
+      <LoadProgress />
       <LineOfSightEvents />
       <PerformanceGovernor tier={qualityTier} onTierChange={onQualityTierChange} />
       <TimeDriver />
@@ -280,11 +268,7 @@ export function LivingRoomScene({
       <Clouds />
 
       {/* 100% CSP-safe procedural IBL bounce light for rich painterly shading */}
-      <Environment resolution={128} frames={1} environmentIntensity={evening ? 0.35 : 0.68}>
-        <Lightformer form="ring" intensity={1.9} position={[-10, 12, 8]} scale={10} color="#ffe2b0" />
-        <Lightformer form="rect" intensity={1.15} position={[12, 8, -8]} scale={[14, 8, 1]} color="#ffe8c8" />
-        <Lightformer form="rect" intensity={0.65} position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#8fb558" />
-      </Environment>
+      <ProceduralEnvironment resolution={128} intensity={evening ? 0.35 : 0.68} />
 
       {/* Rural wind turbine, feathered sunbeams, fireflies, vines, string lights & clickable cat */}
       <Atmosphere
@@ -297,6 +281,7 @@ export function LivingRoomScene({
       {/* Rural Solarpunk homestead & clickable outdoor props + painterly water & meadow */}
       <SolarpunkProperty
         isExterior={isExterior}
+        showGrounds={groundsReady}
         evening={evening}
         duskActive={duskActive}
         onEnterHouse={() => onSelectView('overview')}
@@ -392,15 +377,10 @@ export function LivingRoomScene({
       />
 
       {/* Half-res warm Studio Ghibli bloom on high tier (4x faster than full-res; bypassed on medium/low) */}
-      {qualityTier === 'high' && (
-        <EffectComposer multisampling={0} resolutionScale={0.5}>
-          <Bloom
-            mipmapBlur
-            luminanceThreshold={1.04}
-            intensity={evening ? 0.54 : 0.34}
-            radius={0.62}
-          />
-        </EffectComposer>
+      {qualityTier === 'high' && afterFirstFrame && (
+        <Suspense fallback={null}>
+          <DeferredBloom evening={evening} />
+        </Suspense>
       )}
     </>
   );

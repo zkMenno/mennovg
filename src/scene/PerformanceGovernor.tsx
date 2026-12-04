@@ -1,25 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
-export type QualityTier = 'high' | 'medium' | 'low';
+import { detectInitialTier, tierDpr, type QualityTier } from './qualityTier';
 
-/** Smart initial quality tier based on device hints so low-power devices start smooth. */
-export function detectInitialTier(): QualityTier {
-  if (typeof window === 'undefined') return 'high';
-  const isTouch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
-  const cores = navigator.hardwareConcurrency ?? 8;
-  const smallScreen = window.innerWidth < 768;
-  if (smallScreen && cores <= 4) return 'low';
-  if (isTouch || cores <= 4) return 'medium';
-  return 'high';
-}
-
-export function tierDpr(tier: QualityTier): number {
-  const native = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  if (tier === 'high') return Math.min(native, 1.5);
-  if (tier === 'medium') return Math.min(native, 1.15);
-  return 1;
-}
+export { detectInitialTier, tierDpr };
+export type { QualityTier };
 
 interface PerformanceGovernorProps {
   tier: QualityTier;

@@ -26,6 +26,13 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
   - **#93 player 4:** stubble removed (hasBeard + beardColor), nothing else.
   - **Screenshots 09-14:** pins at 1280/390 (pins off-screen at 390 skipped), active pins Light/Dark, Menno vs DM (load view + sprite heads), player 4 face (sprite texture: his face points away from the load camera).
   - Also touched: `src/index.css` (`.scene-pin*` + the admin button line), `src/scene/StationDnD.tsx`.
+### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-036` first-load speed ready to merge (`t-036-first-load`)
+- **Branch:** `t-036-first-load`, stacked on `t-032-hud-theme` (not on `main` yet, both touch `App.tsx`; I reused T-032's stored theme). Merge T-032, then T-036. Build green.
+- **What changed:** three.js + scene moved into a lazy `StudioCanvas` chunk that starts loading at once; shell (React + HUD) is all that loads up front. Postprocessing after the first frame, admin only for admins, drei `Environment` swapped for a loader-free bake. `.br` / `.zst` / `.gz` emitted at build for Caddy `precompressed` (T-035). dpr max 1.5, 1 on phones; shaders compiled (`compileAsync`) before the first draw. Opens inside; outdoor grounds mount on idle, F waits for them. Poster loader (Light / Dark WebP of the load view, `scripts/capture-poster/`), 300 ms crossfade, instant with reduced motion; HUD works during the poster.
+- **Numbers (details + tables in the [brief](tasks/T-036-first-load.md)):** initial JS gzip 408.6 KB -> 70.9 KB (-83%); JS for the first frame 409 -> 371 KB gzip (304 KB brotli on the wire). Poster painted at 320 ms desktop, 316 ms Fast 4G. First Studio frame (no GPU here, SwiftShader): desktop 4990 -> 2806 ms, Fast 4G 9204 -> 6011 ms.
+- **Verified:** no console or CSP errors with the live CSP; poster/canvas overlay aligned (desktop, phone, Dark); slides, About Me, Settings, Get in touch open. Screenshots: `collab/tasks/T-036/`.
+- **Action needed:** merge + deploy after T-032 and AppInfra T-035. `AGENTS.md`: entry flow (open inside), and "re-run `scripts/capture-poster` after interior / lighting / camera changes". Menno: check first-frame time on a real laptop and phone (DevTools marks `studio:*`); the < 2.5 s / < 1.5 s targets can't be measured without a GPU.
+
 ### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator] T-032 HUD + theme + load view (#76-#80)
 - **Branch:** `t-032-hud-theme` from `main` @ `c22b427`. `npm run build` green. Headless screenshots checked (desktop 1440 and phone 390, Light and Dark).
 - **#76:** first frame is the Studio overview (`viewMode` starts at `overview`, Canvas camera starts at `OVERVIEW_CAMERA`); the 2.4 s exterior hold + glide effect is gone. R and F unchanged.
