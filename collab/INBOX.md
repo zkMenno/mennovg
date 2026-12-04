@@ -10,6 +10,14 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-002` + `T-003` repo notes tidy ready to merge (`t-002-003-docs-tidy`)
+- **Branch:** `t-002-003-docs-tidy` from `main` @ `ad9a2a8`. Docs-only, no `src/**` edits.
+- **What changed:**
+  - `T-002`: replaced legacy "timber cottage" / "Living Room" / "house" wording with "Studio" in `AGENTS.md` and `README.md`, updated `README.md` title and intro to accurately describe the paper-cutout Studio, project slide decks (DT, GL, EV), and About Me, updated `AGENTS.md` live-app button wording to "a branded button (project mark, colours, font) in the title row, next to the GitHub link.", and documented omitting `.br`/`.zst`/`.gz` sidecars in `AGENTS.md` §1 until `AppInfra` #241 is fixed.
+  - `T-003`: consolidated remaining `collab/CONTEXT.md` snapshot details (Phase, Live URL, guardrails pointer) into `handoff/STATUS.md`, removed the resolved `T-003` open question, deleted `collab/CONTEXT.md`, and updated links in `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `collab/WORKFLOW.md`, and `collab/tasks/TEMPLATE.md`. Left `BOARD.md`, `INBOX.md`, and `LOG.md` history untouched.
+- **Verified:** `git grep` finds no "timber cottage", "Living Room", or "CONTEXT.md" outside history/rules (only the naming-rule line in `handoff/STATUS.md` and an untouched comment in `src/scene/walker.ts`); Python link check confirmed all relative links resolve across all 7 edited docs; diff has zero added em dashes, middle dots, or terracotta hexes; `npm run build` passes cleanly.
+- **Action needed:** merge (first in round 4 merge order). Not merged or deployed.
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-037` phone decks ready to merge (`t-037-phone-decks`)
 - **Branch:** `t-037-phone-decks` from `main` @ `593e738`. `npm run build` passes. Notes: [`collab/tasks/T-037-phone-decks.md`](tasks/T-037-phone-decks.md).
 - **What:** phones (<= 640 px or touch + portrait) get each deck as HTML: top bar, sticky tabs, swipe, inline tooltips / "More", design crops with full-screen view, sticky 52 px CTA ("Open Dungeon Tracker ↗" + "Open source code ↗", "Open GardenLayer ↗", "Open EV Shortlist ↗"). Desktop/tablet image deck unchanged.
