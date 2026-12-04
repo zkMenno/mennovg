@@ -56,8 +56,8 @@ const CIRCLE_BLOCKERS: { x: number; z: number; r: number }[] = [
   { x: 4.82, z: -2.6, r: 0.32 }, // studio cat on its floor cushion (in front of the 3D printer stand)
   { x: -4.25, z: 2.75, r: 0.3 }, // studio architect floor lamp
   { x: -4.95, z: 3.2, r: 0.42 }, // helper robot (front-left corner group)
-  { x: -5.12, z: 4.05, r: 0.42 }, // tall fiddle-leaf plant pot (front-left corner)
-  { x: -4.4, z: 4.18, r: 0.3 }, // accent plant pot (front-left corner)
+  { x: -5.1, z: -4.1, r: 0.42 }, // tall fiddle-leaf plant pot (back-left corner, behind GardenLayer)
+  { x: -5.12, z: 4.05, r: 0.3 }, // accent plant pot (front-left corner)
   { x: -3.85, z: -4.12, r: 0.28 }, // architectural blueprint tube stand
 ];
 

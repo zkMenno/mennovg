@@ -335,7 +335,7 @@ export function LivingRoomScene({
           onHoverChange={onHoverChange}
           onInspectProp={onInspectProp}
         />
-        {/* Helper robot in the back-left corner as seen from the load camera (left wall, by the front), grouped with the tall fiddle-leaf plant */}
+        {/* Helper robot in the back-left corner as seen from the load camera (left wall, by the front), beside the small accent plant */}
         <Robot
           position={[-4.95, 0, 3.2]}
           rotation={[0, 1.15, 0]}
