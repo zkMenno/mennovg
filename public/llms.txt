@@ -10,7 +10,7 @@ Menno van Ginkel helps organizations design second brains and agentic knowledge 
 - GitHub: https://github.com/zkMenno
 - Substack: https://substack.com/@zkmenno
 - X: https://x.com/zkMenno
-- Resume: https://docs.google.com/document/d/1ATlf-6SjqPYJw80JMXzw02fpAdhrwMg0YyeET9B5_L8/edit?tab=t.0
+- Resume: https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit?usp=sharing
 
 ## Focus & Specialty
 - Second-brain systems & agentic knowledge bases for organizations (structured memory, retrieval, AI-assisted workflows)
