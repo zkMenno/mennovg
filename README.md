@@ -14,6 +14,7 @@ On load, the camera frames the sunlit Solarpunk property (living green roof with
 ```bash
 npm install
 npm run dev
+npm test        # admin server auth checks (TOTP, session, client IP), node:test, no deps
 ```
 
 ## Updating personal details & project cards

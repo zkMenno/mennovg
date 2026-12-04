@@ -9,7 +9,8 @@
     "build:single": "SINGLEFILE=1 vite build --outDir dist-single",
     "preview": "vite preview",
     "start": "node server/index.mjs",
-    "admin:totp-init": "node server/totp-setup.mjs"
+    "admin:totp-init": "node server/totp-setup.mjs",
+    "test": "node --test server/*.test.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",

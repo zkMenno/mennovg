@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import gardenLogoLightUrl from '../assets/logos/GardenLayer_logo_light-mode.png';
-import dtLogoLightUrl from '../assets/logos/DungeonTracker_logo_horizontal_light-mode.png';
-import dtD20DarkUrl from '../assets/logos/DungeonTracker_logo_d20-mark_dark-mode.png';
+import gardenLogoLightUrl from '../assets/logos/GardenLayer_logo_light-mode.webp';
+import dtLogoLightUrl from '../assets/logos/DungeonTracker_logo_horizontal_light-mode.webp';
+import dtD20DarkUrl from '../assets/logos/DungeonTracker_logo_d20-mark_dark-mode.webp';
 
 function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');

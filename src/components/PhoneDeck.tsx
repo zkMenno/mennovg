@@ -14,8 +14,8 @@ import { slideUrl } from '../data/decks';
 import { Block, Crop, Item, PhoneDeckData } from '../data/phoneDecks';
 import { useContent } from '../data/contentStore';
 import { Icon } from './Icon';
-import dtMark from '../assets/pins/dungeontracker-d20.png';
-import glMark from '../assets/pins/gardenlayer-mark.png';
+import dtMark from '../assets/pins/dungeontracker-d20.webp';
+import glMark from '../assets/pins/gardenlayer-mark.webp';
 import evMark from '../assets/logos/ev-shortlist-mark.svg';
 import '../styles/phone-deck.css';
 
