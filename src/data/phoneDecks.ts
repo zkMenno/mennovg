@@ -251,10 +251,10 @@ const DT: PhoneDeckData = {
         {
           kind: 'cards',
           items: [
-            { title: 'I set the look', text: 'I chose the brand: the d20 logo, the Day (chart paper) and Night (at sea) themes and the voice.', me: true },
-            { title: 'Drawn in Figma', text: 'The brand, the icon set drawn for the table and every new screen live in one Figma file, read and written through the Figma connector.' },
-            { title: 'DESIGN.md', text: 'Design principles for every page: the sheet, the DM screen, sign-in, help, legal and the emails.' },
-            { title: 'Screenshots prove it', text: 'Every visual change ships with screenshots as evidence; I review them before it lands.' },
+            { title: 'Concepts & brand direction', text: 'I come up with the concepts and brand direction: a tabletop companion with chart-paper Day and deep-sea Night themes.', me: true },
+            { title: 'Style iteration with Figma MCP', text: "I use Figma's MCP to quickly explore and iterate different visual styles directly on the Figma canvas." },
+            { title: 'Brand identity & design system', text: 'I pick the final brand identity and build the design system: d20 logo, typography, sixteen theme roles and DESIGN.md.', me: true },
+            { title: 'AI-assisted UX & user flows', text: 'AI-assisted designs for the UX, user flows and customer journey, turning the design system into real screens before builders code them.' },
           ],
         },
         {
@@ -516,10 +516,10 @@ const GL: PhoneDeckData = {
         {
           kind: 'cards',
           items: [
-            { title: 'I pick the look', text: 'I approved the look, the palette and the Humus night theme on 8 Nov 2026; logo and typefaces the same evening.', me: true },
-            { title: 'Designed first in Figma', text: 'New features are designed first in the GardenLayer board in Figma, through the Figma connector, then handed to builders.' },
-            { title: 'DESIGN-PRINCIPLES.md', text: 'The standing design rules every UI change follows, read before any UI work.' },
-            { title: 'Screenshots prove it', text: 'Visual changes ship with automated screenshot runs at phone and laptop width, light and dark where it matters.' },
+            { title: 'Concepts & brand direction', text: 'I come up with the concepts and brand direction: a warm, Solarpunk-bold palette with cream Day and Humus Night themes.', me: true },
+            { title: 'Style iteration with Figma MCP', text: "I use Figma's MCP to quickly explore and iterate different visual styles directly on the Figma canvas." },
+            { title: 'Brand identity & design system', text: 'I pick the final brand identity and build the design system: logo, pigments, typography, custom icons and DESIGN-PRINCIPLES.md.', me: true },
+            { title: 'AI-assisted UX & user flows', text: 'AI-assisted designs for the UX, user flows and customer journey, turning the design system into real screens before builders code them.' },
           ],
         },
         {
@@ -783,10 +783,10 @@ const EV: PhoneDeckData = {
         {
           kind: 'cards',
           items: [
-            { title: 'I pick the look', text: 'I chose the direction: a calm Nordic light theme and a graphite dark theme, both built to be colour-blind safe.', me: true },
-            { title: 'Designed first in Figma', text: 'New screens start in the Figma Designer Hub. Illustrations are made with Gemini’s Nano Banana.' },
-            { title: 'tokens.json', text: 'docs/design/tokens.json is the single source; a script turns it into the app’s CSS variables, so Figma and code don’t drift.' },
-            { title: 'Screenshots prove it', text: 'Every visible change gets phone and laptop screenshots in both themes, plus an axe scan for WCAG 2.2 AA.' },
+            { title: 'Concepts & brand direction', text: 'I come up with the concepts and brand direction: a calm Nordic light theme and graphite dark theme, both colour-blind safe.', me: true },
+            { title: 'Style iteration with Figma MCP', text: "I use Figma's MCP to quickly explore and iterate different visual styles directly on the Figma canvas." },
+            { title: 'Brand identity & design system', text: 'I pick the final brand identity and build the design system: wordmark, colours, Atkinson Hyperlegible type, EV symbols and tokens.json.', me: true },
+            { title: 'AI-assisted UX & user flows', text: 'AI-assisted designs for the UX, user flows and customer journey, turning the design system into real screens before builders code them.' },
           ],
         },
         {
