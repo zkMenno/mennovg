@@ -240,17 +240,21 @@ function DeckBody({
     return () => ro.disconnect();
   }, []);
 
-  // Tell the tablet how wide to be and where the slide's middle is (for the outside arrows).
+  // Tell the tablet how wide to be, where the slide's middle is, and which project brand owns it (#127).
   useLayoutEffect(() => {
     if (!modal) return;
+    modal.dataset.deckBrand = deck.prefix;
     if (phone) modal.style.removeProperty('--deck-w');
     else modal.style.setProperty('--deck-w', `${Math.round(slideW + chrome.w)}px`);
     modal.style.setProperty('--slide-h', `${Math.round(slideH)}px`);
-  }, [modal, phone, slideW, slideH, chrome.w]);
+  }, [modal, deck.prefix, phone, slideW, slideH, chrome.w]);
   useEffect(
     () => () => {
-      modal?.style.removeProperty('--deck-w');
-      modal?.style.removeProperty('--slide-h');
+      if (modal) {
+        delete modal.dataset.deckBrand;
+        modal.style.removeProperty('--deck-w');
+        modal.style.removeProperty('--slide-h');
+      }
     },
     [modal],
   );
