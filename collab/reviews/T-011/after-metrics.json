@@ -1,0 +1,139 @@
+{
+  "label": "after",
+  "dpr": 1,
+  "warmup": true,
+  "studio": {
+    "frames": 10,
+    "callsMin": 776,
+    "callsMax": 1143,
+    "callsAvg": 960,
+    "trianglesMin": 57149,
+    "trianglesMax": 70825,
+    "trianglesAvg": 63987,
+    "textures": 104,
+    "geometries": 822,
+    "programs": 72,
+    "dpr": 1,
+    "drawingBuffer": [
+      1440,
+      900
+    ],
+    "meshes": 1057,
+    "visibleMeshes": 876,
+    "instanced": 13,
+    "outlineShells": 152,
+    "visibleOutlineShells": 128,
+    "shadowCasters": 370,
+    "lights": [
+      "HemisphereLight",
+      "AmbientLight",
+      "DirectionalLight shadow 2048",
+      "DirectionalLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight"
+    ],
+    "materialsWithoutShader": 0,
+    "materialsStaleShader": 0,
+    "camera": {
+      "position": [
+        8.67,
+        7.52,
+        10.22
+      ],
+      "target": [
+        -0.47,
+        0.9,
+        0.77
+      ],
+      "distance": 14.72,
+      "azimuth": 0.769,
+      "fov": 38,
+      "menno": {
+        "x": 561,
+        "y": 434
+      },
+      "mennoFraction": 0.39,
+      "dog": {
+        "x": 550,
+        "y": 585
+      }
+    }
+  },
+  "exterior": {
+    "frames": 11,
+    "callsMin": 966,
+    "callsMax": 1359,
+    "callsAvg": 1145,
+    "trianglesMin": 63507,
+    "trianglesMax": 77819,
+    "trianglesAvg": 70012,
+    "textures": 104,
+    "geometries": 955,
+    "programs": 71,
+    "dpr": 1,
+    "drawingBuffer": [
+      1440,
+      900
+    ],
+    "meshes": 1057,
+    "visibleMeshes": 970,
+    "instanced": 13,
+    "outlineShells": 152,
+    "visibleOutlineShells": 152,
+    "shadowCasters": 389,
+    "lights": [
+      "HemisphereLight",
+      "AmbientLight",
+      "DirectionalLight shadow 2048",
+      "DirectionalLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight",
+      "PointLight"
+    ],
+    "materialsWithoutShader": 11,
+    "materialsStaleShader": 0,
+    "camera": {
+      "position": [
+        15.4,
+        11.4,
+        16
+      ],
+      "target": [
+        0.3,
+        1.3,
+        0.8
+      ],
+      "distance": 23.687,
+      "azimuth": 0.782,
+      "fov": 38,
+      "menno": {
+        "x": 596,
+        "y": 446
+      },
+      "mennoFraction": 0.414,
+      "dog": {
+        "x": 590,
+        "y": 532
+      }
+    }
+  },
+  "roofLiftNewGpuObjects": {
+    "programs": -1,
+    "textures": 0,
+    "geometries": 133
+  },
+  "errors": []
+}

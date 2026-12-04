@@ -14,6 +14,7 @@ import { CodingTv } from './props/CodingTv';
 import { EvalsPoster } from './props/EvalsPoster';
 import { nightFactor, timeState } from './timeOfDay';
 import { INK_OUTLINE } from './toon';
+import { StaticInstanced, type StaticInstanceTransform } from './StaticInstanced';
 import type { SceneIconName } from '../components/SceneIcon';
 
 const WIN_DAY = new THREE.Color('#fff6e0');
@@ -157,7 +158,19 @@ function createStudioSchematicTexture(): THREE.CanvasTexture {
 }
 
 const SLAT_OFFSETS = Array.from({ length: 15 }, (_, i) => -0.98 + i * 0.14);
+const SLAT_INSTANCES: StaticInstanceTransform[] = SLAT_OFFSETS.map((sx) => ({
+  position: [sx, 0, 0.022],
+}));
 const TRACK_SPOTS = [-4.0, -2.0, 0.0, 2.0, 4.0];
+const TRACK_HOUSING_INSTANCES: StaticInstanceTransform[] = TRACK_SPOTS.map((sx) => ({
+  position: [sx, -0.06, 0.04],
+  rotation: [-0.42, 0, 0],
+}));
+// Brass trim ring sits at local (0, -0.068, 0) inside each tilted spot (-0.42 rad around X)
+const TRACK_RING_INSTANCES: StaticInstanceTransform[] = TRACK_SPOTS.map((sx) => ({
+  position: [sx, -0.06 - 0.068 * Math.cos(-0.42), 0.04 - 0.068 * Math.sin(-0.42)],
+  rotation: [-0.42, 0, 0],
+}));
 
 interface RoomProps {
   evening: boolean;
@@ -174,11 +187,15 @@ export function Room({ evening, duskActive, interactive = true, onHoverChange, o
   const plasterTex = useMemo(() => createPlasterWallTexture(), []);
   const oakBeamTex = useMemo(() => createOakBeamTexture(), []);
   const windowGlassRef = useRef<THREE.MeshStandardMaterial>(null);
+  const lastHourRef = useRef(Number.NaN);
 
   useFrame(() => {
     const mat = windowGlassRef.current;
     if (!mat) return;
-    const t = nightFactor(timeState.hours);
+    const h = timeState.hours;
+    if (Math.abs(h - lastHourRef.current) < 1e-4) return;
+    lastHourRef.current = h;
+    const t = nightFactor(h);
     if (t < 0.5) {
       const k = t * 2;
       mat.color.copy(WIN_DAY).lerp(WIN_DUSK, k);
@@ -246,18 +263,14 @@ export function Room({ evening, duskActive, interactive = true, onHoverChange, o
           <boxGeometry args={[9.6, 0.04, 0.05]} />
           <meshStandardMaterial color="#2b2a29" roughness={0.55} metalness={0.45} />
         </mesh>
-        {TRACK_SPOTS.map((sx) => (
-          <group key={sx} position={[sx, -0.06, 0.04]} rotation={[-0.42, 0, 0]}>
-            <mesh castShadow>
-              <cylinderGeometry args={[0.055, 0.072, 0.14, 12]} />
-              <meshStandardMaterial color="#2b2a29" roughness={0.5} metalness={0.45} />
-            </mesh>
-            <mesh position={[0, -0.068, 0]}>
-              <cylinderGeometry args={[0.064, 0.064, 0.016, 12]} />
-              <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
-            </mesh>
-          </group>
-        ))}
+        <StaticInstanced instances={TRACK_HOUSING_INSTANCES} castShadow>
+          <cylinderGeometry args={[0.055, 0.072, 0.14, 12]} />
+          <meshStandardMaterial color="#2b2a29" roughness={0.5} metalness={0.45} />
+        </StaticInstanced>
+        <StaticInstanced instances={TRACK_RING_INSTANCES}>
+          <cylinderGeometry args={[0.064, 0.064, 0.016, 12]} />
+          <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
+        </StaticInstanced>
       </group>
 
       {/* Matte-black architectural steel-framed studio window on left wall */}
@@ -316,12 +329,10 @@ export function Room({ evening, duskActive, interactive = true, onHoverChange, o
           <boxGeometry args={[2.16, 3.68, 0.02]} />
           <meshStandardMaterial color="#343331" roughness={0.94} />
         </mesh>
-        {SLAT_OFFSETS.map((sx) => (
-          <mesh key={sx} position={[sx, 0, 0.022]} castShadow receiveShadow>
-            <boxGeometry args={[0.078, 3.64, 0.024]} />
-            <meshStandardMaterial color="#b5895d" roughness={0.78} />
-          </mesh>
-        ))}
+        <StaticInstanced instances={SLAT_INSTANCES} castShadow receiveShadow>
+          <boxGeometry args={[0.078, 3.64, 0.024]} />
+          <meshStandardMaterial color="#b5895d" roughness={0.78} />
+        </StaticInstanced>
       </group>
 
       {/* Double-tier architectural studio shelves with matte-black steel brackets */}

@@ -230,8 +230,8 @@ export function CameraRig({ viewMode, resetNonce, cameraResetNonce = 0, onDragCh
         lastAngle = a;
         const controls = controlsRef.current;
         if (controls && Math.abs(d) > 0.0005 && !isAnimating.current) {
-          // Twisting clockwise turns the room clockwise (the camera goes the other way).
-          _offset.copy(camera.position).sub(controls.target).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -d);
+          // Twisting clockwise (d > 0 in screen coords) turns the room clockwise (camera orbits CCW around +Y).
+          _offset.copy(camera.position).sub(controls.target).applyAxisAngle(THREE.Object3D.DEFAULT_UP, d);
           camera.position.copy(controls.target).add(_offset);
           controls.update();
           markGesture();
@@ -296,15 +296,34 @@ export function CameraRig({ viewMode, resetNonce, cameraResetNonce = 0, onDragCh
     return box.clampPoint(v, v);
   };
 
-  // `?cam-probe` (scripts/mobile-audit): read-only hook for the audit to measure the framing.
+  // `?cam-probe` (scripts/mobile-audit): read-only hook for the audit to measure the framing and renderer stats.
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has('cam-probe')) return;
+    const origRender = gl.render.bind(gl);
+    let lastMainCalls = 0;
+    let lastMainTriangles = 0;
+    gl.render = ((s: THREE.Object3D, c: THREE.Camera) => {
+      origRender(s, c);
+      if (s === scene && c === camera) {
+        lastMainCalls = gl.info.render.calls;
+        lastMainTriangles = gl.info.render.triangles;
+      }
+    }) as typeof gl.render;
+
     const project = (x: number, y: number, z: number) => {
       const v = new THREE.Vector3(x, y, z).project(camera);
       return { x: Math.round(((v.x + 1) / 2) * window.innerWidth), y: Math.round(((1 - v.y) / 2) * window.innerHeight) };
     };
     (window as unknown as { __mennovgProbe: unknown }).__mennovgProbe = {
       project,
+      rendererInfo: () => ({
+        calls: lastMainCalls || gl.info.render.calls,
+        triangles: lastMainTriangles || gl.info.render.triangles,
+        textures: gl.info.memory.textures,
+        geometries: gl.info.memory.geometries,
+        programs: gl.info.programs?.length ?? 0,
+        dpr: gl.getPixelRatio(),
+      }),
       state: () => {
         const t = controlsRef.current?.target;
         const p = camera.position;
@@ -321,7 +340,10 @@ export function CameraRig({ viewMode, resetNonce, cameraResetNonce = 0, onDragCh
         };
       },
     };
-  }, [camera, perspective]);
+    return () => {
+      gl.render = origRender;
+    };
+  }, [camera, gl, perspective, scene]);
 
   // Tell the DOM pin layout when the camera pose changed (position, rotation, fov, zoom, aspect).
   const lastPose = useRef(new Float64Array(10).fill(NaN));

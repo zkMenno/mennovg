@@ -114,6 +114,15 @@ function usePinLayout(enabled: boolean) {
     let disposed = false;
     const offsets = new Map<HTMLElement, { x: number; y: number }>();
 
+    const parseComputedTranslate = (el: HTMLElement): { x: number; y: number } => {
+      const val = getComputedStyle(el).translate;
+      if (!val || val === 'none') return { x: 0, y: 0 };
+      const parts = val.split(/\s+/);
+      const x = parseFloat(parts[0] ?? '0') || 0;
+      const y = parseFloat(parts[1] ?? '0') || 0;
+      return { x, y };
+    };
+
     const layout = () => {
       // ---- Read phase: no DOM writes until every rect is in hand. ----
       const vw = window.innerWidth;
@@ -150,27 +159,50 @@ function usePinLayout(enabled: boolean) {
               b: row.bottom + parseFloat(cs.paddingBottom),
             };
           }
-          return { anchor, id, box };
+          // Read the live interpolated translate so mid-transition rects never corrupt natural coords.
+          const applied = parseComputedTranslate(anchor);
+          return { anchor, id, box, applied };
         });
 
       // ---- Compute phase. ----
+      const HYSTERESIS_PX = 4;
       const writes: { anchor: HTMLElement; next: { x: number; y: number }; bumped: boolean }[] = [];
-      for (const { anchor, id, box: measured } of pins) {
+      for (const { anchor, id, box: measured, applied } of pins) {
         const prev = offsets.get(anchor) ?? { x: 0, y: 0 };
-        // Natural position (without the current nudge).
-        const box = { l: measured.l - prev.x, r: measured.r - prev.x, t: measured.t - prev.y, b: measured.b - prev.y };
+        // Natural position (without the live rendered translate).
+        const box = {
+          l: measured.l - applied.x,
+          r: measured.r - applied.x,
+          t: measured.t - applied.y,
+          b: measured.b - applied.y,
+        };
         const h = box.b - box.t + PIN_MARGIN;
-        const shiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
+        const rawShiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
+        const shiftX = Math.round(rawShiftX);
         let chosen: { x: number; y: number } | null = null;
         // A pin whose stem tip (the chip centre) is well off-screen would point at the wrong thing if
         // dragged back in: hide it. One that is only partly cut off slides back in.
         const centre = (box.l + box.r) / 2;
         const offscreenAnchor = centre < -32 || centre > vw + 32;
-        for (const dy of offscreenAnchor ? [] : [0, -h, h, -2 * h, 2 * h]) {
+        for (const dyRaw of offscreenAnchor ? [] : [0, -h, h, -2 * h, 2 * h]) {
+          const dy = Math.round(dyRaw);
           const c = { l: box.l + shiftX, r: box.r + shiftX, t: box.t + dy, b: box.b + dy };
           if (c.t < 8 || c.b > vh - 8) continue;
           if (placed.some((p) => hit(c, p))) continue;
           chosen = { x: shiftX, y: dy };
+          // Hysteresis: if the previous integer nudge is within 4 px and still valid, keep it to prevent jitter.
+          if (
+            (prev.x !== 0 || prev.y !== 0) &&
+            Math.abs(chosen.x - prev.x) <= HYSTERESIS_PX &&
+            Math.abs(chosen.y - prev.y) <= HYSTERESIS_PX
+          ) {
+            const prevBox = { l: box.l + prev.x, r: box.r + prev.x, t: box.t + prev.y, b: box.b + prev.y };
+            if (prevBox.t >= 8 && prevBox.b <= vh - 8 && !placed.some((p) => hit(prevBox, p))) {
+              chosen = prev;
+              placed.push(prevBox);
+              break;
+            }
+          }
           placed.push(c);
           break;
         }
@@ -184,10 +216,12 @@ function usePinLayout(enabled: boolean) {
           anchor.classList.toggle('scene-pin-anchor--bumped', bumped);
         }
         if (next.x !== prev.x || next.y !== prev.y) {
-          anchor.style.translate = next.x || next.y ? `${Math.round(next.x)}px ${Math.round(next.y)}px` : '';
+          anchor.style.translate = next.x || next.y ? `${next.x}px ${next.y}px` : '';
           offsets.set(anchor, next);
         }
       }
+      // Discard our own style/class writes so the MutationObserver never self-triggers an endless loop.
+      observer.takeRecords();
     };
 
     const tick = () => {

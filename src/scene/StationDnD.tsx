@@ -7,6 +7,7 @@ import { createBattlematTexture, createDmCrestTexture, createOakBeamTexture } fr
 import { Character } from './props/Character';
 import { HoverGlow } from './props/HoverGlow';
 import { StationWrapper } from './StationWrapper';
+import { StaticInstanced, type StaticInstanceTransform } from './StaticInstanced';
 import { TablePlayer } from './TablePlayer';
 import { TableTablet } from './props/TableTablet';
 import { soundscape } from './soundscape';
@@ -23,36 +24,66 @@ interface StationDnDProps {
   onInspectProp?: (message: string, icon?: SceneIconName) => void;
 }
 
-function DiningChair({
-  position,
-  rotation,
-}: {
-  position: [number, number, number];
-  rotation: [number, number, number];
-}) {
+const CHAIR_LAYOUT: { pos: [number, number, number]; rotY: number }[] = [
+  { pos: [-1.52, 0, 0], rotY: Math.PI / 2 },
+  { pos: [-0.6, 0, -1.04], rotY: 0 },
+  { pos: [0.3, 0, -1.04], rotY: 0 },
+  { pos: [-0.6, 0, 1.04], rotY: Math.PI },
+  { pos: [0.3, 0, 1.04], rotY: Math.PI },
+];
+
+const CHAIR_SEATS: StaticInstanceTransform[] = CHAIR_LAYOUT.map(({ pos, rotY }) => ({
+  position: [pos[0], pos[1] + 0.46, pos[2]],
+  rotation: [0, rotY, 0],
+}));
+
+const CHAIR_BACKS: StaticInstanceTransform[] = CHAIR_LAYOUT.map(({ pos, rotY }) => ({
+  position: [pos[0] - Math.sin(rotY) * 0.21, pos[1] + 0.78, pos[2] - Math.cos(rotY) * 0.21],
+  rotation: [0, rotY, 0],
+}));
+
+const CHAIR_LEGS: StaticInstanceTransform[] = CHAIR_LAYOUT.flatMap(({ pos, rotY }) => {
+  const c = Math.cos(rotY);
+  const s = Math.sin(rotY);
+  return (
+    [
+      [-0.19, 0.23, -0.19],
+      [0.19, 0.23, -0.19],
+      [-0.19, 0.23, 0.19],
+      [0.19, 0.23, 0.19],
+    ] as const
+  ).map(([lx, ly, lz]) => ({
+    position: [pos[0] + lx * c + lz * s, pos[1] + ly, pos[2] - lx * s + lz * c] as [number, number, number],
+  }));
+});
+
+const SHEET_INSTANCES: StaticInstanceTransform[] = [
+  [-0.6, 0.831, 0.54, 0.06],
+  [0.28, 0.831, 0.54, -0.08],
+  [-0.6, 0.831, -0.54, -0.05],
+  [0.28, 0.831, -0.54, 0.09],
+].map(([x, y, z, rot]) => ({
+  position: [x, y, z],
+  rotation: [-Math.PI / 2, 0, rot],
+}));
+
+function DiningChairs() {
   const grad = useMemo(() => getToonGradient(), []);
   return (
-    <group position={position} rotation={rotation}>
-      <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
+    <>
+      <StaticInstanced instances={CHAIR_SEATS} castShadow receiveShadow>
         <boxGeometry args={[0.46, 0.05, 0.46]} />
         <meshToonMaterial color="#a6794d" gradientMap={grad} />
-      </mesh>
-      <mesh position={[0, 0.78, -0.21]} castShadow>
+      </StaticInstanced>
+      <StaticInstanced instances={CHAIR_BACKS} castShadow>
         <boxGeometry args={[0.44, 0.56, 0.045]} />
         <meshToonMaterial color="#916640" gradientMap={grad} />
-      </mesh>
-      {[
-        [-0.19, 0.23, -0.19],
-        [0.19, 0.23, -0.19],
-        [-0.19, 0.23, 0.19],
-        [0.19, 0.23, 0.19],
-      ].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]}>
-          <cylinderGeometry args={[0.022, 0.018, 0.46, 6]} />
-          <meshToonMaterial color="#825a37" gradientMap={grad} />
-        </mesh>
-      ))}
-    </group>
+      </StaticInstanced>
+      <StaticInstanced instances={CHAIR_LEGS}>
+        <cylinderGeometry args={[0.022, 0.018, 0.46, 6]} />
+        <meshToonMaterial color="#825a37" gradientMap={grad} />
+      </StaticInstanced>
+    </>
   );
 }
 
@@ -150,17 +181,10 @@ export function StationDnD({
         ))}
 
         {/* Character sheets */}
-        {[
-          [-0.6, 0.831, 0.54, 0.06],
-          [0.28, 0.831, 0.54, -0.08],
-          [-0.6, 0.831, -0.54, -0.05],
-          [0.28, 0.831, -0.54, 0.09],
-        ].map(([x, y, z, rot], i) => (
-          <mesh key={i} position={[x, y, z]} rotation={[-Math.PI / 2, 0, rot]}>
-            <planeGeometry args={[0.3, 0.22]} />
-            <meshToonMaterial color="#f7f1e3" gradientMap={grad} />
-          </mesh>
-        ))}
+        <StaticInstanced instances={SHEET_INSTANCES}>
+          <planeGeometry args={[0.3, 0.22]} />
+          <meshToonMaterial color="#f7f1e3" gradientMap={grad} />
+        </StaticInstanced>
 
         {/* 3-panel DM Screen at the far end; the gold crest faces the players and the default camera */}
         <group position={[-0.88, 0.98, 0]}>
@@ -215,8 +239,10 @@ export function StationDnD({
         {/* Map-mode tablet lying on the open end of the table (Dungeon Tracker battle map) */}
         <TableTablet position={[1.08, 0.825, 0.0]} rotationY={0.5} />
 
+        {/* Instanced dining chairs (1 DM + 4 players) */}
+        <DiningChairs />
+
         {/* 1 DM on the far end of the table, facing the players and the default camera */}
-        <DiningChair position={[-1.52, 0, 0]} rotation={[0, Math.PI / 2, 0]} />
         <Character
           position={[-1.45, 0, 0]}
           rotation={[0, Math.PI / 2, 0]}
@@ -232,10 +258,6 @@ export function StationDnD({
         />
 
         {/* 4 Players seated around the D&D table */}
-        <DiningChair position={[-0.6, 0, -1.04]} rotation={[0, 0, 0]} />
-        <DiningChair position={[0.3, 0, -1.04]} rotation={[0, 0, 0]} />
-        <DiningChair position={[-0.6, 0, 1.04]} rotation={[0, Math.PI, 0]} />
-        <DiningChair position={[0.3, 0, 1.04]} rotation={[0, Math.PI, 0]} />
         <TablePlayer
           index={0}
           seat={[-0.6, -0.97]}

@@ -33,9 +33,13 @@ export function StationEV({
   const whiteboardTex = useMemo(() => createEVWhiteboardTexture(), []);
   const lightRef = useRef<THREE.PointLight>(null);
   const boardMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const lastHourRef = useRef(Number.NaN);
 
   useFrame(() => {
-    const fade = duskFade(timeState.hours, 0.64, 0.88);
+    const h = timeState.hours;
+    if (Math.abs(h - lastHourRef.current) < 1e-4) return;
+    lastHourRef.current = h;
+    const fade = duskFade(h, 0.64, 0.88);
     if (lightRef.current) lightRef.current.intensity = fade * 4.2;
     if (boardMatRef.current) boardMatRef.current.emissiveIntensity = 0.05 + fade * 0.22;
   });
