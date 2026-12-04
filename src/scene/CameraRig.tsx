@@ -4,6 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { sceneBus } from './sceneBus';
+import { cameraMotion } from './cameraMotion';
 import { GLIDE_DURATION } from './cameraTiming';
 import { CAMERA_COMMAND_EVENT, CAMERA_GESTURE_EVENT, CameraCommand } from './cameraCommands';
 import {
@@ -321,6 +322,32 @@ export function CameraRig({ viewMode, resetNonce, cameraResetNonce = 0, onDragCh
       },
     };
   }, [camera, perspective]);
+
+  // Tell the DOM pin layout when the camera pose changed (position, rotation, fov, zoom, aspect).
+  const lastPose = useRef(new Float64Array(10).fill(NaN));
+  useFrame(() => {
+    const p = perspective.position;
+    const q = perspective.quaternion;
+    const last = lastPose.current;
+    let moved = false;
+    const check = (i: number, v: number) => {
+      if (!(Math.abs(v - last[i]) <= 1e-6)) {
+        last[i] = v;
+        moved = true;
+      }
+    };
+    check(0, p.x);
+    check(1, p.y);
+    check(2, p.z);
+    check(3, q.x);
+    check(4, q.y);
+    check(5, q.z);
+    check(6, q.w);
+    check(7, perspective.fov);
+    check(8, perspective.zoom);
+    check(9, perspective.aspect);
+    if (moved) cameraMotion.bump();
+  });
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;

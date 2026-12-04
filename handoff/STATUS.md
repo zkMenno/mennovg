@@ -5,8 +5,9 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
-- **Live (4 Dec, ~11:00):** the `5fe4d55` build (T-025..T-038 incl. T-030 About Me, T-033 slides, T-037 phone decks, T-038 mobile UX), deployed via AppInfra PR #242. Checked headless: loader then Studio, phone view centred on Menno, no console errors.
-- **`main` ahead of live:** `e8af088` (About Me phone fit, larger type, timeline) is not deployed yet.
+- **Live (4 Dec):** the Lighthouse-audit build on `main` (see LOG), on top of `ad9a2a8` (AppInfra #243). Admin server still not running, so `/api/*` answers 503.
+- **Console on a normal visit:** `/api/admin/me` is now only fetched on `/admin`. `/api/content` is still fetched everywhere and logs one 503 console error until it is gated too or the admin server runs.
+- **Pin layout:** event-driven (camera moved via `src/scene/cameraMotion.ts`, resize, pin expand, class/style changes on pins or HUD obstacles), no per-frame work with the camera idle.
 - **Precompressed copies not shipped:** the build plugin's `.br` / `.zst` / `.gz` files make Caddy (`encode` + `file_server precompressed` in `mennovg.caddy`) answer 206, so deploys must leave them out (`find caddy/mennovg -regex '.*\.\(zst\|br\|gz\)$' -delete`) until the Caddy block or the plugin is fixed. Caddy still compresses on the fly.
 - **Phones (T-038):** portrait load view close on Menno at his desk (x 0.50), FOV 50; landscape/desktop framing x 0.39-0.42. One-finger pan, pinch, twist, double-tap, + / − / reset, one-time touch hint. Menu above Get in touch bottom-right; popups centred with larger text. Pins: title with the beta / open-source tag underneath; first tap expands, second opens; collision pass keeps pins off each other and the HUD. Audit: `collab/tasks/T-038-mobile-audit.md`, tools in `scripts/mobile-audit/`.
 - **Posters:** re-captured on the merged `main` (wide + tall, Light + Dark).

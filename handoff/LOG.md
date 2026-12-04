@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | Lighthouse audit: console, WebP logos, pin layout, admin server hardening
+- `contentStore.tsx`: `/api/admin/me` only on `/admin`. `/api/content` left as is (still one 503 console error on live, by brief).
+- DT/GL logos and the DT d20 pin converted to lossless WebP (same size, pixel-identical, about half the bytes); PNGs removed, imports updated. `gardenlayer-mark.png` pin was out of scope and stays PNG.
+- `usePinLayout`: no rAF loop while idle; a 400 ms settle loop runs on camera motion, resize, pin expand and pin/HUD mutations. Read all rects, then write all translates. Headless: 0 rect reads over 3 s idle (old build read every frame), 0 pin overlaps while orbiting, same pin visibility as before.
+- `server/index.mjs`: X-Forwarded-For only trusted with `TRUST_PROXY=1` (documented in README); bad JSON on login/content answers 400. New `server/totp.test.mjs` (`npm test`, 5 pass).
+- Deviation: `test` script is `node --test server/*.test.mjs`; `node --test server/` fails on Node 22 (directory read as a file).
+
 ## 2026-12-04 | Claude Opus 5.5 | Merge wave: T-030, T-033, T-037, T-038 to `main` (`b6e489d`)
 - Merged in order T-033, T-037, T-030, T-038 (incl. round 2 from Menno's phone test: portrait load view close on Menno, pin tags under titles, centred popups with larger text). Collab files union-merged; one code conflict (`DetailDrawer.tsx` imports, T-030 vs T-037) resolved, `ReactNode` import restored.
 - Posters re-captured on the merged build. Checked headless at 390x844, 360x780, 844x390: Menno x 0.50 / 0.50 / 0.418, 0 pin overlaps, no console errors, DT phone deck opens full screen.

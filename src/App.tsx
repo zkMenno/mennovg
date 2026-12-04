@@ -20,6 +20,7 @@ import { SoundMode, readSoundMode, soundEffects, writeSoundMode } from './scene/
 import { sceneBus } from './scene/sceneBus';
 import { SceneIcon, SceneIconName } from './components/SceneIcon';
 import { pinExpand } from './scene/pinExpand';
+import { cameraMotion } from './scene/cameraMotion';
 
 /** Must match the close transition on .tablet-backdrop--closing in index.css. */
 const TABLET_CLOSE_MS = 180;
@@ -90,19 +91,31 @@ interface Box {
 const hit = (a: Box, b: Box) =>
   a.l < b.r + PIN_MARGIN && a.r > b.l - PIN_MARGIN && a.t < b.b + PIN_MARGIN && a.b > b.t - PIN_MARGIN;
 
+/** After a trigger, keep laying out for this long so CSS transitions (hover grow, toast enter) settle. */
+const PIN_SETTLE_MS = 400;
+const PIN_WATCH = `.scene-pin-anchor, ${PIN_OBSTACLES}`;
+
 /**
- * Keeps scene pins off each other and off the HUD (T-038): every frame, pins are placed in
- * priority order and a colliding pin is nudged up or down (and back on screen); one that fits
- * nowhere is hidden until there is room (its prop stays tappable). Collapsed chip size is used for
- * hovered pins so a desktop hover never shoves its neighbours; an expanded phone pin uses its full card.
+ * Keeps scene pins off each other and off the HUD (T-038): pins are placed in priority order and a
+ * colliding pin is nudged up or down (and back on screen); one that fits nowhere is hidden until
+ * there is room (its prop stays tappable). Collapsed chip size is used for hovered pins so a desktop
+ * hover never shoves its neighbours; an expanded phone pin uses its full card.
+ *
+ * Runs only when something can change the layout: the camera moved (cameraMotion), a resize, a
+ * pin expand, or a class/style/node change on a pin or HUD obstacle. Each trigger keeps a rAF loop
+ * alive for PIN_SETTLE_MS; with the camera idle there is no per-frame work. Each pass reads every
+ * rect first, then writes every translate (no read-after-write per pin).
  */
 function usePinLayout(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     let raf = 0;
+    let settleUntil = 0;
+    let disposed = false;
     const offsets = new Map<HTMLElement, { x: number; y: number }>();
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
+
+    const layout = () => {
+      // ---- Read phase: no DOM writes until every rect is in hand. ----
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const placed: Box[] = [];
@@ -120,26 +133,32 @@ function usePinLayout(enabled: boolean) {
           const pa = a.id === expandedId ? -1 : PIN_PRIORITY.indexOf(a.id);
           const pb = b.id === expandedId ? -1 : PIN_PRIORITY.indexOf(b.id);
           return pa - pb;
+        })
+        .map(({ btn, anchor, id }) => {
+          let box: Box;
+          if (id === expandedId || !btn.classList.contains('scene-pin--hover')) {
+            const r = btn.getBoundingClientRect();
+            box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+          } else {
+            // Chip = label row + the pin padding, whatever the hover state.
+            const row = (btn.querySelector('.scene-pin__row') ?? btn).getBoundingClientRect();
+            const cs = getComputedStyle(btn);
+            box = {
+              l: row.left - parseFloat(cs.paddingLeft),
+              t: row.top - parseFloat(cs.paddingTop),
+              r: row.right + parseFloat(cs.paddingRight),
+              b: row.bottom + parseFloat(cs.paddingBottom),
+            };
+          }
+          return { anchor, id, box };
         });
-      for (const { btn, anchor, id } of pins) {
+
+      // ---- Compute phase. ----
+      const writes: { anchor: HTMLElement; next: { x: number; y: number }; bumped: boolean }[] = [];
+      for (const { anchor, id, box: measured } of pins) {
         const prev = offsets.get(anchor) ?? { x: 0, y: 0 };
-        let box: Box;
-        if (id === expandedId || !btn.classList.contains('scene-pin--hover')) {
-          const r = btn.getBoundingClientRect();
-          box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
-        } else {
-          // Chip = label row + the pin padding, whatever the hover state.
-          const row = (btn.querySelector('.scene-pin__row') ?? btn).getBoundingClientRect();
-          const cs = getComputedStyle(btn);
-          box = {
-            l: row.left - parseFloat(cs.paddingLeft),
-            t: row.top - parseFloat(cs.paddingTop),
-            r: row.right + parseFloat(cs.paddingRight),
-            b: row.bottom + parseFloat(cs.paddingBottom),
-          };
-        }
         // Natural position (without the current nudge).
-        box = { l: box.l - prev.x, r: box.r - prev.x, t: box.t - prev.y, b: box.b - prev.y };
+        const box = { l: measured.l - prev.x, r: measured.r - prev.x, t: measured.t - prev.y, b: measured.b - prev.y };
         const h = box.b - box.t + PIN_MARGIN;
         const shiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
         let chosen: { x: number; y: number } | null = null;
@@ -155,18 +174,65 @@ function usePinLayout(enabled: boolean) {
           placed.push(c);
           break;
         }
-        const bumped = !chosen && id !== expandedId;
-        anchor.classList.toggle('scene-pin-anchor--bumped', bumped);
-        const next = chosen ?? { x: 0, y: 0 };
+        writes.push({ anchor, next: chosen ?? { x: 0, y: 0 }, bumped: !chosen && id !== expandedId });
+      }
+
+      // ---- Write phase. ----
+      for (const { anchor, next, bumped } of writes) {
+        const prev = offsets.get(anchor) ?? { x: 0, y: 0 };
+        if (anchor.classList.contains('scene-pin-anchor--bumped') !== bumped) {
+          anchor.classList.toggle('scene-pin-anchor--bumped', bumped);
+        }
         if (next.x !== prev.x || next.y !== prev.y) {
           anchor.style.translate = next.x || next.y ? `${Math.round(next.x)}px ${Math.round(next.y)}px` : '';
           offsets.set(anchor, next);
         }
       }
     };
-    raf = requestAnimationFrame(tick);
+
+    const tick = () => {
+      raf = 0;
+      layout();
+      if (performance.now() < settleUntil) raf = requestAnimationFrame(tick);
+    };
+    const schedule = () => {
+      if (disposed) return;
+      settleUntil = performance.now() + PIN_SETTLE_MS;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const touches = (n: Node) =>
+      n instanceof Element && (n.matches(PIN_WATCH) || n.querySelector(PIN_WATCH) !== null);
+    const observer = new MutationObserver((records) => {
+      for (const rec of records) {
+        if (rec.type === 'attributes') {
+          // closest() walks up, so drei's per-frame transform on the Html wrapper (the anchor's
+          // parent) and the cursor tip never match; pins, anchors and HUD obstacles do.
+          if (rec.target instanceof Element && rec.target.closest(PIN_WATCH)) return schedule();
+        } else if (Array.from(rec.addedNodes).some(touches) || Array.from(rec.removedNodes).some(touches)) {
+          return schedule();
+        }
+      }
+    });
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['class', 'style'],
+    });
+    const unsubCamera = cameraMotion.subscribe(schedule);
+    const unsubExpand = pinExpand.subscribe(schedule);
+    window.addEventListener('resize', schedule);
+    void document.fonts?.ready.then(schedule);
+    schedule();
+
     return () => {
-      cancelAnimationFrame(raf);
+      disposed = true;
+      if (raf) cancelAnimationFrame(raf);
+      observer.disconnect();
+      unsubCamera();
+      unsubExpand();
+      window.removeEventListener('resize', schedule);
       document.querySelectorAll<HTMLElement>('.scene-pin-anchor').forEach((a) => {
         a.style.translate = '';
         a.classList.remove('scene-pin-anchor--bumped');
