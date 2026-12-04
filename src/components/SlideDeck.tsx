@@ -428,11 +428,7 @@ function DeckBody({
       </div>
 
       {phone && <PhoneNotes deck={deck} index={index} />}
-
-      <p className="deck__hint">
-        {phone ? 'Tap a ? for details, swipe for the next slide.' : 'Hover a card or click its ? for details. Arrow keys change slides.'}{' '}
-        Numbers as of {deck.snapshot}.
-      </p>
+      {/* No caption line under the slide (Menno, 4 Dec 2026, feedback #62). */}
     </div>
   );
 }
