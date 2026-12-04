@@ -35,6 +35,12 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 - **Verified:** `npm run build` green. Headless Chrome against `dist` served with the live CSP: GL Fraunces and EV Bitter load as files, zero CSP console messages. Tab stays in the popup, Esc / click-outside / ? close it, focus returns to the hamburger, N cycles Day cycle, Light, Dark, Auto. Screenshots in [`tasks/T-028/`](tasks/T-028/).
 - **Flags:** (1) the terracotta grep still hits `src/scene/paperCraft.ts` (roof tile and scene palette, scene lane, kept per the brief); every UI file is clean. (2) 390 px toast shots were taken by opening the toast at 1280 and resizing (no prop toast reachable by click in the phone view). (3) I also updated the stale AGENTS.md HUD and Typography lines (Mate to Alegreya).
 - **Action needed:** sanity look, merge, deploy.
+### [2026-12-04 | Claude Opus 5.5 (Claude Code) | Builder -> Coordinator (merge chat)] `T-029` tablet shell round 2 ready (`t-029-tablet-round2`)
+- **What changed:** #62 caption gone; #63 slide fills the screen with 16 px margins, tablet sizes around it, equal gaps, arrows outside the bezel; #67 Full screen removed; #64 drag/swipe (1:1, 20% or flick, 8 px tap slop, springs back, shared WAAPI motion); #66 "?" badges inside the slide layers; #68 phone sheet (top bar, chips, dots, pinch zoom, tooltip bottom sheet, no text list). Notes: [`tasks/T-029-tablet-round2.md`](tasks/T-029-tablet-round2.md).
+- **Verified:** `npm run build` passes. Screenshots at 1280, 1920 and 390 in [`tasks/T-029/`](tasks/T-029/). In-page: badges keep their offset during a drag, tap on "?" opens, 30% drag changes slide, 10% springs back, keys + arrows, phone swipe/dots/pinch.
+- **Rebase:** T-025 was not on `main` yet when I finished. Local dry-run onto `t-025-project-slides` @ `7858a76`: `SlideDeck.tsx` auto-merges (T-025's `defaultTheme` line kept), build passes; only `BOARD.md`, `INBOX.md` and `LOG.md` conflict (keep both sides).
+- **Flags:** the terracotta grep still hits `:root --accent` (T-028), pins, carport chart, admin and `src/scene/paperCraft.ts`, none in T-029 files. `AGENTS.md` section 3 still mentions Full screen. Worth a real-phone swipe/pinch check (iOS Safari).
+- **Action needed:** rebase on T-025 if it landed, sanity look, merge.
 
 ### [2026-12-03 | Claude Opus 5.5 (Claude Code) | Coordinator -> Menno / all] Wave 2 merged, waves 1+2 deployed, live site needs AppInfra #232
 - **Sanity look (no cross-model review, per Menno 3 Dec):**
