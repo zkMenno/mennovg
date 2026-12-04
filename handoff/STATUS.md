@@ -5,7 +5,9 @@ Standing engineering rules, CSP, deploy workflow, and full visual/station specs 
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md).
 
 ## Current state
-- **`main` (4 Dec, 10:30):** everything ready is merged: T-025..T-036 (earlier waves), plus T-030 About Me rebuild, T-033 slides fixes, T-037 phone decks (HTML, sticky CTA), T-038 mobile UX. **Not deployed yet** (AppInfra not reachable from the merge chat): live still runs the 593e738 build.
+- **Live (4 Dec, ~11:00):** the `5fe4d55` build (T-025..T-038 incl. T-030 About Me, T-033 slides, T-037 phone decks, T-038 mobile UX), deployed via AppInfra PR #242. Checked headless: loader then Studio, phone view centred on Menno, no console errors.
+- **`main` ahead of live:** `e8af088` (About Me phone fit, larger type, timeline) is not deployed yet.
+- **Precompressed copies not shipped:** the build plugin's `.br` / `.zst` / `.gz` files make Caddy (`encode` + `file_server precompressed` in `mennovg.caddy`) answer 206, so deploys must leave them out (`find caddy/mennovg -regex '.*\.\(zst\|br\|gz\)$' -delete`) until the Caddy block or the plugin is fixed. Caddy still compresses on the fly.
 - **Phones (T-038):** portrait load view close on Menno at his desk (x 0.50), FOV 50; landscape/desktop framing x 0.39-0.42. One-finger pan, pinch, twist, double-tap, + / − / reset, one-time touch hint. Menu above Get in touch bottom-right; popups centred with larger text. Pins: title with the beta / open-source tag underneath; first tap expands, second opens; collision pass keeps pins off each other and the HUD. Audit: `collab/tasks/T-038-mobile-audit.md`, tools in `scripts/mobile-audit/`.
 - **Posters:** re-captured on the merged `main` (wide + tall, Light + Dark).
 - **Live problem (unchanged):** the `mennovg` admin container is not running; Caddy's static fallback serves the site (`T-015`).
@@ -16,6 +18,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Menno (4 Dec):** "we have to adjust the design and UX flow a lot for mobile": next step is a mobile design pass (flows, not just sizing).
 - **`AGENTS.md` update owed:** pins/HUD lines still describe the desktop-only layout (phone dock, pin tags under titles, touch controls).
 - **Next on [collab/BOARD.md](../collab/BOARD.md):** `T-011` 60 fps perf pass; `T-002`, `T-003` housekeeping.
+- **Fix 206 with precompressed files:** either change `mennovg.caddy` (AppInfra, needs reviewer + Menno's merge) or turn off the precompress plugin in `vite.config.ts`.
 - **Small follow-ups:** em dashes in `index.html` meta/JSON-LD and `public/llms.txt` (outside `src`).
 
 ## Open questions (Menno / Claude)

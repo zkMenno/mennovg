@@ -7,7 +7,7 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 ## 2026-12-04 | Claude Opus 5.5 | Merge wave: T-030, T-033, T-037, T-038 to `main` (`b6e489d`)
 - Merged in order T-033, T-037, T-030, T-038 (incl. round 2 from Menno's phone test: portrait load view close on Menno, pin tags under titles, centred popups with larger text). Collab files union-merged; one code conflict (`DetailDrawer.tsx` imports, T-030 vs T-037) resolved, `ReactNode` import restored.
 - Posters re-captured on the merged build. Checked headless at 390x844, 360x780, 844x390: Menno x 0.50 / 0.50 / 0.418, 0 pin overlaps, no console errors, DT phone deck opens full screen.
-- **Not deployed yet:** this chat could not attach `zkMenno/AppInfra`. Next: copy `dist/*` into `AppInfra/caddy/mennovg/` on `mennovg-mobile-2026-12-04`, PR, wait for `Deploy infra`, merge.
+- **Deployed:** AppInfra PR #242 (merged 4 Dec, `Deploy infra` green), live runs the `5fe4d55` build. The build's `.br` / `.zst` / `.gz` copies were left out: with them `mennovg.caddy` answers 206 instead of 200 (CI check 9). Follow-up owed, see STATUS.
 
 ## 2026-12-04 | Claude Opus 5.5 | T-037 phone decks in code (`t-037-phone-decks`)
 - Phones get the DT, GL and EV decks as HTML (`PhoneDeck.tsx` + `phoneDecks.ts` + `src/styles/phone-deck.css`): tabs, swipe, inline tooltips, design crops, sticky CTA bar (#95, #96).
