@@ -418,3 +418,147 @@
     padding: 14px 18px 22px;
   }
 }
+
+/* === 4 Dec 2026: button trail icons, AI timeline under Current focus === */
+.about__btn-label {
+  flex: 1;
+}
+
+.about__btn-trail {
+  flex: none;
+  transition: transform 0.15s ease-out;
+}
+
+.about__btn:hover .about__btn-trail--arrow,
+.about__btn:focus-visible .about__btn-trail--arrow {
+  transform: translateX(3px);
+}
+
+.about__btn:hover .about__btn-trail--external,
+.about__btn:focus-visible .about__btn-trail--external {
+  transform: translate(2px, -2px);
+}
+
+.about__section {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 12px;
+}
+
+.about__section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__btn-trail {
+    transition: none;
+  }
+  .about__btn:hover .about__btn-trail,
+  .about__btn:focus-visible .about__btn-trail {
+    transform: none;
+  }
+}
+
+/* === Phone type and tap targets (4 Dec 2026): nothing under 14 px, every control 44 px tall === */
+@container about (max-width: 559px) {
+  .about__grid {
+    align-content: start;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Rows keep their content height so the tabs never slide over the socials on short screens. */
+  .about__side,
+  .about__panel {
+    min-height: auto;
+  }
+
+  .about__subtitle {
+    font-size: 15px;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  /* Narrower photo and tighter buttons so the 15 px chip and "Get in touch" + arrow fit one line at 360 px. */
+  .about__id {
+    gap: 10px;
+  }
+
+  .about__photo {
+    width: 76px;
+  }
+
+  .about__badge {
+    font-size: 15px;
+    padding: 3px 9px;
+  }
+
+  .about__btn {
+    min-height: 48px;
+    gap: 7px;
+    padding: 8px 10px;
+  }
+
+  .about__btn-label {
+    white-space: nowrap;
+  }
+
+  .about__social {
+    min-height: 64px;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .about__tabs .about__tab {
+    flex: 1 1 50%;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .about__intro {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .about__card-title,
+  .about__section-title {
+    font-size: 22px;
+  }
+
+  .about__card-line {
+    font-size: 16px;
+  }
+
+  .about__card-proof,
+  .about__job-years,
+  .about__job-org {
+    font-size: 15px;
+  }
+
+  .about__job-role {
+    font-size: 20px;
+  }
+
+  .about__job-line {
+    font-size: 16px;
+  }
+
+  .ai-timeline__intro,
+  .ai-timeline__text {
+    font-size: 16px;
+  }
+
+  .ai-timeline__date {
+    font-size: 14px;
+  }
+
+  .about__panel {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
