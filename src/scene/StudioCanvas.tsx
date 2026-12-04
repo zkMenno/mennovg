@@ -1,0 +1,152 @@
+import { useEffect, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { EXTERIOR_CAMERA, OVERVIEW_CAMERA, ViewMode } from '../data/stations';
+import { LivingRoomScene } from './LivingRoomScene';
+import { QualityTier, tierDpr } from './qualityTier';
+import type { SceneIconName } from '../components/SceneIcon';
+
+// Re-exported so the app shell reads it from this lazily loaded chunk (WalkingMenno pulls in three.js).
+export { nearestInteractable } from './WalkingMenno';
+
+// User Timing marks for profiling the first load (DevTools Performance panel / T-036 numbers).
+performance.mark('studio:chunk');
+
+/** `?poster-capture` (scripts/capture-poster.mjs): freeze on the first frame so it can be screenshotted. */
+const POSTER_CAPTURE =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('poster-capture');
+
+export interface StudioCanvasProps {
+  initialViewMode: ViewMode;
+  viewMode: ViewMode;
+  evening: boolean;
+  duskActive: boolean;
+  resetNonce: number;
+  cameraResetNonce: number;
+  qualityTier: QualityTier;
+  onQualityTierChange: (tier: QualityTier) => void;
+  onSelectView: (mode: ViewMode) => void;
+  onHoverChange: (hovering: boolean, verb?: string) => void;
+  onDragChange: (dragging: boolean) => void;
+  onInspectProp: (message: string, icon?: SceneIconName) => void;
+  /** The first fully compiled Studio frame is on screen (poster can crossfade away). */
+  onFirstFrame: () => void;
+  /** The outdoor grounds have mounted (F / front door can glide outside). */
+  onGroundsReady: () => void;
+}
+
+/**
+ * Holds rendering until every shader of the first view is compiled (compileAsync uses
+ * KHR_parallel_shader_compile where available, off the main thread), then renders and
+ * reports the first frame. Placed last in the tree so it runs after the scene has mounted.
+ */
+function FirstFrameGate({
+  onFirstFrame,
+  setFrameloop,
+}: {
+  onFirstFrame: () => void;
+  setFrameloop: (loop: 'always' | 'never') => void;
+}) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const frames = useRef(0);
+  const done = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    performance.mark('studio:mounted');
+    const start = () => {
+      performance.mark('studio:compiled');
+      if (!cancelled) setFrameloop('always');
+    };
+    const compile = (gl as THREE.WebGLRenderer & { compileAsync?: THREE.WebGLRenderer['compileAsync'] }).compileAsync;
+    if (compile) {
+      compile.call(gl, scene, camera).then(start, start);
+    } else {
+      start();
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [gl, scene, camera, setFrameloop]);
+
+  useFrame(() => {
+    if (done.current) return;
+    frames.current += 1;
+    // Frame 1 has been drawn when frame 2's callbacks run.
+    if (frames.current >= 2) {
+      done.current = true;
+      performance.mark('studio:first-frame');
+      document.documentElement.dataset.firstFrame = String(Math.round(performance.now()));
+      onFirstFrame();
+      if (POSTER_CAPTURE) setFrameloop('never');
+    }
+  });
+  return null;
+}
+
+export default function StudioCanvas({
+  initialViewMode,
+  onFirstFrame,
+  onGroundsReady,
+  qualityTier,
+  ...sceneProps
+}: StudioCanvasProps) {
+  const [firstFrameDone, setFirstFrameDone] = useState(false);
+  // Canvas re-applies its props on every render, so the loop mode lives in state here.
+  const [frameloop, setFrameloop] = useState<'always' | 'never'>('never');
+  const [groundsReady, setGroundsReady] = useState(false);
+  const [initialCamera] = useState(() => (initialViewMode === 'exterior' ? EXTERIOR_CAMERA : OVERVIEW_CAMERA));
+
+  // Inside first (T-036): mount the outdoor grounds once the first frame is up and the main thread is idle.
+  useEffect(() => {
+    if (!firstFrameDone || groundsReady || POSTER_CAPTURE) return;
+    const ric = window.requestIdleCallback;
+    if (ric) {
+      const id = ric(() => setGroundsReady(true), { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(() => setGroundsReady(true), 200);
+    return () => window.clearTimeout(id);
+  }, [firstFrameDone, groundsReady]);
+
+  useEffect(() => {
+    if (groundsReady) onGroundsReady();
+  }, [groundsReady, onGroundsReady]);
+
+  return (
+    <Canvas
+      // Nothing is drawn until FirstFrameGate has compiled the shaders.
+      frameloop={frameloop}
+      shadows="soft"
+      dpr={tierDpr(qualityTier)}
+      gl={{
+        antialias: true,
+        powerPreference: 'high-performance',
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.08,
+      }}
+      camera={{
+        position: initialCamera.position,
+        fov: 38,
+        near: 0.5,
+        far: 170,
+      }}
+    >
+      <LivingRoomScene
+        {...sceneProps}
+        qualityTier={qualityTier}
+        groundsReady={groundsReady || initialViewMode === 'exterior'}
+        afterFirstFrame={firstFrameDone}
+      />
+      <FirstFrameGate
+        setFrameloop={setFrameloop}
+        onFirstFrame={() => {
+          setFirstFrameDone(true);
+          onFirstFrame();
+        }}
+      />
+    </Canvas>
+  );
+}

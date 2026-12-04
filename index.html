@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- T-036 poster-first loader: the Studio load view as a still, sized like the first 3D frame.
+         boot.js picks the Dark poster for a stored Dark theme (tiny, same-origin, CSP-safe). -->
+    <script src="/boot.js"></script>
+    <link rel="preload" as="image" href="/poster/studio-light-wide.webp" type="image/webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/poster/studio-light-tall.webp" type="image/webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
     <!-- SEO_HEAD_START -->
     <title>Menno van Ginkel — Solarpunk Maker Studio &amp; Indie Projects</title>
     <meta
@@ -95,29 +100,87 @@
       #boot-loader {
         position: fixed;
         inset: 0;
-        z-index: 9999;
+        /* Above the canvas and the SEO fallback, below the HUD (.hud-header 20, contact FAB 21), so
+           Get in touch and the settings menu already work while the 3D scene streams in (T-036). */
+        z-index: 16;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: 12px;
-        padding: 24px;
+        justify-content: flex-end;
+        padding: 24px 16px max(22px, env(safe-area-inset-bottom));
         text-align: center;
-        background: radial-gradient(circle at 50% 38%, #fdf9f1 0%, #f3ead9 58%, #e8dcc6 100%);
+        background: #c9d3a6;
         color: #2a221c;
         font-family: var(--font-body, Georgia, 'Times New Roman', serif);
-        transition: opacity 0.55s ease, transform 0.55s ease;
+        /* Poster -> canvas crossfade (POSTER_FADE_MS in App.tsx). No scale: the poster must not move. */
+        transition: opacity 0.3s ease;
       }
       #boot-loader.is-hidden {
         opacity: 0;
-        transform: scale(1.02);
         pointer-events: none;
+      }
+      .poster-dark #boot-loader {
+        background: #1a2130;
+      }
+      /* The 3D camera has a fixed vertical FOV: fit the poster to the screen height and centre it,
+         and it frames exactly like the first canvas frame. Wide 2.4:1 for landscape, 1:1 for portrait. */
+      .boot-poster {
+        position: absolute;
+        inset: 0;
+        background: url('/poster/studio-light-wide.webp') center / auto 100% no-repeat;
+      }
+      .poster-dark .boot-poster {
+        background-image: url('/poster/studio-dark-wide.webp');
+      }
+      @media (max-aspect-ratio: 1/1) {
+        .boot-poster {
+          background-image: url('/poster/studio-light-tall.webp');
+        }
+        .poster-dark .boot-poster {
+          background-image: url('/poster/studio-dark-tall.webp');
+        }
+      }
+      /* Small paper card over the poster: name, rotating line and progress. */
+      .boot-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: min(420px, 100%);
+        padding: 10px 18px 12px 12px;
+        border-radius: 18px;
+        background: rgba(253, 249, 241, 0.94);
+        box-shadow: 0 6px 18px rgba(60, 42, 30, 0.18);
+        text-align: left;
+      }
+      /* Phones (same breakpoint as the compact HUD): Get in touch floats bottom-right and the menu
+         sits top-right, so the card goes top-left, clear of both. */
+      @media (max-width: 768px) {
+        #boot-loader {
+          justify-content: flex-start;
+          align-items: flex-start;
+          padding: max(14px, env(safe-area-inset-top)) 16px 16px;
+        }
+        .boot-card {
+          max-width: calc(100% - 64px);
+        }
+        .boot-stuck {
+          top: calc(100% + 8px);
+          bottom: auto;
+          text-align: left;
+        }
+      }
+      .boot-card__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
       }
       /* Chip-to-roots seedling mark (paper cutout, inline SVG). */
       .boot-mark {
-        width: 96px;
-        height: 112px;
-        margin-bottom: 2px;
+        flex: none;
+        width: 42px;
+        height: 49px;
         overflow: visible;
         filter: drop-shadow(0 2px 0 rgba(60, 42, 30, 0.16));
       }
@@ -138,25 +201,19 @@
       .boot-title {
         margin: 0;
         font-family: var(--font-display, Georgia, serif);
-        font-size: 2rem;
+        font-size: 1.15rem;
+        line-height: 1.1;
         font-weight: 400;
         letter-spacing: 0.02em;
         color: #2a221c;
       }
-      .boot-tagline {
-        margin: -4px 0 0;
-        max-width: 40ch;
-        font-size: 1.02rem;
-        line-height: 1.4;
-        color: #3c3128;
-      }
       /* Five lines, 1.5 s each, CSS only (the CSP blocks inline scripts). */
       .boot-rotator {
         position: relative;
-        width: min(300px, 86vw);
-        height: 1.4em;
-        margin: 0 0 4px;
-        font-size: 0.9rem;
+        width: min(240px, 60vw);
+        height: 1.3em;
+        margin: 0;
+        font-size: 0.85rem;
         color: #65574b;
         letter-spacing: 0.01em;
       }
@@ -182,7 +239,7 @@
       }
       .boot-track {
         position: relative;
-        width: 220px;
+        width: min(240px, 60vw);
         height: 4px;
         border-radius: 999px;
         background: rgba(74, 58, 43, 0.13);
@@ -235,7 +292,12 @@
       /* Safety net (CSS only, the CSP blocks inline scripts): if the site has not started after 15 s,
          offer a reload instead of an endless loader. Hidden for good once the app hides #boot-loader. */
       .boot-stuck {
-        margin: 6px 0 0;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(100% + 8px);
+        margin: 0;
+        text-shadow: 0 1px 2px rgba(253, 249, 241, 0.9);
         font-size: 0.95rem;
         opacity: 0;
         visibility: hidden;
@@ -258,12 +320,14 @@
         .boot-mark .pulse { display: none; }
         .boot-bar:not(.has-progress) { width: 18%; }
         .boot-rotator span { animation-name: boot-rotate-fade; }
-        #boot-loader { transition: opacity 0.2s ease; transform: none; }
+        #boot-loader { transition: none; }
       }
     </style>
   </head>
   <body>
     <div id="boot-loader" role="status" aria-live="polite">
+      <div class="boot-poster" aria-hidden="true" elementtiming="poster"></div>
+      <div class="boot-card">
       <svg class="boot-mark" viewBox="0 0 96 112" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="boot-trace" x1="0" y1="64" x2="0" y2="108" gradientUnits="userSpaceOnUse">
@@ -309,8 +373,8 @@
         <path class="leaf leaf-l" d="M48 17 C40 17.5 33 13 30.5 5.5 C39 4 46 9 48 17Z" fill="#7aa95f" stroke="#4f7a45" stroke-width="1.3" stroke-linejoin="round" />
         <path class="leaf leaf-r" d="M48 19 C56 19.5 63.5 15 66 7.5 C57 5.5 50 11 48 19Z" fill="#92bf6c" stroke="#4f7a45" stroke-width="1.3" stroke-linejoin="round" />
       </svg>
+      <div class="boot-card__text">
       <p class="boot-title">Menno van Ginkel</p>
-      <p class="boot-tagline">Loading the solarpunk future I’m building…</p>
       <p class="boot-rotator" aria-hidden="true">
         <span>Charging from the sun…</span>
         <span>Waking the agents…</span>
@@ -322,7 +386,9 @@
       <div class="boot-track">
         <div id="boot-bar" class="boot-bar"></div>
       </div>
+      </div>
       <p class="boot-stuck">Taking longer than usual? <a href="/">Reload the page</a></p>
+      </div>
     </div>
     <div id="root">
       <!-- SEO_FALLBACK_START -->
