@@ -104,7 +104,7 @@ export const STATIONS: Record<StationId, StationData> = {
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',
     title: 'Menno van Ginkel',
-    subtitle: 'AI-Native Product Builder | LLM Evaluation & QA',
+    subtitle: 'AI-Native Product Builder, LLM Evaluation, and QA Tester',
     status: 'Open to roles & freelance',
     description:
       "I design the workflows that let AI agents ship real software, and I'm the quality gate. Nothing counts as done until tests and screenshots pass, and anything touching stored data, sign-in or privacy waits for my sign-off. Before this: data analysis, front-end and content marketing in climate tech, e-mobility and web3.",

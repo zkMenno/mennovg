@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Claude Opus 5.5 | T-030 About Me rebuild (#72-#74)
+- New `AboutMe.tsx` + `about.css`: tabs (Current focus / Past experience / AI timeline), fixed contact sidebar, phone stack under 560 px.
+- `stations.ts`: approved copy, focus cards, past experience, trimmed timeline, new Resume URL, pin lines for GL + DT.
+- Deviation (Menno OK): removed dead About helpers from `DetailDrawer.tsx` so `noUnusedLocals` passes.
+- Get in touch uses `--brand-accent` (sunflower fallback) because the tablet remaps `--accent` to blue.
+
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
 - `index.html`: CSS-only "Taking longer than usual? Reload the page" after 15 s (checked headless with JS blocked).
