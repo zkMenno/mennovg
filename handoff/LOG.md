@@ -17,6 +17,11 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 - HUD `[Reset view] [Get in touch] [menu]`; settings popup (Theme, Sound, Keyboard shortcuts); Theme Day cycle / Light / Dark / Auto, N same order.
 - Toasts: balanced, shrink-wrapped, reusable `CloseButton`.
 - Files: `Hud.tsx`, `CloseButton.tsx` (new), `App.tsx`, `index.css`, `fonts.css`, `vite.config.ts`, `src/assets/fonts/`, `AGENTS.md`.
+## 2026-12-04 | Claude Opus 5.5 | `T-029` Tablet shell round 2 (`t-029-tablet-round2`, ready for merge chat)
+- Slide fills the tablet screen (16 px margins), tablet sizes around it, arrows outside the bezel, caption and Full screen gone.
+- Drag/swipe with mouse and touch on the shared WAAPI motion; "?" badges live in the slide layers.
+- Phone (< 560 px): full-height sheet, sticky top bar, chips, dots, pinch zoom, tooltip bottom sheet, text list removed.
+- Files: `SlideDeck.tsx`, `DetailDrawer.tsx`, new `components/tablet.css`, dead deck rules out of `index.css`. Notes: `collab/tasks/T-029-tablet-round2.md`.
 
 ## 2026-12-04 | Claude Opus 5.5 | Fast fallback + loader safety net
 - Live menno.vg ran on the Caddy fallback without compression or cache headers. AppInfra PR adds both to `mennovg.caddy`.
