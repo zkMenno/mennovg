@@ -19,3 +19,6 @@ Hub chat: https://claude.ai/code/session_01JuyZEToSfFXjs5ERYjz83a
 - DT builders: six everywhere. DT status: Public beta. GL: Invite-only beta.
 
 Next task ID: T-039. Next feedback item: #102.
+
+## Round 4 hub (https://claude.ai/code/session_01JuyZEUAhM3ffSKiXuWARMr)
+- 10:34 `5fe4d55` deployed (AppInfra #242). ~10:55 `ad9a2a8` (#101 + About Me phone fit) deployed (AppInfra #243). #84/#85 confirmed covered by T-033.
