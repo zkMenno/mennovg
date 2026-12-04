@@ -12,8 +12,10 @@ import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 interface DetailDrawerProps {
   stationId: StationId | null;
+  initialSlideId?: string | null;
   evening: boolean;
   onClose: () => void;
+  onNavigateStation?: (station: StationId, slideId?: string) => void;
   /** False while the tablet plays its close animation; the parent unmounts it afterwards. */
   open?: boolean;
   /** Screen point the tablet grows from (the scene pin that opened it), if any. */
@@ -26,11 +28,24 @@ interface DetailDrawerProps {
  * (Overview, Build process, Design, Tech stack), designed in each project's Figma file.
  * About Me renders AboutMe (tabs plus a slim contact sidebar).
  */
-export function DetailDrawer({ stationId, evening, onClose, open = true, origin = null }: DetailDrawerProps) {
+export function DetailDrawer({
+  stationId,
+  initialSlideId = null,
+  evening,
+  onClose,
+  onNavigateStation,
+  open = true,
+  origin = null,
+}: DetailDrawerProps) {
   const { stations } = useContent();
   const station = stationId ? stations[stationId] : null;
   const deck = stationId ? DECKS[stationId] : undefined;
-  const [slide, setSlide] = useState(0);
+  const resolveSlide = () => {
+    if (!deck || !initialSlideId) return 0;
+    const idx = deck.slides.findIndex((s) => s.id === initialSlideId);
+    return idx >= 0 ? idx : 0;
+  };
+  const [slide, setSlide] = useState(resolveSlide);
   const modalRef = useRef<HTMLElement>(null);
   // Mount in the closed pose, then flip to open on the next frame so the entrance actually
   // transitions. CSS transitions reverse from wherever they are, so open/close is interruptible.
@@ -38,8 +53,8 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
   const [growFrom, setGrowFrom] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    setSlide(0);
-  }, [stationId]);
+    setSlide(resolveSlide());
+  }, [stationId, initialSlideId]);
 
   useLayoutEffect(() => {
     const el = modalRef.current;
@@ -120,7 +135,7 @@ export function DetailDrawer({ stationId, evening, onClose, open = true, origin 
                 </div>
               </div>
             ) : (
-              <AboutMe station={station} />
+              <AboutMe station={station} onNavigateStation={onNavigateStation} />
             )}
           </div>
         )}

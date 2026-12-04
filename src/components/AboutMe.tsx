@@ -1,5 +1,5 @@
 import { KeyboardEvent, useRef, useState } from 'react';
-import { FocusCardId, StationData } from '../data/stations';
+import { FocusCardId, StationData, StationId } from '../data/stations';
 import { CONTACT_LINKS } from '../data/contact';
 import { useContent } from '../data/contentStore';
 import { InlineEditable } from '../admin/InlineEditable';
@@ -40,7 +40,13 @@ const FOCUS_ICONS: Record<FocusCardId, string> = {
  * and a slim sidebar that stays put across tabs (photo, badge, Get in touch, Resume, 3 socials).
  * Below a 560 px container width the sidebar stacks on top and the tabs become chips.
  */
-export function AboutMe({ station }: { station: StationData }) {
+export function AboutMe({
+  station,
+  onNavigateStation,
+}: {
+  station: StationData;
+  onNavigateStation?: (station: StationId, slideId?: string) => void;
+}) {
   const { updateStation } = useContent();
   const [tab, setTab] = useState<TabId>('focus');
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -165,7 +171,7 @@ export function AboutMe({ station }: { station: StationData }) {
           aria-labelledby={`about-tab-${tab}`}
           tabIndex={0}
         >
-          {tab === 'focus' && <FocusTab station={station} />}
+          {tab === 'focus' && <FocusTab station={station} onNavigateStation={onNavigateStation} />}
           {tab === 'past' && <PastTab station={station} />}
         </div>
       </div>
@@ -173,8 +179,18 @@ export function AboutMe({ station }: { station: StationData }) {
   );
 }
 
-function FocusTab({ station }: { station: StationData }) {
+function FocusTab({
+  station,
+  onNavigateStation,
+}: {
+  station: StationData;
+  onNavigateStation?: (station: StationId, slideId?: string) => void;
+}) {
   const { updateStation } = useContent();
+  const paragraphs = station.description.split(/\n\n+/);
+  const leadParagraph = paragraphs[0] ?? '';
+  const restParagraphs = paragraphs.slice(1).join('\n\n');
+
   return (
     <>
       <div className="about__intro">
@@ -184,7 +200,7 @@ function FocusTab({ station }: { station: StationData }) {
           label="Edit intro"
           onSave={(v) => updateStation(station.id, { description: v })}
         >
-          <RichText text={station.description} />
+          <RichText text={leadParagraph} />
         </InlineEditable>
       </div>
       <ul className="about__cards">
@@ -215,6 +231,16 @@ function FocusTab({ station }: { station: StationData }) {
                         <span key={idx} className="about__proof-text">
                           {part}
                         </span>
+                      ) : 'station' in part ? (
+                        <button
+                          key={part.station + (part.slideId ?? '') + part.label}
+                          type="button"
+                          className="about__proof-link about__proof-link--action"
+                          onClick={() => onNavigateStation?.(part.station, part.slideId)}
+                        >
+                          <span>{part.label}</span>
+                          <Icon name="arrow-right" size={15} className="about__proof-icon about__proof-icon--right" />
+                        </button>
                       ) : (
                         <a
                           key={part.href + part.label}
@@ -235,6 +261,11 @@ function FocusTab({ station }: { station: StationData }) {
           );
         })}
       </ul>
+      {restParagraphs && (
+        <div className="about__intro">
+          <RichText text={restParagraphs} />
+        </div>
+      )}
       {(station.timeline ?? []).length > 0 && (
         <section className="about__section" id="ai-timeline" aria-labelledby="about-ai-timeline">
           <h3 className="about__section-title" id="about-ai-timeline">

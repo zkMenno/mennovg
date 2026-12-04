@@ -534,10 +534,12 @@ export function App() {
     if (dragging) setHasMoved(true);
   }, []);
 
+  const [targetSlideId, setTargetSlideId] = useState<string | null>(null);
   const groundsReadyRef = useRef(groundsReady);
   groundsReadyRef.current = groundsReady;
   const selectView = useCallback((mode: ViewMode) => {
     setHasMoved(true);
+    setTargetSlideId(null);
     // Outside before the grounds have mounted: stay put and glide out as soon as they are in.
     if (mode === 'exterior' && !groundsReadyRef.current) {
       pendingExteriorRef.current = true;
@@ -549,6 +551,15 @@ export function App() {
     if (mode !== 'exterior' && mode !== 'overview') {
       soundscape.playSfx('click');
     }
+  }, []);
+
+  const navigateToStation = useCallback((station: StationId, slideId?: string) => {
+    setHasMoved(true);
+    pendingExteriorRef.current = false;
+    setTargetSlideId(slideId ?? null);
+    setViewMode(station);
+    setResetNonce((n) => n + 1);
+    soundscape.playSfx('click');
   }, []);
 
   // Reset camera (HUD button / R): glide back to the load view. Inside the Studio that is the
@@ -850,10 +861,12 @@ export function App() {
         <Suspense fallback={null}>
           <DetailDrawer
             stationId={mountedStation}
+            initialSlideId={targetSlideId}
             open={drawerStation !== null}
             origin={drawerOrigin}
             evening={evening}
             onClose={() => selectView('overview')}
+            onNavigateStation={navigateToStation}
           />
         </Suspense>
       )}
