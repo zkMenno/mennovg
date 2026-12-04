@@ -191,11 +191,11 @@ export const STATIONS: Record<StationId, StationData> = {
     hoverVerb: 'Design your garden',
     pinDescription: 'My main product: a permaculture design platform, in invite-only beta.',
     pinIcon: { kind: 'image', src: gardenMark },
-    pinBadge: { label: 'OPEN SOURCE', featured: true },
+    pinBadge: { label: 'INVITE-ONLY BETA', featured: true },
     tag: 'Recent Build: Open-Source Web App',
     title: 'GardenLayer',
     subtitle: 'Multi-user garden & permaculture site planner',
-    status: 'Live in Public Beta',
+    status: 'Live in Invite-only Beta',
     logo: {
       light: gardenLogoLight,
       dark: gardenLogoDark,

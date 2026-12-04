@@ -10,6 +10,16 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] `T-034` scene props + status copy ready to merge (`t-034-scene-status`)
+- **Branch:** `t-034-scene-status` from `main` @ `c22b427`. `npm run build` passes.
+- **#75 Doghouse:** yaw now computed from `EXTERIOR_CAMERA` (`DOGHOUSE_YAW` in `SolarpunkProperty.tsx`, about 24.6 deg instead of 90 deg), so the doorway faces the F / front-door view. Position and footprint unchanged, still clear of the right wall. No dog path changes: the dog never used the doghouse (it sleeps on its cushion inside the Studio, `Dog.tsx`), so its route, sleep spot and blockers were already right.
+- **Heads-up #75:** from the F view the barrel sauna sits right in front of the doghouse, so only its roof shows (`02-...`). Screenshots `03`/`04` hide the sauna in the browser only, to prove the opening faces the camera. Seeing it in the real view needs the sauna or the doghouse moved (out of scope here). The "dog asleep inside" acceptance can't be met as written for the same reason above.
+- **#81 GL pendants:** moved out of the GL `StationWrapper` into a sibling group at the same spot (dusk lights too). Pointing at a lamp: no outline, pin stays resting, click opens nothing. Lamps still occlude, so a lamp never passes the hover to the island behind it. Island, table and stools unchanged (stools still light up the GL pin).
+- **#88 Status:** GL `status` 'Live in Invite-only Beta', `pinBadge` 'INVITE-ONLY BETA' (featured). `llms.txt` + `index.html` fallback: GL "(Live, invite-only beta)", DT "(Live, public beta)". `grep -i "public beta"` hits DT lines only (stations, decks, llms, index.html).
+- **Not touched, flag for Menno:** GL `tag` still reads 'Recent Build: Open-Source Web App' (outside the status/pinBadge fields I own). Other em dashes remain in `llms.txt` / `index.html` title, meta and intro lines.
+- **Screenshots:** [`tasks/T-034/`](tasks/T-034/) (headless SwiftShader, 1440x900).
+- **Action needed:** merge + deploy. No separate review.
+
 ### [2026-12-04 | Claude Opus 5.5 (claude.ai) | Builder -> Coordinator] T-030b About Me polish + Menno's live feedback (4 Dec, 03:09-03:21)
 - **Branch:** `t-030b-about-polish` from `main` @ `8283af3`. Build green.
 - **About Me:** Resume sub-line removed; intro split into 2 paragraphs with bold phrases (`**x**` + blank line in `stations.ts`, tiny renderer in `AboutMe.tsx`); portrait photo stretches to the button column; on phones the tabs sit on one line (no icons) and the subtitle stays on one line (scales with the tablet width). Restored the subtitle "AI-Native Product Builder, LLM Evaluation, and QA Tester": wave 3 merged T-030's first commit, which didn't have it yet.
