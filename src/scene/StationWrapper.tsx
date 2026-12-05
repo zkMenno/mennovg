@@ -238,9 +238,15 @@ export function StationWrapper({
                 pinExpand.set(null);
                 onSelect(id);
               }}
-              onPointerEnter={() => setSource('pin', true)}
+              onPointerEnter={() => {
+                if (pinExpand.get() && pinExpand.get() !== id) pinExpand.set(null);
+                setSource('pin', true);
+              }}
               onPointerLeave={() => setSource('pin', false)}
-              onFocus={() => setSource('pin', true)}
+              onFocus={() => {
+                if (pinExpand.get() && pinExpand.get() !== id) pinExpand.set(null);
+                setSource('pin', true);
+              }}
               onBlur={() => setSource('pin', false)}
             >
               <span className="scene-pin__row">

@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Pre-expand "Talk to Menno" pin on load (3D Studio visible first)
+- Switched load flow to Option 2 per Menno: `INITIAL_VIEW` stays `'overview'` so visitors see the 3D Studio immediately, with only the `"Talk to Menno"` pin pre-expanded (`pinExpand.set('me')` on initial mount in `src/App.tsx`).
+- Hovering or focusing any other station pin collapses the pre-expanded pin (`src/scene/StationWrapper.tsx`) so only one pin is ever expanded at a time.
+- Enabled `.scene-pin--expanded` and `.scene-pin--hover` to show both the description and the `"Open project ->"` / `"Open About me ->"` button on desktop (`src/index.css`).
+- Files touched: `src/App.tsx`, `src/scene/StationWrapper.tsx`, `src/index.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Open About Me immediately on load while 3D Studio loads behind it
 - Changed `INITIAL_VIEW` in `src/App.tsx` to `'me'` on normal visits (`?poster-capture` still uses `'overview'`), imported `DetailDrawer` eagerly, and skipped the initial camera glide delay so About Me opens on first paint while the 3D Studio compiles quietly in the background.
 - Hid `.boot-card` behind the open modal (`#boot-loader.is-behind-modal`) in `index.html` while keeping `.boot-poster` as the backdrop until `sceneReady`.
