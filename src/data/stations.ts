@@ -157,7 +157,7 @@ export const STATIONS: Record<StationId, StationData> = {
       {
         id: 'product-building',
         title: 'Product building',
-        line: 'Taking an idea from a rough sketch to a live beta with AI agents doing the heavy lifting.\n\nI shape the product and UX; the agents write the code.',
+        line: 'I take ideas from a rough sketch to a live beta with AI agents doing the heavy lifting.\n\nI shape the product, design and UX; the agents write the code.',
         proof: 'GardenLayer, Dungeon Tracker, EV Shortlist',
         proofParts: [
           { label: 'GardenLayer', href: 'https://app.gardenlayer.com' },
@@ -170,14 +170,14 @@ export const STATIONS: Record<StationId, StationData> = {
       {
         id: 'ai-qa',
         title: 'QA & UX Reviewer',
-        line: 'Testing real user flows, AI outputs and edge cases on desktop and phone, with clear, evidence-backed bug reports and UX feedback.\n\nNothing ships until it feels right to use and holds up in practice.',
+        line: "I test real user flows, AI outputs and edge cases on desktop and phone, turning what I find into clear, evidence-backed bug reports and UX feedback.\n\nI don't let anything ship until it feels right to use and holds up in practice.",
         proof: 'QA tester at 0G.ai, 50+ issues',
         proofParts: ['QA tester at ', { label: '0G.ai', href: 'https://app.0g.ai' }, ', 50+ issues'],
       },
       {
         id: 'ai-workflow',
         title: 'AI workflow implementation',
-        line: 'Helping teams set up agent roles, risk lanes and review rules that actually hold up in practice.\n\nPlus Markdown and Obsidian knowledge bases that agents can read and keep fresh.',
+        line: 'I help teams set up agent roles, risk lanes and review rules that actually hold up in day-to-day work.\n\nI also build Markdown and Obsidian knowledge bases that agents can read and keep fresh.',
         proof: 'The build process behind my apps',
         proofParts: [{ label: 'The build process behind my apps', station: 'garden', slideId: 'build' }],
       },

@@ -2713,6 +2713,28 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
+  background: #f4efe6;
+}
+.deck__frame[data-slide-theme='night'] .deck__track {
+  background: #0c141c;
+}
+.tablet-modal[data-deck-brand='dt'] .deck__frame[data-slide-theme='day'] .deck__track {
+  background: #ece2cc;
+}
+.tablet-modal[data-deck-brand='dt'] .deck__frame[data-slide-theme='night'] .deck__track {
+  background: #0c141c;
+}
+.tablet-modal[data-deck-brand='gl'] .deck__frame[data-slide-theme='day'] .deck__track {
+  background: #f4efe6;
+}
+.tablet-modal[data-deck-brand='gl'] .deck__frame[data-slide-theme='night'] .deck__track {
+  background: #121e17;
+}
+.tablet-modal[data-deck-brand='ev'] .deck__frame[data-slide-theme='day'] .deck__track {
+  background: #f5f7fa;
+}
+.tablet-modal[data-deck-brand='ev'] .deck__frame[data-slide-theme='night'] .deck__track {
+  background: #10161d;
 }
 .deck__layer {
   position: absolute;
@@ -3053,33 +3075,65 @@ body {
   display: grid;
 }
 
-/* Touch-only CTA row at the bottom of an expanded phone pin (#118). */
+/* CTA button row at the bottom of an expanded/hovered station pin (desktop hover + phone tap). */
 .scene-pin__open {
   display: none;
 }
 
+.scene-pin--expanded .scene-pin__open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  margin: 8px 0 4px 4px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: background-color 0.15s ease;
+}
+
+.scene-pin--expanded:hover .scene-pin__open {
+  background: var(--accent-hover);
+}
+
+.scene-pin--expanded .scene-pin__open-arrow {
+  font-size: 1rem;
+  line-height: 1;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.scene-pin--expanded:hover .scene-pin__open-arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-pin--expanded .scene-pin__open,
+  .scene-pin--expanded .scene-pin__open-arrow {
+    transition: none;
+  }
+  .scene-pin--expanded:hover .scene-pin__open-arrow {
+    transform: none;
+  }
+}
+
 @media (pointer: coarse) {
   .scene-pin--expanded .scene-pin__open {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
     min-height: 44px;
     margin: 8px 0 6px 4px;
     padding: 0 14px;
     border-radius: 12px;
-    background: #2f62a0;
-    color: #ffffff;
     font-size: 15px;
-    font-weight: 700;
-    line-height: 1.2;
-    box-shadow: 0 2px 6px rgba(47, 98, 160, 0.28);
   }
 
   .scene-pin--expanded .scene-pin__open-arrow {
     font-size: 17px;
-    line-height: 1;
-    flex: none;
   }
 }
 

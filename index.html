@@ -111,8 +111,8 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: flex-end;
-        padding: 24px 16px max(22px, env(safe-area-inset-bottom));
+        justify-content: center;
+        padding: 24px 16px;
         text-align: center;
         background: #c9d3a6;
         color: #2a221c;
@@ -158,21 +158,9 @@
         box-shadow: 0 6px 18px rgba(60, 42, 30, 0.18);
         text-align: left;
       }
-      /* Phones (same breakpoint as the compact HUD): Get in touch floats bottom-right and the menu
-         sits top-right, so the card goes top-left, clear of both. */
       @media (max-width: 768px) {
-        #boot-loader {
-          justify-content: flex-start;
-          align-items: flex-start;
-          padding: max(14px, env(safe-area-inset-top)) 16px 16px;
-        }
         .boot-card {
-          max-width: calc(100% - 64px);
-        }
-        .boot-stuck {
-          top: calc(100% + 8px);
-          bottom: auto;
-          text-align: left;
+          max-width: calc(100% - 32px);
         }
       }
       .boot-card__text {

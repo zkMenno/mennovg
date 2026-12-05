@@ -342,14 +342,14 @@ function DeckBody({
     shownLayers.current = new Set(order);
   });
 
-  // Warm the cache for the neighbouring slides so arrowing and dragging feel instant.
+  // Warm and decode every slide for the current ratio + theme so tab jumps and drags never flash blank.
   useEffect(() => {
-    for (const i of [index - 1, index + 1]) {
-      if (i < 0 || i >= count) continue;
+    for (let i = 0; i < count; i++) {
       const img = new Image();
       img.src = slideUrl(deck.prefix, ratio, theme, i);
+      void img.decode?.().catch(() => {});
     }
-  }, [deck.prefix, index, count, ratio, theme]);
+  }, [deck.prefix, count, ratio, theme]);
 
   // A new slide starts unzoomed.
   useEffect(() => {
@@ -672,6 +672,7 @@ function DeckBody({
             className={`deck__img ${performance.now() - themeFlippedAt.current < 400 ? 'deck__img--fade' : ''}`}
             src={slideUrl(deck.prefix, ratio, theme, i)}
             alt=""
+            decoding="sync"
             draggable={false}
           />
           {(current ? spots : spotsFor(i)).map(({ spot, rect }, k, list) => {
@@ -814,6 +815,7 @@ function DeckBody({
         <div
           ref={frameRef}
           className="deck__frame"
+          data-slide-theme={theme}
           style={{ width: slideW, height: slideH }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
