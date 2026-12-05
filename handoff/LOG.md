@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Make scene-pin Open project / Open About me button larger and symmetrical
+- Changed `.scene-pin` to uniform outer padding (`6px` desktop, `4px` phone) and moved the extra right label padding onto `.scene-pin__row` and `.scene-pin__desc` (`src/index.css`) so `.scene-pin__open` has equal left, right, and bottom margins (`10px` desktop, `8px` phone) with concentric corners.
+- Bumped `.scene-pin__open` size (`min-height: 40px`, `font-size: 0.95rem`, `padding: 0 16px` desktop; `min-height: 46px` phone).
+- Files touched: `src/index.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Remove "Open to roles & freelance" badge from About Me
 - Removed the `.about__badge` status tag from the About Me sidebar (`src/components/AboutMe.tsx`, `src/components/about.css`) and vertically centered the remaining `Get in touch` and `Resume` buttons beside the portrait.
 - Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/LOG.md`.

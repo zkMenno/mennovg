@@ -522,7 +522,7 @@ body,
   position: relative;
   display: grid;
   justify-items: start;
-  padding: 6px 19px 6px 6px;
+  padding: 6px;
   border-radius: 24px;
   border: 1px solid rgba(120, 88, 58, 0.22);
   background: linear-gradient(180deg, rgba(255, 252, 246, 0.97), rgba(244, 235, 220, 0.95));
@@ -608,6 +608,7 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 11px;
+  padding-right: 13px;
 }
 
 .scene-pin__text {
@@ -621,8 +622,8 @@ body,
    to the row width when the row is the wider one, so the text always fills the card. */
 .scene-pin {
   --pin-max: 396px;
-  /* Card padding (6 + 19) + border (1.5 x 2) */
-  --pin-desc-max: calc(var(--pin-max) - 28px);
+  /* Card padding (6 + 6) + border (1.5 x 2) */
+  --pin-desc-max: calc(var(--pin-max) - 15px);
   max-width: var(--pin-max);
   interpolate-size: allow-keywords;
 }
@@ -646,7 +647,7 @@ body,
   width: max-content;
   max-width: var(--pin-desc-max);
   min-width: 100%;
-  padding: 6px 2px 4px 47px;
+  padding: 6px 15px 4px 47px;
   white-space: normal;
   text-wrap: pretty;
   text-align: left;
@@ -3095,13 +3096,13 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 36px;
-  margin: 8px 0 4px 4px;
-  padding: 0 13px;
-  border-radius: 10px;
+  min-height: 40px;
+  margin: 10px 4px 4px 4px;
+  padding: 0 16px;
+  border-radius: 14px;
   background: var(--accent);
   color: var(--accent-text);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.2;
   box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 30%, transparent);
@@ -3116,7 +3117,7 @@ body {
 .scene-pin--hover .scene-pin__open-arrow,
 .scene-pin--expanded .scene-pin__open-arrow,
 .scene-pin:focus-visible .scene-pin__open-arrow {
-  font-size: 1rem;
+  font-size: 1.05rem;
   line-height: 1;
   flex: none;
   transition: transform 0.15s ease;
@@ -3144,11 +3145,11 @@ body {
   }
 
   .scene-pin--expanded .scene-pin__open {
-    min-height: 44px;
-    margin: 8px 0 6px 4px;
-    padding: 0 14px;
+    min-height: 46px;
+    margin: 8px 4px 4px 4px;
+    padding: 0 16px;
     border-radius: 12px;
-    font-size: 15px;
+    font-size: 15.5px;
   }
 
   .scene-pin--expanded .scene-pin__open-arrow {
@@ -3320,9 +3321,9 @@ body {
 @media (max-width: 640px), (pointer: coarse) and (max-height: 520px) {
   .scene-pin {
     --pin-max: min(396px, calc(100vw - 24px));
-    --pin-desc-max: calc(var(--pin-max) - 22px);
+    --pin-desc-max: calc(var(--pin-max) - 11px);
     min-height: 40px;
-    padding: 4px 14px 4px 4px;
+    padding: 4px;
     border-radius: 20px;
     font-size: 15px;
     line-height: 1.2;
@@ -3335,6 +3336,7 @@ body {
     align-items: center;
     column-gap: 8px;
     row-gap: 1px;
+    padding-right: 10px;
   }
 
   .scene-pin__row .scene-pin__icon {
@@ -3402,7 +3404,7 @@ body {
   }
 
   .scene-pin__desc {
-    padding: 0 2px 0 4px;
+    padding: 0 12px 0 4px;
     font-size: 15px;
   }
 
