@@ -4,6 +4,16 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Fix DT slide white flash, center loading card, add desktop pin Open buttons
+- Fixed white flash when changing slides (especially Dungeon Tracker dark slides): preloaded and decoded all slides in `src/components/SlideDeck.tsx`, added `decoding="sync"`, added `data-slide-theme` to `.deck__frame`, and matched `.deck__track` backgrounds per brand & theme in `src/index.css`.
+- Centered `#boot-loader` (`.boot-card`) in the middle of the viewport on desktop and mobile in `index.html`.
+- Enabled `.scene-pin--expanded .scene-pin__open` ("Open project ->" / "Open About me ->") on desktop hover/focus as well as touch in `src/index.css`.
+- Files touched: `src/components/SlideDeck.tsx`, `src/index.css`, `index.html`, `handoff/LOG.md`.
+
+## 2026-12-04 | Gemini (Antigravity) | About Me: personal first-person voice across all 3 focus cards
+- Rewrote all 3 focus cards (`Product building`, `QA & UX Reviewer`, `AI workflow implementation`) in `src/data/stations.ts` in warm, personal first-person "I" voice.
+- Files touched: `src/data/stations.ts`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | About Me: rename AI QA & evaluation card to QA & UX Reviewer
 - Renamed the middle focus card in `src/data/stations.ts` from `AI QA & evaluation` to `QA & UX Reviewer` and updated its copy to cover real user flows, AI outputs, edge cases, evidence-backed bug reports, and UX feedback.
 - Files touched: `src/data/stations.ts`, `handoff/LOG.md`.
