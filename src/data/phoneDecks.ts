@@ -129,27 +129,6 @@ const DT: PhoneDeckData = {
       ],
     },
     {
-      id: 'timeline',
-      title: 'Timeline',
-      blocks: [
-        {
-          kind: 'timeline',
-          title: '9 weeks, built part-time',
-          items: [
-            { date: 'Early Oct', text: 'The idea. The first character sheets were claude.ai prototypes, eleven versions in all.' },
-            { date: '22 Oct', text: 'First commits, and the web app went live the same day with 3D dice, dice sets and automatic deploys. The server and domain were set up the day before.' },
-            { date: '23 Oct', text: 'One day after launch: five themes in light and dark, party sharing and offline play.' },
-            { date: '29 Oct', text: 'The DM screen arrived, with rolls shared to the whole table.' },
-            { date: '10 Nov', text: 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.' },
-            { date: '19 Nov', text: 'Map mode turned a tablet on the table into a shared battle map.' },
-            { date: '25 Nov', text: 'The DM got a session journal.' },
-            { date: '27 Nov', text: 'The claude.ai sheets were retired. Everything runs in the web app now.' },
-            { date: 'Now', text: 'Public beta, eight looks, over 1,300 art assets, and still shipping.', now: true },
-          ],
-        },
-      ],
-    },
-    {
       id: 'build',
       title: 'Build process',
       blocks: [
@@ -325,6 +304,27 @@ const DT: PhoneDeckData = {
         },
       ],
     },
+    {
+      id: 'timeline',
+      title: 'Timeline',
+      blocks: [
+        {
+          kind: 'timeline',
+          title: '9 weeks, built part-time',
+          items: [
+            { date: 'Early Oct', text: 'The idea. The first character sheets were claude.ai prototypes, eleven versions in all.' },
+            { date: '22 Oct', text: 'First commits, and the web app went live the same day with 3D dice, dice sets and automatic deploys. The server and domain were set up the day before.' },
+            { date: '23 Oct', text: 'One day after launch: five themes in light and dark, party sharing and offline play.' },
+            { date: '29 Oct', text: 'The DM screen arrived, with rolls shared to the whole table.' },
+            { date: '10 Nov', text: 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.' },
+            { date: '19 Nov', text: 'Map mode turned a tablet on the table into a shared battle map.' },
+            { date: '25 Nov', text: 'The DM got a session journal.' },
+            { date: '27 Nov', text: 'The claude.ai sheets were retired. Everything runs in the web app now.' },
+            { date: 'Now', text: 'Public beta, eight looks, over 1,300 art assets, and still shipping.', now: true },
+          ],
+        },
+      ],
+    },
   ],
 };
 
@@ -383,28 +383,6 @@ const GL: PhoneDeckData = {
           text: 'I didn’t know which trees to plant where. I wanted a plan that grows with the garden and tells me when the harvest is coming. And I was tired of emailing design files back and forth with my permaculture designer. GardenLayer fixes all three, and then some. This is the one I’m building for the long run.',
         },
         { kind: 'role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code.` },
-      ],
-    },
-    {
-      id: 'timeline',
-      title: 'Timeline',
-      blocks: [
-        {
-          kind: 'timeline',
-          title: '9 weeks, built part-time',
-          items: [
-            { date: 'Early Oct', text: 'The idea, and the first prototypes of the app.' },
-            { date: '20 Oct', text: 'Server and domain names set up, and the first commits.' },
-            { date: '21 Oct', text: 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie on the map.' },
-            { date: '22 Oct', text: 'An AI assistant joined the app.' },
-            { date: '23 Oct', text: 'A landing page, a try-out without an account, staging then live releases, and the invite beta.' },
-            { date: '30 Oct', text: 'The plant database arrived, with the AI planting assistant.' },
-            { date: '11 Nov', text: 'Stitched drone maps import as one map layer.' },
-            { date: '29 Nov', text: 'The harvest calendar became a calendar feed you can subscribe to or export.' },
-            { date: '1 Dec', text: 'A drone flight planner, and a free trial.' },
-            { date: 'Now', text: 'Invite-only beta, and still shipping.', now: true },
-          ],
-        },
       ],
     },
     {
@@ -586,6 +564,28 @@ const GL: PhoneDeckData = {
                 { title: 'Evidence gate', text: 'Every Ready: issue ends with a Verified: block: what was tested and how, plus 2 to 4 screenshots for visual changes.' },
               ],
             },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'timeline',
+      title: 'Timeline',
+      blocks: [
+        {
+          kind: 'timeline',
+          title: '9 weeks, built part-time',
+          items: [
+            { date: 'Early Oct', text: 'The idea, and the first prototypes of the app.' },
+            { date: '20 Oct', text: 'Server and domain names set up, and the first commits.' },
+            { date: '21 Oct', text: 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie on the map.' },
+            { date: '22 Oct', text: 'An AI assistant joined the app.' },
+            { date: '23 Oct', text: 'A landing page, a try-out without an account, staging then live releases, and the invite beta.' },
+            { date: '30 Oct', text: 'The plant database arrived, with the AI planting assistant.' },
+            { date: '11 Nov', text: 'Stitched drone maps import as one map layer.' },
+            { date: '29 Nov', text: 'The harvest calendar became a calendar feed you can subscribe to or export.' },
+            { date: '1 Dec', text: 'A drone flight planner, and a free trial.' },
+            { date: 'Now', text: 'Invite-only beta, and still shipping.', now: true },
           ],
         },
       ],
