@@ -348,21 +348,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 8px;
-}
-
-.about__badge {
-  align-self: flex-start;
-  font-family: var(--about-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--about-sage) 13%, var(--about-surface));
-  border: 1px solid color-mix(in srgb, var(--about-sage) 42%, transparent);
-  color: var(--about-sage);
-  white-space: nowrap;
 }
 
 .about__btn {
@@ -712,11 +699,6 @@
 
   .about__photo {
     width: 76px;
-  }
-
-  .about__badge {
-    font-size: 15px;
-    padding: 3px 9px;
   }
 
   .about__btn,
