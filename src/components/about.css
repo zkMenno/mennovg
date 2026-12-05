@@ -71,6 +71,7 @@
 }
 
 .about__tab {
+  appearance: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -79,7 +80,11 @@
   border: 1px solid var(--about-border);
   background: var(--about-surface);
   color: var(--about-ink-muted);
+  font: inherit;
+  font-size: 0.9rem;
   font-weight: 600;
+  cursor: pointer;
+  position: relative;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -88,15 +93,16 @@
   color: var(--about-ink);
 }
 
+.about__tab:focus-visible {
+  outline: 2px solid var(--about-signal);
+  outline-offset: 2px;
+}
+
 .about__tab.is-active {
   background: var(--about-sage);
   border-color: var(--about-sage);
   color: var(--about-sage-ink);
   --icon-accent: currentColor;
-}
-
-.about__tab.is-active::after {
-  display: none;
 }
 
 .about__panel {
