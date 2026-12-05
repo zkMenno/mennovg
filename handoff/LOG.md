@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Literal hamburger menu icon + matching welcome card icon
+- Replaced the three-line `menu` icon in `src/components/Icon.tsx` with an actual 24x24 hamburger SVG (domed bun, sage-green wavy lettuce accent, patty, bottom bun) matching the icon set's stroke style.
+- Swapped the welcome card's settings bullet icon in `index.html` from a cog to a hamburger emoji to match.
+- Files touched: `src/components/Icon.tsx`, `index.html`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Rewrite "Why I built it" in structured, non-quoted story paragraphs
 - Replaced the quoted casual blurb in "Why I built it" on GardenLayer and Dungeon Tracker across all 8 Overview slide WebPs (`src/assets/slides/gl-*-1.webp`, `dt-*-1.webp`) and phone decks (`src/data/phoneDecks.ts`, `src/components/PhoneDeck.tsx`) with 3 structured, story-driven paragraphs (problem intro, numbered points, closing).
 - Files touched: `src/assets/slides/gl-*-1.webp`, `src/assets/slides/dt-*-1.webp`, `src/data/phoneDecks.ts`, `src/components/PhoneDeck.tsx`, `handoff/LOG.md`.

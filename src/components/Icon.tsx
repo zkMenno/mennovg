@@ -15,7 +15,7 @@ const ICONS = {
   'download': '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14" style="stroke:var(--icon-accent)"/>',
   'external': '<path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/><path d="M14 4h6v6M20 4l-9 9" style="stroke:var(--icon-accent)"/>',
   'arrow-right': '<path d="M4 12h15"/><path d="m14 6 6 6-6 6" style="stroke:var(--icon-accent)"/>',
-  'menu': '<path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="1.6" stroke="none" style="fill:var(--icon-accent)"/>',
+  'menu': '<path d="M4.5 10.5C4.5 6.8 7.8 4.5 12 4.5s7.5 2.3 7.5 6z"/><path d="M3.5 13.2c1.4-1 2.8 1 4.2 0s2.8 1 4.3 0 2.8 1 4.3 0 2.8 1 4.2 0" style="stroke:var(--icon-accent)"/><path d="M4.5 16h15"/><path d="M5.5 16v1.2a2.3 2.3 0 0 0 2.3 2.3h8.4a2.3 2.3 0 0 0 2.3-2.3V16"/>',
   'close': '<path d="M6 6l12 12M18 6 6 18"/>',
   'copy': '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" style="stroke:var(--icon-accent)"/>',
   'link': '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" style="stroke:var(--icon-accent)"/>',
