@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Zoom out to exterior + charging dashboard on car/carport click from inside
+- Clicking either the EV car or the solar carport/charger while in the indoor overview (`!isExterior`) in `src/scene/SolarpunkProperty.tsx` now calls `onExitHouse()` to smoothly zoom out to the exterior camera and opens the live charging dashboard.
+- Files touched: `src/scene/SolarpunkProperty.tsx`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Keep dog visible by front door and add indoor visits (cat, wood burner, rug)
 - Moved the dog's outdoor roaming spots in `src/scene/Dog.tsx` right onto the upper flagstone walkway by the front door (`z = 5.95..6.45`) so he is clearly visible from the starting Studio view.
 - Replaced the static indoor standby with an obstacle-free indoor-outdoor routine: the dog trots between the front walkway and indoor stops (Menno's rug, visiting the sleeping orange cat by the 3D printer, and warming by the wood burner), returning to his rug to sleep in the evening.

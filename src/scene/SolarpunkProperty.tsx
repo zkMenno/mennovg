@@ -1508,6 +1508,7 @@ export function SolarpunkProperty({
   const evDashHandlers = {
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
+      if (!isExterior) onExitHouse?.();
       openEvDash();
     },
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
@@ -1762,6 +1763,11 @@ export function SolarpunkProperty({
           <group
             onClick={(e) => {
               e.stopPropagation();
+              if (!isExterior) {
+                onExitHouse?.();
+                openEvDash();
+                return;
+              }
               // The car talks; the dashboard belongs to the charger and carport (one popup at a time).
               closeEvDash();
               onInspectProp?.(nextPropLine('car'), 'car');
