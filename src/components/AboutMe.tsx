@@ -45,10 +45,14 @@ export function AboutMe({
   station,
   onNavigateStation,
   onClose,
+  studioReady = true,
+  studioProgress = 100,
 }: {
   station: StationData;
   onNavigateStation?: (station: StationId, slideId?: string) => void;
   onClose?: () => void;
+  studioReady?: boolean;
+  studioProgress?: number;
 }) {
   const { updateStation } = useContent();
   const hasTimeline = (station.timeline ?? []).length > 0;
@@ -238,10 +242,31 @@ export function AboutMe({
             </ul>
           )}
           {onClose && (
-            <button type="button" className="about__btn about__btn--studio" onClick={onClose}>
-              <Icon name="home" size={22} />
-              <span className="about__btn-label">Explore my studio in 3D</span>
-              <Icon name="arrow-right" size={18} className="about__btn-trail" />
+            <button
+              type="button"
+              className={`about__btn about__btn--studio ${studioReady ? '' : 'about__btn--studio-loading'}`}
+              onClick={onClose}
+              disabled={!studioReady}
+              aria-busy={!studioReady || undefined}
+            >
+              {!studioReady && (
+                <span
+                  className="about__btn-fill"
+                  style={{ width: `${Math.max(10, Math.min(100, studioProgress))}%` }}
+                  aria-hidden="true"
+                />
+              )}
+              <Icon name="home" size={22} className="about__btn-icon" />
+              <span className="about__btn-label">
+                {studioReady ? 'Explore my studio in 3D' : 'Loading 3D studio…'}
+              </span>
+              {studioReady ? (
+                <Icon name="arrow-right" size={18} className="about__btn-trail" />
+              ) : (
+                <span className="about__btn-pct" aria-hidden="true">
+                  {Math.round(studioProgress)}%
+                </span>
+              )}
             </button>
           )}
           <a className="about__brand" href="https://menno.vg" aria-label="menno.vg">
