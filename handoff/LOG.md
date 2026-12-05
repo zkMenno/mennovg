@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Fix About Me active tab CSS cascade clash with .tablet-tab
+- Moved `./fonts.css` and `./index.css` imports above `App` in `src/main.tsx` so base styles always precede component stylesheets (`about.css`, `tablet.css`, `phone-deck.css`) in the Vite CSS bundle.
+- Removed the conflicting `tablet-tab` class from About Me's pill nav buttons (`src/components/AboutMe.tsx`) and made `.about__tab` self-contained in `src/components/about.css`, fixing the flat-bottom green box with blue text.
+- Files touched: `src/main.tsx`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Make scene-pin Open project / Open About me button larger and symmetrical
 - Changed `.scene-pin` to uniform outer padding (`6px` desktop, `4px` phone) and moved the extra right label padding onto `.scene-pin__row` and `.scene-pin__desc` (`src/index.css`) so `.scene-pin__open` has equal left, right, and bottom margins (`10px` desktop, `8px` phone) with concentric corners.
 - Bumped `.scene-pin__open` size (`min-height: 40px`, `font-size: 0.95rem`, `padding: 0 16px` desktop; `min-height: 46px` phone).

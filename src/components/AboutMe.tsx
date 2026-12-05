@@ -259,7 +259,7 @@ export function AboutMe({
               type="button"
               id={`about-nav-${s.id}`}
               aria-current={active === s.id ? 'true' : undefined}
-              className={`tablet-tab about__tab ${active === s.id ? 'is-active' : ''}`}
+              className={`about__tab ${active === s.id ? 'is-active' : ''}`}
               onClick={() => jumpTo(s.id)}
             >
               <Icon name={s.icon} size={20} />
