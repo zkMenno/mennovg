@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Update Design slides for all projects + GardenLayer pin copy
+- Updated all 12 Design slide WebPs (GardenLayer, Dungeon Tracker, EV Shortlist; 16:9 and 4:3, Day and Night) in `src/assets/slides/` with larger, single-line step headings, richer descriptions per step, and no approved date while preserving icons, borders, shadows, and right-side design system panels.
+- Updated GardenLayer's pin description in `src/data/stations.ts` to read `"My main product: a permaculture design platform, currently in invite-only beta."`.
+- Files touched: `src/assets/slides/gl-*-4.webp`, `src/assets/slides/dt-*-4.webp`, `src/assets/slides/ev-*-3.webp`, `src/data/stations.ts`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Fix About Me active tab CSS cascade clash with .tablet-tab
 - Moved `./fonts.css` and `./index.css` imports above `App` in `src/main.tsx` so base styles always precede component stylesheets (`about.css`, `tablet.css`, `phone-deck.css`) in the Vite CSS bundle.
 - Removed the conflicting `tablet-tab` class from About Me's pill nav buttons (`src/components/AboutMe.tsx`) and made `.about__tab` self-contained in `src/components/about.css`, fixing the flat-bottom green box with blue text.

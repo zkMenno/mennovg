@@ -241,7 +241,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'garden',
     navLabel: 'GardenLayer',
     hoverVerb: 'Design your garden',
-    pinDescription: 'My main product: a permaculture design platform, in invite-only beta.',
+    pinDescription: 'My main product: a permaculture design platform, currently in invite-only beta.',
     pinIcon: { kind: 'image', src: gardenMark },
     pinBadge: { label: 'INVITE-ONLY BETA', featured: true },
     tag: 'Recent Build: Live Web App',
