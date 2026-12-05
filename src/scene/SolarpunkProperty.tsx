@@ -526,7 +526,7 @@ function Forest({ evening }: { evening: boolean }) {
     }));
 
     const baseYaw = Math.PI * 0.25;
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 210; i++) {
       const angle = rand(i) * Math.PI * 2;
       const radius = 25 + rand(i + 500) * 27; // 25..52m, cleanly inside the r=58m hill band
       const x = Math.cos(angle) * radius;

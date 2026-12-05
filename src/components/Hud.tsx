@@ -354,7 +354,7 @@ export function Hud({
   lightingMode,
   soundMode,
   soundPlaying,
-  showHint,
+  showHint: _showHint,
   onSetLighting,
   onSetSoundMode,
   showSettings,
@@ -514,14 +514,6 @@ export function Hud({
         >
           <ContactRows onPick={closeContact} />
         </HudDialog>
-      )}
-
-      {showHint && !touch && (isExterior || viewMode === 'overview') && (
-        <p className="hud-hint" aria-live="polite">
-          {isExterior
-            ? 'Click the studio to explore Menno’s workspace & projects'
-            : 'WASD to walk, Space to interact, ? for settings'}
-        </p>
       )}
     </>
   );

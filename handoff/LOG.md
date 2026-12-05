@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Welcome loading card with nav hints + 3D smoothness pass
+- Replaced the tiny floating `.hud-hint` pill (`src/components/Hud.tsx`) with a centered welcome loading card in `index.html` (`"You're entering Menno's AI-native building studio"` plus desktop and touch navigation chips).
+- Smoothed initial load and runtime performance: halved surrounding forest tree count (`420 -> 210` in `src/scene/SolarpunkProperty.tsx`), deferred outdoor grounds mount by `2.2 s` after first frame (`src/scene/StudioCanvas.tsx`) so initial Studio interactions don't stutter, and halved shadow-map refresh frequency (`shadowStride 3/4 -> 6/8` in `src/scene/PerformanceGovernor.tsx`).
+- Files touched: `index.html`, `src/components/Hud.tsx`, `src/scene/SolarpunkProperty.tsx`, `src/scene/StudioCanvas.tsx`, `src/scene/PerformanceGovernor.tsx`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Fix DT slide white flash, center loading card, add desktop pin Open buttons
 - Fixed white flash when changing slides (especially Dungeon Tracker dark slides): preloaded and decoded all slides in `src/components/SlideDeck.tsx`, added `decoding="sync"`, added `data-slide-theme` to `.deck__frame`, and matched `.deck__track` backgrounds per brand & theme in `src/index.css`.
 - Centered `#boot-loader` (`.boot-card`) in the middle of the viewport on desktop and mobile in `index.html`.

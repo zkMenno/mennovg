@@ -114,16 +114,20 @@ export default function StudioCanvas({
     isPortraitAspect(window.innerWidth, window.innerHeight) ? OVERVIEW_CAMERA_PORTRAIT.fov : 38,
   );
 
-  // Inside first (T-036): mount the outdoor grounds once the first frame is up and the main thread is idle.
+  // Inside first (T-036): mount the outdoor grounds after the first couple of seconds so initial
+  // interactions inside the Studio stay stutter-free (F / Step outside mounts immediately).
   useEffect(() => {
     if (!firstFrameDone || groundsReady || POSTER_CAPTURE) return;
-    const ric = window.requestIdleCallback;
-    if (ric) {
-      const id = ric(() => setGroundsReady(true), { timeout: 1500 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(() => setGroundsReady(true), 200);
-    return () => window.clearTimeout(id);
+    let idleId = 0;
+    const timer = window.setTimeout(() => {
+      const ric = window.requestIdleCallback;
+      if (ric) idleId = ric(() => setGroundsReady(true), { timeout: 2000 });
+      else setGroundsReady(true);
+    }, 2200);
+    return () => {
+      window.clearTimeout(timer);
+      if (idleId && window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+    };
   }, [firstFrameDone, groundsReady]);
 
   useEffect(() => {

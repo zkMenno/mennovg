@@ -59,9 +59,9 @@ export function PerformanceGovernor({ tier, afterFirstFrame, onTierChange }: Per
   }, [tier, afterFirstFrame, invalidate]);
 
   useFrame((_, delta) => {
-    // Update shadow map at ~20Hz on high, ~15Hz on medium/low (imperceptible for slow sun/walkers)
+    // Update shadow map at ~10Hz on high, ~7.5Hz on medium/low (imperceptible for slow sun/walkers)
     frameCountRef.current += 1;
-    const shadowStride = tier === 'high' ? 3 : tier === 'medium' ? 4 : 2;
+    const shadowStride = tier === 'high' ? 6 : tier === 'medium' ? 8 : 4;
     if (frameCountRef.current % shadowStride === 0) {
       gl.shadowMap.needsUpdate = true;
     }
