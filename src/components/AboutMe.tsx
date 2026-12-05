@@ -44,9 +44,11 @@ const FOCUS_ICONS: Record<FocusCardId, string> = {
 export function AboutMe({
   station,
   onNavigateStation,
+  onClose,
 }: {
   station: StationData;
   onNavigateStation?: (station: StationId, slideId?: string) => void;
+  onClose?: () => void;
 }) {
   const { updateStation } = useContent();
   const hasTimeline = (station.timeline ?? []).length > 0;
@@ -243,6 +245,13 @@ export function AboutMe({
                 </li>
               ))}
             </ul>
+          )}
+          {onClose && (
+            <button type="button" className="about__btn about__btn--studio" onClick={onClose}>
+              <Icon name="home" size={22} />
+              <span className="about__btn-label">Explore 3D Studio</span>
+              <Icon name="arrow-right" size={18} className="about__btn-trail" />
+            </button>
           )}
           <a className="about__brand" href="https://menno.vg" aria-label="menno.vg">
             <BrandLockup size={30} />

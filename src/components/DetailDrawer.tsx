@@ -135,7 +135,7 @@ export function DetailDrawer({
                 </div>
               </div>
             ) : (
-              <AboutMe station={station} onNavigateStation={onNavigateStation} />
+              <AboutMe station={station} onNavigateStation={onNavigateStation} onClose={onClose} />
             )}
           </div>
         )}
