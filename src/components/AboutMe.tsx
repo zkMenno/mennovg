@@ -240,7 +240,7 @@ export function AboutMe({
           {onClose && (
             <button type="button" className="about__btn about__btn--studio" onClick={onClose}>
               <Icon name="home" size={22} />
-              <span className="about__btn-label">Explore 3D Studio</span>
+              <span className="about__btn-label">Explore my studio in 3D</span>
               <Icon name="arrow-right" size={18} className="about__btn-trail" />
             </button>
           )}

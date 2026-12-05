@@ -41,10 +41,10 @@ void studioChunk.then((m) => {
 });
 const StudioCanvas = lazy(() => studioChunk);
 
-/** The site opens inside the 3D Studio with only the "Talk to Menno" pin pre-expanded. */
+/** Open About Me immediately on load while the 3D Studio loads quietly behind it. */
 const POSTER_CAPTURE =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('poster-capture');
-const INITIAL_VIEW: ViewMode = 'overview';
+const INITIAL_VIEW: ViewMode = POSTER_CAPTURE ? 'overview' : 'me';
 /** Poster -> canvas crossfade; must match .boot-loader transition in index.html. */
 const POSTER_FADE_MS = 300;
 
@@ -729,15 +729,8 @@ export function App() {
 
   usePinLayout(sceneReady && !activeStation && viewMode !== 'exterior');
 
-  // Pre-expand "Talk to Menno" on initial load so visitors see the 3D Studio first with Menno's pin inviting a click.
-  // Collapse any expanded pin whenever the view changes after mount.
-  const firstViewRef = useRef(true);
+  // Collapse any expanded pin whenever the view changes.
   useEffect(() => {
-    if (firstViewRef.current) {
-      firstViewRef.current = false;
-      if (!POSTER_CAPTURE) pinExpand.set('me');
-      return;
-    }
     pinExpand.set(null);
   }, [viewMode]);
 
@@ -749,14 +742,23 @@ export function App() {
     setPropToast(null);
   }, [activeStation]);
 
-  // The camera zooms to the station first; the tablet only opens once it has landed.
-  const [drawerStation, setDrawerStation] = useState<StationId | null>(null);
+  // On initial load into About Me, paint the tablet immediately while the 3D Studio compiles behind it.
+  // Subsequent station clicks glide the camera first, then open the tablet once landed.
+  const initialStation: StationId | null = INITIAL_VIEW === 'me' ? 'me' : null;
+  const [drawerStation, setDrawerStation] = useState<StationId | null>(initialStation);
+  const skipInitialGlide = useRef(initialStation !== null);
   // Where the last click/tap in the scene landed, so the tablet can grow from that pin.
   const lastScenePointer = useRef<{ x: number; y: number; t: number } | null>(null);
   const [drawerOrigin, setDrawerOrigin] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
     if (!activeStation) {
+      skipInitialGlide.current = false;
       setDrawerStation(null);
+      return;
+    }
+    if (skipInitialGlide.current) {
+      skipInitialGlide.current = false;
+      setDrawerStation(activeStation);
       return;
     }
     const p = lastScenePointer.current;
@@ -766,8 +768,14 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [activeStation]);
 
+  // Hide the boot loader card behind the open About Me modal while keeping the poster as the backdrop.
+  useEffect(() => {
+    const loader = document.getElementById('boot-loader');
+    if (loader) loader.classList.toggle('is-behind-modal', drawerStation !== null);
+  }, [drawerStation]);
+
   // Keep the tablet mounted for its close animation (~180 ms), then unmount it.
-  const [mountedStation, setMountedStation] = useState<StationId | null>(null);
+  const [mountedStation, setMountedStation] = useState<StationId | null>(initialStation);
   useEffect(() => {
     if (drawerStation) {
       setMountedStation(drawerStation);
