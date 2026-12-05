@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Seamless overview background on load + loading progress bar in studio CTA button
+- Kept the 3D camera at `overview` (`INITIAL_VIEW = 'overview'`) behind the initial About Me tablet (`src/App.tsx`) so the background matches the static poster with zero camera jump once the 3D scene finishes compiling.
+- Broadcast boot progress from `LoadProgress` (`src/scene/LivingRoomScene.tsx`) into the About Me sidebar's `"Explore my studio in 3D"` button (`src/components/DetailDrawer.tsx`, `src/components/AboutMe.tsx`, `src/components/about.css`): greyed out with a live progress fill (`Loading 3D studio… %`) while compiling, then lighting up into the glowing sunflower-gold CTA as soon as `sceneReady` flips true.
+- Files touched: `src/App.tsx`, `src/scene/LivingRoomScene.tsx`, `src/components/DetailDrawer.tsx`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Zoom out to exterior + charging dashboard on car/carport click from inside
 - Clicking either the EV car or the solar carport/charger while in the indoor overview (`!isExterior`) in `src/scene/SolarpunkProperty.tsx` now calls `onExitHouse()` to smoothly zoom out to the exterior camera and opens the live charging dashboard.
 - Files touched: `src/scene/SolarpunkProperty.tsx`, `handoff/LOG.md`.

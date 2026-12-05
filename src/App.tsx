@@ -41,10 +41,13 @@ void studioChunk.then((m) => {
 });
 const StudioCanvas = lazy(() => studioChunk);
 
-/** Open About Me immediately on load while the 3D Studio loads quietly behind it. */
+/**
+ * The 3D camera always starts on 'overview' (matching the static poster, so the background never jumps
+ * when the 3D scene finishes loading), while About Me opens immediately in front of it on normal visits.
+ */
 const POSTER_CAPTURE =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('poster-capture');
-const INITIAL_VIEW: ViewMode = POSTER_CAPTURE ? 'overview' : 'me';
+const INITIAL_VIEW: ViewMode = 'overview';
 /** Poster -> canvas crossfade; must match .boot-loader transition in index.html. */
 const POSTER_FADE_MS = 300;
 
@@ -305,6 +308,26 @@ export function App() {
   const [propToast, setPropToast] = useState<PropToastState | null>(null);
 
   const [sceneReady, setSceneReady] = useState(false);
+  const [initialAboutOpen, setInitialAboutOpen] = useState(!POSTER_CAPTURE);
+  const [bootProgress, setBootProgress] = useState(24);
+  useEffect(() => {
+    if (sceneReady) {
+      setBootProgress(100);
+      return;
+    }
+    const onProgress = (e: Event) => {
+      const pct = (e as CustomEvent<number>).detail;
+      if (typeof pct === 'number') setBootProgress((prev) => Math.max(prev, pct));
+    };
+    window.addEventListener('mennovg:boot-progress', onProgress);
+    const tick = window.setInterval(() => {
+      setBootProgress((prev) => (prev < 58 ? prev + 4 : prev < 88 ? prev + 1 : prev));
+    }, 350);
+    return () => {
+      window.removeEventListener('mennovg:boot-progress', onProgress);
+      window.clearInterval(tick);
+    };
+  }, [sceneReady]);
   // Outdoor grounds mount on idle after the first frame; going outside waits for them (T-036).
   const [groundsReady, setGroundsReady] = useState(false);
   const pendingExteriorRef = useRef(false);
@@ -536,6 +559,7 @@ export function App() {
   groundsReadyRef.current = groundsReady;
   const selectView = useCallback((mode: ViewMode) => {
     setHasMoved(true);
+    setInitialAboutOpen(false);
     setTargetSlideId(null);
     // Outside before the grounds have mounted: stay put and glide out as soon as they are in.
     if (mode === 'exterior' && !groundsReadyRef.current) {
@@ -552,6 +576,7 @@ export function App() {
 
   const navigateToStation = useCallback((station: StationId, slideId?: string) => {
     setHasMoved(true);
+    setInitialAboutOpen(false);
     pendingExteriorRef.current = false;
     setTargetSlideId(slideId ?? null);
     setViewMode(station);
@@ -724,8 +749,11 @@ export function App() {
     };
   }, [selectView, cycleLighting, handleInspectProp, resetCamera, closePropToast]);
 
-  const activeStation: StationId | null =
-    viewMode === 'exterior' || viewMode === 'overview' ? null : viewMode;
+  const activeStation: StationId | null = initialAboutOpen
+    ? 'me'
+    : viewMode === 'exterior' || viewMode === 'overview'
+      ? null
+      : viewMode;
 
   usePinLayout(sceneReady && !activeStation && viewMode !== 'exterior');
 
@@ -742,9 +770,9 @@ export function App() {
     setPropToast(null);
   }, [activeStation]);
 
-  // On initial load into About Me, paint the tablet immediately while the 3D Studio compiles behind it.
+  // On initial load into About Me, paint the tablet immediately while the 3D Studio compiles at overview behind it.
   // Subsequent station clicks glide the camera first, then open the tablet once landed.
-  const initialStation: StationId | null = INITIAL_VIEW === 'me' ? 'me' : null;
+  const initialStation: StationId | null = POSTER_CAPTURE ? null : 'me';
   const [drawerStation, setDrawerStation] = useState<StationId | null>(initialStation);
   const skipInitialGlide = useRef(initialStation !== null);
   // Where the last click/tap in the scene landed, so the tablet can grow from that pin.
@@ -877,6 +905,8 @@ export function App() {
             open={drawerStation !== null}
             origin={drawerOrigin}
             evening={evening}
+            studioReady={sceneReady}
+            studioProgress={bootProgress}
             onClose={() => selectView('overview')}
             onNavigateStation={navigateToStation}
           />

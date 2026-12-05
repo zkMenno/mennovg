@@ -212,10 +212,12 @@ function DayNightLighting({ qualityTier }: { qualityTier: QualityTier }) {
 function LoadProgress() {
   const { progress } = useProgress();
   useEffect(() => {
+    const pct = Math.min(96, Math.round(60 + progress * 0.36));
+    window.dispatchEvent(new CustomEvent('mennovg:boot-progress', { detail: pct }));
     const bar = document.getElementById('boot-bar');
     if (!bar) return;
     bar.classList.add('has-progress');
-    bar.style.width = `${Math.min(96, Math.round(60 + progress * 0.36))}%`;
+    bar.style.width = `${pct}%`;
   }, [progress]);
   return null;
 }

@@ -20,6 +20,10 @@ interface DetailDrawerProps {
   open?: boolean;
   /** Screen point the tablet grows from (the scene pin that opened it), if any. */
   origin?: { x: number; y: number } | null;
+  /** True once the 3D Studio has compiled and painted its first frame behind the tablet. */
+  studioReady?: boolean;
+  /** 0–100 progress while the 3D Studio is loading behind About Me. */
+  studioProgress?: number;
 }
 
 /**
@@ -36,6 +40,8 @@ export function DetailDrawer({
   onNavigateStation,
   open = true,
   origin = null,
+  studioReady = true,
+  studioProgress = 100,
 }: DetailDrawerProps) {
   const { stations } = useContent();
   const station = stationId ? stations[stationId] : null;
@@ -135,7 +141,13 @@ export function DetailDrawer({
                 </div>
               </div>
             ) : (
-              <AboutMe station={station} onNavigateStation={onNavigateStation} onClose={onClose} />
+              <AboutMe
+                station={station}
+                onNavigateStation={onNavigateStation}
+                onClose={onClose}
+                studioReady={studioReady}
+                studioProgress={studioProgress}
+              />
             )}
           </div>
         )}
