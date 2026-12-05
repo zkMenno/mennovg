@@ -23,20 +23,82 @@ const DOOR_INSIDE: [number, number] = [-0.6, 4.15];
 const DOOR_STEP: [number, number] = [-0.6, 5.15];
 const DOOR_OUTSIDE: [number, number] = [-0.6, 5.85];
 /**
- * Outdoor roaming spots on the flagstone walkway between the two rows of solar path bollards
- * (bollards at x = -1.85 / 0.65, z = 5.8 / 6.2 / 9.4 / 9.6). Every spot and every straight leg
- * between them keeps >= 0.85 m from a bollard post, so the 1 m wide standee never clips one.
+ * Outdoor roaming spots right outside the front door on the upper flagstone walkway,
+ * so the dog is clearly visible from the starting overview camera (and well clear of bollards).
  */
 const OUTDOOR_SPOTS: [number, number][] = [
-  [-0.6, 7.0],
-  [-0.3, 7.9],
-  [-0.9, 8.4],
+  [-0.6, 5.95],
+  [-1.05, 6.45],
+  [0.05, 6.25],
 ];
-/** Walkway hub straight out from the door: every trip to or from the lawn passes through here. */
-const WALK_HUB: [number, number] = [-0.6, 6.9];
-/** Afternoon nap spot (14:00 - 16:00) on open lawn right of the walkway, clear of bollards, dome and pond. */
-const AFTERNOON_REST: [number, number] = [2.0, 7.4];
-const AFTERNOON_FROM = 14.0;
+/** Walkway hub straight out from the door: every trip to or from the walkway passes through here. */
+const WALK_HUB: [number, number] = [-0.6, 5.95];
+/** Indoor points of interest the dog trots between when inside (all clear of furniture & stools). */
+const CAT_VISIT_SPOT: [number, number] = [4.25, -1.95];
+const BURNER_VISIT_SPOT: [number, number] = [-0.1, -2.4];
+
+type RoutineStop =
+  | { kind: 'outdoor'; spot: [number, number]; pause: number }
+  | { kind: 'indoor'; spot: [number, number]; pause: number };
+
+/** Daytime routine: alternates between front-door outdoor spots and indoor visits (rug, cat, wood burner). */
+const DAY_ROUTINE: RoutineStop[] = [
+  { kind: 'outdoor', spot: OUTDOOR_SPOTS[0], pause: 5.5 },
+  { kind: 'outdoor', spot: OUTDOOR_SPOTS[1], pause: 5.0 },
+  { kind: 'outdoor', spot: OUTDOOR_SPOTS[2], pause: 5.5 },
+  { kind: 'indoor', spot: INDOOR_SPOT, pause: 4.5 },
+  { kind: 'indoor', spot: CAT_VISIT_SPOT, pause: 6.5 },
+  { kind: 'indoor', spot: BURNER_VISIT_SPOT, pause: 5.5 },
+  { kind: 'indoor', spot: INDOOR_SPOT, pause: 4.0 },
+];
+
+/** Builds an obstacle-free indoor waypoint sequence from `from` to `to` inside the Studio. */
+function buildIndoorPath(from: [number, number], to: [number, number]): [number, number][] {
+  const pts: [number, number][] = [];
+  const nearCat = (p: [number, number]) => p[0] > 3.5 && p[1] < 0;
+  const nearBurner = (p: [number, number]) => p[1] < -1.2 && p[0] <= 3.5;
+
+  if (nearCat(from) && nearBurner(to)) {
+    pts.push([4.25, -0.4], [0.0, -0.4], to);
+    return pts;
+  }
+  if (nearBurner(from) && nearCat(to)) {
+    pts.push([0.0, -0.4], [4.25, -0.4], to);
+    return pts;
+  }
+  if (nearCat(to)) {
+    pts.push([3.85, 3.35], [4.25, 2.0], to);
+    return pts;
+  }
+  if (nearCat(from)) {
+    pts.push([4.25, 2.0], [3.85, 3.35], to);
+    return pts;
+  }
+  if (nearBurner(to)) {
+    pts.push([-0.55, 1.8], [-0.35, -0.4], to);
+    return pts;
+  }
+  if (nearBurner(from)) {
+    pts.push([-0.35, -0.4], [-0.55, 1.8], to);
+    return pts;
+  }
+  pts.push(to);
+  return pts;
+}
+
+function buildDogRoute(from: [number, number], fromOut: boolean, to: [number, number], toOut: boolean): THREE.Vector3[] {
+  const pts: [number, number][] = [];
+  if (fromOut && toOut) {
+    pts.push(to);
+  } else if (!fromOut && toOut) {
+    pts.push(...buildIndoorPath(from, DOOR_INSIDE), DOOR_STEP, DOOR_OUTSIDE, WALK_HUB, to);
+  } else if (fromOut && !toOut) {
+    pts.push(WALK_HUB, DOOR_OUTSIDE, DOOR_STEP, DOOR_INSIDE, ...buildIndoorPath(DOOR_INSIDE, to));
+  } else {
+    pts.push(...buildIndoorPath(from, to));
+  }
+  return pts.map(([x, z]) => new THREE.Vector3(x, 0, z));
+}
 
 const DOG_TROT_SPEED = 1.65;
 const SLEEP_SETTLE_SEC = 0.2;
@@ -45,6 +107,7 @@ const DOG_HOVER_VERB = 'Pet the dog';
 const DAY_RESPONSES = [
   'Dog in the loop: every merge gets a sniff test.',
   'Pull request for more pets: auto-approved.',
+  'Went to check on the cat. She ignored me, as is tradition.',
   'I\'m aligned with whichever intelligence gives the best pets.',
   'Roll a d20 to see where you get to pet me. Nat 20: belly rubs.',
   'The humanoid in the corner deserves a Fields Medal.',
@@ -77,9 +140,9 @@ const _invParentQuat = new THREE.Quaternion();
 const _targetQuat = new THREE.Quaternion();
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
-/** Returns true during the dog's daily outdoor garden playtime (10:30 – 16:00). */
+/** Returns true during the dog's daytime outdoor-visit hours (09:00 – 18:00). */
 function isOutdoorHour(hours: number): boolean {
-  return hours >= 10.5 && hours < 16.0;
+  return hours >= 9.0 && hours < 18.0;
 }
 
 /** Smooth floor-to-lawn elevation: stays at y=0 across interior & stone doorstep (z <= 5.48), then steps to lawn y=-0.28. */
@@ -91,12 +154,10 @@ function groundYForZ(z: number): number {
 }
 
 /**
- * Paper Mario 2.5D illustrated golden farm dog with a full 24-hour routine:
- * - Morning (06:30–10:30): awake & perky indoors by Menno's rug.
- * - Midday (10:30–14:00): trots out through the front door and roams the walkway between the path lights.
- * - Afternoon (14:00–16:00): naps on the open lawn right of the walkway, clear of every light fixture.
- * - Late afternoon / Evening (16:00–20:00): trots back inside through the front door.
- * - Night (20:00–06:30): curls up on its cozy cushion indoors with soft breathing & floating "z Z".
+ * Paper Mario 2.5D illustrated golden farm dog with a lively indoor-outdoor routine:
+ * - Daytime: trots between the sunny walkway right outside the front door (always visible on load)
+ *   and indoor stops (Menno's rug, checking on the sleeping cat, and warming by the wood burner).
+ * - Evening / Night: trots back inside through the front door and curls up on its cozy rug spot with floating "z Z".
  */
 export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogProps) {
   const { camera } = useThree();
@@ -111,11 +172,7 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
 
   const initOutdoor = isOutdoorHour(timeState.hours) && !evening;
-  const initSpot = initOutdoor
-    ? timeState.hours >= AFTERNOON_FROM
-      ? AFTERNOON_REST
-      : OUTDOOR_SPOTS[0]
-    : INDOOR_SPOT;
+  const initSpot = initOutdoor ? OUTDOOR_SPOTS[0] : INDOOR_SPOT;
   const initSleeping = evening && !initOutdoor;
   const [sleepingUi, setSleepingUi] = useState(initSleeping);
   const sleepingRef = useRef(initSleeping);
@@ -123,8 +180,8 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
 
   const pos = useMemo(() => new THREE.Vector3(initSpot[0], groundYForZ(initSpot[1]), initSpot[1]), []);
   const path = useRef<THREE.Vector3[]>([]);
-  const wantOutdoors = useRef(initOutdoor);
-  const outdoorIdx = useRef(0);
+  const routineIdx = useRef(initOutdoor ? 0 : 3);
+  const headingToBed = useRef(false);
   const nextRoamAt = useRef(4.5);
   const trotPhase = useRef(0);
   const facingSign = useRef(1);
@@ -185,34 +242,22 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
       if (sceneBus.petDogNonce !== ownPetNonce.current) sayLineRef.current();
     }
 
-    // 1. 24-hour routine: exit & enter strictly through the front door (x = -0.60)
-    const shouldBeOut = isOutdoorHour(timeState.hours) && !evening;
-    if (shouldBeOut !== wantOutdoors.current && !sceneBus.dogWaitingForPet) {
-      wantOutdoors.current = shouldBeOut;
-      if (shouldBeOut) {
-        const dest =
-          timeState.hours >= AFTERNOON_FROM ? AFTERNOON_REST : OUTDOOR_SPOTS[outdoorIdx.current % OUTDOOR_SPOTS.length];
-        path.current = [
-          new THREE.Vector3(DOOR_INSIDE[0], 0, DOOR_INSIDE[1]),
-          new THREE.Vector3(DOOR_STEP[0], 0, DOOR_STEP[1]),
-          new THREE.Vector3(DOOR_OUTSIDE[0], 0, DOOR_OUTSIDE[1]),
-          new THREE.Vector3(WALK_HUB[0], 0, WALK_HUB[1]),
-          new THREE.Vector3(dest[0], 0, dest[1]),
-        ];
-        nextRoamAt.current = t + 7;
-      } else {
-        path.current = [
-          new THREE.Vector3(WALK_HUB[0], 0, WALK_HUB[1]),
-          new THREE.Vector3(DOOR_OUTSIDE[0], 0, DOOR_OUTSIDE[1]),
-          new THREE.Vector3(DOOR_STEP[0], 0, DOOR_STEP[1]),
-          new THREE.Vector3(DOOR_INSIDE[0], 0, DOOR_INSIDE[1]),
-          new THREE.Vector3(INDOOR_SPOT[0], 0, INDOOR_SPOT[1]),
-        ];
+    const currentlyOut = pos.z > 4.9;
+    const allowOutdoors = isOutdoorHour(timeState.hours) && !evening;
+
+    // 1. Evening bedtime: trot back to the indoor bed through the front door and curl up.
+    if (evening && !sceneBus.dogWaitingForPet) {
+      const distBed = Math.hypot(pos.x - INDOOR_SPOT[0], pos.z - INDOOR_SPOT[1]);
+      if (distBed > 0.08 && !headingToBed.current) {
+        headingToBed.current = true;
+        path.current = buildDogRoute([pos.x, pos.z], currentlyOut, INDOOR_SPOT, false);
       }
+    } else {
+      headingToBed.current = false;
     }
 
     // Wake up in place before any movement starts so the sleeping sprite never moves.
-    const wakingUp = sleepingRef.current && (!evening || shouldBeOut || path.current.length > 0);
+    const wakingUp = sleepingRef.current && (!evening || path.current.length > 0);
     if (wakingUp) {
       sleepingRef.current = false;
       sceneBus.dogSleeping = false;
@@ -224,20 +269,19 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
       setSleepingUi(false);
     }
 
-    // While outside (and not waiting for Menno to pet him), happily trot between sunny garden spots
-    // From 14:00 it settles at its afternoon nap spot on the lawn instead.
-    if (wantOutdoors.current && !sceneBus.dogWaitingForPet && path.current.length === 0 && t >= nextRoamAt.current) {
-      if (timeState.hours >= AFTERNOON_FROM) {
-        if (Math.hypot(pos.x - AFTERNOON_REST[0], pos.z - AFTERNOON_REST[1]) > 0.05) {
-          path.current = [new THREE.Vector3(AFTERNOON_REST[0], 0, AFTERNOON_REST[1])];
+    // 2. Awake daytime routine: roam between front-door walkway spots and indoor visits (cat, wood burner, rug).
+    if (!evening && !sceneBus.dogWaitingForPet && path.current.length === 0 && t >= nextRoamAt.current) {
+      let nextIdx = (routineIdx.current + 1) % DAY_ROUTINE.length;
+      if (!allowOutdoors) {
+        // Early morning / late afternoon: stay indoors and visit rug, cat, and wood burner.
+        while (DAY_ROUTINE[nextIdx].kind === 'outdoor') {
+          nextIdx = (nextIdx + 1) % DAY_ROUTINE.length;
         }
-        nextRoamAt.current = t + 3;
-      } else {
-        outdoorIdx.current = (outdoorIdx.current + 1) % OUTDOOR_SPOTS.length;
-        const dest = OUTDOOR_SPOTS[outdoorIdx.current];
-        path.current = [new THREE.Vector3(dest[0], 0, dest[1])];
-        nextRoamAt.current = t + 5.5 + (outdoorIdx.current % 2) * 2.0;
       }
+      routineIdx.current = nextIdx;
+      const stop = DAY_ROUTINE[nextIdx];
+      path.current = buildDogRoute([pos.x, pos.z], currentlyOut, stop.spot, stop.kind === 'outdoor');
+      nextRoamAt.current = t + stop.pause;
     }
 
     let moving = false;
@@ -257,7 +301,7 @@ export function Dog({ interactive, evening, onHoverChange, onInspectProp }: DogP
     } else {
       stillAtBedSec.current = 0;
     }
-    const sleepingNow = evening && !shouldBeOut && atIndoorBed && stillAtBedSec.current >= SLEEP_SETTLE_SEC;
+    const sleepingNow = evening && atIndoorBed && stillAtBedSec.current >= SLEEP_SETTLE_SEC;
     if (sleepingNow !== sleepingRef.current) {
       sleepingRef.current = sleepingNow;
       sceneBus.dogSleeping = sleepingNow;
