@@ -4,7 +4,7 @@ import { useContent } from '../data/contentStore';
 import { SlideDeck } from './SlideDeck';
 import { AboutMe } from './AboutMe';
 import { DECKS } from '../data/decks';
-import dtMark from '../assets/pins/dungeontracker-d20.webp';
+import dtMark from '../assets/logos/DungeonTracker_logo_d20-mark_dark-mode.webp';
 import glMark from '../assets/pins/gardenlayer-mark.webp';
 import evMark from '../assets/logos/ev-shortlist-mark.svg';
 import { Icon } from './Icon';
