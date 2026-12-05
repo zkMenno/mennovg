@@ -214,10 +214,8 @@ export const STATIONS: Record<StationId, StationData> = {
       { date: 'Late 2022', text: 'First tests with ChatGPT right at launch' },
       { date: 'Early 2023', text: 'Daily driver for copywriting and marketing' },
       { date: 'Late 2024', text: 'Custom instructions, a master prompt, and ChatGPT Projects' },
-      {
-        date: 'Early 2026',
-        text: 'Switched to Claude as daily driver, then Claude Cowork, Markdown file systems, Obsidian second brains, and Claude artifacts',
-      },
+      { date: 'Early 2026', text: 'Switched to Claude as daily driver, first experiments with Claude Cowork' },
+      { date: 'Mid 2026', text: 'Markdown file systems, Obsidian second brains, and Claude artifacts' },
       { date: 'Late 2026', text: 'Building and shipping live web apps with multi-model AI coding agents (Claude & Gemini)' },
     ],
     stack: [],
