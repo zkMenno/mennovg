@@ -177,37 +177,47 @@
         flex: 1;
       }
       .boot-nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding-top: 10px;
+        list-style: none;
+        margin: 0;
+        padding: 10px 0 0;
         border-top: 1px dashed rgba(42, 34, 28, 0.16);
-        font-size: 0.86rem;
-        line-height: 1.3;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 14px;
+        font-size: 0.9rem;
+        line-height: 1.35;
         color: #5c5148;
       }
       .poster-dark .boot-nav {
         border-top-color: rgba(244, 239, 230, 0.18);
         color: #cfc6b8;
       }
-      .boot-nav__chip {
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: rgba(42, 34, 28, 0.06);
-        white-space: nowrap;
+      .boot-nav li {
+        display: flex;
+        align-items: center;
+        gap: 7px;
       }
-      .poster-dark .boot-nav__chip {
-        background: rgba(244, 239, 230, 0.09);
+      .boot-nav__icon {
+        flex: none;
+        width: 1.25em;
+        text-align: center;
+        line-height: 1;
       }
       .boot-nav--touch {
         display: none;
+        grid-template-columns: 1fr;
+      }
+      @media (max-width: 440px) {
+        .boot-nav {
+          grid-template-columns: 1fr;
+        }
       }
       @media (pointer: coarse) {
         .boot-nav--desktop {
           display: none;
         }
         .boot-nav--touch {
-          display: flex;
+          display: grid;
         }
       }
       /* menno.vg logo (Pixel sprout); the two leaves unfold from the stem while loading. */
@@ -397,17 +407,17 @@
       </div>
       </div>
       </div>
-      <div class="boot-nav boot-nav--desktop" aria-label="How to navigate">
-        <span class="boot-nav__chip">Click a pin to open a project</span>
-        <span class="boot-nav__chip">Drag to look around</span>
-        <span class="boot-nav__chip">WASD to walk</span>
-        <span class="boot-nav__chip">? for settings</span>
-      </div>
-      <div class="boot-nav boot-nav--touch" aria-label="How to navigate">
-        <span class="boot-nav__chip">Tap a pin to open a project</span>
-        <span class="boot-nav__chip">Drag to look around</span>
-        <span class="boot-nav__chip">Pinch to zoom</span>
-      </div>
+      <ul class="boot-nav boot-nav--desktop" aria-label="How to navigate">
+        <li><span class="boot-nav__icon" aria-hidden="true">📍</span>Click a pin to open a project</li>
+        <li><span class="boot-nav__icon" aria-hidden="true">🖱️</span>Drag to look around</li>
+        <li><span class="boot-nav__icon" aria-hidden="true">🚶</span>WASD to walk</li>
+        <li><span class="boot-nav__icon" aria-hidden="true">⚙️</span>? for settings</li>
+      </ul>
+      <ul class="boot-nav boot-nav--touch" aria-label="How to navigate">
+        <li><span class="boot-nav__icon" aria-hidden="true">📍</span>Tap a pin to open a project</li>
+        <li><span class="boot-nav__icon" aria-hidden="true">👆</span>Drag to look around</li>
+        <li><span class="boot-nav__icon" aria-hidden="true">🤏</span>Pinch to zoom</li>
+      </ul>
       <p class="boot-stuck">Taking longer than usual? <a href="/">Reload the page</a></p>
       </div>
     </div>
