@@ -156,7 +156,7 @@ export const STATIONS: Record<StationId, StationData> = {
     focusCards: [
       {
         id: 'product-building',
-        title: 'Product building',
+        title: 'Agentic Product Builder',
         line: 'I take ideas from a rough sketch to a live beta with AI agents doing the heavy lifting.\n\nI shape the product, design and UX; the agents write the code.',
         proof: 'GardenLayer, Dungeon Tracker',
         proofParts: [

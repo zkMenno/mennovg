@@ -4,7 +4,8 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
-## 2026-12-05 | Gemini (Antigravity) | Remove EV Shortlist from About Me Product building card
+## 2026-12-05 | Gemini (Antigravity) | About Me focus card updates (Agentic Product Builder + remove EV Shortlist proof)
+- Renamed the `product-building` focus card title from `Product building` to `Agentic Product Builder` in `src/data/stations.ts`.
 - Removed `EV Shortlist` from `proof` and `proofParts` on the `product-building` focus card in `src/data/stations.ts` so it links only to GardenLayer and Dungeon Tracker.
 - Files touched: `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
 
