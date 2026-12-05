@@ -169,8 +169,8 @@ export const STATIONS: Record<StationId, StationData> = {
       },
       {
         id: 'ai-qa',
-        title: 'AI QA & evaluation',
-        line: 'Putting AI outputs and LLM answers through their paces, with clear, evidence-backed bug reports.\n\nAnything touching stored data, sign-in or privacy always waits for my sign-off.',
+        title: 'QA & UX Reviewer',
+        line: 'Testing real user flows, AI outputs and edge cases on desktop and phone, with clear, evidence-backed bug reports and UX feedback.\n\nNothing ships until it feels right to use and holds up in practice.',
         proof: 'QA tester at 0G.ai, 50+ issues',
         proofParts: ['QA tester at ', { label: '0G.ai', href: 'https://app.0g.ai' }, ', 50+ issues'],
       },

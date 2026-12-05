@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | About Me: rename AI QA & evaluation card to QA & UX Reviewer
+- Renamed the middle focus card in `src/data/stations.ts` from `AI QA & evaluation` to `QA & UX Reviewer` and updated its copy to cover real user flows, AI outputs, edge cases, evidence-backed bug reports, and UX feedback.
+- Files touched: `src/data/stations.ts`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | About Me: 3 focus cards after paragraph 1 + glide to GardenLayer Build process slide
 - Reordered `FocusTab` in `src/components/AboutMe.tsx` so the 3 focus cards sit right after the first intro paragraph, followed by the remaining intro paragraphs and the AI timeline.
 - Extended `ProofPart` in `src/data/stations.ts` with in-app `{ station, slideId }` targets and pointed `"The build process behind my apps"` to `{ station: 'garden', slideId: 'build' }` instead of the Dungeon Tracker GitHub URL.
