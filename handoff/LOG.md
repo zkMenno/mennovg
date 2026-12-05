@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Loading card instructions as emoji bullets
+- Replaced the pill chips in the `#boot-loader` welcome card (`index.html`) with a clean bullet list with emoji icons (desktop 2-column grid, touch stacked).
+- Files touched: `index.html`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Single-page About Me scroll-spy nav, My AI journey rename, dark-mode DT button
 - Combined About Me (`src/components/AboutMe.tsx`, `src/components/about.css`) into one scrollable page (`Current focus`, `My AI journey`, `Past experience`) where the top pill nav indicates the current scroll position and jumps to each section (sticky on phone).
 - Renamed the `AI timeline` heading to `My AI journey`.
