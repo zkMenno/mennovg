@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Open About Me immediately on load while 3D Studio loads behind it
+- Changed `INITIAL_VIEW` in `src/App.tsx` to `'me'` on normal visits (`?poster-capture` still uses `'overview'`), imported `DetailDrawer` eagerly, and skipped the initial camera glide delay so About Me opens on first paint while the 3D Studio compiles quietly in the background.
+- Hid `.boot-card` behind the open modal (`#boot-loader.is-behind-modal`) in `index.html` while keeping `.boot-poster` as the backdrop until `sceneReady`.
+- Added an `"Explore 3D Studio ->"` button in the About Me sidebar (`src/components/AboutMe.tsx`, `src/components/about.css`) so visitors can step straight into the 3D Studio with one click.
+- Files touched: `src/App.tsx`, `src/components/DetailDrawer.tsx`, `src/components/AboutMe.tsx`, `src/components/about.css`, `index.html`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Loading card instructions as emoji bullets
 - Replaced the pill chips in the `#boot-loader` welcome card (`index.html`) with a clean bullet list with emoji icons (desktop 2-column grid, touch stacked).
 - Files touched: `index.html`, `handoff/LOG.md`.

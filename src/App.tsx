@@ -27,9 +27,8 @@ const TABLET_CLOSE_MS = 180;
 /** Must match the exit animation on .action-toast--closing in index.css. */
 const PROP_TOAST_EXIT_MS = 150;
 
-const DetailDrawer = lazy(() =>
-  import('./components/DetailDrawer').then((m) => ({ default: m.DetailDrawer })),
-);
+import { DetailDrawer } from './components/DetailDrawer';
+
 const AdminOverlay = lazy(() => import('./admin/AdminOverlay').then((m) => ({ default: m.AdminOverlay })));
 
 // T-036: three.js, the 3D scene and its helpers live in their own chunk. The fetch starts the
@@ -42,8 +41,10 @@ void studioChunk.then((m) => {
 });
 const StudioCanvas = lazy(() => studioChunk);
 
-/** The site opens inside the Studio (T-032 #76); F / the front door go outside. */
-const INITIAL_VIEW: ViewMode = 'overview';
+/** `?poster-capture` needs a clean Studio overview; normal visits open directly on About Me while 3D loads behind it. */
+const POSTER_CAPTURE =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('poster-capture');
+const INITIAL_VIEW: ViewMode = POSTER_CAPTURE ? 'overview' : 'me';
 /** Poster -> canvas crossfade; must match .boot-loader transition in index.html. */
 const POSTER_FADE_MS = 300;
 
@@ -432,20 +433,16 @@ export function App() {
   }, []);
 
   // Crossfade the poster loader into the live canvas once the first 3D frame is up, then quietly
-  // preload the DetailDrawer chunk & click SFX so interactions are instant.
+  // preload click SFX so interactions are instant.
   useEffect(() => {
     if (!sceneReady) return;
     soundEffects.scheduleLazyPreload();
-    const preloadTimer = window.setTimeout(() => {
-      void import('./components/DetailDrawer');
-    }, 1200);
     const loader = document.getElementById('boot-loader');
-    if (!loader) return () => window.clearTimeout(preloadTimer);
+    if (!loader) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     loader.classList.add('is-hidden');
     const removeTimer = window.setTimeout(() => loader.remove(), reduced ? 0 : POSTER_FADE_MS + 60);
     return () => {
-      window.clearTimeout(preloadTimer);
       window.clearTimeout(removeTimer);
     };
   }, [sceneReady]);
@@ -746,11 +743,18 @@ export function App() {
   }, [activeStation]);
 
   // The camera zooms to the station first; the tablet only opens once it has landed.
-  const [drawerStation, setDrawerStation] = useState<StationId | null>(null);
+  // Exception: on initial load we open About Me immediately while the 3D Studio warms up behind it.
+  const initialStation: StationId | null = INITIAL_VIEW === 'me' ? 'me' : null;
+  const [drawerStation, setDrawerStation] = useState<StationId | null>(initialStation);
+  const skipInitialGlideRef = useRef(initialStation !== null);
   // Where the last click/tap in the scene landed, so the tablet can grow from that pin.
   const lastScenePointer = useRef<{ x: number; y: number; t: number } | null>(null);
   const [drawerOrigin, setDrawerOrigin] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
+    if (skipInitialGlideRef.current) {
+      skipInitialGlideRef.current = false;
+      return;
+    }
     if (!activeStation) {
       setDrawerStation(null);
       return;
@@ -763,7 +767,7 @@ export function App() {
   }, [activeStation]);
 
   // Keep the tablet mounted for its close animation (~180 ms), then unmount it.
-  const [mountedStation, setMountedStation] = useState<StationId | null>(null);
+  const [mountedStation, setMountedStation] = useState<StationId | null>(initialStation);
   useEffect(() => {
     if (drawerStation) {
       setMountedStation(drawerStation);
@@ -772,6 +776,12 @@ export function App() {
     const t = window.setTimeout(() => setMountedStation(null), TABLET_CLOSE_MS + 60);
     return () => window.clearTimeout(t);
   }, [drawerStation]);
+
+  // Hide the boot loading card while About Me is open over the poster; keep the poster itself until 3D is ready.
+  useEffect(() => {
+    const loader = document.getElementById('boot-loader');
+    if (loader) loader.classList.toggle('is-behind-modal', mountedStation !== null);
+  }, [mountedStation]);
 
   const cursorClass = isDragging
     ? 'cursor-grabbing'

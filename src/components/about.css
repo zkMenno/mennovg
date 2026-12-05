@@ -400,6 +400,26 @@
   background: var(--about-canvas);
 }
 
+.about__btn--studio {
+  appearance: none;
+  width: 100%;
+  background: var(--about-surface);
+  color: var(--about-ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  --icon-accent: var(--about-sage);
+}
+
+.about__btn--studio:hover {
+  background: var(--about-canvas);
+}
+
+.about__btn--studio:hover .about__btn-trail,
+.about__btn--studio:focus-visible .about__btn-trail {
+  transform: translateX(3px);
+}
+
 .about__btn-label {
   font-family: var(--font-display);
   font-size: 1.1rem;
