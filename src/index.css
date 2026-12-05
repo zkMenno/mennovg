@@ -2897,24 +2897,30 @@ body:has(.scene-pin:hover) .cursor-tooltip {
   opacity: 0.7;
 }
 
-/* DungeonTracker: chart-paper card, brass edge, Alegreya SC (brand tokens from Figma). */
+/* DungeonTracker: night-at-sea dark mode button (deep navy, lantern brass edge, parchment ink, Alegreya SC). */
 .brand-btn--dt {
-  background: #fbf7ec;
-  color: #2a2119;
-  border: 1.5px solid #83580d;
+  background: #122030;
+  color: #ede3cc;
+  border: 1.5px solid #e2b04a;
   font-family: 'DT Alegreya SC', var(--font-display);
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(131, 88, 13, 0.22);
+  box-shadow: 0 6px 16px rgba(12, 20, 28, 0.32);
 }
 .brand-btn--dt .brand-btn__mark {
-  background: #ece2cc;
+  background: #0c141c;
+  border: 1px solid rgba(226, 176, 74, 0.35);
 }
 .brand-btn--dt .brand-btn__beta {
-  background: #1e4e68;
-  color: #fbf7ec;
+  background: #72b4cf;
+  color: #0c141c;
+}
+.brand-btn--dt .brand-btn__arrow {
+  color: #e2b04a;
+  opacity: 0.92;
 }
 .brand-btn--dt:hover {
-  box-shadow: 0 8px 20px rgba(131, 88, 13, 0.3);
+  background: #18293a;
+  box-shadow: 0 8px 20px rgba(12, 20, 28, 0.42), 0 0 0 1px rgba(226, 176, 74, 0.25);
 }
 
 /* GardenLayer: sun-yellow with the ink outline and offset shadow of its cards, Fraunces Black. */

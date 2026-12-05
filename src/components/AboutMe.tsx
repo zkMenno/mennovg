@@ -1,4 +1,4 @@
-import { KeyboardEvent, useRef, useState } from 'react';
+import { KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FocusCardId, StationData, StationId } from '../data/stations';
 import { CONTACT_LINKS } from '../data/contact';
 import { useContent } from '../data/contentStore';
@@ -15,11 +15,11 @@ import './about.css';
 
 const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
 
-type TabId = 'focus' | 'past';
+type SectionId = 'focus' | 'journey' | 'past';
 
-/* The AI timeline lives under Current focus (Menno, 4 Dec 2026): scrolling beats a third tab. */
-const TABS: { id: TabId; label: string; icon: IconName }[] = [
+const ALL_SECTIONS: { id: SectionId; label: string; icon: IconName }[] = [
   { id: 'focus', label: 'Current focus', icon: 'ai-agent' },
+  { id: 'journey', label: 'My AI journey', icon: 'explore' },
   { id: 'past', label: 'Past experience', icon: 'time' },
 ];
 
@@ -36,9 +36,10 @@ const FOCUS_ICONS: Record<FocusCardId, string> = {
 };
 
 /**
- * About Me tablet (T-030): tabs on the left (Current focus, with the AI timeline below it / Past experience)
- * and a slim sidebar that stays put across tabs (photo, badge, Get in touch, Resume, 3 socials).
- * Below a 560 px container width the sidebar stacks on top and the tabs become chips.
+ * About Me tablet (T-030): single scrollable page (Current focus, My AI journey, Past experience)
+ * with a top section nav that tracks scroll position and jumps to each section, plus a fixed
+ * contact sidebar (photo, badge, Get in touch, Resume, 3 socials).
+ * Below a 560 px container width the sidebar stacks on top and the section pills stick at the top.
  */
 export function AboutMe({
   station,
@@ -48,30 +49,136 @@ export function AboutMe({
   onNavigateStation?: (station: StationId, slideId?: string) => void;
 }) {
   const { updateStation } = useContent();
-  const [tab, setTab] = useState<TabId>('focus');
+  const hasTimeline = (station.timeline ?? []).length > 0;
+  const hasExperience = (station.experience ?? []).length > 0;
+  const sections = useMemo(
+    () =>
+      ALL_SECTIONS.filter(
+        (s) => (s.id !== 'journey' || hasTimeline) && (s.id !== 'past' || hasExperience),
+      ),
+    [hasTimeline, hasExperience],
+  );
+
+  const [active, setActive] = useState<SectionId>('focus');
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const tabsRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({});
+  const lockUntilRef = useRef(0);
 
   const resume = station.links.find((l) => l.label === 'Resume');
   const socials = SOCIALS.map((s) => ({ ...s, link: station.links.find((l) => l.label === s.label) })).filter(
     (s) => s.link,
   );
 
-  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = TABS.findIndex((t) => t.id === tab);
+  const getScroller = useCallback((): HTMLElement | null => {
+    const panel = panelRef.current;
+    if (panel && getComputedStyle(panel).overflowY !== 'visible' && panel.scrollHeight > panel.clientHeight + 2) {
+      return panel;
+    }
+    return gridRef.current;
+  }, []);
+
+  const updateActiveFromScroll = useCallback(() => {
+    if (performance.now() < lockUntilRef.current) return;
+    const scroller = getScroller();
+    if (!scroller || sections.length === 0) return;
+
+    // If scrolled to the very bottom, highlight the last section.
+    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 8) {
+      setActive(sections[sections.length - 1].id);
+      return;
+    }
+
+    const isPanel = scroller === panelRef.current;
+    const baseTop = isPanel
+      ? scroller.getBoundingClientRect().top + 48
+      : (tabsRef.current ? tabsRef.current.getBoundingClientRect().bottom : scroller.getBoundingClientRect().top) + 36;
+
+    let current: SectionId = sections[0].id;
+    for (const s of sections) {
+      const el = sectionRefs.current[s.id];
+      if (!el) continue;
+      if (el.getBoundingClientRect().top <= baseTop) {
+        current = s.id;
+      }
+    }
+    setActive(current);
+  }, [getScroller, sections]);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    const grid = gridRef.current;
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        updateActiveFromScroll();
+      });
+    };
+    panel?.addEventListener('scroll', onScroll, { passive: true });
+    grid?.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateActiveFromScroll();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      panel?.removeEventListener('scroll', onScroll);
+      grid?.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [updateActiveFromScroll]);
+
+  useEffect(() => {
+    const tabsEl = tabsRef.current;
+    if (!tabsEl || tabsEl.scrollWidth <= tabsEl.clientWidth + 1) return;
+    const idx = sections.findIndex((s) => s.id === active);
+    tabRefs.current[idx]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [active, sections]);
+
+  const jumpTo = useCallback(
+    (id: SectionId) => {
+      setActive(id);
+      const scroller = getScroller();
+      const target = sectionRefs.current[id];
+      if (!scroller || !target) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
+      lockUntilRef.current = reduced ? 0 : performance.now() + 650;
+
+      const isPanel = scroller === panelRef.current;
+      if (id === 'focus' && isPanel) {
+        scroller.scrollTo({ top: 0, behavior });
+        return;
+      }
+
+      const anchorTop = isPanel
+        ? scroller.getBoundingClientRect().top + 14
+        : (tabsRef.current ? tabsRef.current.getBoundingClientRect().bottom : scroller.getBoundingClientRect().top) + 12;
+      const top = Math.max(0, scroller.scrollTop + (target.getBoundingClientRect().top - anchorTop));
+      scroller.scrollTo({ top, behavior });
+    },
+    [getScroller],
+  );
+
+  const onNavKey = (e: KeyboardEvent<HTMLElement>) => {
+    const i = sections.findIndex((s) => s.id === active);
     let next = -1;
-    if (e.key === 'ArrowRight') next = (i + 1) % TABS.length;
-    else if (e.key === 'ArrowLeft') next = (i - 1 + TABS.length) % TABS.length;
+    if (e.key === 'ArrowRight') next = (i + 1) % sections.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + sections.length) % sections.length;
     else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = TABS.length - 1;
+    else if (e.key === 'End') next = sections.length - 1;
     if (next < 0) return;
     e.preventDefault();
-    setTab(TABS[next].id);
+    jumpTo(sections[next].id);
     tabRefs.current[next]?.focus();
   };
 
   return (
     <div className="tablet-body about">
-      <div className="about__grid">
+      <div className="about__grid" ref={gridRef}>
         <header className="about__head">
           <h2 className="about__name">
             <InlineEditable value={station.title} label="Edit name" onSave={(v) => updateStation(station.id, { title: v })}>
@@ -142,44 +249,75 @@ export function AboutMe({
           </a>
         </aside>
 
-        <div className="about__tabs" role="tablist" aria-label="About Menno" onKeyDown={onTabKey}>
-          {TABS.map((t, i) => (
+        <nav className="about__tabs" ref={tabsRef} aria-label="About Menno sections" onKeyDown={onNavKey}>
+          {sections.map((s, i) => (
             <button
-              key={t.id}
+              key={s.id}
               ref={(el) => {
                 tabRefs.current[i] = el;
               }}
               type="button"
-              role="tab"
-              id={`about-tab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls={`about-panel-${t.id}`}
-              tabIndex={tab === t.id ? 0 : -1}
-              className={`tablet-tab about__tab ${tab === t.id ? 'is-active' : ''}`}
-              onClick={() => setTab(t.id)}
+              id={`about-nav-${s.id}`}
+              aria-current={active === s.id ? 'true' : undefined}
+              className={`tablet-tab about__tab ${active === s.id ? 'is-active' : ''}`}
+              onClick={() => jumpTo(s.id)}
             >
-              <Icon name={t.icon} size={20} />
-              <span>{t.label}</span>
+              <Icon name={s.icon} size={20} />
+              <span>{s.label}</span>
             </button>
           ))}
-        </div>
+        </nav>
 
-        <div
-          className="about__panel"
-          role="tabpanel"
-          id={`about-panel-${tab}`}
-          aria-labelledby={`about-tab-${tab}`}
-          tabIndex={0}
-        >
-          {tab === 'focus' && <FocusTab station={station} onNavigateStation={onNavigateStation} />}
-          {tab === 'past' && <PastTab station={station} />}
+        <div className="about__panel" ref={panelRef} tabIndex={0}>
+          <section
+            className="about__section-focus"
+            id="about-focus"
+            aria-label="Current focus"
+            ref={(el) => {
+              sectionRefs.current.focus = el;
+            }}
+          >
+            <FocusSection station={station} onNavigateStation={onNavigateStation} />
+          </section>
+
+          {hasTimeline && (
+            <section
+              className="about__section"
+              id="about-journey"
+              aria-labelledby="about-ai-journey"
+              ref={(el) => {
+                sectionRefs.current.journey = el;
+              }}
+            >
+              <h3 className="about__section-title" id="about-ai-journey">
+                My AI journey
+              </h3>
+              <TimelineSection station={station} />
+            </section>
+          )}
+
+          {hasExperience && (
+            <section
+              className="about__section"
+              id="about-past"
+              aria-labelledby="about-past-experience"
+              ref={(el) => {
+                sectionRefs.current.past = el;
+              }}
+            >
+              <h3 className="about__section-title" id="about-past-experience">
+                Past experience
+              </h3>
+              <PastSection station={station} />
+            </section>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-function FocusTab({
+function FocusSection({
   station,
   onNavigateStation,
 }: {
@@ -266,14 +404,6 @@ function FocusTab({
           <RichText text={restParagraphs} />
         </div>
       )}
-      {(station.timeline ?? []).length > 0 && (
-        <section className="about__section" id="ai-timeline" aria-labelledby="about-ai-timeline">
-          <h3 className="about__section-title" id="about-ai-timeline">
-            AI timeline
-          </h3>
-          <TimelineSection station={station} />
-        </section>
-      )}
     </>
   );
 }
@@ -291,7 +421,7 @@ function RichText({ text }: { text: string }) {
   );
 }
 
-function PastTab({ station }: { station: StationData }) {
+function PastSection({ station }: { station: StationData }) {
   return (
     <ol className="about__jobs">
       {(station.experience ?? []).map((job) => (

@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Single-page About Me scroll-spy nav, My AI journey rename, dark-mode DT button
+- Combined About Me (`src/components/AboutMe.tsx`, `src/components/about.css`) into one scrollable page (`Current focus`, `My AI journey`, `Past experience`) where the top pill nav indicates the current scroll position and jumps to each section (sticky on phone).
+- Renamed the `AI timeline` heading to `My AI journey`.
+- Restyled the desktop Dungeon Tracker open-app button (`.brand-btn--dt` in `src/index.css`, gold-foil dark-mode d20 mark in `src/components/DetailDrawer.tsx`) in Dungeon Tracker's "at sea" dark mode palette (`#122030` navy, `#e2b04a` lantern brass, `#ede3cc` parchment ink, `#72b4cf` sea Beta pill).
+- Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `src/components/DetailDrawer.tsx`, `src/index.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Split Early 2026 AI timeline entry into Early 2026 and Mid 2026
 - Split the `Early 2026` AI timeline item in `src/data/stations.ts` into `Early 2026` (`Switched to Claude as daily driver, first experiments with Claude Cowork`) and `Mid 2026` (`Markdown file systems, Obsidian second brains, and Claude artifacts`).
 - Files touched: `src/data/stations.ts`, `handoff/LOG.md`.
