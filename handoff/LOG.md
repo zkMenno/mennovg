@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Split Early 2026 AI timeline entry into Early 2026 and Mid 2026
+- Split the `Early 2026` AI timeline item in `src/data/stations.ts` into `Early 2026` (`Switched to Claude as daily driver, first experiments with Claude Cowork`) and `Mid 2026` (`Markdown file systems, Obsidian second brains, and Claude artifacts`).
+- Files touched: `src/data/stations.ts`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Welcome loading card with nav hints + 3D smoothness pass
 - Replaced the tiny floating `.hud-hint` pill (`src/components/Hud.tsx`) with a centered welcome loading card in `index.html` (`"You're entering Menno's AI-native building studio"` plus desktop and touch navigation chips).
 - Smoothed initial load and runtime performance: halved surrounding forest tree count (`420 -> 210` in `src/scene/SolarpunkProperty.tsx`), deferred outdoor grounds mount by `2.2 s` after first frame (`src/scene/StudioCanvas.tsx`) so initial Studio interactions don't stutter, and halved shadow-map refresh frequency (`shadowStride 3/4 -> 6/8` in `src/scene/PerformanceGovernor.tsx`).
