@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Load into About Me first + glowing "Explore my studio in 3D" button
+- Set `INITIAL_VIEW` to `'me'` on normal visits (`src/App.tsx`), opened `drawerStation` immediately on initial paint (zero camera-glide wait), and hid `.boot-card` behind the open modal (`#boot-loader.is-behind-modal`) while the 3D Studio compiles quietly in the background.
+- Renamed the sidebar button to `"Explore my studio in 3D"` (`src/components/AboutMe.tsx`) and styled it with a prominent sunflower-gold surface, breathing glow pulse, and gentle sheen sweep (`src/components/about.css`, respecting `prefers-reduced-motion`).
+- Files touched: `src/App.tsx`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Literal hamburger menu icon + matching welcome card icon
 - Replaced the three-line `menu` icon in `src/components/Icon.tsx` with an actual 24x24 hamburger SVG (domed bun, sage-green wavy lettuce accent, patty, bottom bun) matching the icon set's stroke style.
 - Swapped the welcome card's settings bullet icon in `index.html` from a cog to a hamburger emoji to match.
