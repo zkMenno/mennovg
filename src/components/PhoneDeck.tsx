@@ -640,10 +640,18 @@ function BlockView({
       );
     case 'quote':
       return (
-        <figure className="pd-card pd-quote">
+        <div className="pd-card pd-story">
           <h3 className="pd-card__title">{block.title}</h3>
-          <blockquote>“{block.text}”</blockquote>
-        </figure>
+          {block.text.split('\n\n').map((para, i) => (
+            <p
+              key={i}
+              className="pd-card__text"
+              style={{ whiteSpace: 'pre-line', ...(i > 0 ? { marginTop: '0.65em' } : {}) }}
+            >
+              {para}
+            </p>
+          ))}
+        </div>
       );
     case 'stats':
       return (

@@ -123,7 +123,7 @@ const DT: PhoneDeckData = {
         {
           kind: 'quote',
           title: 'Why I built it',
-          text: 'I’m new to D&D, and the official app felt clunky: what I needed mid-fight sat behind menus. So I built a character sheet that made sense to me. It kept growing, and now it’s a full D&D app. It started as a weekend fix and became my playground for agent workflows.',
+          text: 'As a newer D&D player, I wanted to fix two frustrations at the table:\n\n1. Key combat actions in the official app sat buried behind too many menus.\n2. Running a clean sheet, DM screen, and shared battle map meant juggling separate tools.\n\nWhat started as a custom character sheet grew into a full tabletop companion and my testing ground for multi-agent workflows.',
         },
         { kind: 'role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code; Gemini gives second opinions.` },
       ],
@@ -380,7 +380,7 @@ const GL: PhoneDeckData = {
         {
           kind: 'quote',
           title: 'Why I built it',
-          text: 'I didn’t know which trees to plant where. I wanted a plan that grows with the garden and tells me when the harvest is coming. And I was tired of emailing design files back and forth with my permaculture designer. GardenLayer fixes all three, and then some. This is the one I’m building for the long run.',
+          text: "This project grew out of three problems I ran into on my own land:\n\n1. Deciding which trees and plants belonged where.\n2. Keeping a living plan that tracks harvests over time.\n3. Collaborating with my permaculture designer without emailing files back and forth.\n\nGardenLayer solves all three. I'm now exploring turning it into a real startup.",
         },
         { kind: 'role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code.` },
       ],
