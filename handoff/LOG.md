@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-05 | Gemini (Antigravity) | Remove EV Shortlist from About Me Product building card
+- Removed `EV Shortlist` from `proof` and `proofParts` on the `product-building` focus card in `src/data/stations.ts` so it links only to GardenLayer and Dungeon Tracker.
+- Files touched: `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Seamless overview background on load + loading progress bar in studio CTA button
 - Kept the 3D camera at `overview` (`INITIAL_VIEW = 'overview'`) behind the initial About Me tablet (`src/App.tsx`) so the background matches the static poster with zero camera jump once the 3D scene finishes compiling.
 - Broadcast boot progress from `LoadProgress` (`src/scene/LivingRoomScene.tsx`) into the About Me sidebar's `"Explore my studio in 3D"` button (`src/components/DetailDrawer.tsx`, `src/components/AboutMe.tsx`, `src/components/about.css`): greyed out with a live progress fill (`Loading 3D studio… %`) while compiling, then lighting up into the glowing sunflower-gold CTA as soon as `sceneReady` flips true.

@@ -158,13 +158,11 @@ export const STATIONS: Record<StationId, StationData> = {
         id: 'product-building',
         title: 'Product building',
         line: 'I take ideas from a rough sketch to a live beta with AI agents doing the heavy lifting.\n\nI shape the product, design and UX; the agents write the code.',
-        proof: 'GardenLayer, Dungeon Tracker, EV Shortlist',
+        proof: 'GardenLayer, Dungeon Tracker',
         proofParts: [
           { label: 'GardenLayer', href: 'https://app.gardenlayer.com' },
           ', ',
           { label: 'Dungeon Tracker', href: 'https://dungeontracker.com' },
-          ', ',
-          { label: 'EV Shortlist', href: 'https://github.com/zkMenno/EV-Shortlist' },
         ],
       },
       {
