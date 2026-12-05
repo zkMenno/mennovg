@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Mustache shadow + NPC mustache, Timeline last tab, About Me section headings & spacing
+- Replaced Menno's drawn mustache in `beardStyle === 'shadow'` with a soft upper-lip shadow (`src/scene/props/paperSprites.ts`), added `hasMustache` to `PaperCharacterLook` / `CharacterProps` (`src/scene/props/Character.tsx`), and gave seated D&D player 1 a mustache (`src/scene/StationDnD.tsx`).
+- Moved the `Timeline` tab to the last position on all projects that have it (Dungeon Tracker and GardenLayer) in both desktop decks (`src/data/decks.ts`, `src/components/SlideDeck.tsx` via `fileIndex`) and phone decks (`src/data/phoneDecks.ts`).
+- Increased About Me section heading sizes (`.about__section-title`: `1.85rem` desktop, `28px` phone) and whitespace between sections (`.about__section`: `margin-top: 30px; padding-top: 36px; gap: 18px;`) in `src/components/about.css`.
+- Files touched: `src/scene/props/paperSprites.ts`, `src/scene/props/Character.tsx`, `src/scene/StationDnD.tsx`, `src/data/decks.ts`, `src/components/SlideDeck.tsx`, `src/data/phoneDecks.ts`, `src/components/about.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Pre-expand "Talk to Menno" pin on load (3D Studio visible first)
 - Switched load flow to Option 2 per Menno: `INITIAL_VIEW` stays `'overview'` so visitors see the 3D Studio immediately, with only the `"Talk to Menno"` pin pre-expanded (`pinExpand.set('me')` on initial mount in `src/App.tsx`).
 - Hovering or focusing any other station pin collapses the pre-expanded pin (`src/scene/StationWrapper.tsx`) so only one pin is ever expanded at a time.

@@ -346,10 +346,10 @@ function DeckBody({
   useEffect(() => {
     for (let i = 0; i < count; i++) {
       const img = new Image();
-      img.src = slideUrl(deck.prefix, ratio, theme, i);
+      img.src = slideUrl(deck.prefix, ratio, theme, deck.slides[i].fileIndex ?? i);
       void img.decode?.().catch(() => {});
     }
-  }, [deck.prefix, count, ratio, theme]);
+  }, [deck, count, ratio, theme]);
 
   // A new slide starts unzoomed.
   useEffect(() => {
@@ -670,7 +670,7 @@ function DeckBody({
           <img
             key={`${ratio}-${theme}`}
             className={`deck__img ${performance.now() - themeFlippedAt.current < 400 ? 'deck__img--fade' : ''}`}
-            src={slideUrl(deck.prefix, ratio, theme, i)}
+            src={slideUrl(deck.prefix, ratio, theme, deck.slides[i].fileIndex ?? i)}
             alt=""
             decoding="sync"
             draggable={false}

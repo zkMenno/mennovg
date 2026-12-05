@@ -628,23 +628,23 @@
   scroll-margin-top: 14px;
 }
 
-/* #110: 1 px divider above sections, 32 px above (18 px panel gap + 14 px margin), 24 px below. */
+/* Generous breathing room above/below the section divider and larger display headings. */
 .about__section {
   width: 100%;
-  margin-top: 14px;
-  padding-top: 24px;
+  margin-top: 30px;
+  padding-top: 36px;
   border-top: 1px solid var(--about-border);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  scroll-margin-top: 14px;
+  gap: 18px;
+  scroll-margin-top: 20px;
 }
 
 .about__section-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.2;
+  font-size: 1.85rem;
+  line-height: 1.15;
   color: var(--about-ink);
 }
 
@@ -752,9 +752,12 @@
     height: 32px;
   }
 
-  .about__card-title,
-  .about__section-title {
+  .about__card-title {
     font-size: 24px;
+  }
+
+  .about__section-title {
+    font-size: 28px;
   }
 
   .about__card-line {

@@ -285,6 +285,7 @@ export function StationDnD({
             hairStyle: 'swept-fringe',
             hat: 'cap',
             hatColor: '#2f4a6b',
+            hasMustache: true,
           }}
         />
         <TablePlayer

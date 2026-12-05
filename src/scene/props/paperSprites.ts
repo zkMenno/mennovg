@@ -10,10 +10,12 @@ export interface PaperCharacterLook {
   /** 'round' = Menno's tortoise rims + gold bridge; 'rect' = black rectangular frames. */
   glassesStyle?: 'round' | 'rect';
   hasBeard?: boolean;
+  /** Standalone solid mustache in hair colour (independent of beardStyle). */
+  hasMustache?: boolean;
   beardColor?: string;
   /**
    * 'stubble' = soft jaw tint + stippled stubble (default);
-   * 'shadow' = one flat low-opacity jaw shadow + clean mustache (Menno);
+   * 'shadow' = one flat low-opacity jaw + upper-lip shadow, no drawn mustache (Menno);
    * 'full' = one solid hair-colour beard + mustache (Dungeon Master).
    */
   beardStyle?: 'stubble' | 'shadow' | 'full';
@@ -484,6 +486,12 @@ function drawCharacterArt(
     ctx.lineTo(cx - headRx - 4, headY + headRy + 4);
     ctx.closePath();
     ctx.fill();
+
+    // Soft upper-lip mustache shadow above the mouth (no drawn mustache)
+    ctx.fillStyle = rgba(shade(skin, -45), 0.24);
+    ctx.beginPath();
+    ctx.ellipse(cx, headY + 30, 23, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // PAINTED STUBBLE DIRECTLY ON THE JAW & CHIN (zero floating beard!)
@@ -615,8 +623,8 @@ function drawCharacterArt(
     ctx.stroke();
   }
 
-  // Clean mustache shape in the hair colour (shadow + full beards)
-  if (beardStyle === 'shadow' || beardStyle === 'full') {
+  // Clean mustache shape in the hair colour (full beards or explicit hasMustache)
+  if (beardStyle === 'full' || look.hasMustache) {
     const stache = beardStyle === 'full' ? shade(hair, 40) : hair;
     ctx.fillStyle = stache;
     ctx.strokeStyle = INK;

@@ -2,7 +2,7 @@ import type { StationId } from './stations';
 
 /**
  * Interactive slide decks: the tabs of every project popup. Dungeon Tracker and GardenLayer have
- * five (Overview, Timeline, Build process, Design, Tech stack); EV Shortlist has four (no Timeline).
+ * five (Overview, Build process, Design, Tech stack, Timeline); EV Shortlist has four (no Timeline).
  *
  * Source designs: the "Portfolio website slides" section in each project's Figma file
  * (Dungeon Tracker YW7SgtMdRKfDmxVHpqp2jM node 90:4469; GardenLayer board
@@ -29,6 +29,8 @@ export interface Hotspot {
 export interface Slide {
   id: string;
   title: string;
+  /** 0-based asset index matching `<prefix>-<ratio>-<theme>-<index+1>.webp` when tab order differs from file numbering. */
+  fileIndex?: number;
   /** One-line summary for screen readers and the phone layout. */
   lead: string;
   hotspots: Hotspot[];
@@ -78,6 +80,7 @@ const DUNGEON_TRACKER: Deck = {
       {
         id: 'overview',
         title: 'Overview',
+        fileIndex: 0,
         lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline. Public beta, 9 weeks, built part-time.',
         hotspots: [
           h('Character sheet', 'The sheet engine is plain JavaScript. Rolls, HP and spells save live and sync to the table.', [32, 214, 374, 208], [28, 179, 477, 179]),
@@ -89,24 +92,9 @@ const DUNGEON_TRACKER: Deck = {
         ],
       },
       {
-        id: 'timeline',
-        title: 'Timeline',
-        lead: '9 weeks, built part-time: claude.ai sheet prototypes in early October, the web app live on 22 Oct, then the DM screen, the monster book, map mode and the DM journal. Public beta now, and still shipping.',
-        hotspots: [
-          h('Early Oct', 'The first character sheets were claude.ai prototypes, eleven versions in all.', [32, 253, 196, 118], [64, 150, 436, 74]),
-          h('22 Oct', 'First commits and live the same day: 3D dice, dice sets, auto deploys. Server and domain set up the day before.', [150, 431, 196, 96], [64, 279, 436, 74]),
-          h('23 Oct', 'One day after launch: five themes in light and dark, party sharing and offline play.', [267, 253, 196, 118], [64, 408, 436, 74]),
-          h('29 Oct', 'The DM screen arrived, with shared table rolls.', [385, 431, 196, 96], [64, 537, 436, 74]),
-          h('10 Nov', 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.', [502, 275, 196, 96], [64, 666, 436, 74]),
-          h('19 Nov', 'Map mode made the table’s tablet a battle map.', [620, 431, 196, 96], [560, 150, 436, 74]),
-          h('25 Nov', 'The DM got a session journal.', [737, 297, 196, 74], [560, 322, 436, 74]),
-          h('27 Nov', 'The claude.ai sheets were retired. Everything runs in the web app now.', [855, 431, 196, 96], [560, 494, 436, 74]),
-          h('Now', 'Public beta now, with eight looks, over 1,300 art assets, and still shipping.', [972, 253, 196, 118], [560, 666, 436, 74]),
-        ],
-      },
-      {
         id: 'build',
         title: 'Build process',
+        fileIndex: 2,
         lead: 'Roadmap, plan, build, two risk lanes, ship: a coordinator plans, builder chats work in parallel, a merge desk lands sensitive work in batches, and I QA-test every batch on staging before I say “ship it”. The Me badges mark where I decide.',
         hotspots: [
           h('Me', 'I decide what Dungeon Tracker becomes next; Claude never builds its own ideas unasked.', [316, 100, 140, 47], [467, 94, 140, 47]),
@@ -133,6 +121,7 @@ const DUNGEON_TRACKER: Deck = {
       {
         id: 'design',
         title: 'Design',
+        fileIndex: 3,
         lead: 'I come up with the concepts and brand direction, iterate styles quickly with Figma MCP, lock in the brand identity and design system, and use AI-assisted designs for UX, user flows and customer journeys. Day (chart paper) and Night (at sea) side by side.',
         hotspots: [
           h('Concepts & brand direction', 'I come up with the concepts and brand direction: a tabletop companion with chart-paper Day and deep-sea Night themes.', [32, 136, 380, 121], [28, 128, 235, 96]),
@@ -146,6 +135,7 @@ const DUNGEON_TRACKER: Deck = {
       {
         id: 'tech',
         title: 'Tech stack',
+        fileIndex: 4,
         lead: 'Front end: a vanilla JS sheet engine, three.js dice and a service worker for offline. Back end: PocketBase with Go and JS hooks. Data: SRD tools, per-record access rules, daily backups. Infra: AppInfra on Hetzner, staging first. AI workflow: Claude builders, an evidence gate and an art pipeline.',
         hotspots: [
           h('Sheet engine', 'The sheet engine is plain JavaScript, minified with esbuild. One engine runs every sheet.', [233, 113, 302, 82], [199, 105, 256, 101]),
@@ -165,6 +155,23 @@ const DUNGEON_TRACKER: Deck = {
           h('AI art pipeline', 'Painted tokens, props and effects come from an AI art pipeline with a QA step. More are coming.', [857, 552, 302, 82], [731, 630, 256, 101]),
         ],
       },
+      {
+        id: 'timeline',
+        title: 'Timeline',
+        fileIndex: 1,
+        lead: '9 weeks, built part-time: claude.ai sheet prototypes in early October, the web app live on 22 Oct, then the DM screen, the monster book, map mode and the DM journal. Public beta now, and still shipping.',
+        hotspots: [
+          h('Early Oct', 'The first character sheets were claude.ai prototypes, eleven versions in all.', [32, 253, 196, 118], [64, 150, 436, 74]),
+          h('22 Oct', 'First commits and live the same day: 3D dice, dice sets, auto deploys. Server and domain set up the day before.', [150, 431, 196, 96], [64, 279, 436, 74]),
+          h('23 Oct', 'One day after launch: five themes in light and dark, party sharing and offline play.', [267, 253, 196, 118], [64, 408, 436, 74]),
+          h('29 Oct', 'The DM screen arrived, with shared table rolls.', [385, 431, 196, 96], [64, 537, 436, 74]),
+          h('10 Nov', 'Enemies joined the DM screen, with the SRD monster book for 2014 and 2024.', [502, 275, 196, 96], [64, 666, 436, 74]),
+          h('19 Nov', 'Map mode made the table’s tablet a battle map.', [620, 431, 196, 96], [560, 150, 436, 74]),
+          h('25 Nov', 'The DM got a session journal.', [737, 297, 196, 74], [560, 322, 436, 74]),
+          h('27 Nov', 'The claude.ai sheets were retired. Everything runs in the web app now.', [855, 431, 196, 96], [560, 494, 436, 74]),
+          h('Now', 'Public beta now, with eight looks, over 1,300 art assets, and still shipping.', [972, 253, 196, 118], [560, 666, 436, 74]),
+        ],
+      },
     ],
   ),
 };
@@ -180,6 +187,7 @@ const GARDENLAYER: Deck = {
       {
         id: 'overview',
         title: 'Overview',
+        fileIndex: 0,
         lead: 'Plan every layer before you dig. GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest. Invite-only beta, 9 weeks, built part-time.',
         hotspots: [
           h('Map editor', 'The map editor runs on MapLibre: draw beds, rows and trees on real map tiles, then share the design with a role per person.', [32, 212, 374, 209], [28, 200, 477, 169]),
@@ -191,25 +199,9 @@ const GARDENLAYER: Deck = {
         ],
       },
       {
-        id: 'timeline',
-        title: 'Timeline',
-        lead: '9 weeks, built part-time: first prototypes in early October, server, domains and first commits on 20 Oct, the invite beta on 23 Oct, then the plant database, stitched drone maps, the calendar feed and the drone flight planner.',
-        hotspots: [
-          h('Early Oct', 'The idea, and the first prototypes of the app.', [32, 298, 196, 72], [64, 148, 436, 73]),
-          h('20 Oct', 'Server and domain names set up, and the first commits.', [136, 430, 196, 72], [64, 267, 436, 73]),
-          h('21 Oct', 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie.', [241, 235, 196, 135], [64, 386, 436, 95]),
-          h('22 Oct', 'An AI assistant joined the app.', [345, 430, 196, 72], [64, 526, 436, 73]),
-          h('23 Oct', 'A landing page, a try-out without an account, staging then live releases, and the invite beta.', [450, 235, 196, 135], [64, 645, 436, 95]),
-          h('30 Oct', 'The plant database, with an AI planting helper.', [554, 430, 196, 93], [560, 148, 436, 73]),
-          h('11 Nov', 'Stitched drone maps import as one map layer.', [659, 277, 196, 93], [560, 278, 436, 73]),
-          h('29 Nov', 'The harvest calendar became a calendar feed you can subscribe to or export.', [763, 430, 196, 93], [560, 408, 436, 73]),
-          h('1 Dec', 'A drone flight planner, and a free trial.', [868, 277, 196, 93], [560, 537, 436, 73]),
-          h('Now', 'Invite-only beta, and still shipping.', [972, 430, 196, 93], [560, 667, 436, 73]),
-        ],
-      },
-      {
         id: 'build',
         title: 'Build process',
+        fileIndex: 2,
         lead: 'Roadmap, plan, build, two risk lanes, ship: a Coordinator, a Feedback chat and a Figma design hub feed the build agents; sensitive work gets a spec, an independent review and my choice; only the Merge chat opens PRs; I QA-test every batch on staging. The Me badges mark where I decide.',
         hotspots: [
           h('PROJECT-BRIEF.md', 'The build brief and roadmap: goals, decisions, data sources, phases, ideas and open questions.', [297, 96, 172, 42], [490, 92, 165, 41]),
@@ -239,6 +231,7 @@ const GARDENLAYER: Deck = {
       {
         id: 'design',
         title: 'Design',
+        fileIndex: 3,
         lead: 'I come up with the concepts and brand direction, iterate styles quickly with Figma MCP, lock in the brand identity and design system, and use AI-assisted designs for UX, user flows and customer journeys. The day theme and the Humus night theme side by side.',
         hotspots: [
           h('Concepts & brand direction', 'I come up with the concepts and brand direction: a warm, Solarpunk-bold palette with cream Day and Humus Night themes.', [32, 129, 380, 121], [28, 121, 235, 113]),
@@ -252,6 +245,7 @@ const GARDENLAYER: Deck = {
       {
         id: 'tech',
         title: 'Tech stack',
+        fileIndex: 4,
         lead: 'Front end: SvelteKit + TypeScript with a MapLibre map editor. Back end: Better Auth, a Python terrain worker and one access check per write. Data: Drizzle + PostGIS. Infra: a Hetzner Arm server, staging then promote. AI workflow: Claude build agents, design in Figma and an evidence gate.',
         hotspots: [
           h('SvelteKit + TypeScript', 'The app is SvelteKit with TypeScript, from the map editor to the settings pages.', [234, 114, 301, 80], [200, 106, 255, 99]),
@@ -269,6 +263,24 @@ const GARDENLAYER: Deck = {
           h('Claude build agents', 'Up to six build agents run in parallel, only on slices that share no files.', [234, 553, 301, 80], [200, 631, 255, 99]),
           h('Designed in Figma', 'New features are designed first in the GardenLayer board in Figma, through the Figma connector, then handed to builders.', [545, 553, 301, 80], [465, 631, 255, 99]),
           h('Evidence gate', 'Every Ready: issue ends with a Verified: block: what was tested and how, with screenshots.', [857, 553, 301, 80], [731, 631, 255, 99]),
+        ],
+      },
+      {
+        id: 'timeline',
+        title: 'Timeline',
+        fileIndex: 1,
+        lead: '9 weeks, built part-time: first prototypes in early October, server, domains and first commits on 20 Oct, the invite beta on 23 Oct, then the plant database, stitched drone maps, the calendar feed and the drone flight planner.',
+        hotspots: [
+          h('Early Oct', 'The idea, and the first prototypes of the app.', [32, 298, 196, 72], [64, 148, 436, 73]),
+          h('20 Oct', 'Server and domain names set up, and the first commits.', [136, 430, 196, 72], [64, 267, 436, 73]),
+          h('21 Oct', 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie.', [241, 235, 196, 135], [64, 386, 436, 95]),
+          h('22 Oct', 'An AI assistant joined the app.', [345, 430, 196, 72], [64, 526, 436, 73]),
+          h('23 Oct', 'A landing page, a try-out without an account, staging then live releases, and the invite beta.', [450, 235, 196, 135], [64, 645, 436, 95]),
+          h('30 Oct', 'The plant database, with an AI planting helper.', [554, 430, 196, 93], [560, 148, 436, 73]),
+          h('11 Nov', 'Stitched drone maps import as one map layer.', [659, 277, 196, 93], [560, 278, 436, 73]),
+          h('29 Nov', 'The harvest calendar became a calendar feed you can subscribe to or export.', [763, 430, 196, 93], [560, 408, 436, 73]),
+          h('1 Dec', 'A drone flight planner, and a free trial.', [868, 277, 196, 93], [560, 537, 436, 73]),
+          h('Now', 'Invite-only beta, and still shipping.', [972, 430, 196, 93], [560, 667, 436, 73]),
         ],
       },
     ],

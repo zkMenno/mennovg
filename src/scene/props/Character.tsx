@@ -17,6 +17,7 @@ interface CharacterProps {
   hasGlasses?: boolean;
   glassesStyle?: 'round' | 'rect';
   hasBeard?: boolean;
+  hasMustache?: boolean;
   /** How the beard is painted (see PaperCharacterLook.beardStyle). */
   beardStyle?: PaperCharacterLook['beardStyle'];
   hairStyle?: PaperCharacterLook['hairStyle'];
@@ -86,6 +87,7 @@ export function Character({
   hasGlasses = false,
   glassesStyle = 'round',
   hasBeard = false,
+  hasMustache = false,
   beardStyle,
   hairStyle = 'short',
   buttonUp = false,
@@ -119,6 +121,7 @@ export function Character({
       hasGlasses,
       glassesStyle,
       hasBeard,
+      hasMustache,
       beardStyle,
       beardColor,
       hairStyle,
@@ -139,6 +142,7 @@ export function Character({
       hasGlasses,
       glassesStyle,
       hasBeard,
+      hasMustache,
       beardStyle,
       beardColor,
       hairStyle,
