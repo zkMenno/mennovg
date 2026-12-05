@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-04 | Gemini (Antigravity) | Remove "Open to roles & freelance" badge from About Me
+- Removed the `.about__badge` status tag from the About Me sidebar (`src/components/AboutMe.tsx`, `src/components/about.css`) and vertically centered the remaining `Get in touch` and `Resume` buttons beside the portrait.
+- Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/LOG.md`.
+
 ## 2026-12-04 | Gemini (Antigravity) | Mustache shadow + NPC mustache, Timeline last tab, About Me section headings & spacing
 - Replaced Menno's drawn mustache in `beardStyle === 'shadow'` with a soft upper-lip shadow (`src/scene/props/paperSprites.ts`), added `hasMustache` to `PaperCharacterLook` / `CharacterProps` (`src/scene/props/Character.tsx`), and gave seated D&D player 1 a mustache (`src/scene/StationDnD.tsx`).
 - Moved the `Timeline` tab to the last position on all projects that have it (Dungeon Tracker and GardenLayer) in both desktop decks (`src/data/decks.ts`, `src/components/SlideDeck.tsx` via `fileIndex`) and phone decks (`src/data/phoneDecks.ts`).

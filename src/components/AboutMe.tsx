@@ -204,15 +204,6 @@ export function AboutMe({
               <img src={station.photo.src} alt={station.photo.alt} className="about__photo" width={112} height={112} />
             )}
             <div className="about__actions">
-              <span className="about__badge">
-                <InlineEditable
-                  value={station.status}
-                  label="Edit status"
-                  onSave={(v) => updateStation(station.id, { status: v })}
-                >
-                  {station.status}
-                </InlineEditable>
-              </span>
               <a className="cta-touch about__cta" href={EMAIL_HREF}>
                 <Icon name="mail" size={22} className="cta-touch__icon" />
                 <span className="cta-touch__label">Get in touch</span>
