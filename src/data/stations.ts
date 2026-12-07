@@ -184,7 +184,7 @@ export const STATIONS: Record<StationId, StationData> = {
       {
         role: 'QA & UX Product Reviewer',
         org: '0G.ai (freelance)',
-        years: 'Nov 2026 to present',
+        years: 'Nov 2026 to Nov 2026',
         line: "Manual and automated QA and bug reporting for 0G's product suite (app.0g.ai): private model routing, onchain agents and multi-agent workflows, with dozens of beta issues and UX fixes.",
       },
       {
