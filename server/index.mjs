@@ -225,7 +225,7 @@ export function createApp(opts = {}) {
     const description =
       seo.description ||
       'Menno van Ginkel: AI-native product builder, LLM evaluation, QA & UX reviewer. Designing, building and testing real apps with agentic workflows and human judgement: GardenLayer, Dungeon Tracker and EV Shortlist.';
-    const ogTitle = seo.ogTitle || 'Agentic workflows. Human judgement.';
+    const ogTitle = seo.ogTitle || 'AI-Native Product Builder | QA & UX Reviewer';
     const ogDescription =
       seo.ogDescription ||
       'AI-native product builder, LLM evaluation, QA & UX reviewer. Explore the 3D studio and live apps: GardenLayer, Dungeon Tracker and EV Shortlist.';
@@ -234,7 +234,7 @@ export function createApp(opts = {}) {
     const cacheBust = content.updatedAt ? `?v=${encodeURIComponent(String(content.updatedAt))}` : '';
     const ogImageUrl = hasOgImage
       ? `https://menno.vg/uploads/og-image.png${cacheBust}`
-      : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg?v=8');
+      : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg?v=9');
     const ogImageType = ogImageUrl.toLowerCase().includes('.png') ? 'image/png' : 'image/jpeg';
     const ogImageAlt =
       "Menno van Ginkel's Solarpunk Maker Studio, a paper-craft 3D diorama showing his desk, GardenLayer island, Dungeon Tracker table, and EV Shortlist whiteboard.";

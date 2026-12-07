@@ -199,7 +199,7 @@ try {
 
       const bar = document.createElement('div');
       bar.className = 'og-bar';
-      bar.innerHTML = '<div class="og-brand"><img class="og-mark" src="/favicon.svg" alt="" /><div class="og-text"><div class="og-name">Menno van Ginkel</div><div class="og-role">AI-Native Product Builder | QA &amp; UX Reviewer</div></div></div>';
+      bar.innerHTML = '<div class="og-brand"><img class="og-mark" src="/favicon.svg" alt="" /><div class="og-text"><div class="og-name">Menno van Ginkel</div><div class="og-role">Agentic workflows. Human judgement.</div></div></div>';
       document.body.appendChild(bar);
 
       await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
