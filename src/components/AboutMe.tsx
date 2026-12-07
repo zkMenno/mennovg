@@ -279,10 +279,6 @@ export function AboutMe({
                       width={320}
                       height={352}
                     />
-                    <span className={`about__studio-pill ${studioReady ? 'is-ready' : ''}`}>
-                      <span className="about__studio-pill-dot" aria-hidden="true" />
-                      {studioReady ? '3D Studio live' : `3D ${Math.round(studioProgress)}%`}
-                    </span>
                   </div>
                 )}
                 <figcaption className="about__portrait-cap">
@@ -296,7 +292,7 @@ export function AboutMe({
                         {station.title}
                       </InlineEditable>
                     </span>
-                    <span className="about__portrait-role">Solarpunk Maker Studio</span>
+                    <span className="about__portrait-role">AI-Native Product Builder | QA &amp; UX Reviewer</span>
                   </div>
                 </figcaption>
               </figure>
@@ -389,7 +385,8 @@ export function AboutMe({
                   <span className="about__work-badge about__work-badge--subtle">This site</span>
                 </div>
                 <p className="about__work-desc">
-                  Interactive 3D Solarpunk maker Studio built with Three.js, React, and multi-model AI agents.
+                  My interactive 3D portfolio: a paper-craft vision of my ideal maker studio for building with AI agents
+                  and nudging a Solarpunk future closer.
                 </p>
                 {onClose && (
                   <div className="about__work-actions">

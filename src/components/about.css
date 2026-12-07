@@ -585,47 +585,9 @@
 .about__portrait-role {
   font-family: var(--about-mono);
   font-size: 0.76rem;
+  line-height: 1.4;
   color: var(--about-ink-muted);
-  margin-top: 2px;
-}
-
-.about__studio-pill {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--about-surface) 90%, transparent);
-  backdrop-filter: blur(6px);
-  border: 1px solid color-mix(in srgb, var(--about-border) 85%, transparent);
-  font-family: var(--about-mono);
-  font-size: 0.72rem;
-  color: var(--about-ink-muted);
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-}
-
-.about__studio-pill.is-ready {
-  color: var(--about-sage);
-  border-color: color-mix(in srgb, var(--about-sage) 45%, var(--about-border));
-}
-
-.about__studio-pill-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--about-ink-muted);
-}
-
-.about__studio-pill.is-ready .about__studio-pill-dot {
-  background: #2f7a3e;
-}
-
-.theme-evening .about__studio-pill.is-ready .about__studio-pill-dot {
-  background: #68c97b;
+  margin-top: 3px;
 }
 
 /* === Main editorial body === */
@@ -1348,8 +1310,7 @@
     aspect-ratio: 4 / 3.4;
   }
 
-  .about__portrait-role,
-  .about__studio-pill {
+  .about__portrait-role {
     font-size: 15px;
   }
 
