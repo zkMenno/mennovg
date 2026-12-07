@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Ponytail review fixes (`aabea48..db87b5d`) + standing builder rules
+- Wired standing Ponytail coding discipline into `AGENTS.md` §5, `collab/WORKFLOW.md`, and `collab/tasks/TEMPLATE.md` (`8d7ceaf`) so all builder chats follow it by default.
+- Fixed `initialAboutOpen` keyboard bugs in `src/App.tsx`: `Escape` and `resetCamera` (`R`) now close initial About Me, and Arrow / WASD / Space / E / F keys no longer leak into the 3D scene behind the open modal.
+- Removed dead `hasMoved` / `showHint` / `.hud-hint` plumbing (`App.tsx`, `Hud.tsx`, `index.css`) and dropped per-frame `getComputedStyle` + added `matchMedia?.` guard in `AboutMe.tsx`.
+- Verified `npm run build` and `npm test` (8/8) green; deploying via `AppInfra` PR (no precompressed sidecars).
+
 ## 2026-12-07 | Gemini (Antigravity) | Expand About Me Experience roles to match resume & LinkedIn
 - Replaced the 4-row condensed experience list in `src/data/stations.ts` with all 7 roles from Menno's resume: `QA & UX Product Reviewer` (0G.ai), `Independent AI Implementor & Product Builder`, `Content Marketing, Growth & Social Media Lead` (Edge City), `Marketing Content Manager` (dClimate), `Data Analyst, Electric Vehicles` (RVO), `Sustainability & Innovation Analyst` (Freelance), and `Front-End Developer & Graphic Designer` (EF2).
 - Renamed the section tab and heading in `src/components/AboutMe.tsx` from `Past experience` to `Experience` since current roles are now included.
