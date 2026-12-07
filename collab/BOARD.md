@@ -24,6 +24,11 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 |---|---|---|
 | T-015 (`AppInfra`) | Activate live `/admin` container on Hetzner VPS | `AppInfra` #229 merged (20:25, 3 Dec) but the `mennovg` container is not running: Menno still needs to add `MENNOVG_ADMIN_TOTP_SECRET` + `MENNOVG_ADMIN_SESSION_SECRET` and the compose profile. Until then the static fallback serves menno.vg; `AppInfra` #232 makes that fallback answer 200 (needs Menno's merge). |
 
+## Done (2026-12-07)
+| ID | Task | Lane | Completed | Commit / Deploy |
+|---|---|---|---|---|
+| T-043 (mobile UX), T-044 | Merge Desk: `t-043-mobile-ux-pass` (`bc99eff`: expanded pin 12 px clamping + obstacle tucking, touch pin hover/focus suppression, landscape phone `PhoneDeck`/About Me + 44x44 close target, 360 px 2x2 theme grid, landscape toast dock) + `t-044-housekeeping` (`3651f21`: `AGENTS.md` §3 mobile/HUD/entry/time updates, zero em dashes in `index.html`/`public/llms.txt`/`server/index.mjs`, `vite.config.ts` `precompress()` gated behind `PRECOMPRESS=1`) | `ui` / `scene` / `collab` | 2026-12-07 | `5c511f4`, `b61fe8e`, deploying via `AppInfra` |
+
 ## Done (2026-12-04)
 | ID | Task | Lane | Completed | Commit / Deploy |
 |---|---|---|---|---|
