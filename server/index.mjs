@@ -234,7 +234,7 @@ export function createApp(opts = {}) {
     const cacheBust = content.updatedAt ? `?v=${encodeURIComponent(String(content.updatedAt))}` : '';
     const ogImageUrl = hasOgImage
       ? `https://menno.vg/uploads/og-image.png${cacheBust}`
-      : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg');
+      : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg?v=2');
     const ogImageType = ogImageUrl.toLowerCase().includes('.png') ? 'image/png' : 'image/jpeg';
     const ogImageAlt =
       "Menno van Ginkel's Solarpunk Maker Studio, a paper-craft 3D diorama showing his desk, GardenLayer island, Dungeon Tracker table, and EV Shortlist whiteboard.";
