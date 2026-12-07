@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Use gardenlayer.com instead of app.gardenlayer.com
+- Replaced `app.gardenlayer.com` with `gardenlayer.com` across Portfolio card label, station links, desktop/phone deck metadata, SEO JSON-LD/fallback HTML, `public/llms.txt`, and `server/index.mjs`.
+- Files touched: `src/components/AboutMe.tsx`, `src/data/stations.ts`, `src/data/decks.ts`, `src/data/phoneDecks.ts`, `index.html`, `public/llms.txt`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Open Graph preview image, tab title, and SEO/llms.txt refresh
 - Generated 1200x630 `public/og-image.jpg` (~172 KB, well under WhatsApp's 300 KB cap) from `public/poster/studio-light-wide.webp` with a subtle bottom bar (Pixel sprout badge, "Menno van Ginkel" in Aladin, `menno.vg` pill in DM Mono) via a zero-dependency reproducible Chrome CDP script (`scripts/generate-og/generate.mjs`).
 - Updated `<title>` to `Menno van Ginkel | AI-Native Product Builder`, added dynamic project tab titles in `src/App.tsx` (`<Project> | Menno van Ginkel` when GardenLayer, Dungeon Tracker, or EV Shortlist is open), and added full Open Graph (`og:image`, `og:image:width/height/type/alt`, `og:locale`) and Twitter/X (`summary_large_image`, `twitter:image`, `twitter:creator`) tags with OG title `Menno van Ginkel: I design, build and test products with AI agent teams`.
