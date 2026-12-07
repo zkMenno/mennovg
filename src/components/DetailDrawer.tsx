@@ -143,6 +143,7 @@ export function DetailDrawer({
             ) : (
               <AboutMe
                 station={station}
+                evening={evening}
                 onNavigateStation={onNavigateStation}
                 onClose={onClose}
                 studioReady={studioReady}

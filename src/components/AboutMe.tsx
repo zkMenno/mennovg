@@ -10,16 +10,22 @@ import substackSvg from '../assets/icons/about/substack.svg?raw';
 import productBuildingIcon from '../assets/icons/about/product-building.svg';
 import aiQaIcon from '../assets/icons/about/ai-qa.svg';
 import aiWorkflowIcon from '../assets/icons/about/ai-workflow.svg';
-import { BrandLockup } from './BrandMark';
+import evMark from '../assets/logos/ev-shortlist-mark.svg';
+import { BrandLockup, BrandMark } from './BrandMark';
 import './about.css';
 
 const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
 
-type SectionId = 'focus' | 'journey' | 'past';
+const HERO_HEADLINE = "Hey, I'm Menno. I design, build and test products with AI.";
+const HERO_SUBHEAD =
+  'I create agentic workflows, evaluate model output, test UX flows, and run thorough QA reviews.';
+
+type SectionId = 'portfolio' | 'focus' | 'journey' | 'past';
 
 const ALL_SECTIONS: { id: SectionId; label: string; icon: IconName }[] = [
-  { id: 'focus', label: 'Current focus', icon: 'ai-agent' },
-  { id: 'journey', label: 'My AI journey', icon: 'explore' },
+  { id: 'portfolio', label: 'Portfolio', icon: 'work' },
+  { id: 'focus', label: 'What I do', icon: 'ai-agent' },
+  { id: 'journey', label: 'AI journey', icon: 'explore' },
   { id: 'past', label: 'Experience', icon: 'time' },
 ];
 
@@ -36,25 +42,27 @@ const FOCUS_ICONS: Record<FocusCardId, string> = {
 };
 
 /**
- * About Me tablet (T-030): single scrollable page (Current focus, My AI journey, Past experience)
- * with a top section nav that tracks scroll position and jumps to each section, plus a fixed
- * contact sidebar (photo, badge, Get in touch, Resume, 3 socials).
- * Below a 560 px container width the sidebar stacks on top and the section pills stick at the top.
+ * About Me landing hero inside the tablet frame:
+ * Sticky slim topbar + full-width Solarpunk studio folio hero (with live 3D Studio CTA),
+ * Portfolio showcase (GardenLayer + Dungeon Tracker primary, menno.vg + EV Shortlist secondary),
+ * What I do (focus cards + workflow story), My AI journey, Experience, and closing CTA.
  */
 export function AboutMe({
   station,
+  evening = false,
   onNavigateStation,
   onClose,
   studioReady = true,
   studioProgress = 100,
 }: {
   station: StationData;
+  evening?: boolean;
   onNavigateStation?: (station: StationId, slideId?: string) => void;
   onClose?: () => void;
   studioReady?: boolean;
   studioProgress?: number;
 }) {
-  const { updateStation } = useContent();
+  const { stations, updateStation } = useContent();
   const hasTimeline = (station.timeline ?? []).length > 0;
   const hasExperience = (station.experience ?? []).length > 0;
   const sections = useMemo(
@@ -65,10 +73,9 @@ export function AboutMe({
     [hasTimeline, hasExperience],
   );
 
-  const [active, setActive] = useState<SectionId>('focus');
-  const gridRef = useRef<HTMLDivElement | null>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const tabsRef = useRef<HTMLElement | null>(null);
+  const [active, setActive] = useState<SectionId | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const topbarRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({});
   const lockUntilRef = useRef(0);
@@ -78,44 +85,38 @@ export function AboutMe({
     (s) => s.link,
   );
 
-  const getScroller = useCallback((): HTMLElement | null => {
-    const panel = panelRef.current;
-    if (panel && panel.scrollHeight > panel.clientHeight + 2) {
-      return panel;
-    }
-    return gridRef.current;
-  }, []);
-
   const updateActiveFromScroll = useCallback(() => {
     if (performance.now() < lockUntilRef.current) return;
-    const scroller = getScroller();
+    const scroller = scrollerRef.current;
     if (!scroller || sections.length === 0) return;
 
-    // If scrolled to the very bottom, highlight the last section.
-    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 8) {
+    if (scroller.scrollTop < 48) {
+      setActive(null);
+      return;
+    }
+
+    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 12) {
       setActive(sections[sections.length - 1].id);
       return;
     }
 
-    const isPanel = scroller === panelRef.current;
-    const baseTop = isPanel
-      ? scroller.getBoundingClientRect().top + 48
-      : (tabsRef.current ? tabsRef.current.getBoundingClientRect().bottom : scroller.getBoundingClientRect().top) + 36;
+    const topbarBottom = topbarRef.current?.getBoundingClientRect().bottom ?? scroller.getBoundingClientRect().top;
+    const threshold = topbarBottom + 56;
 
-    let current: SectionId = sections[0].id;
+    let current: SectionId | null = null;
     for (const s of sections) {
       const el = sectionRefs.current[s.id];
       if (!el) continue;
-      if (el.getBoundingClientRect().top <= baseTop) {
+      if (el.getBoundingClientRect().top <= threshold) {
         current = s.id;
       }
     }
     setActive(current);
-  }, [getScroller, sections]);
+  }, [sections]);
 
   useEffect(() => {
-    const panel = panelRef.current;
-    const grid = gridRef.current;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
     let rafId = 0;
     const onScroll = () => {
       if (rafId) return;
@@ -124,56 +125,43 @@ export function AboutMe({
         updateActiveFromScroll();
       });
     };
-    panel?.addEventListener('scroll', onScroll, { passive: true });
-    grid?.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     updateActiveFromScroll();
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      panel?.removeEventListener('scroll', onScroll);
-      grid?.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
   }, [updateActiveFromScroll]);
 
-  useEffect(() => {
-    const tabsEl = tabsRef.current;
-    if (!tabsEl || tabsEl.scrollWidth <= tabsEl.clientWidth + 1) return;
-    const idx = sections.findIndex((s) => s.id === active);
-    tabRefs.current[idx]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [active, sections]);
+  const jumpTo = useCallback((id: SectionId) => {
+    setActive(id);
+    const scroller = scrollerRef.current;
+    const target = sectionRefs.current[id];
+    if (!scroller || !target) return;
 
-  const jumpTo = useCallback(
-    (id: SectionId) => {
-      setActive(id);
-      const scroller = getScroller();
-      const target = sectionRefs.current[id];
-      if (!scroller || !target) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
+    lockUntilRef.current = reduced ? 0 : performance.now() + 650;
 
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-      const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
-      lockUntilRef.current = reduced ? 0 : performance.now() + 650;
+    const anchorTop = (topbarRef.current?.getBoundingClientRect().bottom ?? scroller.getBoundingClientRect().top) + 18;
+    const top = Math.max(0, scroller.scrollTop + (target.getBoundingClientRect().top - anchorTop));
+    scroller.scrollTo({ top, behavior });
+  }, []);
 
-      const isPanel = scroller === panelRef.current;
-      if (id === 'focus' && isPanel) {
-        scroller.scrollTo({ top: 0, behavior });
-        return;
-      }
-
-      const anchorTop = isPanel
-        ? scroller.getBoundingClientRect().top + 14
-        : (tabsRef.current ? tabsRef.current.getBoundingClientRect().bottom : scroller.getBoundingClientRect().top) + 12;
-      const top = Math.max(0, scroller.scrollTop + (target.getBoundingClientRect().top - anchorTop));
-      scroller.scrollTo({ top, behavior });
-    },
-    [getScroller],
-  );
+  const scrollToTop = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    scroller.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }, []);
 
   const onNavKey = (e: KeyboardEvent<HTMLElement>) => {
-    const i = sections.findIndex((s) => s.id === active);
+    const i = active ? sections.findIndex((s) => s.id === active) : -1;
     let next = -1;
     if (e.key === 'ArrowRight') next = (i + 1) % sections.length;
-    else if (e.key === 'ArrowLeft') next = (i - 1 + sections.length) % sections.length;
+    else if (e.key === 'ArrowLeft') next = i <= 0 ? sections.length - 1 : i - 1;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = sections.length - 1;
     if (next < 0) return;
@@ -182,99 +170,18 @@ export function AboutMe({
     tabRefs.current[next]?.focus();
   };
 
+  const garden = stations.garden;
+  const dnd = stations.dnd;
+  const ev = stations.ev;
+
   return (
     <div className="tablet-body about">
-      <div className="about__grid" ref={gridRef}>
-        <header className="about__head">
-          <h2 className="about__name">
-            <InlineEditable value={station.title} label="Edit name" onSave={(v) => updateStation(station.id, { title: v })}>
-              {station.title}
-            </InlineEditable>
-          </h2>
-          <p className="about__subtitle">
-            <InlineEditable
-              value={station.subtitle}
-              label="Edit subtitle"
-              onSave={(v) => updateStation(station.id, { subtitle: v })}
-            >
-              {station.subtitle}
-            </InlineEditable>
-          </p>
-        </header>
+      <header className="about__topbar" ref={topbarRef}>
+        <button type="button" className="about__brand" onClick={scrollToTop} aria-label="Scroll to top of menno.vg">
+          <BrandLockup size={26} />
+        </button>
 
-        <aside className="about__side" aria-label="Contact Menno">
-          <div className="about__id">
-            {station.photo && (
-              <img src={station.photo.src} alt={station.photo.alt} className="about__photo" width={112} height={112} />
-            )}
-            <div className="about__actions">
-              <a className="cta-touch about__cta" href={EMAIL_HREF}>
-                <Icon name="mail" size={22} className="cta-touch__icon" />
-                <span className="cta-touch__label">Get in touch</span>
-                <Icon name="arrow-right" size={18} className="cta-touch__arrow" />
-              </a>
-              {resume && (
-                <a className="about__btn about__btn--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
-                  <Icon name="cv" size={24} />
-                  <span className="about__btn-label">Resume</span>
-                  <span className="sr-only"> (opens in new tab)</span>
-                  <Icon name="external" size={20} className="about__btn-trail about__btn-trail--external" />
-                </a>
-              )}
-            </div>
-          </div>
-          {socials.length > 0 && (
-            <ul className="about__socials">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    className={`about__social about__social--${s.brand}`}
-                    href={s.link!.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    <span className="about__social-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: s.svg }} />
-                    <span>{s.label}</span>
-                    <span className="sr-only"> (opens in new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          {onClose && (
-            <button
-              type="button"
-              className={`about__btn about__btn--studio ${studioReady ? '' : 'about__btn--studio-loading'}`}
-              onClick={onClose}
-              disabled={!studioReady}
-              aria-busy={!studioReady || undefined}
-            >
-              {!studioReady && (
-                <span
-                  className="about__btn-fill"
-                  style={{ width: `${Math.max(10, Math.min(100, studioProgress))}%` }}
-                  aria-hidden="true"
-                />
-              )}
-              <Icon name="home" size={22} className="about__btn-icon" />
-              <span className="about__btn-label">
-                {studioReady ? 'Explore my studio in 3D' : 'Loading 3D studio…'}
-              </span>
-              {studioReady ? (
-                <Icon name="arrow-right" size={18} className="about__btn-trail" />
-              ) : (
-                <span className="about__btn-pct" aria-hidden="true">
-                  {Math.round(studioProgress)}%
-                </span>
-              )}
-            </button>
-          )}
-          <a className="about__brand" href="https://menno.vg" aria-label="menno.vg">
-            <BrandLockup size={30} />
-          </a>
-        </aside>
-
-        <nav className="about__tabs" ref={tabsRef} aria-label="About Menno sections" onKeyDown={onNavKey}>
+        <nav className="about__nav" aria-label="About Menno sections" onKeyDown={onNavKey}>
           {sections.map((s, i) => (
             <button
               key={s.id}
@@ -284,27 +191,273 @@ export function AboutMe({
               type="button"
               id={`about-nav-${s.id}`}
               aria-current={active === s.id ? 'true' : undefined}
-              className={`about__tab ${active === s.id ? 'is-active' : ''}`}
+              className={`about__nav-link ${active === s.id ? 'is-active' : ''}`}
               onClick={() => jumpTo(s.id)}
             >
-              <Icon name={s.icon} size={20} />
               <span>{s.label}</span>
             </button>
           ))}
         </nav>
 
-        <div className="about__panel" ref={panelRef} tabIndex={0}>
+        <div className="about__topbar-actions">
+          {resume && (
+            <a className="about__top-link" href={resume.href} target="_blank" rel="noreferrer noopener">
+              <span>Resume</span>
+              <span className="sr-only"> (opens in new tab)</span>
+              <Icon name="external" size={15} />
+            </a>
+          )}
+          <a className="cta-touch about__top-cta" href={EMAIL_HREF}>
+            <Icon name="mail" size={17} className="cta-touch__icon" />
+            <span className="cta-touch__label">Get in touch</span>
+          </a>
+        </div>
+      </header>
+
+      <div className="about__scroller" ref={scrollerRef} tabIndex={0}>
+        {/* === HERO === */}
+        <section className="about__hero" aria-label="Introduction">
+          <div className="about__container about__hero-grid">
+            <div className="about__hero-copy">
+              {station.status && (
+                <div className="about__eyebrow">
+                  <span className="about__eyebrow-dot" aria-hidden="true" />
+                  <span>{station.status}</span>
+                </div>
+              )}
+
+              <h2 className="about__headline">{HERO_HEADLINE}</h2>
+              <p className="about__subhead">{HERO_SUBHEAD}</p>
+
+              <div className="about__hero-actions">
+                {onClose && (
+                  <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} />
+                )}
+                <a className="cta-touch about__hero-cta" href={EMAIL_HREF}>
+                  <Icon name="mail" size={20} className="cta-touch__icon" />
+                  <span className="cta-touch__label">Get in touch</span>
+                  <Icon name="arrow-right" size={17} className="cta-touch__arrow" />
+                </a>
+              </div>
+
+              <div className="about__links-row" aria-label="Links and profiles">
+                {resume && (
+                  <a className="about__chip about__chip--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
+                    <Icon name="cv" size={18} />
+                    <span>Resume</span>
+                    <span className="sr-only"> (opens in new tab)</span>
+                    <Icon name="external" size={14} className="about__chip-ext" />
+                  </a>
+                )}
+                {socials.map((s) => (
+                  <a
+                    key={s.label}
+                    className={`about__chip about__social about__social--${s.brand}`}
+                    href={s.link!.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    <span className="about__social-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: s.svg }} />
+                    <span>{s.label}</span>
+                    <span className="sr-only"> (opens in new tab)</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="about__hero-visual">
+              <figure className="about__portrait-card">
+                {station.photo && (
+                  <div className="about__portrait-frame">
+                    <img
+                      src={station.photo.src}
+                      alt={station.photo.alt}
+                      className="about__portrait-img"
+                      width={320}
+                      height={352}
+                    />
+                    <span className={`about__studio-pill ${studioReady ? 'is-ready' : ''}`}>
+                      <span className="about__studio-pill-dot" aria-hidden="true" />
+                      {studioReady ? '3D Studio live' : `3D ${Math.round(studioProgress)}%`}
+                    </span>
+                  </div>
+                )}
+                <figcaption className="about__portrait-cap">
+                  <div className="about__portrait-meta">
+                    <span className="about__portrait-name">
+                      <InlineEditable
+                        value={station.title}
+                        label="Edit name"
+                        onSave={(v) => updateStation(station.id, { title: v })}
+                      >
+                        {station.title}
+                      </InlineEditable>
+                    </span>
+                    <span className="about__portrait-role">Solarpunk Maker Studio</span>
+                  </div>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <div className="about__container about__body">
+          {/* === PORTFOLIO === */}
           <section
-            className="about__section-focus"
+            className="about__section about__section--first"
+            id="about-portfolio"
+            aria-labelledby="about-portfolio-heading"
+            ref={(el) => {
+              sectionRefs.current.portfolio = el;
+            }}
+          >
+            <div className="about__section-head">
+              <div>
+                <span className="about__kicker">Selected work</span>
+                <h3 className="about__section-title" id="about-portfolio-heading">
+                  Portfolio
+                </h3>
+              </div>
+              <p className="about__section-lead">
+                Live products and experiments built with AI agent teams. Open any project for its full slide deck.
+              </p>
+            </div>
+
+            <div className="about__portfolio-main">
+              {[
+                {
+                  data: garden,
+                  badge: 'Invite-only Beta',
+                  liveLabel: 'app.gardenlayer.com',
+                  brandClass: 'about__work--gl',
+                },
+                {
+                  data: dnd,
+                  badge: 'Public Beta',
+                  liveLabel: 'dungeontracker.com',
+                  brandClass: 'about__work--dt',
+                },
+              ].map(({ data, badge, liveLabel, brandClass }) => {
+                const primaryHref = data.links.find((l) => l.primary)?.href;
+                const logoSrc = data.logo ? (evening ? data.logo.dark : data.logo.light) : undefined;
+                return (
+                  <article key={data.id} className={`about__work about__work--primary ${brandClass}`}>
+                    <div className="about__work-top">
+                      {logoSrc ? (
+                        <img src={logoSrc} alt={data.title} className="about__work-logo" height={30} />
+                      ) : (
+                        <h4 className="about__work-title">{data.title}</h4>
+                      )}
+                      <span className="about__work-badge">{badge}</span>
+                    </div>
+                    <p className="about__work-desc">{data.description}</p>
+                    <div className="about__work-actions">
+                      <button
+                        type="button"
+                        className="about__work-btn"
+                        onClick={() => onNavigateStation?.(data.id)}
+                      >
+                        <span>Open slide deck</span>
+                        <Icon name="arrow-right" size={16} className="about__work-arrow" />
+                      </button>
+                      {primaryHref && (
+                        <a
+                          className="about__work-ext"
+                          href={primaryHref}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          <span>{liveLabel}</span>
+                          <span className="sr-only"> (opens in new tab)</span>
+                          <Icon name="external" size={15} />
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="about__portfolio-secondary">
+              <article className="about__work about__work--secondary">
+                <div className="about__work-top">
+                  <div className="about__work-mark-title">
+                    <BrandMark size={24} className="about__work-sprout" />
+                    <h4 className="about__work-title">menno.vg</h4>
+                  </div>
+                  <span className="about__work-badge about__work-badge--subtle">This site</span>
+                </div>
+                <p className="about__work-desc">
+                  Interactive 3D Solarpunk maker Studio built with Three.js, React, and multi-model AI agents.
+                </p>
+                {onClose && (
+                  <div className="about__work-actions">
+                    <button
+                      type="button"
+                      className="about__work-btn about__work-btn--ghost"
+                      onClick={onClose}
+                      disabled={!studioReady}
+                    >
+                      <span>{studioReady ? 'Explore Studio in 3D' : `Loading 3D Studio (${Math.round(studioProgress)}%)`}</span>
+                      {studioReady && <Icon name="arrow-right" size={16} className="about__work-arrow" />}
+                    </button>
+                  </div>
+                )}
+              </article>
+
+              <article className="about__work about__work--secondary">
+                <div className="about__work-top">
+                  <div className="about__work-mark-title">
+                    <img src={evMark} alt="" aria-hidden="true" className="about__work-ev-mark" width={24} height={24} />
+                    <h4 className="about__work-title">{ev.title}</h4>
+                  </div>
+                  <span className="about__work-badge about__work-badge--subtle">Early prototype</span>
+                </div>
+                <p className="about__work-desc">{ev.description}</p>
+                <div className="about__work-actions">
+                  <button
+                    type="button"
+                    className="about__work-btn about__work-btn--ghost"
+                    onClick={() => onNavigateStation?.('ev')}
+                  >
+                    <span>Open slide deck</span>
+                    <Icon name="arrow-right" size={16} className="about__work-arrow" />
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          {/* === WHAT I DO === */}
+          <section
+            className="about__section"
             id="about-focus"
-            aria-label="Current focus"
+            aria-labelledby="about-focus-heading"
             ref={(el) => {
               sectionRefs.current.focus = el;
             }}
           >
+            <div className="about__section-head">
+              <div>
+                <span className="about__kicker">How I help</span>
+                <h3 className="about__section-title" id="about-focus-heading">
+                  What I do
+                </h3>
+              </div>
+              <p className="about__section-lead">
+                <InlineEditable
+                  value={station.subtitle}
+                  label="Edit subtitle"
+                  onSave={(v) => updateStation(station.id, { subtitle: v })}
+                >
+                  {station.subtitle}
+                </InlineEditable>
+              </p>
+            </div>
             <FocusSection station={station} onNavigateStation={onNavigateStation} />
           </section>
 
+          {/* === AI JOURNEY === */}
           {hasTimeline && (
             <section
               className="about__section"
@@ -314,13 +467,19 @@ export function AboutMe({
                 sectionRefs.current.journey = el;
               }}
             >
-              <h3 className="about__section-title" id="about-ai-journey">
-                My AI journey
-              </h3>
+              <div className="about__section-head">
+                <div>
+                  <span className="about__kicker">Timeline</span>
+                  <h3 className="about__section-title" id="about-ai-journey">
+                    My AI journey
+                  </h3>
+                </div>
+              </div>
               <TimelineSection station={station} />
             </section>
           )}
 
+          {/* === EXPERIENCE === */}
           {hasExperience && (
             <section
               className="about__section"
@@ -330,15 +489,86 @@ export function AboutMe({
                 sectionRefs.current.past = el;
               }}
             >
-              <h3 className="about__section-title" id="about-past-experience">
-                Experience
-              </h3>
+              <div className="about__section-head about__section-head--row">
+                <div>
+                  <span className="about__kicker">Background</span>
+                  <h3 className="about__section-title" id="about-past-experience">
+                    Experience
+                  </h3>
+                </div>
+                {resume && (
+                  <a className="about__proof-link about__resume-inline" href={resume.href} target="_blank" rel="noreferrer noopener">
+                    <span>View full resume</span>
+                    <span className="sr-only"> (opens in new tab)</span>
+                    <Icon name="external" size={15} className="about__proof-icon" />
+                  </a>
+                )}
+              </div>
               <PastSection station={station} />
             </section>
           )}
+
+          {/* === CLOSING FOOTER CTA === */}
+          <footer className="about__footer">
+            <div className="about__footer-copy">
+              <h3 className="about__footer-title">Want to build something together or look around the Studio?</h3>
+              <p className="about__footer-line">
+                Always up for a chat about agentic product work, QA and UX reviews, or freelance projects.
+              </p>
+            </div>
+            <div className="about__footer-actions">
+              <a className="cta-touch about__hero-cta" href={EMAIL_HREF}>
+                <Icon name="mail" size={20} className="cta-touch__icon" />
+                <span className="cta-touch__label">Get in touch</span>
+                <Icon name="arrow-right" size={17} className="cta-touch__arrow" />
+              </a>
+              {onClose && (
+                <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} />
+              )}
+            </div>
+          </footer>
         </div>
       </div>
     </div>
+  );
+}
+
+function StudioButton({
+  onClose,
+  studioReady,
+  studioProgress,
+}: {
+  onClose: () => void;
+  studioReady: boolean;
+  studioProgress: number;
+}) {
+  return (
+    <button
+      type="button"
+      className={`about__btn about__btn--studio ${studioReady ? '' : 'about__btn--studio-loading'}`}
+      onClick={onClose}
+      disabled={!studioReady}
+      aria-busy={!studioReady || undefined}
+    >
+      {!studioReady && (
+        <span
+          className="about__btn-fill"
+          style={{ width: `${Math.max(10, Math.min(100, studioProgress))}%` }}
+          aria-hidden="true"
+        />
+      )}
+      <Icon name="home" size={20} className="about__btn-icon" />
+      <span className="about__btn-label">
+        {studioReady ? 'Explore my 3D Studio' : 'Loading 3D Studio...'}
+      </span>
+      {studioReady ? (
+        <Icon name="arrow-right" size={18} className="about__btn-trail" />
+      ) : (
+        <span className="about__btn-pct" aria-hidden="true">
+          {Math.round(studioProgress)}%
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -350,22 +580,9 @@ function FocusSection({
   onNavigateStation?: (station: StationId, slideId?: string) => void;
 }) {
   const { updateStation } = useContent();
-  const paragraphs = station.description.split(/\n\n+/);
-  const leadParagraph = paragraphs[0] ?? '';
-  const restParagraphs = paragraphs.slice(1).join('\n\n');
 
   return (
     <>
-      <div className="about__intro">
-        <InlineEditable
-          value={station.description}
-          multiline
-          label="Edit intro"
-          onSave={(v) => updateStation(station.id, { description: v })}
-        >
-          <RichText text={leadParagraph} />
-        </InlineEditable>
-      </div>
       <ul className="about__cards">
         {(station.focusCards ?? []).map((card) => {
           const iconSrc = card.id ? FOCUS_ICONS[card.id] : undefined;
@@ -382,7 +599,7 @@ function FocusSection({
                     height={36}
                   />
                 )}
-                <h3 className="about__card-title">{card.title}</h3>
+                <h4 className="about__card-title">{card.title}</h4>
               </div>
               <div className="about__card-line">
                 <RichText text={card.line} />
@@ -424,16 +641,27 @@ function FocusSection({
           );
         })}
       </ul>
-      {restParagraphs && (
-        <div className="about__intro">
-          <RichText text={restParagraphs} />
+
+      {station.description && (
+        <div className="about__story">
+          <span className="about__kicker">How my Studio works</span>
+          <div className="about__intro">
+            <InlineEditable
+              value={station.description}
+              multiline
+              label="Edit intro"
+              onSave={(v) => updateStation(station.id, { description: v })}
+            >
+              <RichText text={station.description} />
+            </InlineEditable>
+          </div>
         </div>
       )}
     </>
   );
 }
 
-/** Tiny formatter for the intro: blank line = new paragraph, **text** = bold. No HTML injection. */
+/** Tiny formatter for paragraphs: blank line = new paragraph, **text** = bold. No HTML injection. */
 function RichText({ text }: { text: string }) {
   return (
     <>
@@ -452,7 +680,7 @@ function PastSection({ station }: { station: StationData }) {
       {(station.experience ?? []).map((job) => (
         <li key={`${job.role}-${job.years}`} className="about__job">
           <div className="about__job-head">
-            <h3 className="about__job-role">{job.role}</h3>
+            <h4 className="about__job-role">{job.role}</h4>
             <span className="about__job-years">{job.years}</span>
           </div>
           <p className="about__job-org">{job.org}</p>
