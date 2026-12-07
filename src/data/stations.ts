@@ -270,7 +270,7 @@ export const STATIONS: Record<StationId, StationData> = {
       alt: 'GardenLayer',
     },
     description:
-      'Map-first permaculture planner. Draw guilds, water systems and shade layers on top of aerial imagery.',
+      'Design your permaculture garden on satellite imagery or your own drone photos. Plan every layer before you plant, grow food, and regenerate your land.',
     stats: [
       { label: 'Map Engine', value: 'MapLibre + IGN' },
       { label: 'Geometry', value: 'PostGIS 3.5' },
@@ -308,7 +308,7 @@ export const STATIONS: Record<StationId, StationData> = {
       alt: 'Dungeon Tracker',
     },
     description:
-      'Offline-first D&D Beyond character tracker, 3D dice and a live DM screen, built for real game nights at the table.',
+      'Offline-first D&D Beyond companion with realistic 3D dice, live Dungeon Master tools, and a shared Map Mode. Built for real game nights at the table.',
     stats: [
       { label: 'Rulesets', value: '5e (2014 & 2024)' },
       { label: 'Offline', value: 'Full PWA Cache' },
@@ -342,7 +342,7 @@ export const STATIONS: Record<StationId, StationData> = {
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',
     description:
-      'Independent European used-EV finder with real-world range, charging speeds, and traceable sources.',
+      'Find the right used EV for your life and budget. Compare real-world range, charging speeds, and used prices, with every number backed by traceable sources.',
     stats: [
       { label: 'Seed Catalogue', value: '40 Models' },
       { label: 'Open Sources', value: '7 Pipelines' },

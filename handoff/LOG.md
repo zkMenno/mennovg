@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Remove portrait 3D Studio pill, update title, and refresh Portfolio descriptions
+- Removed the `3D Studio live` overlay pill from the About Me portrait frame (`src/components/AboutMe.tsx`) and deleted the unused `.about__studio-pill*` CSS rules (`src/components/about.css`).
+- Updated the portrait subtitle under Menno van Ginkel to `AI-Native Product Builder | QA & UX Reviewer` to match the OG metadata.
+- Updated all 4 Portfolio card descriptions (GardenLayer, Dungeon Tracker, menno.vg, EV Shortlist) in `src/data/stations.ts` and `src/components/AboutMe.tsx`.
+- Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Put Get in touch on the right in all About Me CTA pairs
 - Reordered the sticky topbar (`.about__topbar-actions`) and closing footer (`.about__footer-actions`) CTA pairs in `src/components/AboutMe.tsx` so `StudioButton` (`3D Studio` / `Explore my 3D Studio`) comes first and `Get in touch` sits on the right, matching the hero CTA pair.
 - Files touched: `src/components/AboutMe.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
