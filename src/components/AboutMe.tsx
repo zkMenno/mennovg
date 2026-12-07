@@ -327,7 +327,7 @@ export function AboutMe({
               {[
                 {
                   data: garden,
-                  badge: 'Invite-only Beta',
+                  badge: 'Private Alpha',
                   liveLabel: 'app.gardenlayer.com',
                   brandClass: 'about__work--gl',
                 },
