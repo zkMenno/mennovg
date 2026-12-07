@@ -704,14 +704,6 @@
   border-color: color-mix(in srgb, var(--about-sage) 55%, var(--about-border));
 }
 
-.about__work--gl {
-  border-top: 3px solid var(--about-sage);
-}
-
-.about__work--dt {
-  border-top: 3px solid var(--about-signal);
-}
-
 .about__work--secondary {
   padding: 16px 18px;
   background: color-mix(in srgb, var(--about-surface) 72%, var(--about-canvas));
