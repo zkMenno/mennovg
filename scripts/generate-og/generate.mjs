@@ -171,7 +171,6 @@ try {
         '.og-text { display: flex; flex-direction: column; gap: 4px; }',
         '.og-name { font-family: "Aladin", Georgia, serif; font-size: 50px; line-height: 0.96; letter-spacing: 0.015em; color: #faf6ef; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }',
         '.og-role { font-family: "Alegreya", Georgia, serif; font-weight: 600; font-size: 29px; line-height: 1.12; letter-spacing: 0.01em; color: #f6f0e6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); }',
-        '.og-domain { font-family: "DM Mono", ui-monospace, monospace; font-weight: 500; font-size: 25px; letter-spacing: 0.03em; color: #faf6ef; background: rgba(24, 19, 15, 0.64); border: 1.5px solid rgba(250, 246, 239, 0.36); padding: 10px 22px; border-radius: 999px; backdrop-filter: blur(6px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); margin-bottom: 10px; }',
       ].join('\\n');
       document.head.appendChild(style);
 
@@ -200,7 +199,7 @@ try {
 
       const bar = document.createElement('div');
       bar.className = 'og-bar';
-      bar.innerHTML = '<div class="og-brand"><img class="og-mark" src="/favicon.svg" alt="" /><div class="og-text"><div class="og-name">Menno van Ginkel</div><div class="og-role">AI-Native Product Builder | QA &amp; UX Reviewer</div></div></div><div class="og-domain">menno.vg</div>';
+      bar.innerHTML = '<div class="og-brand"><img class="og-mark" src="/favicon.svg" alt="" /><div class="og-text"><div class="og-name">Menno van Ginkel</div><div class="og-role">AI-Native Product Builder | QA &amp; UX Reviewer</div></div></div>';
       document.body.appendChild(bar);
 
       await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
