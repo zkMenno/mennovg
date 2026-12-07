@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Switch Get in touch and all email links to hi@menno.vg
+- Replaced `mennovginkel@gmail.com` with `hi@menno.vg` across `src/data/contact.ts` (3D Studio ContactMenu + About Me `Get in touch` CTAs), `src/components/AboutMe.tsx`, `index.html`, `public/llms.txt`, and `server/index.mjs`.
+- Files touched: `src/data/contact.ts`, `src/components/AboutMe.tsx`, `index.html`, `public/llms.txt`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Replace How my Studio works block with GardenLayer (laptop) + Dungeon Tracker (mobile) screenshots
 - Removed the `.about__story` ("How my Studio works") text block and its unused CSS from `src/components/AboutMe.tsx` and `src/components/about.css`.
 - Added self-hosted WebP screenshots (`src/assets/screenshots/gardenlayer-map.webp`, `src/assets/screenshots/dungeontracker-sheet.webp`) rendered inside CSS laptop and mobile device frames (`.about__showcase`) that open each project's slide deck on click.

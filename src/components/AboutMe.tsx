@@ -16,7 +16,7 @@ import dtSheetShot from '../assets/screenshots/dungeontracker-sheet.webp';
 import { BrandLockup, BrandMark } from './BrandMark';
 import './about.css';
 
-const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:mennovginkel@gmail.com';
+const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:hi@menno.vg';
 
 const HERO_HEADLINE = "Hey, I'm Menno. I design, build and test products with AI.";
 const HERO_SUBHEAD =

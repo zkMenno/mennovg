@@ -250,7 +250,7 @@ export function createApp(opts = {}) {
           name: me.title || 'Menno van Ginkel',
           url: canonical,
           image: ogImageUrl,
-          email: 'mailto:mennovginkel@gmail.com',
+          email: 'mailto:hi@menno.vg',
           jobTitle: me.subtitle || 'AI-Native Product Builder, LLM Evaluation, QA & UX Reviewer',
           description: me.description || description,
           sameAs: [

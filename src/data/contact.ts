@@ -10,8 +10,8 @@ export interface ContactLink {
 export const CONTACT_LINKS: ContactLink[] = [
   {
     label: 'Email',
-    detail: 'mennovginkel@gmail.com',
-    href: 'mailto:mennovginkel@gmail.com',
+    detail: 'hi@menno.vg',
+    href: 'mailto:hi@menno.vg',
     icon: 'email',
   },
   {

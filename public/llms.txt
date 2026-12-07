@@ -5,7 +5,7 @@
 Menno van Ginkel directs AI agent teams to design, build and test real software, adding human judgement on product, UX, design and QA. He creates agentic workflows, evaluates model output, tests real user flows on desktop and phone, builds Markdown and Obsidian knowledge bases that agents can read and keep fresh, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
 
 - Website: https://menno.vg/
-- Email: mennovginkel@gmail.com
+- Email: hi@menno.vg
 - LinkedIn: https://www.linkedin.com/in/mennovg/
 - GitHub: https://github.com/zkMenno
 - Substack: https://substack.com/@zkmenno
