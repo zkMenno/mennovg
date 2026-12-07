@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Update 0G.ai experience dates to Nov 2026 to Nov 2026
+- Changed `0G.ai (freelance)` experience dates in `src/data/stations.ts` from `Nov 2026 to present` to `Nov 2026 to Nov 2026`.
+- Files touched: `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Add 3D Studio button to sticky About Me topbar
 - Added a `compact` mode to `StudioButton` and rendered it in `.about__topbar-actions` (`src/components/AboutMe.tsx`, `src/components/about.css`) so the live loading bar and sunflower `3D Studio` CTA stay visible in the sticky header when scrolling down.
 - Tuned the `@container about` breakpoints (`1020px`, `860px`, `600px`) so `Resume` and `Get in touch` step down gracefully on narrower viewports while keeping the `3D Studio` pill pinned in the header (44 px min height on phones).
