@@ -3506,10 +3506,6 @@ body {
 .brand-mark {
   flex: none;
   display: block;
-  overflow: visible;
-}
-.brand-lockup__mark {
-  color: var(--brand-leaf, #5c7356);
 }
 .brand-lockup__word {
   font-family: var(--font-display);
@@ -3522,9 +3518,6 @@ body {
   font-size: 0.72em;
   letter-spacing: -0.06em;
   margin-left: -0.1em;
-}
-.theme-evening {
-  --brand-leaf: #a2cc98;
 }
 .hud-logo {
   pointer-events: auto;
