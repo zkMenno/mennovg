@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | GardenLayer Invite-only Alpha (incl. slides), D&D Beyond wording, and Inspect whiteboard pin
+- Patched all 8 GardenLayer Overview (`gl-{169,43}-{day,night}-1.webp`) and Timeline (`gl-{169,43}-{day,night}-2.webp`) slide images using GardenLayer's Figtree fonts to show `gardenlayer.com`, `Invite-only alpha`, and `releases, invite alpha` / `Invite-only alpha, still shipping`, and updated every status/badge/tooltip/SEO string from `Private alpha` to `Invite-only alpha`.
+- Updated Dungeon Tracker pin description, subtitle, portfolio description, JSON-LD, SEO fallback, and `public/llms.txt` to explicitly say `D&D Beyond`.
+- Changed the EV Shortlist scene pin `hoverVerb` from `Next on the board` to `Inspect whiteboard` in `src/data/stations.ts` and `AGENTS.md`.
+- Files touched: `src/assets/slides/gl-*-{1,2}.webp`, `src/data/stations.ts`, `src/components/AboutMe.tsx`, `src/data/decks.ts`, `src/data/phoneDecks.ts`, `index.html`, `public/llms.txt`, `server/index.mjs`, `AGENTS.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Update 0G.ai experience dates to Nov 2026 to Nov 2026
 - Changed `0G.ai (freelance)` experience dates in `src/data/stations.ts` from `Nov 2026 to present` to `Nov 2026 to Nov 2026`.
 - Files touched: `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.

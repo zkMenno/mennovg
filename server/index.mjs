@@ -295,7 +295,7 @@ export function createApp(opts = {}) {
           url: 'https://dungeontracker.com',
           codeRepository: 'https://github.com/zkMenno/DungeonTracker',
           author: { '@id': 'https://menno.vg/#person' },
-          description: 'Fast, offline-first D&D 5e character sheets, 3D dice, shared party table, and live DM screen.',
+          description: 'Fast, offline-first D&D Beyond companion with character sheets, 3D dice, shared party table, and live DM screen.',
         },
         {
           '@type': 'SoftwareApplication',
