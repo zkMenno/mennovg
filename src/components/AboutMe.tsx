@@ -20,7 +20,7 @@ type SectionId = 'focus' | 'journey' | 'past';
 const ALL_SECTIONS: { id: SectionId; label: string; icon: IconName }[] = [
   { id: 'focus', label: 'Current focus', icon: 'ai-agent' },
   { id: 'journey', label: 'My AI journey', icon: 'explore' },
-  { id: 'past', label: 'Past experience', icon: 'time' },
+  { id: 'past', label: 'Experience', icon: 'time' },
 ];
 
 const SOCIALS: { label: string; brand: 'linkedin' | 'github' | 'substack'; svg: string }[] = [
@@ -331,7 +331,7 @@ export function AboutMe({
               }}
             >
               <h3 className="about__section-title" id="about-past-experience">
-                Past experience
+                Experience
               </h3>
               <PastSection station={station} />
             </section>
