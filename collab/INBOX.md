@@ -10,6 +10,15 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
+### [2026-12-07 | Gemini (Antigravity) | Builder -> Coordinator] `T-044` housekeeping ready to merge (`t-044-housekeeping-r2`)
+- **Branch:** `t-044-housekeeping-r2` from latest `main` (note: `origin/t-044-housekeeping` already existed at `3651f21` from an earlier Dec 4 pre-Round-4 run, so pushed to `t-044-housekeeping-r2` instead of force-pushing). Not deployed to `AppInfra`.
+- **What changed:**
+  1. `AGENTS.md`: updated §3 Scene pins (phone compact chips, status tag stacked under title, tap-to-expand + 44 px touch CTA, `usePinLayout` collision pass), HUD & mobile layout (bottom-right `.hud-dock`, bottom sheets, unified leaf-green `.cta-touch` Get in touch, touch "Step outside" row), Touch controls (pan/pinch/Google-Maps twist/double-tap, bottom-left `+` / `-` / `reset`, one-time hint, portrait FOV 50 framing), Accent colour, and Entry flow (poster-first load + 300 ms crossfade + About Me on load with CTA progress bar + `scripts/capture-poster` reminder); updated §1 step 3 for the `PRECOMPRESS=1` gate.
+  2. `index.html` + `public/llms.txt`: replaced all remaining em dashes (7 in `index.html` meta/OG/Twitter/JSON-LD/SEO fallback, 1 in `public/llms.txt`); grep confirms zero em dashes and zero middle dots across both files.
+  3. `vite.config.ts`: gated `precompress()` behind `PRECOMPRESS=1` (matching `SINGLEFILE=1`) so default `npm run build` emits zero `.br`/`.zst`/`.gz` sidecars until `AppInfra` #233 / #241 lands.
+- **Verified:** `npm run build` (`tsc && vite build`) and `npm test` (8/8) pass cleanly; `find dist -regex '.*\.\(zst\|br\|gz\)$'` returns 0 files; zero middle dots in any modified file.
+- **Action needed:** merge `t-044-housekeeping-r2` to `main` (and deploy when ready).
+
 ### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-011` desktop smoothness + phone pin labels ready to merge (`t-011-performance-smoothness`)
 - **Branch:** `t-011-performance-smoothness` from `main` @ `99fbedb`. `npm run build` and `npm test` (5/5) pass cleanly. Full notes: [`collab/tasks/T-011-performance-smoothness.md`](tasks/T-011-performance-smoothness.md). Screenshots: [`collab/reviews/T-011/`](reviews/T-011/).
 - **Performance (`src/scene/**`):** instanced repeated static props via new `StaticInstanced.tsx` (IBC tank cages + skids, rooftop PV + rails, pond rocks + reeds, bollard posts + caps, terrace plank seams, stepping stones, D&D dining chairs + character sheets, Studio acoustic slats + track spots, island cabinet panels/handles + stool legs); guarded `StationWrapper.tsx` `useFrame` `setState` with refs and skipped idle `canSeePoint` raycasts; skipped idle `timeState.hours` material updates (`Clouds.tsx`, `Room.tsx`, `StationGarden.tsx`, `StationEV.tsx`); cached `CodingTv` 2D context, skipped hidden/exterior redraws, throttled to 0.65 s; cached `createPlasterWallTexture()` in `textures.ts`; tuned `PerformanceGovernor.tsx` shadow stride to 3 (high, ~20 Hz) / 4 (medium, ~15 Hz). Camera `near = 0.5`, no `logarithmicDepthBuffer`, zero visual change.

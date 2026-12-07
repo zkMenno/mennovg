@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | T-044 housekeeping (AGENTS.md mobile/HUD/poster notes, em-dash cleanup, PRECOMPRESS=1 gate)
+- Updated `AGENTS.md` §3 pins, HUD/mobile layout (bottom-right `.hud-dock`, unified leaf-green `Get in touch`), touch controls, and poster-first entry flow to match the live implementation, plus §1 sidecar note.
+- Replaced all remaining em dashes in `index.html` (title, meta, OG/Twitter, JSON-LD, SEO fallback) and `public/llms.txt`.
+- Gated `precompress()` in `vite.config.ts` behind `PRECOMPRESS=1` so default `npm run build` output omits `.br`/`.zst`/`.gz` sidecars until `AppInfra` #233 / #241 lands.
+- Files touched: `AGENTS.md`, `index.html`, `public/llms.txt`, `vite.config.ts`, `handoff/STATUS.md`, `handoff/LOG.md`, `collab/INBOX.md`.
+
 ## 2026-12-05 | Gemini (Antigravity) | About Me focus card updates (Agentic Product Builder + remove EV Shortlist proof)
 - Renamed the `product-building` focus card title from `Product building` to `Agentic Product Builder` in `src/data/stations.ts`.
 - Removed `EV Shortlist` from `proof` and `proofParts` on the `product-building` focus card in `src/data/stations.ts` so it links only to GardenLayer and Dungeon Tracker.

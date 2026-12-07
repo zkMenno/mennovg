@@ -6,11 +6,14 @@ import { join } from 'node:path';
 import zlib from 'node:zlib';
 
 const isSingleFile = process.env.SINGLEFILE === '1';
+// Opt-in via PRECOMPRESS=1 until AppInfra #233 / #241 fixes Caddy 206 responses on precompressed sidecars.
+const isPrecompress = process.env.PRECOMPRESS === '1';
 
 /**
  * T-036: write .br, .zst and .gz next to every compressible file in dist so Caddy's
  * `file_server { precompressed br zstd gzip }` serves them without compressing on the fly.
  * Uses Node's built-in zlib (zstd needs Node >= 22.15; skipped with a warning on older Node).
+ * Gated behind PRECOMPRESS=1 (T-044) so default builds omit sidecars until AppInfra #233 / #241 lands.
  */
 function precompress(): Plugin {
   const COMPRESSIBLE = /\.(js|mjs|css|html|svg|json|txt|xml|webmanifest|glb|ico)$/i;
@@ -57,7 +60,7 @@ function precompress(): Plugin {
 
 export default defineConfig({
   assetsInclude: ['**/*.glb'],
-  plugins: [react(), ...(isSingleFile ? [viteSingleFile()] : [precompress()])],
+  plugins: [react(), ...(isSingleFile ? [viteSingleFile()] : isPrecompress ? [precompress()] : [])],
   build: {
     target: 'es2020',
     // Fonts must ship as files: CSP font-src 'self' blocks data: URIs (T-028 #47).
