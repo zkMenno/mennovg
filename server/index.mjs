@@ -221,18 +221,23 @@ export function createApp(opts = {}) {
     const hasFavicon = await fileExists(path.join(UPLOADS_DIR, 'favicon-32.png'));
     const hasAppleTouch = await fileExists(path.join(UPLOADS_DIR, 'apple-touch-icon.png'));
 
-    const title = seo.title || 'Menno van Ginkel: Solarpunk Maker Studio & Indie Projects';
+    const title = seo.title || 'Menno van Ginkel | AI-Native Product Builder';
     const description =
       seo.description ||
-      'Menno van Ginkel: AI-native product builder, LLM evaluation and QA tester. Creator of GardenLayer, Dungeon Tracker and EV Shortlist.';
-    const ogTitle = seo.ogTitle || title;
-    const ogDescription = seo.ogDescription || description;
+      'Menno van Ginkel: AI-native product builder, LLM evaluation, QA & UX reviewer. Designing, building and testing products with AI agent teams: GardenLayer, Dungeon Tracker and EV Shortlist.';
+    const ogTitle = seo.ogTitle || 'Menno van Ginkel: I design, build and test products with AI agent teams';
+    const ogDescription =
+      seo.ogDescription ||
+      'AI-native product builder, LLM evaluation, QA & UX reviewer. Explore the 3D studio and live apps: GardenLayer, Dungeon Tracker and EV Shortlist.';
     const canonical = safeHttpUrl(seo.canonical, 'https://menno.vg/');
     const twitterHandle = seo.twitterHandle || '@zkMenno';
     const cacheBust = content.updatedAt ? `?v=${encodeURIComponent(String(content.updatedAt))}` : '';
     const ogImageUrl = hasOgImage
       ? `https://menno.vg/uploads/og-image.png${cacheBust}`
-      : safeHttpUrl(seo.ogImageUrl, '');
+      : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg');
+    const ogImageType = ogImageUrl.toLowerCase().includes('.png') ? 'image/png' : 'image/jpeg';
+    const ogImageAlt =
+      "Menno van Ginkel's Solarpunk Maker Studio, a paper-craft 3D diorama showing his desk, GardenLayer island, Dungeon Tracker table, and EV Shortlist whiteboard.";
 
     const me = (content.stations && content.stations.me) || {};
     const jsonLd = {
@@ -243,8 +248,9 @@ export function createApp(opts = {}) {
           '@id': 'https://menno.vg/#person',
           name: me.title || 'Menno van Ginkel',
           url: canonical,
+          image: ogImageUrl,
           email: 'mailto:mennovginkel@gmail.com',
-          jobTitle: me.subtitle || 'AI-Native Product Builder, LLM Evaluation, and QA Tester',
+          jobTitle: me.subtitle || 'AI-Native Product Builder, LLM Evaluation, QA & UX Reviewer',
           description: me.description || description,
           sameAs: [
             'https://www.linkedin.com/in/mennovg/',
@@ -252,12 +258,23 @@ export function createApp(opts = {}) {
             'https://substack.com/@zkmenno',
             'https://x.com/zkMenno',
           ],
+          knowsAbout: [
+            'AI-Native Product Building',
+            'Agentic Workflows',
+            'LLM Evaluation',
+            'QA & UX Review',
+            'Second Brains & Knowledge Bases',
+            'Model Context Protocol (MCP)',
+            'Permaculture Planning',
+            'Self-Hosting',
+          ],
         },
         {
           '@type': 'WebSite',
           '@id': 'https://menno.vg/#website',
           url: canonical,
           name: title,
+          description: 'Interactive 3D Solarpunk Maker Studio and portfolio of Menno van Ginkel.',
           author: { '@id': 'https://menno.vg/#person' },
         },
         {
@@ -276,6 +293,7 @@ export function createApp(opts = {}) {
           applicationCategory: 'GameApplication',
           operatingSystem: 'Web',
           url: 'https://dungeontracker.com',
+          codeRepository: 'https://github.com/zkMenno/DungeonTracker',
           author: { '@id': 'https://menno.vg/#person' },
           description: 'Fast, offline-first D&D 5e character sheets, 3D dice, shared party table, and live DM screen.',
         },
@@ -284,7 +302,8 @@ export function createApp(opts = {}) {
           name: 'EV Shortlist',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Web',
-          url: 'https://github.com/zkMenno/EV-Shortlist',
+          url: 'https://evshortlist.com',
+          codeRepository: 'https://github.com/zkMenno/EV-Shortlist',
           author: { '@id': 'https://menno.vg/#person' },
           description: 'Independent European used-EV finder with real-world range, charging speeds, and traceable data sources.',
         },
@@ -302,18 +321,23 @@ export function createApp(opts = {}) {
         ? `    <link rel="apple-touch-icon" sizes="180x180" href="/uploads/apple-touch-icon.png${cacheBust}" />`
         : '',
       `    <meta property="og:type" content="website" />`,
+      `    <meta property="og:locale" content="en_US" />`,
       `    <meta property="og:url" content="${escapeHtml(canonical)}" />`,
       `    <meta property="og:site_name" content="Menno van Ginkel" />`,
       `    <meta property="og:title" content="${escapeHtml(ogTitle)}" />`,
       `    <meta property="og:description" content="${escapeHtml(ogDescription)}" />`,
       ogImageUrl ? `    <meta property="og:image" content="${escapeHtml(ogImageUrl)}" />` : '',
+      ogImageUrl ? `    <meta property="og:image:type" content="${ogImageType}" />` : '',
       ogImageUrl ? `    <meta property="og:image:width" content="1200" />` : '',
       ogImageUrl ? `    <meta property="og:image:height" content="630" />` : '',
+      ogImageUrl ? `    <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />` : '',
       `    <meta name="twitter:card" content="${ogImageUrl ? 'summary_large_image' : 'summary'}" />`,
       twitterHandle ? `    <meta name="twitter:site" content="${escapeHtml(twitterHandle)}" />` : '',
+      twitterHandle ? `    <meta name="twitter:creator" content="${escapeHtml(twitterHandle)}" />` : '',
       `    <meta name="twitter:title" content="${escapeHtml(ogTitle)}" />`,
       `    <meta name="twitter:description" content="${escapeHtml(ogDescription)}" />`,
       ogImageUrl ? `    <meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />` : '',
+      ogImageUrl ? `    <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}" />` : '',
       `    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
       '    <!-- SEO_HEAD_END -->',
     ].filter(Boolean);

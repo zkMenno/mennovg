@@ -1,8 +1,8 @@
 # Menno van Ginkel (menno.vg)
 
-> Solarpunk Maker Studio: second-brain & agentic knowledge architect, indie builder.
+> AI-Native Product Builder, LLM Evaluation, QA & UX Reviewer. Designing, building and testing products with AI agent teams.
 
-Menno van Ginkel helps organizations design second brains and agentic knowledge bases, turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can reason over via MCP workflows (Figma, Google Workspace, GitHub). He also builds and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS).
+Menno van Ginkel directs AI agent teams to design, build and test real software, adding human judgement on product, UX, design and QA. He creates agentic workflows, evaluates model output, tests real user flows on desktop and phone, builds Markdown and Obsidian knowledge bases that agents can read and keep fresh, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
 
 - Website: https://menno.vg/
 - Email: mennovginkel@gmail.com
@@ -13,9 +13,9 @@ Menno van Ginkel helps organizations design second brains and agentic knowledge 
 - Resume: https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit?usp=sharing
 
 ## Focus & Specialty
-- Second-brain systems & agentic knowledge bases for organizations (structured memory, retrieval, AI-assisted workflows)
-- Multi-agent hubs via MCP (coding hubs + Figma Designer Hub for UI components, UX flows, slide decks, and technical docs)
-- AI image workflows (Gemini / Nano Banana primary, Midjourney & open-source models via OpenRouter / Venice as backups)
+- Agentic Product Builder: takes ideas from rough sketch to live beta with AI agent teams (coordinator, parallel builders, review & merge desk, learning loop)
+- QA & UX Reviewer: tests real user flows, AI outputs and edge cases on desktop and phone with clear, evidence-backed bug reports and UX feedback (QA tester at 0G.ai, 50+ issues)
+- AI workflow implementation: sets up agent roles, risk lanes, review rules, MCP workflows (Figma, Google Workspace, GitHub), and Markdown / Obsidian knowledge bases
 - EU self-hosting (Hetzner Arm VPS, Docker Compose, Caddy, PostgreSQL + PostGIS)
 
 ## Projects
@@ -33,7 +33,8 @@ Menno van Ginkel helps organizations design second brains and agentic knowledge 
 - Highlights: Supports 5e (2014 & 2024), one-tap 3D dice & damage riders, live party table & DM screen, full PWA offline cache.
 - Stack: Vanilla JS Engine, Three.js Dice, PocketBase, Go, PWA Offline, Figma + Claude Design.
 
-### EV Shortlist (Phase 0 Prototype)
+### EV Shortlist (Prototype, open source)
+- URL: https://evshortlist.com
 - Repo: https://github.com/zkMenno/EV-Shortlist
 - Summary: Independent European used-EV finder with real-world range, charging speeds, and traceable data sources (NL, DE, FR, BE, UK).
 - Highlights: Real-world range & 10-minute charge metrics, every stat traced to its source and licence, instant URL-shared compare tray.
