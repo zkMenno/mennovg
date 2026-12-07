@@ -12,7 +12,7 @@ import {
   writeStoredTheme,
 } from './scene/timeOfDay';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
-import { StationId, ViewMode } from './data/stations';
+import { STATIONS, StationId, ViewMode } from './data/stations';
 import { GLIDE_DURATION } from './scene/cameraTiming';
 import { detectInitialTier, QualityTier } from './scene/qualityTier';
 import { soundscape } from './scene/soundscape';
@@ -840,6 +840,19 @@ export function App() {
   useEffect(() => {
     const loader = document.getElementById('boot-loader');
     if (loader) loader.classList.toggle('is-behind-modal', drawerStation !== null);
+  }, [drawerStation]);
+
+  // Keep the browser tab title in sync with the open project station.
+  const baseTitleRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (baseTitleRef.current === null) {
+      baseTitleRef.current = document.title || 'Menno van Ginkel | AI-Native Product Builder';
+    }
+    if (drawerStation && drawerStation !== 'me') {
+      document.title = `${STATIONS[drawerStation].title} | Menno van Ginkel`;
+    } else {
+      document.title = baseTitleRef.current;
+    }
   }, [drawerStation]);
 
   // Keep the tablet mounted for its close animation (~180 ms), then unmount it.

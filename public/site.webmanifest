@@ -1,6 +1,8 @@
 {
-  "name": "Menno van Ginkel",
+  "name": "Menno van Ginkel | AI-Native Product Builder",
   "short_name": "menno.vg",
+  "description": "AI-native product builder, LLM evaluation, QA & UX reviewer. Interactive 3D studio and portfolio.",
+  "start_url": "/",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
