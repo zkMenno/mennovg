@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Expand About Me Experience roles to match resume & LinkedIn
+- Replaced the 4-row condensed experience list in `src/data/stations.ts` with all 7 roles from Menno's resume: `QA & UX Product Reviewer` (0G.ai), `Independent AI Implementor & Product Builder`, `Content Marketing, Growth & Social Media Lead` (Edge City), `Marketing Content Manager` (dClimate), `Data Analyst, Electric Vehicles` (RVO), `Sustainability & Innovation Analyst` (Freelance), and `Front-End Developer & Graphic Designer` (EF2).
+- Renamed the section tab and heading in `src/components/AboutMe.tsx` from `Past experience` to `Experience` since current roles are now included.
+- Files touched: `src/data/stations.ts`, `src/components/AboutMe.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-05 | Gemini (Antigravity) | About Me focus card updates (Agentic Product Builder + remove EV Shortlist proof)
 - Renamed the `product-building` focus card title from `Product building` to `Agentic Product Builder` in `src/data/stations.ts`.
 - Removed `EV Shortlist` from `proof` and `proofParts` on the `product-building` focus card in `src/data/stations.ts` so it links only to GardenLayer and Dungeon Tracker.
