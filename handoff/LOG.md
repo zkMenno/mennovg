@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Update GardenLayer status from Invite-only Beta to Private Alpha
+- Updated every GardenLayer status, badge, pin label, deck tooltip, phone deck card, and SEO fallback across the repo from `Invite-only Beta` / `Beta` to `Private Alpha` / `Alpha` to match the live GardenLayer login flow.
+- Flagged the baked Figma desktop slide images (`gl-{169,43}-{day,night}-{1,2}.webp`) under `Needs Figma` in `handoff/STATUS.md`.
+- Files touched: `src/components/AboutMe.tsx`, `src/components/DetailDrawer.tsx`, `src/data/stations.ts`, `src/data/decks.ts`, `src/data/phoneDecks.ts`, `index.html`, `public/llms.txt`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | About Me landing page hero + Portfolio showcase inside tablet frame
 - Replaced the 2-column About Me sidebar/dashboard layout (`src/components/AboutMe.tsx`, `src/components/about.css`) with a full-width Solarpunk studio-folio landing hero inside the tablet frame: slim sticky topbar (BrandLockup, scroll-spy nav, Resume + Get in touch), drafting dot-grid hero with headline ("Hey, I'm Menno. I design, build and test products with AI.") + subhead, primary "Explore my 3D Studio" button with live loading progress fill, leaf-green "Get in touch" CTA, inline social chips, and a paper-craft framed portrait card with a live 3D Studio badge.
 - Added a dedicated **Portfolio** section right below the hero fold: GardenLayer (`Invite-only Beta`) and Dungeon Tracker (`Public Beta`) as main cards (with light/dark brand logos via `evening` prop from `src/components/DetailDrawer.tsx`, direct deck buttons, and live links), plus `menno.vg` (`This site`) and EV Shortlist (`Early prototype`) as secondary cards.

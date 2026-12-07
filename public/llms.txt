@@ -20,7 +20,7 @@ Menno van Ginkel helps organizations design second brains and agentic knowledge 
 
 ## Projects
 
-### GardenLayer (Live, invite-only beta)
+### GardenLayer (Live, private alpha)
 - URL: https://app.gardenlayer.com
 - Summary: Map-first multi-user garden and permaculture site planner. Draw guilds, water systems, and shade layers directly over aerial imagery.
 - Highlights: Aerial, terrain, and cadastre layers; nested guilds, water and shade maps; live seasonal planting guides.
