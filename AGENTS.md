@@ -54,7 +54,14 @@ The site is a Solarpunk maker Studio drawn as a paper-cutout scene. Visitors loo
 - Stack: React 18, TypeScript (strict), Vite, Three.js (`@react-three/fiber`, `@react-three/drei`).
 - Keep `src/data/stations.ts` as the single source of truth for station metadata, camera presets, and links.
 - **No coplanar faces:** stacked flat layers need ≥ 4 mm spacing or `polygonOffset`, and walls butt at corners rather than overlap (overlaps z-fight at overview distance). Camera `near` is 0.5 for depth precision; do not switch on `logarithmicDepthBuffer` (drei `Outlines` does not support it).
-- Run `npm run build` before committing; update `README.md` whenever structure or deploy steps change.
+- Run `npm run build` and `npm test` before committing; update `README.md` whenever structure or deploy steps change.
+- **Coding discipline (Ponytail principles, standing rule for all builder chats):**
+  - **Smallest complete change:** solve the requested task with the least code possible. Order of priority: **correct -> safe -> holds under load -> tested -> fast -> lean**.
+  - **Reuse before adding:** check existing repo helpers, components, CSS tokens, and native browser/Node APIs before adding code or dependencies. Delete superseded code, CSS, and assets in the same commit instead of leaving dead code behind.
+  - **Trace callers on every edit:** before fixing a bug or changing a shared state/prop (such as `viewMode`, `activeStation`, `frameloop`, or `server/index.mjs` routes), grep every caller and fix the root cause once in shared code.
+  - **Shortcuts:** mark any deliberate deferral as `shortcut: <limit>, <when to upgrade>`.
+  - **Never cut:** strict self-hosted CSP, WCAG 2.2 AA accessibility (focus traps, keyboard nav, contrast), WebGL resource disposal, or tests (`npm test` + `npm run build`).
+  - **Self-check:** before handing off, run the `ponytail` / `ponytail-review` mindset over your own diff (concrete edge cases, dead code, unused CSS/props, out-of-diff callers).
 
 ## 6. Multi-Agent & Multi-Model Collaboration
 All agents (Claude, Gemini/Antigravity, Codex, etc.) coordinate via Markdown files in `collab/`:

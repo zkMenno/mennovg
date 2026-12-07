@@ -37,7 +37,8 @@ Next  →  Now (claimed)  →  Done (merged & deployed)
    - Tiny 1-file tweaks (copy fix, link update): keep inline on `collab/BOARD.md`.
    - Multi-file, 3D scene, or UI tasks: create `collab/tasks/T-NNN-slug.md` from [`collab/tasks/TEMPLATE.md`](tasks/TEMPLATE.md).
 3. **Verification before handoff:**
-   - Run `npm run build` (`tsc && vite build`) — must pass with zero errors.
+   - Follow the **Ponytail principles** in `AGENTS.md` §5 (smallest complete change, delete superseded code/CSS/assets, grep all callers of changed shared state, keep focus traps/keyboard nav/CSP intact).
+   - Run `npm run build` (`tsc && vite build`) and `npm test` - both must pass with zero errors.
    - Check CSP compliance (no external fonts, CDNs, scripts, or asset URLs).
    - For 3D or UI changes, visually verify in a browser (`npm run dev` / `npm run preview`) or note explicitly if headless/not visually verified so the Reviewer checks it.
 4. **Handoff:** Push your branch (`t-NNN-short-slug`), open a PR (or leave the branch pushed), and append a short entry to `collab/INBOX.md` addressed to `Reviewer` or `Coordinator` with: branch/commit SHA, what changed, how it was verified, and any caveats.

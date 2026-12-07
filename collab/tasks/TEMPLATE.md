@@ -12,7 +12,8 @@ One or two sentences describing the user-visible outcome.
 ## Acceptance Criteria
 - [ ] Criterion 1
 - [ ] Criterion 2
-- [ ] `npm run build` passes cleanly
+- [ ] `npm run build` and `npm test` pass cleanly
+- [ ] Ponytail principles (`AGENTS.md` §5): smallest complete change, no leftover dead code/CSS/assets, all callers checked
 - [ ] CSP & `AGENTS.md` rules respected (no external assets, no coplanar z-fighting)
 
 ## Context & Constraints
