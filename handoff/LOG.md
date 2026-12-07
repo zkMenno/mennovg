@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Add gold accent bars and faded wireframe d20 watermarks to Dungeon Tracker slides
+- Updated all 20 Dungeon Tracker slides (`src/assets/slides/dt-{169,43}-{day,night}-{1..5}.webp`) to match the Figma deck styling: added top (4 px @ 1x) and bottom (2 px @ 1x) gold/brass accent bars and background-masked faded 3D wireframe d20 watermarks (large in the background on Overview and Timeline; smaller in the top-right corner on Build process, Design, and Tech stack).
+- Files touched: `src/assets/slides/dt-*.webp`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | GardenLayer Invite-only Alpha (incl. slides), D&D Beyond wording, and Inspect whiteboard pin
 - Patched all 8 GardenLayer Overview (`gl-{169,43}-{day,night}-1.webp`) and Timeline (`gl-{169,43}-{day,night}-2.webp`) slide images using GardenLayer's Figtree fonts to show `gardenlayer.com`, `Invite-only alpha`, and `releases, invite alpha` / `Invite-only alpha, still shipping`, and updated every status/badge/tooltip/SEO string from `Private alpha` to `Invite-only alpha`.
 - Updated Dungeon Tracker pin description, subtitle, portfolio description, JSON-LD, SEO fallback, and `public/llms.txt` to explicitly say `D&D Beyond`.
