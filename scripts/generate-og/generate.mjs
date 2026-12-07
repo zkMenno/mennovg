@@ -34,9 +34,10 @@ if (!CHROME) {
 const posterPath = path.join(root, 'public/poster/studio-light-wide.webp');
 const markPath = path.join(root, 'public/favicon.svg');
 const aladinPath = path.join(root, 'src/assets/fonts/aladin.woff2');
+const alegreyaPath = path.join(root, 'src/assets/fonts/alegreya-latin-wght.woff2');
 const dmMonoPath = path.join(root, 'src/assets/fonts/dm-mono-500-latin.woff2');
 
-for (const p of [posterPath, markPath, aladinPath, dmMonoPath]) {
+for (const p of [posterPath, markPath, aladinPath, alegreyaPath, dmMonoPath]) {
   if (!fs.existsSync(p)) {
     console.error(`Missing asset: ${p}`);
     process.exit(1);
@@ -54,6 +55,11 @@ const HTML = `<!doctype html>
     font-weight: 400;
   }
   @font-face {
+    font-family: 'Alegreya';
+    src: url('/alegreya.woff2') format('woff2');
+    font-weight: 400 900;
+  }
+  @font-face {
     font-family: 'DM Mono';
     src: url('/dm-mono.woff2') format('woff2');
     font-weight: 500;
@@ -64,7 +70,7 @@ const HTML = `<!doctype html>
     height: 630px;
     overflow: hidden;
     background: #c9d3a6;
-    font-family: 'Aladin', Georgia, serif;
+    font-family: 'Alegreya', Georgia, serif;
   }
   .card {
     position: relative;
@@ -85,15 +91,15 @@ const HTML = `<!doctype html>
     left: 0;
     right: 0;
     bottom: 0;
-    height: 158px;
-    padding: 0 44px 30px;
+    height: 176px;
+    padding: 0 44px 28px;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     background: linear-gradient(
       to top,
-      rgba(26, 21, 17, 0.80) 0%,
-      rgba(26, 21, 17, 0.44) 56%,
+      rgba(26, 21, 17, 0.84) 0%,
+      rgba(26, 21, 17, 0.48) 58%,
       rgba(26, 21, 17, 0) 100%
     );
   }
@@ -103,20 +109,33 @@ const HTML = `<!doctype html>
     gap: 18px;
   }
   .mark {
-    width: 56px;
-    height: 56px;
-    border-radius: 11px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    width: 62px;
+    height: 62px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
     flex: none;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
   }
   .name {
     font-family: 'Aladin', Georgia, serif;
-    font-size: 46px;
+    font-size: 42px;
     line-height: 1;
     letter-spacing: 0.015em;
     color: #faf6ef;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-    padding-top: 4px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+  }
+  .role {
+    font-family: 'Alegreya', Georgia, serif;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: rgba(250, 246, 239, 0.90);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
   }
   .domain {
     font-family: 'DM Mono', ui-monospace, monospace;
@@ -124,13 +143,13 @@ const HTML = `<!doctype html>
     font-size: 22px;
     letter-spacing: 0.03em;
     color: #faf6ef;
-    background: rgba(26, 21, 17, 0.52);
+    background: rgba(26, 21, 17, 0.54);
     border: 1px solid rgba(250, 246, 239, 0.28);
     padding: 9px 18px;
     border-radius: 999px;
     backdrop-filter: blur(6px);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
 </style>
 </head>
@@ -140,7 +159,10 @@ const HTML = `<!doctype html>
     <div class="bar">
       <div class="brand">
         <img class="mark" src="/mark.svg" alt="" />
-        <div class="name">Menno van Ginkel</div>
+        <div class="text">
+          <div class="name">Menno van Ginkel</div>
+          <div class="role">AI-Native Product Builder | QA &amp; UX Reviewer</div>
+        </div>
       </div>
       <div class="domain">menno.vg</div>
     </div>
@@ -153,6 +175,7 @@ const FILES = {
   '/poster.webp': { type: 'image/webp', body: fs.readFileSync(posterPath) },
   '/mark.svg': { type: 'image/svg+xml', body: fs.readFileSync(markPath) },
   '/aladin.woff2': { type: 'font/woff2', body: fs.readFileSync(aladinPath) },
+  '/alegreya.woff2': { type: 'font/woff2', body: fs.readFileSync(alegreyaPath) },
   '/dm-mono.woff2': { type: 'font/woff2', body: fs.readFileSync(dmMonoPath) },
 };
 
