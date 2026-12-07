@@ -188,11 +188,12 @@ export function StationWrapper({
         onSelect(id);
       }}
       onPointerOver={(e) => {
-        if (!showPin) return;
+        if (!showPin || e.pointerType === 'touch') return;
         e.stopPropagation();
         setSource('mesh', true);
       }}
       onPointerOut={(e) => {
+        if (e.pointerType === 'touch') return;
         e.stopPropagation();
         setSource('mesh', false);
       }}
@@ -238,12 +239,16 @@ export function StationWrapper({
                 pinExpand.set(null);
                 onSelect(id);
               }}
-              onPointerEnter={() => {
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'touch') return;
                 if (pinExpand.get() && pinExpand.get() !== id) pinExpand.set(null);
                 setSource('pin', true);
               }}
-              onPointerLeave={() => setSource('pin', false)}
-              onFocus={() => {
+              onPointerLeave={(e) => {
+                if (e.pointerType !== 'touch') setSource('pin', false);
+              }}
+              onFocus={(e) => {
+                if (!e.currentTarget.matches(':focus-visible')) return;
                 if (pinExpand.get() && pinExpand.get() !== id) pinExpand.set(null);
                 setSource('pin', true);
               }}
