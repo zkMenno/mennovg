@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Update About Me What I do lead and Solarpunk footer copy
+- Updated `me.subtitle` in `src/data/stations.ts` (`What I do` section lead) to `"Agentic workflows. Human judgement. Here's how I put both to work."` to echo the OG tagline.
+- Updated the closing footer line in `src/components/AboutMe.tsx` to mention `"anything building toward a Solarpunk future."`.
+- Files touched: `src/data/stations.ts`, `src/components/AboutMe.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Switch Get in touch and all email links to hi@menno.vg
 - Replaced `mennovginkel@gmail.com` with `hi@menno.vg` across `src/data/contact.ts` (3D Studio ContactMenu + About Me `Get in touch` CTAs), `src/components/AboutMe.tsx`, `index.html`, `public/llms.txt`, and `server/index.mjs`.
 - Files touched: `src/data/contact.ts`, `src/components/AboutMe.tsx`, `index.html`, `public/llms.txt`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.

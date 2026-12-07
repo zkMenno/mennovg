@@ -513,7 +513,8 @@ export function AboutMe({
             <div className="about__footer-copy">
               <h3 className="about__footer-title">Want to build something together or look around the Studio?</h3>
               <p className="about__footer-line">
-                Always up for a chat about agentic product work, QA and UX reviews, or freelance projects.
+                Always up for a chat about agentic product work, QA and UX reviews, or anything building toward a
+                Solarpunk future.
               </p>
             </div>
             <div className="about__footer-actions">
