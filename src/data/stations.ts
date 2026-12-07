@@ -141,7 +141,8 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'me',
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
-    pinDescription: "Hey, I'm Menno. I build real apps with AI agent teams from this little studio. Come say hi.",
+    pinDescription:
+      "Hey, I'm Menno. I design, build and test real apps with agentic workflows and human judgement.\n\nCome say hi.",
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',

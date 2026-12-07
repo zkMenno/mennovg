@@ -633,7 +633,7 @@ body,
   max-width: var(--pin-desc-max);
   min-width: 100%;
   padding: 6px 15px 4px 47px;
-  white-space: normal;
+  white-space: pre-line;
   text-wrap: pretty;
   text-align: left;
   font-size: 14px;
