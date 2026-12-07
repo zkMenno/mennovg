@@ -7,7 +7,7 @@ import type { Rect } from './decks';
  *
  * Source of truth: the slide content in decks.ts (lead text and hotspot tooltips) and the slide
  * images as of main @ 593e738, in the first person. Locked values (4 Dec 2026): DT public beta,
- * open source, 9 weeks, up to six builders; GL invite-only beta, not open source, 9 weeks.
+ * open source, 9 weeks, up to six builders; GL invite-only alpha, not open source, 9 weeks.
  * "Now" is 4 Dec 2026. The DT timeline has no dated public-beta entry (the old beta date is
  * retired); "public beta" sits in the Now entry and the Live card instead.
  *
@@ -348,9 +348,9 @@ const GL: PhoneDeckData = {
           kind: 'status',
           title: 'Live',
           url: 'gardenlayer.com',
-          badges: ['Private alpha'],
+          badges: ['Invite-only alpha'],
           meta: '9 weeks, built part-time',
-          more: 'Live at gardenlayer.com as a private alpha. Every change lands on staging first.',
+          more: 'Live at gardenlayer.com as an invite-only alpha. Every change lands on staging first.',
         },
         {
           kind: 'cards',
@@ -580,12 +580,12 @@ const GL: PhoneDeckData = {
             { date: '20 Oct', text: 'Server and domain names set up, and the first commits.' },
             { date: '21 Oct', text: 'Design mode on the map, terrain and water flow, and the drone photo of La Poterie on the map.' },
             { date: '22 Oct', text: 'An AI assistant joined the app.' },
-            { date: '23 Oct', text: 'A landing page, a try-out without an account, staging then live releases, and the private alpha.' },
+            { date: '23 Oct', text: 'A landing page, a try-out without an account, staging then live releases, and the invite-only alpha.' },
             { date: '30 Oct', text: 'The plant database arrived, with the AI planting assistant.' },
             { date: '11 Nov', text: 'Stitched drone maps import as one map layer.' },
             { date: '29 Nov', text: 'The harvest calendar became a calendar feed you can subscribe to or export.' },
             { date: '1 Dec', text: 'A drone flight planner, and a free trial.' },
-            { date: 'Now', text: 'Private alpha, and still shipping.', now: true },
+            { date: 'Now', text: 'Invite-only alpha, and still shipping.', now: true },
           ],
         },
       ],

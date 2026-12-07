@@ -20,7 +20,7 @@ Menno van Ginkel directs AI agent teams to design, build and test real software,
 
 ## Projects
 
-### GardenLayer (Live, private alpha)
+### GardenLayer (Live, invite-only alpha)
 - URL: https://gardenlayer.com
 - Summary: Map-first multi-user garden and permaculture site planner. Draw guilds, water systems, and shade layers directly over aerial imagery.
 - Highlights: Aerial, terrain, and cadastre layers; nested guilds, water and shade maps; live seasonal planting guides.
@@ -29,7 +29,7 @@ Menno van Ginkel directs AI agent teams to design, build and test real software,
 ### Dungeon Tracker (Live, public beta)
 - URL: https://dungeontracker.com
 - Repo: https://github.com/zkMenno/DungeonTracker
-- Summary: Fast, offline-first D&D 5e character sheets, 3D dice, shared party table, and live DM screen built for real tabletop game nights.
+- Summary: Fast, offline-first D&D Beyond companion with character sheets, 3D dice, shared party table, and live DM screen built for real tabletop game nights.
 - Highlights: Supports 5e (2014 & 2024), one-tap 3D dice & damage riders, live party table & DM screen, full PWA offline cache.
 - Stack: Vanilla JS Engine, Three.js Dice, PocketBase, Go, PWA Offline, Figma + Claude Design.
 

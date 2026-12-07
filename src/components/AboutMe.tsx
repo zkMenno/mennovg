@@ -330,7 +330,7 @@ export function AboutMe({
               {[
                 {
                   data: garden,
-                  badge: 'Private Alpha',
+                  badge: 'Invite-only Alpha',
                   liveLabel: 'gardenlayer.com',
                 },
                 {
