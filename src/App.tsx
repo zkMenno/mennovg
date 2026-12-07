@@ -85,6 +85,7 @@ const PIN_PRIORITY = ['me', 'garden', 'dnd', 'ev'];
 /** HUD pieces the pins keep clear of. */
 const PIN_OBSTACLES = '.hud-actions, .hud-dock, .view-controls, .touch-hint, .hud-hint, .action-toast';
 const PIN_MARGIN = 6;
+const PIN_EDGE_MARGIN = 12;
 
 interface Box {
   l: number;
@@ -95,20 +96,26 @@ interface Box {
 const hit = (a: Box, b: Box) =>
   a.l < b.r + PIN_MARGIN && a.r > b.l - PIN_MARGIN && a.t < b.b + PIN_MARGIN && a.b > b.t - PIN_MARGIN;
 
+function currentTranslate(el: HTMLElement): { x: number; y: number } {
+  const t = getComputedStyle(el).translate;
+  if (!t || t === 'none') return { x: 0, y: 0 };
+  const parts = t.split(/\s+/);
+  return { x: parseFloat(parts[0] ?? '0') || 0, y: parseFloat(parts[1] ?? '0') || 0 };
+}
+
 /** After a trigger, keep laying out for this long so CSS transitions (hover grow, toast enter) settle. */
-const PIN_SETTLE_MS = 400;
+const PIN_SETTLE_MS = 500;
 const PIN_WATCH = `.scene-pin-anchor, ${PIN_OBSTACLES}`;
 
 /**
- * Keeps scene pins off each other and off the HUD (T-038): pins are placed in priority order and a
- * colliding pin is nudged up or down (and back on screen); one that fits nowhere is hidden until
- * there is room (its prop stays tappable). Collapsed chip size is used for hovered pins so a desktop
- * hover never shoves its neighbours; an expanded phone pin uses its full card.
+ * Keeps scene pins off each other and off the HUD (T-038, T-043): pins are placed in priority order
+ * and a colliding pin is nudged up or down (and clamped cleanly inside the viewport); one that fits
+ * nowhere is hidden until there is room (its prop stays tappable). An expanded phone pin is never
+ * hidden and always stays clamped inside safe viewport margins.
  *
  * Runs only when something can change the layout: the camera moved (cameraMotion), a resize, a
- * pin expand, or a class/style/node change on a pin or HUD obstacle. Each trigger keeps a rAF loop
- * alive for PIN_SETTLE_MS; with the camera idle there is no per-frame work. Each pass reads every
- * rect first, then writes every translate (no read-after-write per pin).
+ * pin expand, a pin transitionend, or a class/style/node change on a pin or HUD obstacle. Each
+ * trigger keeps a rAF loop alive for PIN_SETTLE_MS; with the camera idle there is no per-frame work.
  */
 function usePinLayout(enabled: boolean) {
   useEffect(() => {
@@ -117,15 +124,6 @@ function usePinLayout(enabled: boolean) {
     let settleUntil = 0;
     let disposed = false;
     const offsets = new Map<HTMLElement, { x: number; y: number }>();
-
-    const parseComputedTranslate = (el: HTMLElement): { x: number; y: number } => {
-      const val = getComputedStyle(el).translate;
-      if (!val || val === 'none') return { x: 0, y: 0 };
-      const parts = val.split(/\s+/);
-      const x = parseFloat(parts[0] ?? '0') || 0;
-      const y = parseFloat(parts[1] ?? '0') || 0;
-      return { x, y };
-    };
 
     const layout = () => {
       // ---- Read phase: no DOM writes until every rect is in hand. ----
@@ -163,35 +161,60 @@ function usePinLayout(enabled: boolean) {
               b: row.bottom + parseFloat(cs.paddingBottom),
             };
           }
-          // Read the live interpolated translate so mid-transition rects never corrupt natural coords.
-          const applied = parseComputedTranslate(anchor);
-          return { anchor, id, box, applied };
+          // Read live computed translate so CSS transitions never corrupt the natural rect.
+          const live = currentTranslate(anchor);
+          return { anchor, id, box, live };
         });
 
       // ---- Compute phase. ----
       const HYSTERESIS_PX = 4;
       const writes: { anchor: HTMLElement; next: { x: number; y: number }; bumped: boolean }[] = [];
-      for (const { anchor, id, box: measured, applied } of pins) {
+      for (const { anchor, id, box: measured, live } of pins) {
         const prev = offsets.get(anchor) ?? { x: 0, y: 0 };
-        // Natural position (without the live rendered translate).
+        const isExpanded = id === expandedId;
+        // Natural position (without the current live translate).
         const box = {
-          l: measured.l - applied.x,
-          r: measured.r - applied.x,
-          t: measured.t - applied.y,
-          b: measured.b - applied.y,
+          l: measured.l - live.x,
+          r: measured.r - live.x,
+          t: measured.t - live.y,
+          b: measured.b - live.y,
         };
         const h = box.b - box.t + PIN_MARGIN;
-        const rawShiftX = box.l < 8 ? 8 - box.l : box.r > vw - 8 ? vw - 8 - box.r : 0;
+        // Clamp horizontally inside [PIN_EDGE_MARGIN, vw - PIN_EDGE_MARGIN].
+        let rawShiftX = 0;
+        if (box.r > vw - PIN_EDGE_MARGIN) rawShiftX = vw - PIN_EDGE_MARGIN - box.r;
+        if (box.l + rawShiftX < PIN_EDGE_MARGIN) rawShiftX = PIN_EDGE_MARGIN - box.l;
         const shiftX = Math.round(rawShiftX);
+
+        let rawClampY = 0;
+        if (box.b > vh - PIN_EDGE_MARGIN) rawClampY = vh - PIN_EDGE_MARGIN - box.b;
+        if (box.t + rawClampY < PIN_EDGE_MARGIN) rawClampY = PIN_EDGE_MARGIN - box.t;
+        const clampY = Math.round(rawClampY);
+
         let chosen: { x: number; y: number } | null = null;
-        // A pin whose stem tip (the chip centre) is well off-screen would point at the wrong thing if
-        // dragged back in: hide it. One that is only partly cut off slides back in.
+        // A collapsed pin whose stem tip is well off-screen would point at the wrong thing if
+        // dragged back in: hide it. An expanded pin is always kept visible and clamped on screen.
         const centre = (box.l + box.r) / 2;
-        const offscreenAnchor = centre < -32 || centre > vw + 32;
-        for (const dyRaw of offscreenAnchor ? [] : [0, -h, h, -2 * h, 2 * h]) {
+        const offscreenAnchor = !isExpanded && (centre < -32 || centre > vw + 32);
+
+        const candidates: number[] = offscreenAnchor ? [] : [0, -h, h, -2 * h, 2 * h];
+        if (isExpanded) {
+          if (clampY !== 0) candidates.unshift(clampY);
+          // Also try tucking directly above/below any obstacle that overlaps horizontally.
+          const xL = box.l + shiftX;
+          const xR = box.r + shiftX;
+          for (const p of placed) {
+            if (xL < p.r + PIN_MARGIN && xR > p.l - PIN_MARGIN) {
+              candidates.push(p.t - PIN_MARGIN - box.b);
+              candidates.push(p.b + PIN_MARGIN - box.t);
+            }
+          }
+        }
+
+        for (const dyRaw of candidates) {
           const dy = Math.round(dyRaw);
           const c = { l: box.l + shiftX, r: box.r + shiftX, t: box.t + dy, b: box.b + dy };
-          if (c.t < 8 || c.b > vh - 8) continue;
+          if (c.t < PIN_EDGE_MARGIN || c.b > vh - PIN_EDGE_MARGIN) continue;
           if (placed.some((p) => hit(c, p))) continue;
           chosen = { x: shiftX, y: dy };
           // Hysteresis: if the previous integer nudge is within 4 px and still valid, keep it to prevent jitter.
@@ -201,7 +224,11 @@ function usePinLayout(enabled: boolean) {
             Math.abs(chosen.y - prev.y) <= HYSTERESIS_PX
           ) {
             const prevBox = { l: box.l + prev.x, r: box.r + prev.x, t: box.t + prev.y, b: box.b + prev.y };
-            if (prevBox.t >= 8 && prevBox.b <= vh - 8 && !placed.some((p) => hit(prevBox, p))) {
+            if (
+              prevBox.t >= PIN_EDGE_MARGIN &&
+              prevBox.b <= vh - PIN_EDGE_MARGIN &&
+              !placed.some((p) => hit(prevBox, p))
+            ) {
               chosen = prev;
               placed.push(prevBox);
               break;
@@ -210,7 +237,14 @@ function usePinLayout(enabled: boolean) {
           placed.push(c);
           break;
         }
-        writes.push({ anchor, next: chosen ?? { x: 0, y: 0 }, bumped: !chosen && id !== expandedId });
+
+        if (!chosen && isExpanded) {
+          // Never drop viewport clamping on the expanded pin even if the viewport is very tight.
+          chosen = { x: shiftX, y: clampY };
+          placed.push({ l: box.l + shiftX, r: box.r + shiftX, t: box.t + clampY, b: box.b + clampY });
+        }
+
+        writes.push({ anchor, next: chosen ?? { x: 0, y: 0 }, bumped: !chosen && !isExpanded });
       }
 
       // ---- Write phase. ----
@@ -219,9 +253,11 @@ function usePinLayout(enabled: boolean) {
         if (anchor.classList.contains('scene-pin-anchor--bumped') !== bumped) {
           anchor.classList.toggle('scene-pin-anchor--bumped', bumped);
         }
-        if (next.x !== prev.x || next.y !== prev.y) {
-          anchor.style.translate = next.x || next.y ? `${next.x}px ${next.y}px` : '';
-          offsets.set(anchor, next);
+        const rx = Math.round(next.x);
+        const ry = Math.round(next.y);
+        if (rx !== prev.x || ry !== prev.y) {
+          anchor.style.translate = rx || ry ? `${rx}px ${ry}px` : '';
+          offsets.set(anchor, { x: rx, y: ry });
         }
       }
       // Discard our own style/class writes so the MutationObserver never self-triggers an endless loop.
@@ -258,6 +294,10 @@ function usePinLayout(enabled: boolean) {
       attributes: true,
       attributeFilter: ['class', 'style'],
     });
+    const onTransitionEnd = (e: TransitionEvent) => {
+      if (e.target instanceof Element && e.target.closest('.scene-pin')) schedule();
+    };
+    document.body.addEventListener('transitionend', onTransitionEnd, true);
     const unsubCamera = cameraMotion.subscribe(schedule);
     const unsubExpand = pinExpand.subscribe(schedule);
     window.addEventListener('resize', schedule);
@@ -268,6 +308,7 @@ function usePinLayout(enabled: boolean) {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
       observer.disconnect();
+      document.body.removeEventListener('transitionend', onTransitionEnd, true);
       unsubCamera();
       unsubExpand();
       window.removeEventListener('resize', schedule);
@@ -755,9 +796,7 @@ export function App() {
       ? null
       : viewMode;
 
-  usePinLayout(sceneReady && !activeStation && viewMode !== 'exterior');
-
-  // Collapse any expanded pin whenever the view changes.
+  // An expanded phone pin collapses when a station opens or the view changes.
   useEffect(() => {
     pinExpand.set(null);
   }, [viewMode]);
@@ -812,6 +851,8 @@ export function App() {
     const t = window.setTimeout(() => setMountedStation(null), TABLET_CLOSE_MS + 60);
     return () => window.clearTimeout(t);
   }, [drawerStation]);
+
+  usePinLayout(sceneReady && viewMode !== 'exterior');
 
   const cursorClass = isDragging
     ? 'cursor-grabbing'

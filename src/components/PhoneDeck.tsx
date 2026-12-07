@@ -35,7 +35,8 @@ import '../styles/phone-deck.css';
  * Shown when the window is at most 640 px wide, or on a touch screen held in portrait.
  * Desktop and tablet (landscape) keep the image deck in SlideDeck.tsx.
  */
-export const PHONE_DECK_QUERY = '(max-width: 640px), (pointer: coarse) and (orientation: portrait)';
+export const PHONE_DECK_QUERY =
+  '(max-width: 640px), (pointer: coarse) and (orientation: portrait), (pointer: coarse) and (max-height: 520px)';
 
 export function usePhoneDeck(): boolean {
   const get = () => typeof window !== 'undefined' && !!window.matchMedia?.(PHONE_DECK_QUERY).matches;
