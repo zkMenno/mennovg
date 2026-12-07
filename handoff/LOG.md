@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Add full highlighted border around the 2 main Portfolio cards
+- Added a subtle full highlighted border (`1.5px` sage-tinted border + soft outer ring, deepening on hover) around `.about__portfolio-main .about__work` (GardenLayer and Dungeon Tracker) in `src/components/about.css` so they stand out cleanly from the secondary cards without top accent stripes.
+- Files touched: `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Use gardenlayer.com instead of app.gardenlayer.com
 - Replaced `app.gardenlayer.com` with `gardenlayer.com` across Portfolio card label, station links, desktop/phone deck metadata, SEO JSON-LD/fallback HTML, `public/llms.txt`, and `server/index.mjs`.
 - Files touched: `src/components/AboutMe.tsx`, `src/data/stations.ts`, `src/data/decks.ts`, `src/data/phoneDecks.ts`, `index.html`, `public/llms.txt`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
