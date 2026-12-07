@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Merge Desk: `t-043-mobile-ux-pass` + `t-044-housekeeping`
+- Merged `origin/t-043-mobile-ux-pass` (`bc99eff` -> `5c511f4`): combined T-043's 12 px expanded-pin viewport clamping, obstacle tucking, and persistent `usePinLayout` inside Studio with `main`'s T-011 4 px hysteresis and `observer.takeRecords()`; combined touch hover/focus suppression in `StationWrapper.tsx` with `pinExpand` collapse on mouse/keyboard hover.
+- Merged `origin/t-044-housekeeping` (`3651f21` -> `b61fe8e`): updated `AGENTS.md` §3 while preserving `Copy voice`, `Life in the Studio`, and About Me first-load; kept two-word `Dungeon Tracker` with colon in `index.html`; kept `HEAD`'s refactored `renderIndexHtml()` inside `createServer()` in `server/index.mjs` (already colon-clean); gated `vite.config.ts` `precompress()` behind `PRECOMPRESS=1`.
+- Verified `npm test` (8/8 pass), `npm run build` (`tsc && vite build`, `dist/assets/index-QoA02XZo.js`, 0 sidecars), zero middle dots across the repo, and preserved About Me first-load + Agentic Product Builder + 7 Experience roles.
+- Files touched: merged branch files + `collab/BOARD.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Expand About Me Experience roles to match resume & LinkedIn
 - Replaced the 4-row condensed experience list in `src/data/stations.ts` with all 7 roles from Menno's resume: `QA & UX Product Reviewer` (0G.ai), `Independent AI Implementor & Product Builder`, `Content Marketing, Growth & Social Media Lead` (Edge City), `Marketing Content Manager` (dClimate), `Data Analyst, Electric Vehicles` (RVO), `Sustainability & Innovation Analyst` (Freelance), and `Front-End Developer & Graphic Designer` (EF2).
 - Renamed the section tab and heading in `src/components/AboutMe.tsx` from `Past experience` to `Experience` since current roles are now included.
