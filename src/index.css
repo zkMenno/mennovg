@@ -481,25 +481,6 @@ body,
   }
 }
 
-.hud-hint {
-  position: fixed;
-  top: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 7px 16px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: 0 8px 22px rgba(24, 18, 12, 0.14);
-  backdrop-filter: blur(10px);
-  pointer-events: none;
-  z-index: 15;
-  white-space: nowrap;
-}
-
 /* === 3D Floating Scene Pins === */
 /* The Html wrapper sits on the prop point; the pin hangs above it (stem tip on the point),
    or below it for --top. Growing the description never moves the stem. */
@@ -1430,10 +1411,6 @@ body,
   }
 
   .hud-brand__sub {
-    display: none;
-  }
-
-  .hud-hint {
     display: none;
   }
 
