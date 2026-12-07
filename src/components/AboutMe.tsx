@@ -328,7 +328,7 @@ export function AboutMe({
                 {
                   data: garden,
                   badge: 'Private Alpha',
-                  liveLabel: 'app.gardenlayer.com',
+                  liveLabel: 'gardenlayer.com',
                 },
                 {
                   data: dnd,

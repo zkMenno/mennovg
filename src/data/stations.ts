@@ -160,7 +160,7 @@ export const STATIONS: Record<StationId, StationData> = {
         line: 'I take ideas from a rough sketch to a live beta with AI agents doing the heavy lifting.\n\nI shape the product, design and UX; the agents write the code.',
         proof: 'GardenLayer, Dungeon Tracker',
         proofParts: [
-          { label: 'GardenLayer', href: 'https://app.gardenlayer.com' },
+          { label: 'GardenLayer', href: 'https://gardenlayer.com' },
           ', ',
           { label: 'Dungeon Tracker', href: 'https://dungeontracker.com' },
         ],
@@ -283,7 +283,7 @@ export const STATIONS: Record<StationId, StationData> = {
     ],
     stack: ['SvelteKit', 'Svelte 5', 'TypeScript', 'PostgreSQL + PostGIS', 'MapLibre GL', 'Figma + Claude Design'],
     links: [
-      { label: 'Visit GardenLayer', href: 'https://app.gardenlayer.com', primary: true, external: true },
+      { label: 'Visit GardenLayer', href: 'https://gardenlayer.com', primary: true, external: true },
     ],
     camera: {
       position: [1.3, 3.85, 2.1],

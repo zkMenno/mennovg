@@ -347,10 +347,10 @@ const GL: PhoneDeckData = {
         {
           kind: 'status',
           title: 'Live',
-          url: 'app.gardenlayer.com',
+          url: 'gardenlayer.com',
           badges: ['Private alpha'],
           meta: '9 weeks, built part-time',
-          more: 'Live at app.gardenlayer.com as a private alpha. Every change lands on staging first.',
+          more: 'Live at gardenlayer.com as a private alpha. Every change lands on staging first.',
         },
         {
           kind: 'cards',
@@ -461,8 +461,8 @@ const GL: PhoneDeckData = {
             {
               stage: '4. Ship',
               title: 'Live',
-              text: 'After “Promote to live”: app.gardenlayer.com',
-              more: '“Promote to live” ships the same tested images to app.gardenlayer.com; rollback promotes the previous sha.',
+              text: 'After “Promote to live”: gardenlayer.com',
+              more: '“Promote to live” ships the same tested images to gardenlayer.com; rollback promotes the previous sha.',
               me: true,
             },
           ],

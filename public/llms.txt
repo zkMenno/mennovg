@@ -21,7 +21,7 @@ Menno van Ginkel directs AI agent teams to design, build and test real software,
 ## Projects
 
 ### GardenLayer (Live, private alpha)
-- URL: https://app.gardenlayer.com
+- URL: https://gardenlayer.com
 - Summary: Map-first multi-user garden and permaculture site planner. Draw guilds, water systems, and shade layers directly over aerial imagery.
 - Highlights: Aerial, terrain, and cadastre layers; nested guilds, water and shade maps; live seasonal planting guides.
 - Stack: SvelteKit, Svelte 5, TypeScript, PostgreSQL + PostGIS, MapLibre GL, Figma + Claude Design.

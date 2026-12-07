@@ -282,7 +282,7 @@ export function createApp(opts = {}) {
           name: 'GardenLayer',
           applicationCategory: 'DesignApplication',
           operatingSystem: 'Web',
-          url: 'https://app.gardenlayer.com',
+          url: 'https://gardenlayer.com',
           author: { '@id': 'https://menno.vg/#person' },
           description:
             'Map-first multi-user garden and permaculture site planner over aerial imagery with guilds, water systems, and shade layers.',
