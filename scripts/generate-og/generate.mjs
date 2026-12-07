@@ -210,19 +210,33 @@ try {
     throw new Error('OG page script failed: ' + JSON.stringify(evalRes.exceptionDetails));
   }
 
-  // Capture at 2x Retina (2400x1260), stepping down quality only if needed to stay under WhatsApp's 300 KB cap.
-  let buf;
-  for (const quality of [90, 86, 82, 78]) {
-    const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality });
-    buf = Buffer.from(data, 'base64');
-    if (buf.length <= 290 * 1024) {
-      console.log(`Captured at JPEG q=${quality}`);
-      break;
-    }
+  // Capture 2x Retina (2400x1260) lossless PNG, then downscale cleanly to exact 1200x630 JPEG (q=0.92)
+  // so 3D edges and typography have 2x supersampled sharpness while matching the standard 1200x630 OG spec.
+  const { data: png2x } = await send('Page.captureScreenshot', { format: 'png' });
+  const resizeRes = await send('Runtime.evaluate', {
+    awaitPromise: true,
+    returnByValue: true,
+    expression: `(async () => {
+      const img = new Image();
+      img.src = 'data:image/png;base64,${png2x}';
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, 1200, 630);
+      return canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+    })()`,
+  });
+  if (resizeRes.exceptionDetails) {
+    throw new Error('OG downscale failed: ' + JSON.stringify(resizeRes.exceptionDetails));
   }
+  const buf = Buffer.from(resizeRes.result.value, 'base64');
   fs.writeFileSync(outFile, buf);
   ws.close();
-  console.log(`Wrote ${path.relative(root, outFile)} (${(buf.length / 1024).toFixed(1)} KB, 2400x1260)`);
+  console.log(`Wrote ${path.relative(root, outFile)} (${(buf.length / 1024).toFixed(1)} KB, 1200x630)`);
 } finally {
   chrome.kill('SIGTERM');
   server.close();
