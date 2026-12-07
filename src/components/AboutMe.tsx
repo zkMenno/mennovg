@@ -329,19 +329,17 @@ export function AboutMe({
                   data: garden,
                   badge: 'Private Alpha',
                   liveLabel: 'app.gardenlayer.com',
-                  brandClass: 'about__work--gl',
                 },
                 {
                   data: dnd,
                   badge: 'Public Beta',
                   liveLabel: 'dungeontracker.com',
-                  brandClass: 'about__work--dt',
                 },
-              ].map(({ data, badge, liveLabel, brandClass }) => {
+              ].map(({ data, badge, liveLabel }) => {
                 const primaryHref = data.links.find((l) => l.primary)?.href;
                 const logoSrc = data.logo ? (evening ? data.logo.dark : data.logo.light) : undefined;
                 return (
-                  <article key={data.id} className={`about__work about__work--primary ${brandClass}`}>
+                  <article key={data.id} className="about__work">
                     <div className="about__work-top">
                       {logoSrc ? (
                         <img src={logoSrc} alt={data.title} className="about__work-logo" height={30} />

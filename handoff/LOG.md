@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Remove coloured top accent borders on Portfolio project cards
+- Removed the 3 px coloured `border-top` accent rules (`.about__work--gl`, `.about__work--dt`) from `src/components/about.css` and cleaned up the unused `brandClass` / `about__work--primary` classes in `src/components/AboutMe.tsx`.
+- Added a standing rule in `AGENTS.md` §3 never to use thick coloured top or side accent borders on cards.
+- Files touched: `src/components/about.css`, `src/components/AboutMe.tsx`, `AGENTS.md`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Update GardenLayer status from Invite-only Beta to Private Alpha
 - Updated every GardenLayer status, badge, pin label, deck tooltip, phone deck card, and SEO fallback across the repo from `Invite-only Beta` / `Beta` to `Private Alpha` / `Alpha` to match the live GardenLayer login flow.
 - Flagged the baked Figma desktop slide images (`gl-{169,43}-{day,night}-{1,2}.webp`) under `Needs Figma` in `handoff/STATUS.md`.
