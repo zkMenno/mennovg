@@ -225,7 +225,7 @@ export function createApp(opts = {}) {
     const description =
       seo.description ||
       'Menno van Ginkel: AI-native product builder, LLM evaluation, QA & UX reviewer. Designing, building and testing products with AI agent teams: GardenLayer, Dungeon Tracker and EV Shortlist.';
-    const ogTitle = seo.ogTitle || 'Menno van Ginkel: I design, build and test products with AI agent teams';
+    const ogTitle = seo.ogTitle || 'I design, build and test products with AI agent teams | menno.vg';
     const ogDescription =
       seo.ogDescription ||
       'AI-native product builder, LLM evaluation, QA & UX reviewer. Explore the 3D studio and live apps: GardenLayer, Dungeon Tracker and EV Shortlist.';
