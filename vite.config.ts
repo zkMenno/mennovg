@@ -6,6 +6,9 @@ import { join } from 'node:path';
 import zlib from 'node:zlib';
 
 const isSingleFile = process.env.SINGLEFILE === '1';
+// Opt-in via PRECOMPRESS=1 until AppInfra #233 fixes Caddy `encode` + `file_server precompressed`
+// returning 206 on static deploys. Caddy compresses on the fly in the meantime (T-044).
+const enablePrecompress = process.env.PRECOMPRESS === '1';
 
 /**
  * T-036: write .br, .zst and .gz next to every compressible file in dist so Caddy's
@@ -57,7 +60,7 @@ function precompress(): Plugin {
 
 export default defineConfig({
   assetsInclude: ['**/*.glb'],
-  plugins: [react(), ...(isSingleFile ? [viteSingleFile()] : [precompress()])],
+  plugins: [react(), ...(isSingleFile ? [viteSingleFile()] : enablePrecompress ? [precompress()] : [])],
   build: {
     target: 'es2020',
     // Fonts must ship as files: CSP font-src 'self' blocks data: URIs (T-028 #47).

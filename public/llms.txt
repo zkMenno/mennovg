@@ -1,6 +1,6 @@
 # Menno van Ginkel (menno.vg)
 
-> Solarpunk Maker Studio — Second-brain & agentic knowledge architect, indie builder.
+> Solarpunk Maker Studio: second-brain & agentic knowledge architect, indie builder.
 
 Menno van Ginkel helps organizations design second brains and agentic knowledge bases, turning scattered docs, notes, and institutional know-how into living systems that humans and AI agents can reason over via MCP workflows (Figma, Google Workspace, GitHub). He also builds and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS).
 
