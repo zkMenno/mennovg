@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Replace How my Studio works block with GardenLayer (laptop) + Dungeon Tracker (mobile) screenshots
+- Removed the `.about__story` ("How my Studio works") text block and its unused CSS from `src/components/AboutMe.tsx` and `src/components/about.css`.
+- Added self-hosted WebP screenshots (`src/assets/screenshots/gardenlayer-map.webp`, `src/assets/screenshots/dungeontracker-sheet.webp`) rendered inside CSS laptop and mobile device frames (`.about__showcase`) that open each project's slide deck on click.
+- Files touched: `src/assets/screenshots/gardenlayer-map.webp`, `src/assets/screenshots/dungeontracker-sheet.webp`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Update Talk to Menno pin copy, Come say hi line break, and OG metadata (?v=5)
 - Updated `me.pinDescription` in `src/data/stations.ts` to `"Hey, I'm Menno. I design, build and test real apps with agentic workflows and human judgement.\n\nCome say hi."` and switched `.scene-pin__desc` in `src/index.css` to `white-space: pre-line` so `Come say hi.` renders on a clean new line after whitespace in both the live 3D Studio and the OG image.
 - Synced `og:title`, `twitter:title`, `description`, and `server/index.mjs` defaults (`I design, build and test real apps with agentic workflows and human judgement | menno.vg`), regenerated `public/og-image.jpg` (248 KB, 1200x630), and bumped cache-busting to `?v=5`.
