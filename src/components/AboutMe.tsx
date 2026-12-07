@@ -207,13 +207,13 @@ export function AboutMe({
               <Icon name="external" size={15} />
             </a>
           )}
+          {onClose && (
+            <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} compact />
+          )}
           <a className="cta-touch about__top-cta" href={EMAIL_HREF}>
             <Icon name="mail" size={17} className="cta-touch__icon" />
             <span className="cta-touch__label">Get in touch</span>
           </a>
-          {onClose && (
-            <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} compact />
-          )}
         </div>
       </header>
 
@@ -518,14 +518,14 @@ export function AboutMe({
               </p>
             </div>
             <div className="about__footer-actions">
+              {onClose && (
+                <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} />
+              )}
               <a className="cta-touch about__hero-cta" href={EMAIL_HREF}>
                 <Icon name="mail" size={20} className="cta-touch__icon" />
                 <span className="cta-touch__label">Get in touch</span>
                 <Icon name="arrow-right" size={17} className="cta-touch__arrow" />
               </a>
-              {onClose && (
-                <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} />
-              )}
             </div>
           </footer>
         </div>
