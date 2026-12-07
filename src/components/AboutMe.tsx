@@ -11,6 +11,8 @@ import productBuildingIcon from '../assets/icons/about/product-building.svg';
 import aiQaIcon from '../assets/icons/about/ai-qa.svg';
 import aiWorkflowIcon from '../assets/icons/about/ai-workflow.svg';
 import evMark from '../assets/logos/ev-shortlist-mark.svg';
+import glMapShot from '../assets/screenshots/gardenlayer-map.webp';
+import dtSheetShot from '../assets/screenshots/dungeontracker-sheet.webp';
 import { BrandLockup, BrandMark } from './BrandMark';
 import './about.css';
 
@@ -585,8 +587,6 @@ function FocusSection({
   station: StationData;
   onNavigateStation?: (station: StationId, slideId?: string) => void;
 }) {
-  const { updateStation } = useContent();
-
   return (
     <>
       <ul className="about__cards">
@@ -648,21 +648,62 @@ function FocusSection({
         })}
       </ul>
 
-      {station.description && (
-        <div className="about__story">
-          <span className="about__kicker">How my Studio works</span>
-          <div className="about__intro">
-            <InlineEditable
-              value={station.description}
-              multiline
-              label="Edit intro"
-              onSave={(v) => updateStation(station.id, { description: v })}
-            >
-              <RichText text={station.description} />
-            </InlineEditable>
-          </div>
-        </div>
-      )}
+      <div className="about__showcase" aria-label="Product screenshots">
+        <button
+          type="button"
+          className="about__device about__device--laptop"
+          onClick={() => onNavigateStation?.('garden')}
+          aria-label="Open GardenLayer slide deck"
+        >
+          <span className="about__laptop" aria-hidden="true">
+            <span className="about__laptop-lid">
+              <span className="about__laptop-cam" />
+              <span className="about__laptop-screen">
+                <img
+                  src={glMapShot}
+                  alt="GardenLayer permaculture map editor on desktop"
+                  className="about__device-img"
+                  width={1280}
+                  height={800}
+                  loading="lazy"
+                />
+              </span>
+            </span>
+            <span className="about__laptop-base">
+              <span className="about__laptop-notch" />
+            </span>
+          </span>
+          <span className="about__device-cap">
+            <span className="about__device-name">GardenLayer</span>
+            <span className="about__device-sub">Permaculture map editor</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="about__device about__device--phone"
+          onClick={() => onNavigateStation?.('dnd')}
+          aria-label="Open Dungeon Tracker slide deck"
+        >
+          <span className="about__phone-frame" aria-hidden="true">
+            <span className="about__phone-notch" />
+            <span className="about__phone-screen">
+              <img
+                src={dtSheetShot}
+                alt="Dungeon Tracker D&D Beyond character sheet on mobile"
+                className="about__device-img"
+                width={600}
+                height={1169}
+                loading="lazy"
+              />
+            </span>
+          </span>
+          <span className="about__device-cap">
+            <span className="about__device-name">Dungeon Tracker</span>
+            <span className="about__device-sub">D&amp;D Beyond companion</span>
+          </span>
+        </button>
+      </div>
     </>
   );
 }
