@@ -8,9 +8,9 @@
     <script src="/boot.js"></script>
     <link rel="preload" as="image" href="/poster/studio-light-wide.webp" type="image/webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
     <link rel="preload" as="image" href="/poster/studio-light-tall.webp" type="image/webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#2f7a3e" />
     <!-- SEO_HEAD_START -->
@@ -227,9 +227,8 @@
       /* menno.vg logo (Pixel sprout); the two leaves unfold from the stem while loading. */
       .boot-mark {
         flex: none;
-        width: 41px;
+        width: 48px;
         height: 48px;
-        overflow: visible;
         filter: drop-shadow(0 2px 0 rgba(60, 42, 30, 0.16));
       }
       .boot-mark .leaf {
@@ -377,24 +376,27 @@
       <div class="boot-poster" aria-hidden="true" elementtiming="poster"></div>
       <div class="boot-card">
       <div class="boot-card__top">
-      <svg class="boot-mark" viewBox="30 14 190 224" aria-hidden="true">
-        <defs>
-          <mask id="boot-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
-            <rect width="240" height="240" fill="#fff" />
-            <path d="M87.24 113.42L106.77 130.58" stroke="#000" stroke-width="7" stroke-linecap="round" />
-            <circle cx="82" cy="109" r="7" fill="#000" />
-            <path d="M132 112C150 96 168 72 186 50" stroke="#000" stroke-width="6" stroke-linecap="round" />
-            <path d="M147 96C157 97 168 95 180 89M163 78C157 73 153.5 65 154 56" stroke="#000" stroke-width="4.5" stroke-linecap="round" />
-            <circle cx="120" cy="222" r="4.2" fill="#000" />
-          </mask>
-        </defs>
-        <g mask="url(#boot-cuts)" fill="#5c7356">
-          <path d="M120 214V128" stroke="#5c7356" stroke-width="12" />
-          <circle cx="120" cy="222" r="11" />
-          <path class="leaf leaf-l" d="M42 66H66V72H84V80H98V92H108V106H116V124H120V142H96V138H76V130H62V120H52V106H46V88H42Z" />
-          <path class="leaf leaf-r" d="M120 124C120 68 152 34 208 28C208 86 174 124 120 124Z" />
+      <svg class="boot-mark" viewBox="0 0 240 240" aria-hidden="true">
+        <rect width="240" height="240" rx="40" fill="#2f7a3e" />
+        <g transform="translate(120 120) scale(0.77) translate(-125 -130.5)">
+          <defs>
+            <mask id="boot-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+              <rect width="240" height="240" fill="#fff" />
+              <path d="M87.24 113.42L106.77 130.58" stroke="#000" stroke-width="7" stroke-linecap="round" />
+              <circle cx="82" cy="109" r="7" fill="#000" />
+              <path d="M132 112C150 96 168 72 186 50" stroke="#000" stroke-width="6" stroke-linecap="round" />
+              <path d="M147 96C157 97 168 95 180 89M163 78C157 73 153.5 65 154 56" stroke="#000" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="120" cy="222" r="4.2" fill="#000" />
+            </mask>
+          </defs>
+          <g mask="url(#boot-cuts)" fill="#f8f3ea">
+            <path d="M120 214V128" stroke="#f8f3ea" stroke-width="12" />
+            <circle cx="120" cy="222" r="11" />
+            <path class="leaf leaf-l" d="M42 66H66V72H84V80H98V92H108V106H116V124H120V142H96V138H76V130H62V120H52V106H46V88H42Z" />
+            <path class="leaf leaf-r" d="M120 124C120 68 152 34 208 28C208 86 174 124 120 124Z" />
+          </g>
+          <circle class="leaf leaf-l" cx="82" cy="109" r="2.6" fill="#f8f3ea" />
         </g>
-        <circle class="leaf leaf-l" cx="82" cy="109" r="2.6" fill="#5c7356" />
       </svg>
       <div class="boot-card__text">
       <p class="boot-title">You're entering Menno's AI-native building studio</p>

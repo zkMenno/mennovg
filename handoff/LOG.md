@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Update favicons and all menno.vg logos to green + white badge (Hero_mark)
+- Updated the full favicon set (`public/favicon.svg`, `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png`) from `Hero_mark.png` (`#2f7a3e` rounded square `rx=40`, `#f8f3ea` warm-white sprout at `scale(0.77)`), and added `?v=2` cache-busting to favicon links in `index.html`.
+- Switched `BrandMark` (`src/components/BrandMark.tsx`, used by HUD top-left and About Me sidebar), the boot loader mark (`index.html`), and `src/assets/brand/{favicon,mark,mark-light}.svg` from the bare sage sprout to the same green + warm-white rounded-square badge, and removed unused `--brand-leaf` rules from `src/index.css`.
+- Verified `npm test` (8/8), `npm run build`, and headless Chrome screenshots of `favicon.svg`, HUD, and About Me.
+- Files touched: `public/favicon.*`, `public/apple-touch-icon.png`, `public/icon-*.png`, `src/assets/brand/*`, `src/components/BrandMark.tsx`, `src/index.css`, `index.html`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Merge Desk: `t-043-mobile-ux-pass` + `t-044-housekeeping`
 - Merged `origin/t-043-mobile-ux-pass` (`bc99eff` -> `5c511f4`): combined T-043's 12 px expanded-pin viewport clamping, obstacle tucking, and persistent `usePinLayout` inside Studio with `main`'s T-011 4 px hysteresis and `observer.takeRecords()`; combined touch hover/focus suppression in `StationWrapper.tsx` with `pinExpand` collapse on mouse/keyboard hover.
 - Merged `origin/t-044-housekeeping` (`3651f21` -> `b61fe8e`): updated `AGENTS.md` §3 while preserving `Copy voice`, `Life in the Studio`, and About Me first-load; kept two-word `Dungeon Tracker` with colon in `index.html`; kept `HEAD`'s refactored `renderIndexHtml()` inside `createServer()` in `server/index.mjs` (already colon-clean); gated `vite.config.ts` `precompress()` behind `PRECOMPRESS=1`.
