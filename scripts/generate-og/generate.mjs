@@ -1,11 +1,13 @@
 /**
- * Generates public/og-image.jpg (1200x630) from the built Studio poster,
- * brand mark, and self-hosted fonts using headless Chrome CDP (zero npm deps).
+ * Generates public/og-image.jpg (1200x630) directly from the built 3D Studio
+ * (with real scene pins visible, no WebP-46 poster compression) + bottom brand bar
+ * using headless Chrome CDP (zero npm deps).
  *
  * Usage:
+ *   npm run build
  *   node scripts/generate-og/generate.mjs
  *
- * Re-run after any change to public/poster/studio-light-wide.webp or brand mark.
+ * Re-run after any change to the Studio interior, pins, lighting, or brand mark.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -15,7 +17,13 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
+const dist = path.join(root, 'dist');
 const outFile = path.join(root, 'public/og-image.jpg');
+
+if (!fs.existsSync(path.join(dist, 'index.html'))) {
+  console.error('dist/ not found: run `npm run build` in the repo root first.');
+  process.exit(1);
+}
 
 const CHROME =
   process.env.CHROME_PATH ||
@@ -31,170 +39,41 @@ if (!CHROME) {
   process.exit(1);
 }
 
-const posterPath = path.join(root, 'public/poster/studio-light-wide.webp');
-const markPath = path.join(root, 'public/favicon.svg');
-const aladinPath = path.join(root, 'src/assets/fonts/aladin.woff2');
-const alegreyaPath = path.join(root, 'src/assets/fonts/alegreya-latin-wght.woff2');
-const dmMonoPath = path.join(root, 'src/assets/fonts/dm-mono-500-latin.woff2');
-
-for (const p of [posterPath, markPath, aladinPath, alegreyaPath, dmMonoPath]) {
-  if (!fs.existsSync(p)) {
-    console.error(`Missing asset: ${p}`);
-    process.exit(1);
-  }
-}
-
-const HTML = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<style>
-  @font-face {
-    font-family: 'Aladin';
-    src: url('/aladin.woff2') format('woff2');
-    font-weight: 400;
-  }
-  @font-face {
-    font-family: 'Alegreya';
-    src: url('/alegreya.woff2') format('woff2');
-    font-weight: 400 900;
-  }
-  @font-face {
-    font-family: 'DM Mono';
-    src: url('/dm-mono.woff2') format('woff2');
-    font-weight: 500;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 1200px;
-    height: 630px;
-    overflow: hidden;
-    background: #c9d3a6;
-    font-family: 'Alegreya', Georgia, serif;
-  }
-  .card {
-    position: relative;
-    width: 1200px;
-    height: 630px;
-    overflow: hidden;
-  }
-  .bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 42%;
-  }
-  .bar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 176px;
-    padding: 0 44px 28px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    background: linear-gradient(
-      to top,
-      rgba(26, 21, 17, 0.84) 0%,
-      rgba(26, 21, 17, 0.48) 58%,
-      rgba(26, 21, 17, 0) 100%
-    );
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .mark {
-    width: 62px;
-    height: 62px;
-    border-radius: 12px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
-    flex: none;
-  }
-  .text {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .name {
-    font-family: 'Aladin', Georgia, serif;
-    font-size: 42px;
-    line-height: 1;
-    letter-spacing: 0.015em;
-    color: #faf6ef;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
-  }
-  .role {
-    font-family: 'Alegreya', Georgia, serif;
-    font-weight: 500;
-    font-size: 22px;
-    line-height: 1.15;
-    letter-spacing: 0.01em;
-    color: rgba(250, 246, 239, 0.90);
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
-  }
-  .domain {
-    font-family: 'DM Mono', ui-monospace, monospace;
-    font-weight: 500;
-    font-size: 22px;
-    letter-spacing: 0.03em;
-    color: #faf6ef;
-    background: rgba(26, 21, 17, 0.54);
-    border: 1px solid rgba(250, 246, 239, 0.28);
-    padding: 9px 18px;
-    border-radius: 999px;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    margin-bottom: 6px;
-  }
-</style>
-</head>
-<body>
-  <div class="card">
-    <img class="bg" src="/poster.webp" alt="" />
-    <div class="bar">
-      <div class="brand">
-        <img class="mark" src="/mark.svg" alt="" />
-        <div class="text">
-          <div class="name">Menno van Ginkel</div>
-          <div class="role">AI-Native Product Builder | QA &amp; UX Reviewer</div>
-        </div>
-      </div>
-      <div class="domain">menno.vg</div>
-    </div>
-  </div>
-</body>
-</html>`;
-
-const FILES = {
-  '/': { type: 'text/html; charset=utf-8', body: Buffer.from(HTML, 'utf8') },
-  '/poster.webp': { type: 'image/webp', body: fs.readFileSync(posterPath) },
-  '/mark.svg': { type: 'image/svg+xml', body: fs.readFileSync(markPath) },
-  '/aladin.woff2': { type: 'font/woff2', body: fs.readFileSync(aladinPath) },
-  '/alegreya.woff2': { type: 'font/woff2', body: fs.readFileSync(alegreyaPath) },
-  '/dm-mono.woff2': { type: 'font/woff2', body: fs.readFileSync(dmMonoPath) },
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.json': 'application/json',
+  '.ico': 'image/x-icon',
 };
 
 const server = http.createServer((req, res) => {
-  const item = FILES[req.url] || FILES['/'];
-  res.writeHead(200, { 'Content-Type': item.type });
-  res.end(item.body);
+  const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
+  let file = path.join(dist, pathname === '/' ? 'index.html' : pathname);
+  if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    file = path.join(dist, 'index.html');
+  }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const port = server.address().port;
-const url = `http://127.0.0.1:${port}/`;
+const base = `http://127.0.0.1:${server.address().port}/`;
 
 const chrome = spawn(
   CHROME,
   [
     '--headless=new',
     '--no-sandbox',
-    '--disable-gpu',
     '--disable-dev-shm-usage',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
     '--remote-debugging-port=0',
     '--window-size=1200,630',
     '--hide-scrollbars',
@@ -206,7 +85,7 @@ const chrome = spawn(
 try {
   const wsUrl = await new Promise((resolve, reject) => {
     let stderr = '';
-    const timer = setTimeout(() => reject(new Error(`Chrome CDP timeout:\n${stderr}`)), 10000);
+    const timer = setTimeout(() => reject(new Error(`Chrome CDP timeout:\n${stderr}`)), 15000);
     chrome.stderr.on('data', (chunk) => {
       stderr += chunk.toString();
       const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
@@ -257,17 +136,118 @@ try {
     mobile: false,
   });
   await send('Page.enable');
-  await send('Page.navigate', { url });
+  // ?poster-capture loads directly into the overview with About Me closed and stops after first frame.
+  await send('Page.navigate', { url: `${base}?poster-capture` });
 
-  // Wait for fonts and images to be fully decoded.
+  // Wait for first 3D frame, pins, fonts, and images, then hide HUD chrome and add the OG bottom bar.
   await send('Runtime.evaluate', {
     awaitPromise: true,
     expression: `(async () => {
-      await new Promise((r) => {
-        if (document.readyState === 'complete') r();
-        else window.addEventListener('load', r, { once: true });
-      });
+      const deadline = Date.now() + 90000;
+      while (!document.documentElement.dataset.firstFrame) {
+        if (Date.now() > deadline) throw new Error('Timed out waiting for first 3D frame');
+        await new Promise((r) => setTimeout(r, 150));
+      }
       await document.fonts.ready;
+      // Let pins settle into their projected 3D positions.
+      await new Promise((r) => setTimeout(r, 450));
+
+      const style = document.createElement('style');
+      style.textContent = \`
+        #boot-loader,
+        .hud-header,
+        .hud-dock,
+        .view-controls,
+        .touch-hint,
+        .action-toast,
+        .cursor-tip {
+          display: none !important;
+        }
+        /* Keep scene pins crisp and slightly elevated above the bottom gradient. */
+        .og-bar {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 164px;
+          padding: 0 42px 24px;
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          z-index: 9999;
+          pointer-events: none;
+          background: linear-gradient(
+            to top,
+            rgba(24, 19, 15, 0.88) 0%,
+            rgba(24, 19, 15, 0.56) 58%,
+            rgba(24, 19, 15, 0) 100%
+          );
+        }
+        .og-brand {
+          display: flex;
+          align-items: center;
+          gap: 18px;
+        }
+        .og-mark {
+          width: 64px;
+          height: 64px;
+          border-radius: 13px;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+          flex: none;
+        }
+        .og-text {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+        }
+        .og-name {
+          font-family: 'Aladin', Georgia, serif;
+          font-size: 46px;
+          line-height: 0.98;
+          letter-spacing: 0.015em;
+          color: #faf6ef;
+          text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+        }
+        .og-role {
+          font-family: 'Alegreya', Georgia, serif;
+          font-weight: 600;
+          font-size: 24px;
+          line-height: 1.15;
+          letter-spacing: 0.01em;
+          color: #f6f0e6;
+          text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+        }
+        .og-domain {
+          font-family: 'DM Mono', ui-monospace, monospace;
+          font-weight: 500;
+          font-size: 23px;
+          letter-spacing: 0.03em;
+          color: #faf6ef;
+          background: rgba(24, 19, 15, 0.62);
+          border: 1.5px solid rgba(250, 246, 239, 0.34);
+          padding: 9px 20px;
+          border-radius: 999px;
+          backdrop-filter: blur(6px);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+          margin-bottom: 6px;
+        }
+      \`;
+      document.head.appendChild(style);
+
+      const bar = document.createElement('div');
+      bar.className = 'og-bar';
+      bar.innerHTML = \`
+        <div class="og-brand">
+          <img class="og-mark" src="/favicon.svg" alt="" />
+          <div class="og-text">
+            <div class="og-name">Menno van Ginkel</div>
+            <div class="og-role">AI-Native Product Builder | QA &amp; UX Reviewer</div>
+          </div>
+        </div>
+        <div class="og-domain">menno.vg</div>
+      \`;
+      document.body.appendChild(bar);
+
       await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     })()`,
@@ -275,7 +255,7 @@ try {
 
   const { data } = await send('Page.captureScreenshot', {
     format: 'jpeg',
-    quality: 90,
+    quality: 94,
   });
   const buf = Buffer.from(data, 'base64');
   fs.writeFileSync(outFile, buf);
