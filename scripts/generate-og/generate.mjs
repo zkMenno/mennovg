@@ -132,14 +132,14 @@ try {
   await send('Emulation.setDeviceMetricsOverride', {
     width: 1200,
     height: 630,
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
     mobile: false,
   });
   await send('Page.enable');
   // ?poster-capture loads directly into the overview with About Me closed and stops after first frame.
   await send('Page.navigate', { url: `${base}?poster-capture` });
 
-  // Wait for first 3D frame, pins, fonts, and images, then hide HUD chrome and add the OG bottom bar.
+  // Wait for first 3D frame, pins, fonts, and images, then hide HUD chrome and add the top-left card + bottom bar.
   const evalRes = await send('Runtime.evaluate', {
     awaitPromise: true,
     expression: `(async () => {
@@ -151,18 +151,21 @@ try {
       await document.fonts.ready;
       await new Promise((r) => setTimeout(r, 450));
 
+      // Read avatar, title, and description from the live DOM pin (single source of truth from stations.ts).
+      const mePin = document.querySelector('[data-pin="me"]');
+      const avatarSrc = mePin?.querySelector('.scene-pin__icon img')?.getAttribute('src') || '';
+      const pinTitle = mePin?.querySelector('.scene-pin__text')?.textContent?.trim() || 'Talk to Menno';
+      const pinDesc = mePin?.querySelector('.scene-pin__desc')?.textContent?.trim() || '';
+
       const style = document.createElement('style');
       style.textContent = [
-        '#boot-loader, .hud-header, .hud-dock, .view-controls, .touch-hint, .action-toast, .cursor-tip, [data-pin]:not([data-pin="me"]) { display: none !important; }',
-        '[data-pin="me"] { --pin-max: 560px; display: flex !important; flex-direction: column !important; align-items: stretch !important; padding: 14px 24px 16px !important; border-radius: 22px !important; background: rgba(252, 249, 242, 0.97) !important; border: 1.5px solid rgba(42, 34, 28, 0.14) !important; box-shadow: 0 12px 30px rgba(24, 19, 15, 0.28) !important; width: 536px !important; max-width: 536px !important; white-space: normal !important; transform: translateY(-44px); }',
-        '[data-pin="me"] .scene-pin__row { display: flex !important; align-items: center !important; gap: 14px !important; width: 100% !important; }',
-        '[data-pin="me"] .scene-pin__icon--photo { width: 48px !important; height: 48px !important; flex: none !important; }',
-        '[data-pin="me"] .scene-pin__text { font-size: 24px !important; font-weight: 700 !important; line-height: 1.1 !important; color: #241c16 !important; }',
-        '[data-pin="me"] .scene-pin__more { display: block !important; width: 100% !important; opacity: 1 !important; margin-top: 6px !important; padding: 0 !important; white-space: normal !important; }',
-        '[data-pin="me"] .scene-pin__more-inner { display: block !important; width: 100% !important; overflow: visible !important; padding: 0 0 0 62px !important; margin: 0 !important; box-sizing: border-box !important; white-space: normal !important; }',
-        '[data-pin="me"] .scene-pin__desc { display: block !important; width: 100% !important; padding: 0 !important; margin: 0 !important; font-size: 20px !important; line-height: 1.28 !important; color: #3a3027 !important; max-width: none !important; white-space: pre-line !important; text-wrap: pretty; }',
-        '[data-pin="me"] .scene-pin__open { display: none !important; }',
-        '.og-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 168px; padding: 0 42px 22px; display: flex; align-items: flex-end; justify-content: space-between; z-index: 9999; pointer-events: none; background: linear-gradient(to top, rgba(24, 19, 15, 0.90) 0%, rgba(24, 19, 15, 0.56) 60%, rgba(24, 19, 15, 0) 100%); }',
+        '#boot-loader, .hud-header, .hud-dock, .view-controls, .touch-hint, .action-toast, .cursor-tip, [data-pin] { display: none !important; }',
+        '.og-card { position: fixed; top: 22px; left: 32px; z-index: 9998; width: 610px; padding: 14px 24px 16px; border-radius: 22px; background: rgba(252, 249, 242, 0.96); border: 1.5px solid rgba(42, 34, 28, 0.14); box-shadow: 0 14px 36px rgba(24, 19, 15, 0.24); backdrop-filter: blur(8px); font-family: "Alegreya", Georgia, serif; }',
+        '.og-card__head { display: flex; align-items: center; gap: 14px; }',
+        '.og-card__avatar { width: 54px; height: 54px; border-radius: 999px; object-fit: cover; border: 2px solid rgba(42, 34, 28, 0.12); flex: none; }',
+        '.og-card__title { font-size: 30px; font-weight: 700; line-height: 1.06; color: #241c16; }',
+        '.og-card__desc { margin-top: 6px; padding-left: 68px; font-size: 24px; font-weight: 500; line-height: 1.22; color: #362c24; white-space: pre-line; text-wrap: pretty; }',
+        '.og-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 172px; padding: 0 42px 24px; display: flex; align-items: flex-end; justify-content: space-between; z-index: 9999; pointer-events: none; background: linear-gradient(to top, rgba(24, 19, 15, 0.90) 0%, rgba(24, 19, 15, 0.56) 60%, rgba(24, 19, 15, 0) 100%); }',
         '.og-brand { display: flex; align-items: center; gap: 20px; }',
         '.og-mark { width: 82px; height: 82px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38); flex: none; }',
         '.og-text { display: flex; flex-direction: column; gap: 4px; }',
@@ -172,8 +175,28 @@ try {
       ].join('\\n');
       document.head.appendChild(style);
 
-      const mePin = document.querySelector('[data-pin="me"]');
-      if (mePin) mePin.classList.add('scene-pin--expanded');
+      const card = document.createElement('div');
+      card.className = 'og-card';
+      const head = document.createElement('div');
+      head.className = 'og-card__head';
+      if (avatarSrc) {
+        const img = document.createElement('img');
+        img.className = 'og-card__avatar';
+        img.src = avatarSrc;
+        img.alt = '';
+        head.appendChild(img);
+      }
+      const titleEl = document.createElement('div');
+      titleEl.className = 'og-card__title';
+      titleEl.textContent = pinTitle;
+      head.appendChild(titleEl);
+      card.appendChild(head);
+
+      const descEl = document.createElement('div');
+      descEl.className = 'og-card__desc';
+      descEl.textContent = pinDesc;
+      card.appendChild(descEl);
+      document.body.appendChild(card);
 
       const bar = document.createElement('div');
       bar.className = 'og-bar';
@@ -188,14 +211,19 @@ try {
     throw new Error('OG page script failed: ' + JSON.stringify(evalRes.exceptionDetails));
   }
 
-  const { data } = await send('Page.captureScreenshot', {
-    format: 'jpeg',
-    quality: 94,
-  });
-  const buf = Buffer.from(data, 'base64');
+  // Capture at 2x Retina (2400x1260), stepping down quality only if needed to stay under WhatsApp's 300 KB cap.
+  let buf;
+  for (const quality of [90, 86, 82, 78]) {
+    const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality });
+    buf = Buffer.from(data, 'base64');
+    if (buf.length <= 290 * 1024) {
+      console.log(`Captured at JPEG q=${quality}`);
+      break;
+    }
+  }
   fs.writeFileSync(outFile, buf);
   ws.close();
-  console.log(`Wrote ${path.relative(root, outFile)} (${(buf.length / 1024).toFixed(1)} KB, 1200x630)`);
+  console.log(`Wrote ${path.relative(root, outFile)} (${(buf.length / 1024).toFixed(1)} KB, 2400x1260)`);
 } finally {
   chrome.kill('SIGTERM');
   server.close();
