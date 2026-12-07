@@ -147,7 +147,7 @@ export const STATIONS: Record<StationId, StationData> = {
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',
     title: 'Menno van Ginkel',
-    subtitle: 'AI-Native Product Builder. LLM Evaluation. QA & UX Review.',
+    subtitle: "Agentic workflows. Human judgement. Here's how I put both to work.",
     status: 'Open to roles & freelance',
     description:
       // About Me intro: blank line = new paragraph, **text** = bold (rendered by AboutMe.tsx).
