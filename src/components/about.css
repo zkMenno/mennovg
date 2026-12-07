@@ -696,12 +696,22 @@
   background: var(--about-surface);
   border: 1px solid var(--about-border);
   box-shadow: var(--about-shadow);
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .about__work:hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--about-sage) 55%, var(--about-border));
+}
+
+.about__portfolio-main .about__work {
+  border: 1.5px solid color-mix(in srgb, var(--about-sage) 52%, var(--about-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--about-sage) 16%, transparent), var(--about-shadow);
+}
+
+.about__portfolio-main .about__work:hover {
+  border-color: var(--about-sage);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--about-sage) 22%, transparent), var(--about-shadow);
 }
 
 .about__work--secondary {
