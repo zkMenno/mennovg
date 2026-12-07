@@ -83,7 +83,7 @@ function shrinkWrapText(el: HTMLElement | null) {
 /** Pin priority when two collide (T-038): the expanded one, then About Me, then the projects. */
 const PIN_PRIORITY = ['me', 'garden', 'dnd', 'ev'];
 /** HUD pieces the pins keep clear of. */
-const PIN_OBSTACLES = '.hud-actions, .hud-dock, .view-controls, .touch-hint, .hud-hint, .action-toast';
+const PIN_OBSTACLES = '.hud-actions, .hud-dock, .view-controls, .touch-hint, .action-toast';
 const PIN_MARGIN = 6;
 const PIN_EDGE_MARGIN = 12;
 
@@ -341,7 +341,6 @@ export function App() {
   // Auto mode: ambience plays for one full day cycle after audio unlocks, then goes quiet.
   const [autoSoundDone, setAutoSoundDone] = useState(false);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
-  const [hasMoved, setHasMoved] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
   const [cameraResetNonce, setCameraResetNonce] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -350,6 +349,8 @@ export function App() {
 
   const [sceneReady, setSceneReady] = useState(false);
   const [initialAboutOpen, setInitialAboutOpen] = useState(!POSTER_CAPTURE);
+  const initialAboutOpenRef = useRef(initialAboutOpen);
+  initialAboutOpenRef.current = initialAboutOpen;
   const [bootProgress, setBootProgress] = useState(24);
   useEffect(() => {
     if (sceneReady) {
@@ -592,14 +593,12 @@ export function App() {
 
   const handleDragChange = useCallback((dragging: boolean) => {
     setIsDragging(dragging);
-    if (dragging) setHasMoved(true);
   }, []);
 
   const [targetSlideId, setTargetSlideId] = useState<string | null>(null);
   const groundsReadyRef = useRef(groundsReady);
   groundsReadyRef.current = groundsReady;
   const selectView = useCallback((mode: ViewMode) => {
-    setHasMoved(true);
     setInitialAboutOpen(false);
     setTargetSlideId(null);
     // Outside before the grounds have mounted: stay put and glide out as soon as they are in.
@@ -616,7 +615,6 @@ export function App() {
   }, []);
 
   const navigateToStation = useCallback((station: StationId, slideId?: string) => {
-    setHasMoved(true);
     setInitialAboutOpen(false);
     pendingExteriorRef.current = false;
     setTargetSlideId(slideId ?? null);
@@ -628,7 +626,7 @@ export function App() {
   // Reset camera (HUD button / R): glide back to the load view. Inside the Studio that is the
   // overview (closing any open station); outside it is the exterior shot.
   const resetCamera = useCallback(() => {
-    setHasMoved(true);
+    setInitialAboutOpen(false);
     setViewMode((prev) => (prev === 'exterior' ? 'exterior' : 'overview'));
     setCameraResetNonce((n) => n + 1);
   }, []);
@@ -642,7 +640,6 @@ export function App() {
 
   const handleInspectProp = useCallback(
     (message: string, icon?: SceneIconName, source: 'pointer' | 'keyboard' = 'pointer') => {
-      setHasMoved(true);
       let anchor: { x: number; y: number } | null = null;
       if (source === 'pointer') {
         const tap = lastPointerTapRef.current;
@@ -719,7 +716,7 @@ export function App() {
       const key = e.key.toLowerCase();
       const mode = viewModeRef.current;
       const inside = mode !== 'exterior';
-      const drawerOpen = inside && mode !== 'overview';
+      const drawerOpen = initialAboutOpenRef.current || (inside && mode !== 'overview');
 
       if (e.key === 'Escape') {
         // Esc closes an open toast first, without also leaving the current view.
@@ -727,10 +724,14 @@ export function App() {
           closePropToast();
           return;
         }
+        if (initialAboutOpenRef.current) {
+          setInitialAboutOpen(false);
+          return;
+        }
         setViewMode((prev) => (prev === 'exterior' ? 'exterior' : 'overview'));
         return;
       }
-      if (e.key === ' ') {
+      if (e.key === ' ' && !drawerOpen) {
         e.preventDefault();
         if (!e.repeat) {
           spaceDownAt = performance.now();
@@ -743,13 +744,12 @@ export function App() {
       if (MOVE[key] && inside && !drawerOpen) {
         e.preventDefault();
         sceneBus.moveKeys.add(MOVE[key]);
-        setHasMoved(true);
         return;
       }
       if (e.repeat) return;
       if (key === 'e' && inside && !drawerOpen) {
         triggerNearbyInteraction();
-      } else if (key === 'f') {
+      } else if (key === 'f' && !drawerOpen) {
         e.preventDefault();
         selectView(inside ? 'exterior' : 'overview');
       } else if (key === 'n') {
@@ -764,10 +764,11 @@ export function App() {
       const key = e.key.toLowerCase();
       if (e.key === ' ') {
         const wasTap = !spaceDragged && performance.now() - spaceDownAt < 350;
+        const wasPanning = sceneBus.panMode;
         sceneBus.panMode = false;
         setPanHeld(false);
         const mode = viewModeRef.current;
-        if (wasTap && mode === 'overview') {
+        if (wasPanning && wasTap && mode === 'overview' && !initialAboutOpenRef.current) {
           triggerNearbyInteraction();
         }
       }
@@ -866,7 +867,6 @@ export function App() {
     <main className={`app-shell ${evening ? 'theme-evening' : 'theme-day'}`}>
       <div
         className={`canvas-stage ${cursorClass}`}
-        onWheel={() => setHasMoved(true)}
         onPointerDownCapture={(e) => {
           lastScenePointer.current = { x: e.clientX, y: e.clientY, t: performance.now() };
           // A tap anywhere but a pin collapses the expanded phone pin (T-038 #100).
@@ -900,7 +900,6 @@ export function App() {
         lightingMode={lightingMode}
         soundMode={soundMode}
         soundPlaying={audioUnlocked && ambienceOn}
-        showHint={!hasMoved}
         onSetLighting={pickLighting}
         onSetSoundMode={setSoundMode}
         showSettings={showSettings}
