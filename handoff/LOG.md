@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | Put Get in touch on the right in all About Me CTA pairs
+- Reordered the sticky topbar (`.about__topbar-actions`) and closing footer (`.about__footer-actions`) CTA pairs in `src/components/AboutMe.tsx` so `StudioButton` (`3D Studio` / `Explore my 3D Studio`) comes first and `Get in touch` sits on the right, matching the hero CTA pair.
+- Files touched: `src/components/AboutMe.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Add gold accent bars and faded wireframe d20 watermarks to Dungeon Tracker slides
 - Updated all 20 Dungeon Tracker slides (`src/assets/slides/dt-{169,43}-{day,night}-{1..5}.webp`) to match the Figma deck styling: added top (4 px @ 1x) and bottom (2 px @ 1x) gold/brass accent bars and background-masked faded 3D wireframe d20 watermarks (large in the background on Overview and Timeline; smaller in the top-right corner on Build process, Design, and Tech stack).
 - Files touched: `src/assets/slides/dt-*.webp`, `handoff/STATUS.md`, `handoff/LOG.md`.
