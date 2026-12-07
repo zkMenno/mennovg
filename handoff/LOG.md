@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-07 | Gemini (Antigravity) | About Me landing page hero + Portfolio showcase inside tablet frame
+- Replaced the 2-column About Me sidebar/dashboard layout (`src/components/AboutMe.tsx`, `src/components/about.css`) with a full-width Solarpunk studio-folio landing hero inside the tablet frame: slim sticky topbar (BrandLockup, scroll-spy nav, Resume + Get in touch), drafting dot-grid hero with headline ("Hey, I'm Menno. I design, build and test products with AI.") + subhead, primary "Explore my 3D Studio" button with live loading progress fill, leaf-green "Get in touch" CTA, inline social chips, and a paper-craft framed portrait card with a live 3D Studio badge.
+- Added a dedicated **Portfolio** section right below the hero fold: GardenLayer (`Invite-only Beta`) and Dungeon Tracker (`Public Beta`) as main cards (with light/dark brand logos via `evening` prop from `src/components/DetailDrawer.tsx`, direct deck buttons, and live links), plus `menno.vg` (`This site`) and EV Shortlist (`Early prototype`) as secondary cards.
+- Refreshed What I do (3 focus cards + framed "How my Studio works" callout), My AI journey, Experience (clean hairline-divided editorial list), and a closing footer CTA; verified desktop (1440x900) and phone (390x844) screenshots, `npm test` (8/8), and `npm run build` green.
+- Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `src/components/DetailDrawer.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-07 | Gemini (Antigravity) | Update favicons and all menno.vg logos to green + white badge (Hero_mark)
 - Updated the full favicon set (`public/favicon.svg`, `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png`) from `Hero_mark.png` (`#2f7a3e` rounded square `rx=40`, `#f8f3ea` warm-white sprout at `scale(0.77)`), and added `?v=2` cache-busting to favicon links in `index.html`.
 - Switched `BrandMark` (`src/components/BrandMark.tsx`, used by HUD top-left and About Me sidebar), the boot loader mark (`index.html`), and `src/assets/brand/{favicon,mark,mark-light}.svg` from the bare sage sprout to the same green + warm-white rounded-square badge, and removed unused `--brand-leaf` rules from `src/index.css`.
