@@ -211,6 +211,9 @@ export function AboutMe({
             <Icon name="mail" size={17} className="cta-touch__icon" />
             <span className="cta-touch__label">Get in touch</span>
           </a>
+          {onClose && (
+            <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} compact />
+          )}
         </div>
       </header>
 
@@ -535,15 +538,17 @@ function StudioButton({
   onClose,
   studioReady,
   studioProgress,
+  compact = false,
 }: {
   onClose: () => void;
   studioReady: boolean;
   studioProgress: number;
+  compact?: boolean;
 }) {
   return (
     <button
       type="button"
-      className={`about__btn about__btn--studio ${studioReady ? '' : 'about__btn--studio-loading'}`}
+      className={`about__btn about__btn--studio ${compact ? 'about__btn--studio-compact' : ''} ${studioReady ? '' : 'about__btn--studio-loading'}`}
       onClick={onClose}
       disabled={!studioReady}
       aria-busy={!studioReady || undefined}
@@ -555,12 +560,18 @@ function StudioButton({
           aria-hidden="true"
         />
       )}
-      <Icon name="home" size={20} className="about__btn-icon" />
+      <Icon name="home" size={compact ? 17 : 20} className="about__btn-icon" />
       <span className="about__btn-label">
-        {studioReady ? 'Explore my 3D Studio' : 'Loading 3D Studio...'}
+        {studioReady
+          ? compact
+            ? '3D Studio'
+            : 'Explore my 3D Studio'
+          : compact
+            ? '3D Studio'
+            : 'Loading 3D Studio...'}
       </span>
       {studioReady ? (
-        <Icon name="arrow-right" size={18} className="about__btn-trail" />
+        <Icon name="arrow-right" size={compact ? 15 : 18} className="about__btn-trail" />
       ) : (
         <span className="about__btn-pct" aria-hidden="true">
           {Math.round(studioProgress)}%

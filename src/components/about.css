@@ -427,6 +427,22 @@
   transform: translateX(4px);
 }
 
+.about__btn--studio-compact {
+  min-height: 36px;
+  padding: 6px 14px;
+  gap: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.about__btn--studio-compact .about__btn-label {
+  font-size: 0.96rem;
+}
+
+.about__btn--studio-compact .about__btn-pct {
+  font-size: 0.76rem;
+}
+
 /* Inline links & socials strip */
 .about__links-row {
   display: flex;
@@ -1191,19 +1207,27 @@
   }
 }
 
+/* === Narrow desktop containers: drop Resume link before crowding === */
+@container about (max-width: 1020px) {
+  .about__top-link {
+    display: none;
+  }
+}
+
 /* === Medium containers (split tablet / narrow laptop) === */
 @container about (max-width: 860px) {
   .about__topbar {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     padding: 10px 18px;
+    gap: 10px;
   }
 
-  .about__topbar-actions {
+  .about__top-cta {
     display: none;
   }
 
   .about__nav {
-    justify-content: flex-end;
+    justify-content: center;
   }
 
   .about__container {
@@ -1231,9 +1255,9 @@
 /* === Phone containers (<= 600 px): nothing under 15 px, every control >= 44 px === */
 @container about (max-width: 600px) {
   .about__topbar {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
-    padding: 10px 16px;
+    padding: 10px 14px;
   }
 
   .about__brand {
@@ -1243,6 +1267,19 @@
   .about__nav {
     justify-content: flex-start;
     gap: 6px;
+  }
+
+  .about__btn--studio-compact {
+    min-height: 44px;
+    padding: 8px 13px;
+  }
+
+  .about__btn--studio-compact .about__btn-label {
+    font-size: 16px;
+  }
+
+  .about__btn--studio-compact .about__btn-pct {
+    font-size: 15px;
   }
 
   .about__nav-link {
