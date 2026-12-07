@@ -80,7 +80,7 @@ export function AboutMe({
 
   const getScroller = useCallback((): HTMLElement | null => {
     const panel = panelRef.current;
-    if (panel && getComputedStyle(panel).overflowY !== 'visible' && panel.scrollHeight > panel.clientHeight + 2) {
+    if (panel && panel.scrollHeight > panel.clientHeight + 2) {
       return panel;
     }
     return gridRef.current;
@@ -150,7 +150,7 @@ export function AboutMe({
       const target = sectionRefs.current[id];
       if (!scroller || !target) return;
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
       lockUntilRef.current = reduced ? 0 : performance.now() + 650;
 

@@ -14,7 +14,6 @@ interface HudProps {
   soundMode: SoundMode;
   /** True while the ambient soundscape is actually audible (Auto stops after one day cycle). */
   soundPlaying: boolean;
-  showHint: boolean;
   onSetLighting: (mode: LightingMode) => void;
   onSetSoundMode: (mode: SoundMode) => void;
   /** Settings popup (hamburger, or the ? key). */
@@ -354,7 +353,6 @@ export function Hud({
   lightingMode,
   soundMode,
   soundPlaying,
-  showHint: _showHint,
   onSetLighting,
   onSetSoundMode,
   showSettings,
