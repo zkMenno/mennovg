@@ -140,118 +140,53 @@ try {
   await send('Page.navigate', { url: `${base}?poster-capture` });
 
   // Wait for first 3D frame, pins, fonts, and images, then hide HUD chrome and add the OG bottom bar.
-  await send('Runtime.evaluate', {
+  const evalRes = await send('Runtime.evaluate', {
     awaitPromise: true,
     expression: `(async () => {
       const deadline = Date.now() + 90000;
-      while (!document.documentElement.dataset.firstFrame) {
-        if (Date.now() > deadline) throw new Error('Timed out waiting for first 3D frame');
+      while (!document.documentElement?.dataset?.firstFrame || !document.querySelector('[data-pin="me"]')) {
+        if (Date.now() > deadline) throw new Error('Timed out waiting for first 3D frame and pins');
         await new Promise((r) => setTimeout(r, 150));
       }
       await document.fonts.ready;
-      // Let pins settle into their projected 3D positions.
       await new Promise((r) => setTimeout(r, 450));
 
       const style = document.createElement('style');
-      style.textContent = \`
-        #boot-loader,
-        .hud-header,
-        .hud-dock,
-        .view-controls,
-        .touch-hint,
-        .action-toast,
-        .cursor-tip {
-          display: none !important;
-        }
-        /* Keep scene pins crisp and slightly elevated above the bottom gradient. */
-        .og-bar {
-          position: fixed;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          height: 164px;
-          padding: 0 42px 24px;
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          z-index: 9999;
-          pointer-events: none;
-          background: linear-gradient(
-            to top,
-            rgba(24, 19, 15, 0.88) 0%,
-            rgba(24, 19, 15, 0.56) 58%,
-            rgba(24, 19, 15, 0) 100%
-          );
-        }
-        .og-brand {
-          display: flex;
-          align-items: center;
-          gap: 18px;
-        }
-        .og-mark {
-          width: 64px;
-          height: 64px;
-          border-radius: 13px;
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
-          flex: none;
-        }
-        .og-text {
-          display: flex;
-          flex-direction: column;
-          gap: 3px;
-        }
-        .og-name {
-          font-family: 'Aladin', Georgia, serif;
-          font-size: 46px;
-          line-height: 0.98;
-          letter-spacing: 0.015em;
-          color: #faf6ef;
-          text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
-        }
-        .og-role {
-          font-family: 'Alegreya', Georgia, serif;
-          font-weight: 600;
-          font-size: 24px;
-          line-height: 1.15;
-          letter-spacing: 0.01em;
-          color: #f6f0e6;
-          text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
-        }
-        .og-domain {
-          font-family: 'DM Mono', ui-monospace, monospace;
-          font-weight: 500;
-          font-size: 23px;
-          letter-spacing: 0.03em;
-          color: #faf6ef;
-          background: rgba(24, 19, 15, 0.62);
-          border: 1.5px solid rgba(250, 246, 239, 0.34);
-          padding: 9px 20px;
-          border-radius: 999px;
-          backdrop-filter: blur(6px);
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
-          margin-bottom: 6px;
-        }
-      \`;
+      style.textContent = [
+        '#boot-loader, .hud-header, .hud-dock, .view-controls, .touch-hint, .action-toast, .cursor-tip, [data-pin]:not([data-pin="me"]) { display: none !important; }',
+        '[data-pin="me"] { --pin-max: 520px; display: flex !important; flex-direction: column !important; align-items: stretch !important; padding: 14px 24px 16px !important; border-radius: 22px !important; background: rgba(252, 249, 242, 0.97) !important; border: 1.5px solid rgba(42, 34, 28, 0.14) !important; box-shadow: 0 12px 30px rgba(24, 19, 15, 0.28) !important; width: 492px !important; max-width: 492px !important; white-space: normal !important; transform: translateY(-34px); }',
+        '[data-pin="me"] .scene-pin__row { display: flex !important; align-items: center !important; gap: 14px !important; width: 100% !important; }',
+        '[data-pin="me"] .scene-pin__icon--photo { width: 48px !important; height: 48px !important; flex: none !important; }',
+        '[data-pin="me"] .scene-pin__text { font-size: 24px !important; font-weight: 700 !important; line-height: 1.1 !important; color: #241c16 !important; }',
+        '[data-pin="me"] .scene-pin__more { display: block !important; width: 100% !important; opacity: 1 !important; margin-top: 6px !important; padding: 0 !important; white-space: normal !important; }',
+        '[data-pin="me"] .scene-pin__more-inner { display: block !important; width: 100% !important; overflow: visible !important; padding: 0 0 0 62px !important; margin: 0 !important; box-sizing: border-box !important; white-space: normal !important; }',
+        '[data-pin="me"] .scene-pin__desc { display: block !important; width: 100% !important; padding: 0 !important; margin: 0 !important; font-size: 21px !important; line-height: 1.3 !important; color: #3a3027 !important; max-width: none !important; white-space: normal !important; text-wrap: pretty; }',
+        '[data-pin="me"] .scene-pin__open { display: none !important; }',
+        '.og-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 168px; padding: 0 42px 22px; display: flex; align-items: flex-end; justify-content: space-between; z-index: 9999; pointer-events: none; background: linear-gradient(to top, rgba(24, 19, 15, 0.90) 0%, rgba(24, 19, 15, 0.56) 60%, rgba(24, 19, 15, 0) 100%); }',
+        '.og-brand { display: flex; align-items: center; gap: 20px; }',
+        '.og-mark { width: 82px; height: 82px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38); flex: none; }',
+        '.og-text { display: flex; flex-direction: column; gap: 4px; }',
+        '.og-name { font-family: "Aladin", Georgia, serif; font-size: 50px; line-height: 0.96; letter-spacing: 0.015em; color: #faf6ef; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }',
+        '.og-role { font-family: "Alegreya", Georgia, serif; font-weight: 600; font-size: 29px; line-height: 1.12; letter-spacing: 0.01em; color: #f6f0e6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); }',
+        '.og-domain { font-family: "DM Mono", ui-monospace, monospace; font-weight: 500; font-size: 25px; letter-spacing: 0.03em; color: #faf6ef; background: rgba(24, 19, 15, 0.64); border: 1.5px solid rgba(250, 246, 239, 0.36); padding: 10px 22px; border-radius: 999px; backdrop-filter: blur(6px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); margin-bottom: 10px; }',
+      ].join('\\n');
       document.head.appendChild(style);
+
+      const mePin = document.querySelector('[data-pin="me"]');
+      if (mePin) mePin.classList.add('scene-pin--expanded');
 
       const bar = document.createElement('div');
       bar.className = 'og-bar';
-      bar.innerHTML = \`
-        <div class="og-brand">
-          <img class="og-mark" src="/favicon.svg" alt="" />
-          <div class="og-text">
-            <div class="og-name">Menno van Ginkel</div>
-            <div class="og-role">AI-Native Product Builder | QA &amp; UX Reviewer</div>
-          </div>
-        </div>
-        <div class="og-domain">menno.vg</div>
-      \`;
+      bar.innerHTML = '<div class="og-brand"><img class="og-mark" src="/favicon.svg" alt="" /><div class="og-text"><div class="og-name">Menno van Ginkel</div><div class="og-role">AI-Native Product Builder | QA &amp; UX Reviewer</div></div></div><div class="og-domain">menno.vg</div>';
       document.body.appendChild(bar);
 
       await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     })()`,
   });
+  if (evalRes.exceptionDetails) {
+    throw new Error('OG page script failed: ' + JSON.stringify(evalRes.exceptionDetails));
+  }
 
   const { data } = await send('Page.captureScreenshot', {
     format: 'jpeg',
