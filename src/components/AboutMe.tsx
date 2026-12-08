@@ -680,13 +680,15 @@ function FocusSection({
               <span className="about__laptop-notch" />
             </span>
           </span>
-          <span className="about__device-cap">
-            <span className="about__device-name">GardenLayer</span>
-            <span className="about__device-sub">Permaculture map editor</span>
-          </span>
-          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-            <span>Open slide deck</span>
-            <Icon name="arrow-right" size={16} className="about__work-arrow" />
+          <span className="about__device-foot">
+            <span className="about__device-cap">
+              <span className="about__device-name">GardenLayer</span>
+              <span className="about__device-sub">Plan your permaculture garden</span>
+            </span>
+            <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
+              <span>Open slide deck</span>
+              <Icon name="arrow-right" size={16} className="about__work-arrow" />
+            </span>
           </span>
         </button>
 
@@ -710,13 +712,15 @@ function FocusSection({
               />
             </span>
           </span>
-          <span className="about__device-cap">
-            <span className="about__device-name">Dungeon Tracker</span>
-            <span className="about__device-sub">D&amp;D Beyond companion</span>
-          </span>
-          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-            <span>Open slide deck</span>
-            <Icon name="arrow-right" size={16} className="about__work-arrow" />
+          <span className="about__device-foot">
+            <span className="about__device-cap">
+              <span className="about__device-name">Dungeon Tracker</span>
+              <span className="about__device-sub">Live D&amp;D table companion</span>
+            </span>
+            <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
+              <span>Open slide deck</span>
+              <Icon name="arrow-right" size={16} className="about__work-arrow" />
+            </span>
           </span>
         </button>
       </div>
