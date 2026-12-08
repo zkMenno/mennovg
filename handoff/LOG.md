@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Trim AI workflow implementation card second paragraph to 2 lines
+- Shortened the second paragraph of the `AI workflow implementation` focus card in `src/data/stations.ts` to `"I also build Markdown knowledge bases that agents can read and keep fresh."` so all three `What I do` cards sit at an even, compact height.
+- Files touched: `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Widen About Me content container and align sticky header to content width
 - Introduced shared `--about-max: 1180px` and `--about-pad: 28px` tokens in `src/components/about.css` (reducing left/right margins from `1040px / 36px` padding) and wrapped the sticky topbar contents in `.about__topbar-inner` (`src/components/AboutMe.tsx`) using the exact same max-width and horizontal padding.
 - Right-aligned `.about__hero-visual` on desktop (`justify-content: flex-end`) so the portrait card, topbar `Get in touch` button, and content cards share crisp left/right alignment edges.

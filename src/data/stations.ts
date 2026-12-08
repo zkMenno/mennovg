@@ -176,7 +176,7 @@ export const STATIONS: Record<StationId, StationData> = {
       {
         id: 'ai-workflow',
         title: 'AI workflow implementation',
-        line: 'I help teams set up agent roles, risk lanes and review rules that actually hold up in day-to-day work.\n\nI also build Markdown and Obsidian knowledge bases that agents can read and keep fresh.',
+        line: 'I help teams set up agent roles, risk lanes and review rules that actually hold up in day-to-day work.\n\nI also build Markdown knowledge bases that agents can read and keep fresh.',
         proof: 'The build process behind my apps',
         proofParts: [{ label: 'The build process behind my apps', station: 'garden', slideId: 'build' }],
       },
