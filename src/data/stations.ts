@@ -244,7 +244,7 @@ export const STATIONS: Record<StationId, StationData> = {
       },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mennovg/', external: true },
       { label: 'GitHub', href: 'https://github.com/zkMenno', external: true },
-      { label: 'Substack', href: 'https://substack.com/@zkmenno', external: true },
+      { label: 'X', href: 'https://x.com/zkMenno', external: true },
     ],
     camera: {
       position: [1.5, 2.8, 5.7],

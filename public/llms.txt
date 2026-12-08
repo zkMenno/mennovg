@@ -8,7 +8,6 @@ Menno van Ginkel directs AI agent teams to design, build and test real software,
 - Email: hi@menno.vg
 - LinkedIn: https://www.linkedin.com/in/mennovg/
 - GitHub: https://github.com/zkMenno
-- Substack: https://substack.com/@zkmenno
 - X: https://x.com/zkMenno
 - Resume: https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit?usp=sharing
 
