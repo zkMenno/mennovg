@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Widen About Me portrait card and compact QA & UX Reviewer card
+- Widened `.about__portrait-card` (`max-width: 372px`) and `.about__hero-grid` portrait column (`minmax(364px, 372px)`) with `aspect-ratio: 4 / 3.6` in `src/components/about.css` so `AI-Native Product Builder | QA & UX Reviewer` fits cleanly on one line without growing the hero height.
+- Tightened the `QA & UX Reviewer` focus card copy in `src/data/stations.ts` so all three `What I do` cards have balanced height and visual weight.
+- Verified with `npm run build`, `npm test` (8/8), and 1440x900 headless Chrome screenshot.
+- Files touched: `src/components/about.css`, `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Center OG image layout for WhatsApp 4:3 and 1:1 crops (?v=11)
 - Centered `.og-card` (600px wide) and `.og-bar` / `.og-brand` horizontally in `scripts/generate-og/generate.mjs` so both stay completely inside WhatsApp's 4:3 compose-bar crop and 1:1 square crops while keeping the full 1200x630 2x supersampled Studio frame.
 - Regenerated `public/og-image.jpg` (1200x630) and bumped cache-busting to `?v=11` in `index.html` and `server/index.mjs`.

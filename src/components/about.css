@@ -189,9 +189,9 @@
 
 .about__hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(240px, 0.78fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(364px, 372px);
   align-items: center;
-  gap: 40px;
+  gap: 36px;
 }
 
 .about__hero-copy {
@@ -523,7 +523,7 @@
   position: relative;
   margin: 0;
   width: 100%;
-  max-width: 310px;
+  max-width: 372px;
   padding: 12px 12px 14px;
   border-radius: 22px;
   background: var(--about-surface);
@@ -549,7 +549,7 @@
   border-radius: 14px;
   border: 1px solid var(--about-border);
   background: var(--about-muted);
-  aspect-ratio: 4 / 4.2;
+  aspect-ratio: 4 / 3.6;
 }
 
 .about__portrait-img {
@@ -1340,7 +1340,7 @@
   }
 
   .about__portrait-card {
-    max-width: 280px;
+    max-width: 372px;
   }
 
   .about__cards {
