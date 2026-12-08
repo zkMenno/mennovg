@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Widen About Me content container and align sticky header to content width
+- Introduced shared `--about-max: 1180px` and `--about-pad: 28px` tokens in `src/components/about.css` (reducing left/right margins from `1040px / 36px` padding) and wrapped the sticky topbar contents in `.about__topbar-inner` (`src/components/AboutMe.tsx`) using the exact same max-width and horizontal padding.
+- Right-aligned `.about__hero-visual` on desktop (`justify-content: flex-end`) so the portrait card, topbar `Get in touch` button, and content cards share crisp left/right alignment edges.
+- Verified with `npm run build`, `npm test` (8/8), and 1440x900 headless Chrome screenshot.
+- Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Widen About Me portrait card and compact QA & UX Reviewer card
 - Widened `.about__portrait-card` (`max-width: 372px`) and `.about__hero-grid` portrait column (`minmax(364px, 372px)`) with `aspect-ratio: 4 / 3.6` in `src/components/about.css` so `AI-Native Product Builder | QA & UX Reviewer` fits cleanly on one line without growing the hero height.
 - Tightened the `QA & UX Reviewer` focus card copy in `src/data/stations.ts` so all three `What I do` cards have balanced height and visual weight.
