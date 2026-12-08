@@ -670,8 +670,8 @@ function FocusSection({
                   src={glMapShot}
                   alt="GardenLayer permaculture map editor on desktop"
                   className="about__device-img"
-                  width={1280}
-                  height={800}
+                  width={1024}
+                  height={639}
                   loading="lazy"
                 />
               </span>

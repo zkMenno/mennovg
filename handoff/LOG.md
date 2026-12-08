@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | New GardenLayer laptop screenshot, restyled showcase stage, and ink LinkedIn hover
+- Replaced `src/assets/screenshots/gardenlayer-map.webp` with Menno's new GardenLayer UI screenshot (`1024x639`, 104 KB WebP) and updated `<img>` dimensions in `src/components/AboutMe.tsx`.
+- Upgraded `.about__showcase` in `src/components/about.css` onto a drafting-paper `var(--about-surface)` stage with balanced laptop-led proportions (`1.95fr` vs `0.72fr`, phone `max-width: 196px`) and sleeker bezels/base while preserving `98506f3`'s `Recent builds` title, `Explore project` hover overlay, `Open slide deck` buttons, and 4 deg phone tilt.
+- Removed `.about__social--linkedin` blue hover override in `src/components/about.css` so `Resume`, `LinkedIn`, `GitHub`, and `X` all stay site ink on hover/focus.
+- Files touched: `src/assets/screenshots/gardenlayer-map.webp`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Replace OG image with forest-green split card (?v=13)
 - Replaced `public/og-image.jpg` byte-for-byte with the attached `og-image-forest-1200x630.jpg` (note: chat upload downscaled the attachment to 1024x537, 113 KB before it reached the VM; flagged for optional `.zip` swap to 1200x630).
 - Bumped cache-buster from `?v=12` to `?v=13` across `og:image`, `twitter:image`, JSON-LD, and `server/index.mjs`, and updated `og:image:alt` and `twitter:image:alt` to `"Menno van Ginkel. Agentic workflows. Human judgement. Illustrated 3D studio with Menno at his desk."`.
