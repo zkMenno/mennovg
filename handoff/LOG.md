@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Update GardenLayer Overview Why I built it (tinted reasons + portfolio-friendly closing copy)
+- Patched all 4 GardenLayer Overview slide images (`src/assets/slides/gl-{169,43}-{day,night}-1.webp`) in Figtree Regular: tinted the 3 numbered reasons in muted forest-sage (`#3B6244` day, `#B2CEB0` night) to gently separate them like Dungeon Tracker, and replaced the startup sentence with `GardenLayer solves all three and is now in invite-only alpha with real gardeners and designers. It has also become my testing ground for shipping a full-stack product with AI agents.`
+- Synced `src/data/phoneDecks.ts` to match.
+- Files touched: `src/assets/slides/gl-{169,43}-{day,night}-1.webp`, `src/data/phoneDecks.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Update Dungeon Tracker Overview subtitle (new line + online campaign copy)
 - Updated all 4 Dungeon Tracker Overview slide images (`src/assets/slides/dt-{169,43}-{day,night}-1.webp`) in exact Alegreya 400 (preserving the faded wireframe d20 watermark) so the subtitle reads `A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map.` with `Live at the table, and right at home in an online campaign.` on a clean second line.
 - Synced `src/data/decks.ts`, `src/data/phoneDecks.ts`, and added `white-space: pre-line` to `.pd-hero__text` in `src/styles/phone-deck.css` so phones also break cleanly before `Live at the table...`.
