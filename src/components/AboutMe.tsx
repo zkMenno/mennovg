@@ -715,7 +715,7 @@ function FocusSection({
           <span className="about__device-foot">
             <span className="about__device-cap">
               <span className="about__device-name">Dungeon Tracker</span>
-              <span className="about__device-sub">Live D&amp;D table companion</span>
+              <span className="about__device-sub">D&amp;D Beyond companion app</span>
             </span>
             <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
               <span>Open slide deck</span>

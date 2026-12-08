@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Update Dungeon Tracker showcase subtitle to D&D Beyond companion app
+- Updated the Dungeon Tracker `Recent builds` showcase subtitle in `src/components/AboutMe.tsx` to `D&D Beyond companion app`.
+- Files touched: `src/components/AboutMe.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Replace muddy olive --about-sage with crisp forest green
 - Swapped `--about-sage` in `src/components/about.css` from muddy olive `#445e3e` / `#a2cc98` to crisp forest green `#245c36` (light, 7.5:1 AAA contrast on `#faf8f4`) and `#7fcf9a` (dark), matching the `#2f7a3e` sprout brand hue on active nav pills (`Portfolio`, etc.), `Open slide deck` buttons, badges, and subtle dot-grid/rings.
 - Files touched: `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
