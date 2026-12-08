@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Center OG image layout for WhatsApp 4:3 and 1:1 crops (?v=11)
+- Centered `.og-card` (600px wide) and `.og-bar` / `.og-brand` horizontally in `scripts/generate-og/generate.mjs` so both stay completely inside WhatsApp's 4:3 compose-bar crop and 1:1 square crops while keeping the full 1200x630 2x supersampled Studio frame.
+- Regenerated `public/og-image.jpg` (1200x630) and bumped cache-busting to `?v=11` in `index.html` and `server/index.mjs`.
+- Files touched: `scripts/generate-og/generate.mjs`, `public/og-image.jpg`, `index.html`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Update OG & Twitter description to Menno's copy
 - Updated `og:description`, `twitter:description`, and `server/index.mjs` fallback to `"Step into my agentic builder studio to explore my portfolio and live apps."` (74 chars: no title repetition, fits cleanly across Telegram, WhatsApp, LinkedIn, and X).
 - Files touched: `index.html`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.

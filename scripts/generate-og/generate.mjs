@@ -160,17 +160,17 @@ try {
       const style = document.createElement('style');
       style.textContent = [
         '#boot-loader, .hud-header, .hud-dock, .view-controls, .touch-hint, .action-toast, .cursor-tip, [data-pin] { display: none !important; }',
-        '.og-card { position: fixed; top: 20px; left: 28px; z-index: 9998; width: 656px; padding: 14px 24px 16px; border-radius: 22px; background: rgba(252, 249, 242, 0.96); border: 1.5px solid rgba(42, 34, 28, 0.14); box-shadow: 0 14px 36px rgba(24, 19, 15, 0.24); backdrop-filter: blur(8px); font-family: "Alegreya", Georgia, serif; }',
+        '.og-card { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 9998; width: 600px; box-sizing: border-box; padding: 14px 22px 15px; border-radius: 22px; background: rgba(252, 249, 242, 0.96); border: 1.5px solid rgba(42, 34, 28, 0.14); box-shadow: 0 14px 36px rgba(24, 19, 15, 0.24); backdrop-filter: blur(8px); font-family: "Alegreya", Georgia, serif; }',
         '.og-card__head { display: flex; align-items: center; gap: 14px; }',
-        '.og-card__avatar { width: 54px; height: 54px; border-radius: 999px; object-fit: cover; border: 2px solid rgba(42, 34, 28, 0.12); flex: none; }',
-        '.og-card__title { font-size: 33px; font-weight: 700; line-height: 1.05; color: #241c16; }',
-        '.og-card__desc { margin-top: 8px; padding-left: 0; font-size: 28px; font-weight: 500; line-height: 1.22; color: #2f261f; white-space: pre-line; text-wrap: pretty; }',
-        '.og-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 172px; padding: 0 42px 24px; display: flex; align-items: flex-end; justify-content: space-between; z-index: 9999; pointer-events: none; background: linear-gradient(to top, rgba(24, 19, 15, 0.90) 0%, rgba(24, 19, 15, 0.56) 60%, rgba(24, 19, 15, 0) 100%); }',
-        '.og-brand { display: flex; align-items: center; gap: 20px; }',
-        '.og-mark { width: 82px; height: 82px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38); flex: none; }',
+        '.og-card__avatar { width: 52px; height: 52px; border-radius: 999px; object-fit: cover; border: 2px solid rgba(42, 34, 28, 0.12); flex: none; }',
+        '.og-card__title { font-size: 32px; font-weight: 700; line-height: 1.05; color: #241c16; }',
+        '.og-card__desc { margin-top: 8px; padding-left: 0; font-size: 26px; font-weight: 500; line-height: 1.22; color: #2f261f; white-space: pre-line; text-wrap: pretty; }',
+        '.og-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 170px; padding: 0 24px 22px; display: flex; align-items: flex-end; justify-content: center; z-index: 9999; pointer-events: none; background: linear-gradient(to top, rgba(24, 19, 15, 0.90) 0%, rgba(24, 19, 15, 0.56) 60%, rgba(24, 19, 15, 0) 100%); }',
+        '.og-brand { display: flex; align-items: center; gap: 18px; max-width: 600px; }',
+        '.og-mark { width: 78px; height: 78px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38); flex: none; }',
         '.og-text { display: flex; flex-direction: column; gap: 4px; }',
-        '.og-name { font-family: "Aladin", Georgia, serif; font-size: 50px; line-height: 0.96; letter-spacing: 0.015em; color: #faf6ef; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }',
-        '.og-role { font-family: "Alegreya", Georgia, serif; font-weight: 600; font-size: 29px; line-height: 1.12; letter-spacing: 0.01em; color: #f6f0e6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); }',
+        '.og-name { font-family: "Aladin", Georgia, serif; font-size: 48px; line-height: 0.96; letter-spacing: 0.015em; color: #faf6ef; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }',
+        '.og-role { font-family: "Alegreya", Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.12; letter-spacing: 0.01em; color: #f6f0e6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); }',
       ].join('\\n');
       document.head.appendChild(style);
 
