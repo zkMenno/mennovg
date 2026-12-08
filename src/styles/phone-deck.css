@@ -544,6 +544,7 @@
 .pd-hero__text {
   font-size: 17px;
   color: var(--pd-muted);
+  white-space: pre-line;
 }
 
 .pd-section-title {
