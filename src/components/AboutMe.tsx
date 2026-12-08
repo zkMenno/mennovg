@@ -179,43 +179,45 @@ export function AboutMe({
   return (
     <div className="tablet-body about">
       <header className="about__topbar" ref={topbarRef}>
-        <button type="button" className="about__brand" onClick={scrollToTop} aria-label="Scroll to top of menno.vg">
-          <BrandLockup size={26} />
-        </button>
+        <div className="about__topbar-inner">
+          <button type="button" className="about__brand" onClick={scrollToTop} aria-label="Scroll to top of menno.vg">
+            <BrandLockup size={26} />
+          </button>
 
-        <nav className="about__nav" aria-label="About Menno sections" onKeyDown={onNavKey}>
-          {sections.map((s, i) => (
-            <button
-              key={s.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              type="button"
-              id={`about-nav-${s.id}`}
-              aria-current={active === s.id ? 'true' : undefined}
-              className={`about__nav-link ${active === s.id ? 'is-active' : ''}`}
-              onClick={() => jumpTo(s.id)}
-            >
-              <span>{s.label}</span>
-            </button>
-          ))}
-        </nav>
+          <nav className="about__nav" aria-label="About Menno sections" onKeyDown={onNavKey}>
+            {sections.map((s, i) => (
+              <button
+                key={s.id}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                type="button"
+                id={`about-nav-${s.id}`}
+                aria-current={active === s.id ? 'true' : undefined}
+                className={`about__nav-link ${active === s.id ? 'is-active' : ''}`}
+                onClick={() => jumpTo(s.id)}
+              >
+                <span>{s.label}</span>
+              </button>
+            ))}
+          </nav>
 
-        <div className="about__topbar-actions">
-          {resume && (
-            <a className="about__top-link" href={resume.href} target="_blank" rel="noreferrer noopener">
-              <span>Resume</span>
-              <span className="sr-only"> (opens in new tab)</span>
-              <Icon name="external" size={15} />
+          <div className="about__topbar-actions">
+            {resume && (
+              <a className="about__top-link" href={resume.href} target="_blank" rel="noreferrer noopener">
+                <span>Resume</span>
+                <span className="sr-only"> (opens in new tab)</span>
+                <Icon name="external" size={15} />
+              </a>
+            )}
+            {onClose && (
+              <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} compact />
+            )}
+            <a className="cta-touch about__top-cta" href={EMAIL_HREF}>
+              <Icon name="mail" size={17} className="cta-touch__icon" />
+              <span className="cta-touch__label">Get in touch</span>
             </a>
-          )}
-          {onClose && (
-            <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} compact />
-          )}
-          <a className="cta-touch about__top-cta" href={EMAIL_HREF}>
-            <Icon name="mail" size={17} className="cta-touch__icon" />
-            <span className="cta-touch__label">Get in touch</span>
-          </a>
+          </div>
         </div>
       </header>
 
