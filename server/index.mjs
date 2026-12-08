@@ -234,10 +234,10 @@ export function createApp(opts = {}) {
     const cacheBust = content.updatedAt ? `?v=${encodeURIComponent(String(content.updatedAt))}` : '';
     const ogImageUrl = hasOgImage
       ? `https://menno.vg/uploads/og-image.png${cacheBust}`
-      : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg?v=12');
+      : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg?v=13');
     const ogImageType = ogImageUrl.toLowerCase().includes('.png') ? 'image/png' : 'image/jpeg';
     const ogImageAlt =
-      "Menno van Ginkel's Solarpunk Maker Studio, a paper-craft 3D diorama showing his desk, GardenLayer island, Dungeon Tracker table, and EV Shortlist whiteboard.";
+      'Menno van Ginkel. Agentic workflows. Human judgement. Illustrated 3D studio with Menno at his desk.';
 
     const me = (content.stations && content.stations.me) || {};
     const jsonLd = {

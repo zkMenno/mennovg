@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Replace OG image with forest-green split card (?v=13)
+- Replaced `public/og-image.jpg` byte-for-byte with the attached `og-image-forest-1200x630.jpg` (note: chat upload downscaled the attachment to 1024x537, 113 KB before it reached the VM; flagged for optional `.zip` swap to 1200x630).
+- Bumped cache-buster from `?v=12` to `?v=13` across `og:image`, `twitter:image`, JSON-LD, and `server/index.mjs`, and updated `og:image:alt` and `twitter:image:alt` to `"Menno van Ginkel. Agentic workflows. Human judgement. Illustrated 3D studio with Menno at his desk."`.
+- Files touched: `public/og-image.jpg`, `index.html`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Update GardenLayer Overview Why I built it (tinted reasons + portfolio-friendly closing copy)
 - Patched all 4 GardenLayer Overview slide images (`src/assets/slides/gl-{169,43}-{day,night}-1.webp`) in Figtree Regular: tinted the 3 numbered reasons in muted forest-sage (`#3B6244` day, `#B2CEB0` night) to gently separate them like Dungeon Tracker, and replaced the startup sentence with `GardenLayer solves all three and is now in invite-only alpha with real gardeners and designers. It has also become my testing ground for shipping a full-stack product with AI agents.`
 - Synced `src/data/phoneDecks.ts` to match.
