@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | OG image: bottom-left brand bar, wider card, warm editorial vignette (?v=12)
+- Moved `.og-brand` back to bottom-left (`padding: 0 42px 24px`) and widened `.og-card` to 660px at top-left (`top: 22px; left: 32px`) now that sent WhatsApp cards unfold to full 1.91:1 width.
+- Added a subtle radial warm vignette (`.og-vignette`) framing the 3D Studio perimeter so the bright outdoor edges step back behind the card and brand lockup.
+- Regenerated `public/og-image.jpg` (1200x630) and bumped cache-busting to `?v=12` in `index.html` and `server/index.mjs`.
+- Files touched: `scripts/generate-og/generate.mjs`, `public/og-image.jpg`, `index.html`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Replace Substack with X (Twitter) in About Me and metadata
 - Replaced Substack (`https://substack.com/@zkmenno`) with **X** (`https://x.com/zkMenno`) in `src/data/stations.ts` and `src/components/AboutMe.tsx`, adding the Simple Icons `x.svg` mark and removing unused `substack.svg` and `.about__social--substack` styles in `src/components/about.css`.
 - Removed Substack from JSON-LD `sameAs`, SEO fallback HTML, and `public/llms.txt` (`index.html`, `public/llms.txt`, `server/index.mjs`).
