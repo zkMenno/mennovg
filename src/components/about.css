@@ -967,9 +967,9 @@
 
 .about__showcase {
   display: grid;
-  grid-template-columns: minmax(0, 1.95fr) minmax(0, 0.72fr);
+  grid-template-columns: minmax(0, 1.72fr) minmax(320px, 0.95fr);
   align-items: end;
-  gap: 36px;
+  gap: 32px;
   padding: 34px 36px 26px;
   border-radius: 20px;
   background-color: var(--about-surface);
@@ -1150,8 +1150,21 @@
 }
 
 /* the same light button as the Portfolio cards' "Open slide deck"; the whole device is the real button */
+.about__device-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  width: 100%;
+}
+
 .about__device-btn {
   pointer-events: none;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 7px 13px;
+  font-size: 0.9rem;
 }
 
 .about__device:hover .about__device-btn {
@@ -1165,9 +1178,9 @@
 .about__device-cap {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 2px;
-  text-align: center;
+  text-align: left;
 }
 
 .about__device-name {

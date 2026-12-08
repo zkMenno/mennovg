@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Inline Open slide deck buttons and 4-word captions in Recent builds showcase
+- Wrapped each showcase device caption and `Open slide deck` button in `.about__device-foot` (`src/components/AboutMe.tsx`, `src/components/about.css`) so the button sits inline to the right of the left-aligned title/subtitle on one row (widened phone column to `minmax(320px, 0.95fr)` so both devices stay single-row on desktop).
+- Updated showcase subtitles to crisp 4-word copy: `Plan your permaculture garden` (GardenLayer) and `Live D&D table companion` (Dungeon Tracker).
+- Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | New GardenLayer laptop screenshot, restyled showcase stage, and ink LinkedIn hover
 - Replaced `src/assets/screenshots/gardenlayer-map.webp` with Menno's new GardenLayer UI screenshot (`1024x639`, 104 KB WebP) and updated `<img>` dimensions in `src/components/AboutMe.tsx`.
 - Upgraded `.about__showcase` in `src/components/about.css` onto a drafting-paper `var(--about-surface)` stage with balanced laptop-led proportions (`1.95fr` vs `0.72fr`, phone `max-width: 196px`) and sleeker bezels/base while preserving `98506f3`'s `Recent builds` title, `Explore project` hover overlay, `Open slide deck` buttons, and 4 deg phone tilt.
