@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Update Dungeon Tracker Overview subtitle (new line + online campaign copy)
+- Updated all 4 Dungeon Tracker Overview slide images (`src/assets/slides/dt-{169,43}-{day,night}-1.webp`) in exact Alegreya 400 (preserving the faded wireframe d20 watermark) so the subtitle reads `A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map.` with `Live at the table, and right at home in an online campaign.` on a clean second line.
+- Synced `src/data/decks.ts`, `src/data/phoneDecks.ts`, and added `white-space: pre-line` to `.pd-hero__text` in `src/styles/phone-deck.css` so phones also break cleanly before `Live at the table...`.
+- Files touched: `src/assets/slides/dt-{169,43}-{day,night}-1.webp`, `src/data/decks.ts`, `src/data/phoneDecks.ts`, `src/styles/phone-deck.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | OG image: bottom-left brand bar, wider card, warm editorial vignette (?v=12)
 - Moved `.og-brand` back to bottom-left (`padding: 0 42px 24px`) and widened `.og-card` to 660px at top-left (`top: 22px; left: 32px`) now that sent WhatsApp cards unfold to full 1.91:1 width.
 - Added a subtle radial warm vignette (`.og-vignette`) framing the 3D Studio perimeter so the bright outdoor edges step back behind the card and brand lockup.

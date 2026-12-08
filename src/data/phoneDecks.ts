@@ -85,7 +85,7 @@ const DT: PhoneDeckData = {
         {
           kind: 'hero',
           title: 'Your character, ready at the table.',
-          text: 'A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline.',
+          text: 'A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map.\nLive at the table, and right at home in an online campaign.',
         },
         {
           kind: 'status',

@@ -81,7 +81,7 @@ const DUNGEON_TRACKER: Deck = {
         id: 'overview',
         title: 'Overview',
         fileIndex: 0,
-        lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map, live at the table and fine offline. Public beta, 9 weeks, built part-time.',
+        lead: 'Your character, ready at the table. A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map. Live at the table, and right at home in an online campaign. Public beta, 9 weeks, built part-time.',
         hotspots: [
           h('Character sheet', 'The sheet engine is plain JavaScript. Rolls, HP and spells save live and sync to the table.', [32, 214, 374, 208], [28, 179, 477, 179]),
           h('DM screen', 'The DM runs the fight from one screen: party, enemies, SRD monsters and a journal.', [420, 214, 374, 208], [519, 179, 477, 179]),
