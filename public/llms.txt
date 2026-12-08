@@ -13,7 +13,7 @@ Menno van Ginkel directs AI agent teams to design, build and test real software,
 
 ## Focus & Specialty
 - Agentic Product Builder: takes ideas from rough sketch to live beta with AI agent teams (coordinator, parallel builders, review & merge desk, learning loop)
-- QA & UX Reviewer: tests real user flows, AI outputs and edge cases on desktop and phone with clear, evidence-backed bug reports and UX feedback (QA tester at 0G.ai, 50+ issues)
+- QA & UX Reviewer: tests real user flows, AI outputs and edge cases on desktop and phone with clear, evidence-backed bug reports and UX feedback (QA beta tester at 0G.ai, 50+ issues)
 - AI workflow implementation: sets up agent roles, risk lanes, review rules, MCP workflows (Figma, Google Workspace, GitHub), and Markdown / Obsidian knowledge bases
 - EU self-hosting (Hetzner Arm VPS, Docker Compose, Caddy, PostgreSQL + PostGIS)
 
