@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Claude (feedback hub) | 0G.ai experience date: Nov 2026
+- About Me Experience: 0G.ai role now reads `Nov 2026` instead of `Nov 2026 to Nov 2026` (`src/data/stations.ts`). Both resumes updated to match.
+- Files touched: `src/data/stations.ts`, `handoff/LOG.md`.
+- Deviations: not deployed (no AppInfra access in this chat); next deploy picks it up.
+
 ## 2026-12-07 | Gemini (Antigravity) | Update About Me What I do lead and Solarpunk footer copy
 - Updated `me.subtitle` in `src/data/stations.ts` (`What I do` section lead) to `"Agentic workflows. Human judgement. Here's how I put both to work."` to echo the OG tagline.
 - Updated the closing footer line in `src/components/AboutMe.tsx` to mention `"anything building toward a Solarpunk future."`.
