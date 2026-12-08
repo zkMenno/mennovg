@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Tighten OG & Twitter description to stop repeating title
+- Updated `og:description`, `twitter:description`, and `server/index.mjs` fallback to `"Step into my 3D Solarpunk Studio to explore my work and live apps: GardenLayer, Dungeon Tracker and EV Shortlist."` (113 chars: no title repetition, fits inside WhatsApp's 2-line preview).
+- Files touched: `index.html`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Claude (feedback hub) | 0G.ai experience date: Nov 2026
 - About Me Experience: 0G.ai role now reads `Nov 2026` instead of `Nov 2026 to Nov 2026` (`src/data/stations.ts`). Both resumes updated to match.
 - Files touched: `src/data/stations.ts`, `handoff/LOG.md`.

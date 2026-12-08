@@ -228,7 +228,7 @@ export function createApp(opts = {}) {
     const ogTitle = seo.ogTitle || 'AI-Native Product Builder | QA & UX Reviewer';
     const ogDescription =
       seo.ogDescription ||
-      'AI-native product builder, LLM evaluation, QA & UX reviewer. Explore the 3D studio and live apps: GardenLayer, Dungeon Tracker and EV Shortlist.';
+      'Step into my 3D Solarpunk Studio to explore my work and live apps: GardenLayer, Dungeon Tracker and EV Shortlist.';
     const canonical = safeHttpUrl(seo.canonical, 'https://menno.vg/');
     const twitterHandle = seo.twitterHandle || '@zkMenno';
     const cacheBust = content.updatedAt ? `?v=${encodeURIComponent(String(content.updatedAt))}` : '';
