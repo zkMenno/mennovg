@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Replace Substack with X (Twitter) in About Me and metadata
+- Replaced Substack (`https://substack.com/@zkmenno`) with **X** (`https://x.com/zkMenno`) in `src/data/stations.ts` and `src/components/AboutMe.tsx`, adding the Simple Icons `x.svg` mark and removing unused `substack.svg` and `.about__social--substack` styles in `src/components/about.css`.
+- Removed Substack from JSON-LD `sameAs`, SEO fallback HTML, and `public/llms.txt` (`index.html`, `public/llms.txt`, `server/index.mjs`).
+- Files touched: `src/assets/icons/about/x.svg`, `src/assets/icons/about/substack.svg` (deleted), `src/data/stations.ts`, `src/components/AboutMe.tsx`, `src/components/about.css`, `index.html`, `public/llms.txt`, `server/index.mjs`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Trim AI workflow implementation card second paragraph to 2 lines
 - Shortened the second paragraph of the `AI workflow implementation` focus card in `src/data/stations.ts` to `"I also build Markdown knowledge bases that agents can read and keep fresh."` so all three `What I do` cards sit at an even, compact height.
 - Files touched: `src/data/stations.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.

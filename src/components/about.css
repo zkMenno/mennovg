@@ -511,16 +511,6 @@
   color: #6ab2f7;
 }
 
-.about__social--substack:hover .about__social-icon,
-.about__social--substack:focus-visible .about__social-icon {
-  color: #d94f04;
-}
-
-.theme-evening .about__social--substack:hover .about__social-icon,
-.theme-evening .about__social--substack:focus-visible .about__social-icon {
-  color: #ff8547;
-}
-
 /* === Portrait paper-craft card === */
 .about__hero-visual {
   display: flex;

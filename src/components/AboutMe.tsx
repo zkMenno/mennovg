@@ -6,7 +6,7 @@ import { InlineEditable } from '../admin/InlineEditable';
 import { Icon, IconName } from './Icon';
 import githubSvg from '../assets/icons/about/github.svg?raw';
 import linkedinSvg from '../assets/icons/about/linkedin.svg?raw';
-import substackSvg from '../assets/icons/about/substack.svg?raw';
+import xSvg from '../assets/icons/about/x.svg?raw';
 import productBuildingIcon from '../assets/icons/about/product-building.svg';
 import aiQaIcon from '../assets/icons/about/ai-qa.svg';
 import aiWorkflowIcon from '../assets/icons/about/ai-workflow.svg';
@@ -31,10 +31,10 @@ const ALL_SECTIONS: { id: SectionId; label: string; icon: IconName }[] = [
   { id: 'past', label: 'Experience', icon: 'time' },
 ];
 
-const SOCIALS: { label: string; brand: 'linkedin' | 'github' | 'substack'; svg: string }[] = [
+const SOCIALS: { label: string; brand: 'linkedin' | 'github' | 'x'; svg: string }[] = [
   { label: 'LinkedIn', brand: 'linkedin', svg: linkedinSvg },
   { label: 'GitHub', brand: 'github', svg: githubSvg },
-  { label: 'Substack', brand: 'substack', svg: substackSvg },
+  { label: 'X', brand: 'x', svg: xSvg },
 ];
 
 const FOCUS_ICONS: Record<FocusCardId, string> = {

@@ -255,7 +255,6 @@ export function createApp(opts = {}) {
           sameAs: [
             'https://www.linkedin.com/in/mennovg/',
             'https://github.com/zkMenno',
-            'https://substack.com/@zkmenno',
             'https://x.com/zkMenno',
           ],
           knowsAbout: [
