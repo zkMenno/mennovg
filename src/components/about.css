@@ -968,6 +968,14 @@
 }
 
 /* Product screenshots showcase: GardenLayer (laptop frame) + Dungeon Tracker (mobile frame) */
+.about__showcase-title {
+  margin: 36px 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--about-ink);
+}
+
 .about__showcase {
   display: grid;
   grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.85fr);
@@ -1090,6 +1098,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  transform: rotate(4deg); /* a slight tilt to the right, so the pair reads less static (Menno, 8 Dec) */
 }
 
 .about__phone-notch {
@@ -1107,6 +1116,50 @@
   overflow: hidden;
   background: #141c24;
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.about__laptop-screen,
+.about__phone-screen {
+  position: relative;
+}
+
+/* "Explore project" label over the screenshot on hover or keyboard focus */
+.about__device-hover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #fff;
+  background: rgba(20, 16, 12, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.about__device:hover .about__device-hover,
+.about__device:focus-visible .about__device-hover {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .about__device-hover {
+    display: none;
+  }
+}
+
+/* the same light button as the Portfolio cards' "Open slide deck"; the whole device is the real button */
+.about__device-btn {
+  pointer-events: none;
+}
+
+.about__device:hover .about__device-btn {
+  border-color: var(--about-sage);
+}
+
+.about__device:hover .about__work-arrow {
+  transform: translateX(3px);
 }
 
 .about__device-cap {
@@ -1247,7 +1300,7 @@
 }
 
 .about__footer-copy {
-  max-width: 48ch;
+  max-width: 64ch; /* the closing line fits on 2 lines on desktop (Menno, 8 Dec) */
 }
 
 .about__footer-title {

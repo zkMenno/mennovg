@@ -170,8 +170,8 @@ export const STATIONS: Record<StationId, StationData> = {
         id: 'ai-qa',
         title: 'QA & UX Reviewer',
         line: 'I test real user flows, AI outputs and edge cases, turning them into clear bug reports and UX feedback.\n\nNothing ships until it feels right and holds up in practice.',
-        proof: 'QA tester at 0G.ai, 50+ issues',
-        proofParts: ['QA tester at ', { label: '0G.ai', href: 'https://app.0g.ai' }, ', 50+ issues'],
+        proof: 'QA beta tester at 0G.ai, 50+ issues',
+        proofParts: ['QA beta tester at ', { label: '0G.ai', href: 'https://app.0g.ai' }, ', 50+ issues'],
       },
       {
         id: 'ai-workflow',

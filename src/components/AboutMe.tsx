@@ -515,7 +515,7 @@ export function AboutMe({
             <div className="about__footer-copy">
               <h3 className="about__footer-title">Want to build something together or look around the Studio?</h3>
               <p className="about__footer-line">
-                Always up for a chat about agentic product work, QA and UX reviews, or anything building toward a
+                Always up for a chat about agentic workflows, QA and UX design, or anything building toward a
                 Solarpunk future.
               </p>
             </div>
@@ -651,7 +651,10 @@ function FocusSection({
         })}
       </ul>
 
-      <div className="about__showcase" aria-label="Product screenshots">
+      <h4 className="about__showcase-title" id="about-recent-builds">
+        Recent builds
+      </h4>
+      <div className="about__showcase" aria-labelledby="about-recent-builds">
         <button
           type="button"
           className="about__device about__device--laptop"
@@ -662,6 +665,7 @@ function FocusSection({
             <span className="about__laptop-lid">
               <span className="about__laptop-cam" />
               <span className="about__laptop-screen">
+                <span className="about__device-hover">Explore project</span>
                 <img
                   src={glMapShot}
                   alt="GardenLayer permaculture map editor on desktop"
@@ -680,6 +684,10 @@ function FocusSection({
             <span className="about__device-name">GardenLayer</span>
             <span className="about__device-sub">Permaculture map editor</span>
           </span>
+          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
+            <span>Open slide deck</span>
+            <Icon name="arrow-right" size={16} className="about__work-arrow" />
+          </span>
         </button>
 
         <button
@@ -691,6 +699,7 @@ function FocusSection({
           <span className="about__phone-frame" aria-hidden="true">
             <span className="about__phone-notch" />
             <span className="about__phone-screen">
+              <span className="about__device-hover">Explore project</span>
               <img
                 src={dtSheetShot}
                 alt="Dungeon Tracker D&D Beyond character sheet on mobile"
@@ -704,6 +713,10 @@ function FocusSection({
           <span className="about__device-cap">
             <span className="about__device-name">Dungeon Tracker</span>
             <span className="about__device-sub">D&amp;D Beyond companion</span>
+          </span>
+          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
+            <span>Open slide deck</span>
+            <Icon name="arrow-right" size={16} className="about__work-arrow" />
           </span>
         </button>
       </div>
