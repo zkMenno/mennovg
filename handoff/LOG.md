@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Replace muddy olive --about-sage with crisp forest green
+- Swapped `--about-sage` in `src/components/about.css` from muddy olive `#445e3e` / `#a2cc98` to crisp forest green `#245c36` (light, 7.5:1 AAA contrast on `#faf8f4`) and `#7fcf9a` (dark), matching the `#2f7a3e` sprout brand hue on active nav pills (`Portfolio`, etc.), `Open slide deck` buttons, badges, and subtle dot-grid/rings.
+- Files touched: `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Inline Open slide deck buttons and 4-word captions in Recent builds showcase
 - Wrapped each showcase device caption and `Open slide deck` button in `.about__device-foot` (`src/components/AboutMe.tsx`, `src/components/about.css`) so the button sits inline to the right of the left-aligned title/subtitle on one row (widened phone column to `minmax(320px, 0.95fr)` so both devices stay single-row on desktop).
 - Updated showcase subtitles to crisp 4-word copy: `Plan your permaculture garden` (GardenLayer) and `Live D&D table companion` (Dungeon Tracker).

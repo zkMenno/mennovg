@@ -7,10 +7,10 @@
   --about-border: #ddd3c1;
   --about-ink: #2a221c;
   --about-ink-muted: #5c5148;
-  --about-sage: #445e3e;
+  --about-sage: #245c36;
   --about-sage-ink: #faf8f4;
   --about-signal: #2e5f75;
-  --about-grid-dot: rgba(68, 94, 62, 0.16);
+  --about-grid-dot: rgba(36, 92, 54, 0.14);
   --about-shadow: 0 2px 0 rgba(42, 34, 28, 0.06), 0 10px 26px rgba(42, 34, 28, 0.05);
   --about-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --about-max: 1180px;
@@ -32,10 +32,10 @@
   --about-border: #2c3947;
   --about-ink: #f4efe6;
   --about-ink-muted: #c9bfb0;
-  --about-sage: #a2cc98;
+  --about-sage: #7fcf9a;
   --about-sage-ink: #11161c;
   --about-signal: #85b6c8;
-  --about-grid-dot: rgba(162, 204, 152, 0.13);
+  --about-grid-dot: rgba(127, 207, 154, 0.13);
   --about-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 12px 28px rgba(0, 0, 0, 0.22);
 }
 
