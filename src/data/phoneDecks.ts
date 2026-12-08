@@ -380,7 +380,7 @@ const GL: PhoneDeckData = {
         {
           kind: 'quote',
           title: 'Why I built it',
-          text: "This project grew out of three problems I ran into on my own land:\n\n1. Deciding which trees and plants belonged where.\n2. Keeping a living plan that tracks harvests over time.\n3. Collaborating with my permaculture designer without emailing files back and forth.\n\nGardenLayer solves all three. I'm now exploring turning it into a real startup.",
+          text: "This project grew out of three problems I ran into on my own land:\n\n1. Deciding which trees and plants belonged where.\n2. Keeping a living plan that tracks harvests over time.\n3. Collaborating with my permaculture designer without emailing files back and forth.\n\nGardenLayer solves all three and is now in invite-only alpha with real gardeners and designers. It has also become my testing ground for shipping a full-stack product with AI agents.",
         },
         { kind: 'role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code.` },
       ],
