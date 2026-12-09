@@ -295,7 +295,7 @@ export const STATIONS: Record<StationId, StationData> = {
   dnd: {
     id: 'dnd',
     navLabel: 'Dungeon Tracker',
-    hoverVerb: 'Join the Campaign',
+    hoverVerb: 'Join the campaign',
     pinDescription: 'A side project that kept growing: an open-source D&D Beyond companion app, in public beta.',
     pinIcon: { kind: 'image', src: dtMark },
     pinBadge: { label: 'OPEN SOURCE', featured: true },

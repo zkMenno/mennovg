@@ -4,6 +4,9 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-09 | Claude | DT pin label sentence case
+- `hoverVerb` `Join the Campaign` -> `Join the campaign` (`src/data/stations.ts`) to match the other pins; also `AGENTS.md` and `scripts/mobile-audit/audit.mjs`.
+
 ## 2026-12-09 | Claude | White-screen fix, Portfolio intro line break, DT slide contrast + bullet
 - **White screen:** root cause is WebGL context loss (canvas blanks, HTML pins/HUD stay). `src/scene/StudioCanvas.tsx` now listens for `webglcontextlost`/`webglcontextrestored`, shows the static poster (`.boot-poster.world-fallback`) while lost, and remounts the Canvas on a fresh context (on restore, or after 3 s); a second loss drops to the low tier. Ignores the loss r3f fires when it disposes a retired Canvas. Logs `[world]` warnings. Verified with `WEBGL_lose_context` in headless Chrome: poster during loss, live scene back after.
 - **Portfolio intro:** `Open any project for its full slide deck.` starts on its own line (`<br />` in `AboutMe.tsx`).
