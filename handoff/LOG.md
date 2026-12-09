@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Enlarge Recent builds device caption text
+- Bumped `.about__device-name` from `1.12rem` to `1.45rem` and `.about__device-sub` from `0.76rem` to `0.94rem` (with `gap: 4px` on `.about__device-cap`) in `src/components/about.css` so the GardenLayer and Dungeon Tracker titles and subtitles above the devices are clearly readable and stay on one line on desktop.
+- Set mobile (`<= 768px`) overrides to `24px` for `.about__device-name` and `16px` for `.about__device-sub` to match the rest of the About Me mobile type scale.
+- Verified with `npm test` (8/8), `npm run build`, and headless Chromium screenshots at `1440x900` and `390x844`.
+- Files touched: `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Replace Me tags with bottom-right person icons everywhere
 - Removed all floating `Me` / `ME` pill tags from the 8 Build process WebP slides (`gl-{169,43}-{day,night}-3.webp` and `dt-{169,43}-{day,night}-3.webp`) and drew a crisp stroked person icon (no `'Me'` text) in the bottom-right corner of each of the 5 boxes per slide.
 - Updated `MeBadge` in `src/components/PhoneDeck.tsx` and `.pd-me` in `src/styles/phone-deck.css` to render only the person icon in the bottom-right corner of `.pd-card`, `.pd-chip`, and `.pd-step` boxes (with an inline icon in `.pd-role`), and removed unused `--pd-me-bg` / `--pd-me-text` CSS variables.
