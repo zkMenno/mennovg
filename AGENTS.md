@@ -7,9 +7,10 @@ The site is a Solarpunk maker Studio drawn as a paper-cutout scene. Visitors loo
 ## 1. Deploy & Release Rule (Pre-V1 Fast Lane)
 - **Active rule (Menno, 2 Dec 2026):** Until Menno explicitly says **V1 is done**, changes to `mennovg` may be pushed **directly to live on `https://menno.vg`** without waiting for his "merge" approval.
 - **How a live push works:**
-  1. Run `npm run build` in `zkMenno/mennovg` and confirm TypeScript + Vite succeed cleanly.
+  1. Run `npm run build` in `zkMenno/mennovg` and confirm TypeScript + Vite succeed cleanly, then `npm run smoke` (first time: `cd scripts/smoke && npm install`; needs Chrome). It must print `All smoke checks passed.`
   2. Commit and push to `zkMenno/mennovg` (`main`).
-  3. Copy `dist/*` into `zkMenno/AppInfra/caddy/mennovg/` without `.br`, `.zst`, or `.gz` sidecar files until `AppInfra` #241 is fixed (e.g. `find caddy/mennovg -regex '.*\.\(zst\|br\|gz\)$' -delete`), on a dated branch (e.g. `mennovg-<topic>-YYYY-MM-DD`), open a PR in `zkMenno/AppInfra`, wait for the `Deploy infra` PR check to pass, and merge it so `Deploy infra` deploys to the server.
+  3. Replace the contents of `zkMenno/AppInfra/caddy/mennovg/` with `dist/*` (delete files that are not in the new `dist`, so old hashed assets don't pile up), without `.br`, `.zst`, or `.gz` sidecar files until `AppInfra` #241 is fixed (e.g. `find caddy/mennovg -regex '.*\.\(zst\|br\|gz\)$' -delete`), on a dated branch (e.g. `mennovg-<topic>-YYYY-MM-DD`), open a PR in `zkMenno/AppInfra`, wait for the `Deploy infra` PR check to pass, and merge it so `Deploy infra` deploys to the server.
+  4. Check it is live: `curl -s https://menno.vg/version.json` shows the `mennovg` commit you built. The **Deploy lag check** workflow (`.github/workflows/deploy-lag.yml`, twice a day) fails and emails Menno when site changes on `main` are not live after 3 hours.
 - **Non-negotiable `AppInfra` guardrails (always apply, even in Pre-V1 fast lane):**
   - Only touch `caddy/mennovg/` (and `caddy/sites/mennovg.caddy` / `README.md` if headers change). Never touch `compose.yml`, databases, auth, secrets, or DNS without Menno's explicit approval.
   - If `caddy/sites/mennovg.caddy` or `AppInfra` config changes, run the independent `reviewer` checklist (`.claude/agents/reviewer.md`) before merging.
