@@ -933,6 +933,7 @@ export function App() {
               onInspectProp={handleInspectProp}
               onFirstFrame={handleSceneReady}
               onGroundsReady={handleGroundsReady}
+              sheetOpen={drawerStation !== null}
             />
           </Suspense>
         </SceneErrorBoundary>

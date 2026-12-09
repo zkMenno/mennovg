@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-09 | Claude | Hardening: smoke + a11y test, deploy-lag check, audit fixes
+- `scripts/smoke/smoke.mjs` (+ `npm run smoke`): layout, audio, keyboard, context-loss and axe checks at 320/360/390/1280; added to the AGENTS.md deploy steps.
+- `vite.config.ts` writes `dist/version.json`; `scripts/deploy-lag.mjs` + `.github/workflows/deploy-lag.yml` (07:17/15:17 UTC, seconds per run).
+- Fixes: `src/scene/safeCompile.ts` (context-loss-safe compile, used by `StudioCanvas` + `SceneWarmup`); pins `aria-describedby`; dialog `aside` -> `div`; 320 px Portfolio overflow (`minmax(0, 1fr)`); deck CTA mark hidden <= 340 px; render loop paused behind phone sheets (`sheetOpen` prop).
+- Lighthouse in this container is dominated by software WebGL (scores swing 29-45 mobile); FCP ~3.4 s, LCP ~4.2 s, CLS 0.001, A11y 100.
+
 ## 2026-12-09 | Claude | Mobile pass: phone sheets, sound off, About + deck tidy
 - Sound: `readSoundMode()` falls back to `off` (was `auto`), so nothing plays until the visitor opts in.
 - Phone sheet (`src/styles/phone-sheet.css`, imported from `DetailDrawer.tsx`): ≤ 640 px drops the tablet bezel/frame for About Me and decks; the close X is pinned into the top row.
