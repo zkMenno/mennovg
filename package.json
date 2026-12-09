@@ -8,9 +8,7 @@
     "build": "tsc && vite build",
     "build:single": "SINGLEFILE=1 vite build --outDir dist-single",
     "preview": "vite preview",
-    "test": "node --test server/*.test.mjs",
-    "start": "node server/index.mjs",
-    "admin:totp-init": "node server/totp-setup.mjs",
+    "test": "npm run smoke",
     "smoke": "node scripts/smoke/smoke.mjs dist"
   },
   "dependencies": {

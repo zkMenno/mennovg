@@ -14,35 +14,21 @@ The scene opens inside the Studio with four interactive stations (three project 
 ```bash
 npm install
 npm run dev
-npm test        # admin server auth checks (TOTP, session, client IP), node:test, no deps
+npm run build
+npm test        # = npm run smoke: headless Chrome checks of dist/ (first time: cd scripts/smoke && npm install)
 ```
 
 ## Updating personal details & project cards
 
 Edit [`src/data/stations.ts`](src/data/stations.ts) for station details, links and camera angles, [`src/data/decks.ts`](src/data/decks.ts) for the project slide decks, and [`src/data/contact.ts`](src/data/contact.ts) for contact links. To self-host the resume, drop the PDF into `public/resume.pdf` and point the Resume link in `src/data/contact.ts` to `/resume.pdf`.
 
-## Production build & VPS deploy
+## Production build & deploy
 
 ```bash
-npm run build         # Outputs static files to dist/
-docker build -t mennovg .
-docker run -p 8080:80 mennovg
+npm run build         # Outputs static files to dist/ (plus dist/version.json with the commit)
+npm test              # Smoke + accessibility checks on dist/
 ```
 
-Because the site is 100% static HTML/JS/CSS, it is served directly by Caddy on `menno.vg` via `zkMenno/AppInfra` (`caddy/mennovg/`). See [AGENTS.md](AGENTS.md) for standing project and deploy rules.
+The site is 100% static HTML/JS/CSS, served directly by Caddy on `menno.vg` via `zkMenno/AppInfra` (`caddy/mennovg/`). See [AGENTS.md](AGENTS.md) for standing project and deploy rules.
 
-## Admin server (optional, not live)
-
-`server/index.mjs` (`npm start`) serves `dist/` plus the `/api/*` admin endpoints (TOTP login, content overrides, PNG uploads). It is not running on `menno.vg` today; Caddy serves the static build and `/api/*` answers 503.
-
-Environment variables:
-
-| Variable | Purpose |
-| --- | --- |
-| `ADMIN_TOTP_SECRET` | Base32 TOTP secret (`npm run admin:totp-init` creates one). |
-| `ADMIN_SESSION_SECRET` | HMAC key for the session cookie. |
-| `PORT` | Listen port (default 3000). |
-
-Login rate limiting (`server/client-ip.mjs`) trusts `X-Forwarded-For` (last entry) only when the request comes from a private address (Caddy on the Docker network); direct requests use the socket address.
-
-Tests (no extra dependencies, `node:test`): `npm test`.
+The `/admin` inline CMS (TOTP login, content overrides, uploads) and its Node server were removed on 9 Dec 2026 because they were never deployed. They are in git history before that date if they are ever needed again.
