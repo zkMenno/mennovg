@@ -481,6 +481,36 @@ export function App() {
     return () => window.removeEventListener('resize', onResize);
   }, [propToast, positionPropToast]);
 
+  // Click/tap anywhere outside an open prop toast to close it (like normal popups), ignoring camera drags.
+  useEffect(() => {
+    if (!propToast || propToast.closing) return;
+    let downPos: { x: number; y: number } | null = null;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (target instanceof Node && propToastRef.current?.contains(target)) {
+        downPos = null;
+        return;
+      }
+      downPos = { x: e.clientX, y: e.clientY };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!downPos) return;
+      const dx = e.clientX - downPos.x;
+      const dy = e.clientY - downPos.y;
+      downPos = null;
+      if (Math.hypot(dx, dy) > 8) return;
+      const target = e.target;
+      if (target instanceof Node && propToastRef.current?.contains(target)) return;
+      closePropToast();
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointerup', onPointerUp, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
+    };
+  }, [propToast, closePropToast]);
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);

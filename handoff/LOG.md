@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Compact carport dashboard close button and click-outside dismiss for prop toasts
+- Moved `.ev-badge__close` inline into `.ev-badge__row` in `src/scene/SolarpunkProperty.tsx` and styled it as a `22px` visible circle with a `40px` invisible hit area (`::after { inset: -9px }`) and roomier card padding (`11px 14px`) in `src/index.css` so it no longer overlaps `+5.2 kW` or `5.2 kW`.
+- Added capture-phase `pointerdown` / `pointerup` outside-click listeners (ignoring camera drags >8 px) to both open prop toasts (`src/App.tsx`) and the carport dashboard (`src/scene/SolarpunkProperty.tsx`) so clicking anywhere outside closes them like normal popups.
+- Verified with `npm test` (8/8) and `npm run build`.
+- Files touched: `src/scene/SolarpunkProperty.tsx`, `src/index.css`, `src/App.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Rename 3D Studio wording to Builder Studio everywhere
 - Replaced all user-facing `3D Studio` / `Explore Studio in 3D` wording in `src/components/AboutMe.tsx` with `Builder Studio` (`Explore my Builder Studio`, `Builder Studio`, `Explore Builder Studio`, `Loading Builder Studio...`).
 - Updated metadata descriptions and image alt text in `index.html`, `server/index.mjs`, and `public/site.webmanifest` from `3D studio` to `builder studio`.
