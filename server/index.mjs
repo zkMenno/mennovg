@@ -237,7 +237,7 @@ export function createApp(opts = {}) {
       : safeHttpUrl(seo.ogImageUrl, 'https://menno.vg/og-image.jpg?v=13');
     const ogImageType = ogImageUrl.toLowerCase().includes('.png') ? 'image/png' : 'image/jpeg';
     const ogImageAlt =
-      'Menno van Ginkel. Agentic workflows. Human judgement. Illustrated 3D studio with Menno at his desk.';
+      'Menno van Ginkel. Agentic workflows. Human judgement. Illustrated builder studio with Menno at his desk.';
 
     const me = (content.stations && content.stations.me) || {};
     const jsonLd = {

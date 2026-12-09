@@ -400,7 +400,7 @@ export function AboutMe({
                       onClick={onClose}
                       disabled={!studioReady}
                     >
-                      <span>{studioReady ? 'Explore Studio in 3D' : `Loading 3D Studio (${Math.round(studioProgress)}%)`}</span>
+                      <span>{studioReady ? 'Explore Builder Studio' : `Loading Builder Studio (${Math.round(studioProgress)}%)`}</span>
                       {studioReady && <Icon name="arrow-right" size={16} className="about__work-arrow" />}
                     </button>
                   </div>
@@ -566,11 +566,11 @@ function StudioButton({
       <span className="about__btn-label">
         {studioReady
           ? compact
-            ? '3D Studio'
-            : 'Explore my 3D Studio'
+            ? 'Builder Studio'
+            : 'Explore my Builder Studio'
           : compact
-            ? '3D Studio'
-            : 'Loading 3D Studio...'}
+            ? 'Builder Studio'
+            : 'Loading Builder Studio...'}
       </span>
       {studioReady ? (
         <Icon name="arrow-right" size={compact ? 15 : 18} className="about__btn-trail" />
