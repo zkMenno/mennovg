@@ -248,14 +248,6 @@ export function AboutMe({
               </div>
 
               <div className="about__links-row" aria-label="Links and profiles">
-                {resume && (
-                  <a className="about__chip about__chip--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
-                    <Icon name="cv" size={18} />
-                    <span>Resume</span>
-                    <span className="sr-only"> (opens in new tab)</span>
-                    <Icon name="external" size={14} className="about__chip-ext" />
-                  </a>
-                )}
                 {socials.map((s) => (
                   <a
                     key={s.label}
@@ -263,10 +255,10 @@ export function AboutMe({
                     href={s.link!.href}
                     target="_blank"
                     rel="noreferrer noopener"
+                    aria-label={`${s.label} (opens in new tab)`}
                   >
                     <span className="about__social-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: s.svg }} />
-                    <span>{s.label}</span>
-                    <span className="sr-only"> (opens in new tab)</span>
+                    <span className="about__social-label">{s.label}</span>
                   </a>
                 ))}
               </div>
@@ -298,6 +290,14 @@ export function AboutMe({
                     </span>
                     <span className="about__portrait-role">AI-Native Product Builder | QA &amp; UX Reviewer</span>
                   </div>
+                  {resume && (
+                    <a className="about__chip about__chip--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
+                      <Icon name="cv" size={18} />
+                      <span>Resume</span>
+                      <span className="sr-only"> (opens in new tab)</span>
+                      <Icon name="external" size={14} className="about__chip-ext" />
+                    </a>
+                  )}
                 </figcaption>
               </figure>
             </div>
@@ -360,7 +360,7 @@ export function AboutMe({
                         className="about__work-btn"
                         onClick={() => onNavigateStation?.(data.id)}
                       >
-                        <span>Open slide deck</span>
+                        <span>Open deck</span>
                         <Icon name="arrow-right" size={16} className="about__work-arrow" />
                       </button>
                       {primaryHref && (
@@ -424,7 +424,7 @@ export function AboutMe({
                     className="about__work-btn about__work-btn--ghost"
                     onClick={() => onNavigateStation?.('ev')}
                   >
-                    <span>Open slide deck</span>
+                    <span>Open deck</span>
                     <Icon name="arrow-right" size={16} className="about__work-arrow" />
                   </button>
                 </div>
@@ -687,7 +687,7 @@ function FocusSection({
             </span>
           </span>
           <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-            <span>Open slide deck</span>
+            <span>Open deck</span>
             <Icon name="arrow-right" size={16} className="about__work-arrow" />
           </span>
         </button>
@@ -717,7 +717,7 @@ function FocusSection({
             </span>
           </span>
           <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-            <span>Open slide deck</span>
+            <span>Open deck</span>
             <Icon name="arrow-right" size={16} className="about__work-arrow" />
           </span>
         </button>

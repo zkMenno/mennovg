@@ -549,6 +549,7 @@
 
 .about__portrait-cap {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -643,13 +644,13 @@
 .about__portfolio-main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 22px;
 }
 
 .about__portfolio-secondary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 22px;
 }
 
 .about__work {
@@ -1411,13 +1412,13 @@
     padding: 10px 16px;
   }
 
-  .about__brand {
+  /* Phones: no section nav (Menno, 9 Dec); brand left, Studio right, the sheet's close X after it. */
+  .about__nav {
     display: none;
   }
 
-  .about__nav {
-    justify-content: flex-start;
-    gap: 6px;
+  .about__brand {
+    display: inline-flex;
   }
 
   .about__btn--studio-compact {
@@ -1431,6 +1432,10 @@
 
   .about__btn--studio-compact .about__btn-pct {
     font-size: 15px;
+  }
+
+  .about__btn--studio-compact .about__btn-trail {
+    display: none;
   }
 
   .about__nav-link {
@@ -1481,8 +1486,16 @@
     flex: 0 0 auto;
   }
 
+  /* Socials on one row under Get in touch. */
   .about__links-row {
+    flex-wrap: nowrap;
     gap: 8px;
+  }
+
+  .about__links-row .about__chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-inline: 12px;
   }
 
   .about__chip {
@@ -1496,7 +1509,7 @@
   }
 
   .about__portrait-frame {
-    aspect-ratio: 4 / 3.4;
+    aspect-ratio: 4 / 3;
   }
 
   .about__portrait-role {
@@ -1518,6 +1531,20 @@
   .about__portfolio-main,
   .about__portfolio-secondary {
     grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .about__portfolio-secondary {
+    margin-top: 16px;
+  }
+
+  /* "Open deck" and the live link share one row. */
+  .about__work-actions {
+    flex-wrap: nowrap;
+  }
+
+  .about__work-ext {
+    min-width: 0;
   }
 
   .about__work-badge {
@@ -1557,12 +1584,18 @@
 
   .about__showcase {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 40px;
     padding: 20px 16px 18px;
   }
 
   .about__phone-frame {
     max-width: 220px;
+  }
+
+  /* Clear break between the two recent builds. */
+  .about__device--phone {
+    padding-top: 40px;
+    border-top: 1px dashed var(--about-border);
   }
 
   .about__device-name {
@@ -1614,5 +1647,25 @@
 
   .about__body {
     padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Small phones: deck button and live link stay on one row. */
+@container about (max-width: 380px) {
+  .about__work-btn,
+  .about__work-ext {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .about__work-actions {
+    gap: 8px;
+  }
+}
+
+/* Very narrow phones: socials drop to icons (the links keep their aria-label). */
+@container about (max-width: 359px) {
+  .about__social-label {
+    display: none;
   }
 }

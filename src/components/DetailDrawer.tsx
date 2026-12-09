@@ -9,6 +9,7 @@ import glMark from '../assets/pins/gardenlayer-mark.webp';
 import evMark from '../assets/logos/ev-shortlist-mark.svg';
 import { Icon } from './Icon';
 import { useDialogFocusTrap } from './useDialogFocusTrap';
+import '../styles/phone-sheet.css';
 
 interface DetailDrawerProps {
   stationId: StationId | null;

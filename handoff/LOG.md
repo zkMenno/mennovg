@@ -4,6 +4,14 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-09 | Claude | Mobile pass: phone sheets, sound off, About + deck tidy
+- Sound: `readSoundMode()` falls back to `off` (was `auto`), so nothing plays until the visitor opts in.
+- Phone sheet (`src/styles/phone-sheet.css`, imported from `DetailDrawer.tsx`): ≤ 640 px drops the tablet bezel/frame for About Me and decks; the close X is pinned into the top row.
+- About Me (phones): no section nav, brand + Builder Studio + X topbar; Resume chip moved into the portrait card (all widths); socials `nowrap` (labels hidden < 360 px, `aria-label` kept); `Open slide deck` -> `Open deck`; card/showcase spacing up (36/40 px, dashed divider before Dungeon Tracker); portrait 4:3.
+- PhoneDeck: one-row footer (CTA + 48-50 px GitHub icon button with `aria-label`), absolutely placed and hidden on scroll-down (`pd-cta--hidden`, back on scroll-up/end/slide change); tabs 40 px / 15 px.
+- HUD: phone menu in the header (`hud-actions--compact`, 48 px), dock = Get in touch only, toast offset + touch hint moved; `.scene-pin__desc` 16/17 px, darker ink.
+- Checked: `npm test`, `npm run build`, headless Chrome screenshots at 360, 390 and 1280 px (desktop frame and nav unchanged), no page errors.
+
 ## 2026-12-09 | Claude | DT pin label sentence case
 - `hoverVerb` `Join the Campaign` -> `Join the campaign` (`src/data/stations.ts`) to match the other pins; also `AGENTS.md` and `scripts/mobile-audit/audit.mjs`.
 
