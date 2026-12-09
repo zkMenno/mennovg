@@ -1190,13 +1190,13 @@
 /* === AI Journey timeline === */
 .about .ai-timeline__intro,
 .about .ai-timeline__text {
-  max-width: 70ch;
   font-size: 1.08rem;
   line-height: 1.55;
   color: var(--about-ink);
 }
 
 .about .ai-timeline__intro {
+  max-width: 70ch;
   margin: 0;
   color: var(--about-ink-muted);
 }
