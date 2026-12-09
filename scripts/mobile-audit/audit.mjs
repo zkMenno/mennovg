@@ -403,7 +403,7 @@ try {
       await wait(1500);
       await shot(`${n}-closed`);
     };
-    for (const [needle, n] of [['Join the Campaign', '07-project'], ['Talk to Menno', '08-about']]) {
+    for (const [needle, n] of [['Join the campaign', '07-project'], ['Talk to Menno', '08-about']]) {
       try {
         await openPin(needle, n);
       } catch (e) {
