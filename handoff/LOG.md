@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-09 | Claude | Removed the /admin CMS
+- Menno: not using it, can rebuild from history. Deleted `src/admin/` (AdminOverlay, InlineEditable, admin.css), `server/` (Node server, TOTP, tests), `Dockerfile`, `.github/workflows/build-image.yml`.
+- `src/data/contentStore.tsx` is now a static `useContent()` returning `STATIONS`; `ContentProvider` and the inline editing wrappers in `AboutMe.tsx` are gone.
+- `npm test` = `npm run smoke`. README/AGENTS/STATUS updated. Not touched: the unused `mennovg` service and `/api`/`/admin` routes in AppInfra (needs Menno's OK + reviewer).
+
 ## 2026-12-09 | Claude | Hardening: smoke + a11y test, deploy-lag check, audit fixes
 - `scripts/smoke/smoke.mjs` (+ `npm run smoke`): layout, audio, keyboard, context-loss and axe checks at 320/360/390/1280; added to the AGENTS.md deploy steps.
 - `vite.config.ts` writes `dist/version.json`; `scripts/deploy-lag.mjs` + `.github/workflows/deploy-lag.yml` (07:17/15:17 UTC, seconds per run).

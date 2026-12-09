@@ -2,7 +2,6 @@ import { KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from
 import { FocusCardId, StationData, StationId } from '../data/stations';
 import { CONTACT_LINKS } from '../data/contact';
 import { useContent } from '../data/contentStore';
-import { InlineEditable } from '../admin/InlineEditable';
 import { Icon, IconName } from './Icon';
 import githubSvg from '../assets/icons/about/github.svg?raw';
 import linkedinSvg from '../assets/icons/about/linkedin.svg?raw';
@@ -64,7 +63,7 @@ export function AboutMe({
   studioReady?: boolean;
   studioProgress?: number;
 }) {
-  const { stations, updateStation } = useContent();
+  const { stations } = useContent();
   const hasTimeline = (station.timeline ?? []).length > 0;
   const hasExperience = (station.experience ?? []).length > 0;
   const sections = useMemo(
@@ -280,13 +279,7 @@ export function AboutMe({
                 <figcaption className="about__portrait-cap">
                   <div className="about__portrait-meta">
                     <span className="about__portrait-name">
-                      <InlineEditable
-                        value={station.title}
-                        label="Edit name"
-                        onSave={(v) => updateStation(station.id, { title: v })}
-                      >
-                        {station.title}
-                      </InlineEditable>
+                      {station.title}
                     </span>
                     <span className="about__portrait-role">AI-Native Product Builder | QA &amp; UX Reviewer</span>
                   </div>
@@ -449,13 +442,7 @@ export function AboutMe({
                 </h3>
               </div>
               <p className="about__section-lead">
-                <InlineEditable
-                  value={station.subtitle}
-                  label="Edit subtitle"
-                  onSave={(v) => updateStation(station.id, { subtitle: v })}
-                >
-                  {station.subtitle}
-                </InlineEditable>
+                {station.subtitle}
               </p>
             </div>
             <FocusSection station={station} onNavigateStation={onNavigateStation} />
@@ -757,20 +744,12 @@ function PastSection({ station }: { station: StationData }) {
 }
 
 function TimelineSection({ station }: { station: StationData }) {
-  const { updateStation } = useContent();
   const timeline = station.timeline ?? [];
   return (
     <>
       {station.timelineIntro && (
         <p className="ai-timeline__intro">
-          <InlineEditable
-            value={station.timelineIntro}
-            multiline
-            label="Edit timeline intro"
-            onSave={(v) => updateStation(station.id, { timelineIntro: v })}
-          >
-            {station.timelineIntro}
-          </InlineEditable>
+          {station.timelineIntro}
         </p>
       )}
       <ol className="ai-timeline">
@@ -783,19 +762,7 @@ function TimelineSection({ station }: { station: StationData }) {
             <span className="ai-timeline__rail" aria-hidden="true">
               <span className="ai-timeline__dot" />
             </span>
-            <span className="ai-timeline__text">
-              <InlineEditable
-                value={entry.text}
-                multiline
-                label={`Edit timeline ${entry.date}`}
-                onSave={(v) => {
-                  const copy = timeline.map((t, i) => (i === idx ? { ...t, text: v } : t));
-                  return updateStation(station.id, { timeline: copy });
-                }}
-              >
-                {entry.text}
-              </InlineEditable>
-            </span>
+            <span className="ai-timeline__text">{entry.text}</span>
           </li>
         ))}
       </ol>

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Hud, THEME_ORDER } from './components/Hud';
 import { CloseButton } from './components/CloseButton';
-import { useContent } from './data/contentStore';
 import {
   CYCLE_SECONDS,
   INITIAL_THEME,
@@ -29,7 +28,6 @@ const PROP_TOAST_EXIT_MS = 150;
 
 import { DetailDrawer } from './components/DetailDrawer';
 
-const AdminOverlay = lazy(() => import('./admin/AdminOverlay').then((m) => ({ default: m.AdminOverlay })));
 
 // T-036: three.js, the 3D scene and its helpers live in their own chunk. The fetch starts the
 // moment this module runs (in parallel with the poster), so the shell and HUD never wait for it.
@@ -50,17 +48,6 @@ const POSTER_CAPTURE =
 const INITIAL_VIEW: ViewMode = 'overview';
 /** Poster -> canvas crossfade; must match .boot-loader transition in index.html. */
 const POSTER_FADE_MS = 300;
-
-/** Admin UI only loads for a signed-in admin or the /admin login. */
-function LazyAdmin() {
-  const { isAdmin, showLoginModal } = useContent();
-  if (!isAdmin && !showLoginModal) return null;
-  return (
-    <Suspense fallback={null}>
-      <AdminOverlay />
-    </Suspense>
-  );
-}
 
 /**
  * `text-wrap: balance` shortens the lines but never shrinks the box, so a balanced 2-line
@@ -997,7 +984,6 @@ export function App() {
         </Suspense>
       )}
 
-      <LazyAdmin />
     </main>
   );
 }
