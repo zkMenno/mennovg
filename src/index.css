@@ -3535,3 +3535,9 @@ body {
     padding: 6px 14px 6px 10px;
   }
 }
+
+/* Static poster over a blank canvas while the WebGL context is lost or rebuilding (StudioCanvas). */
+.world-fallback {
+  z-index: 1;
+  pointer-events: none;
+}

@@ -134,8 +134,66 @@ export default function StudioCanvas({
     if (groundsReady) onGroundsReady();
   }, [groundsReady, onGroundsReady]);
 
+  // WebGL context loss (GPU reset, driver hiccup, VRAM pressure after the tab sat in the background)
+  // blanks the canvas while the HTML pins and HUD stay up: the "white screen". Show the static poster
+  // instead, then remount the Canvas on a fresh context (three's in-place restore leaves render
+  // targets and postprocessing broken). A second loss also drops to the low quality tier.
+  const [contextGen, setContextGen] = useState(0);
+  const [contextLost, setContextLost] = useState(false);
+  const lossCount = useRef(0);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const tierRef = useRef(qualityTier);
+  tierRef.current = qualityTier;
+  const onTierChange = sceneProps.onQualityTierChange;
+  const handleCreated = useCallback(
+    ({ gl }: { gl: THREE.WebGLRenderer }) => {
+      const canvas = gl.domElement;
+      let remountTimer = 0;
+      // r3f calls forceContextLoss when it disposes a Canvas: ignore events from a retired one.
+      let retired = false;
+      const remount = () => {
+        if (retired || !alive.current) return;
+        retired = true;
+        window.clearTimeout(remountTimer);
+        setCompiled(false);
+        setContextGen((g) => g + 1);
+      };
+      canvas.addEventListener('webglcontextlost', (e) => {
+        if (retired || !alive.current) return;
+        e.preventDefault();
+        lossCount.current += 1;
+        console.warn(`[world] WebGL context lost (#${lossCount.current}), showing poster`);
+        setContextLost(true);
+        if (lossCount.current >= 2 && tierRef.current !== 'low') onTierChange('low');
+        // No restore event within 3 s: build a new context anyway.
+        remountTimer = window.setTimeout(remount, 3000);
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        console.warn('[world] WebGL context restored, remounting scene');
+        remount();
+      });
+    },
+    [onTierChange],
+  );
+
+  const sceneEvening = sceneProps.evening;
+
   return (
+    <>
+    {contextLost && (
+      <div className={sceneEvening ? 'poster-dark' : undefined} aria-hidden="true">
+        <div className="boot-poster world-fallback" />
+      </div>
+    )}
     <Canvas
+      key={contextGen}
+      onCreated={handleCreated}
       // Nothing is drawn until FirstFrameGate has compiled the shaders.
       frameloop={frameloop}
       shadows="soft"
@@ -164,9 +222,11 @@ export default function StudioCanvas({
         onCompiled={handleCompiled}
         onFirstFrame={() => {
           setFirstFrameDone(true);
+          setContextLost(false);
           onFirstFrame();
         }}
       />
     </Canvas>
+    </>
   );
 }

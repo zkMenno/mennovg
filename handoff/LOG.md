@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-09 | Claude | White-screen fix, Portfolio intro line break, DT slide contrast + bullet
+- **White screen:** root cause is WebGL context loss (canvas blanks, HTML pins/HUD stay). `src/scene/StudioCanvas.tsx` now listens for `webglcontextlost`/`webglcontextrestored`, shows the static poster (`.boot-poster.world-fallback`) while lost, and remounts the Canvas on a fresh context (on restore, or after 3 s); a second loss drops to the low tier. Ignores the loss r3f fires when it disposes a retired Canvas. Logs `[world]` warnings. Verified with `WEBGL_lose_context` in headless Chrome: poster during loss, live scene back after.
+- **Portfolio intro:** `Open any project for its full slide deck.` starts on its own line (`<br />` in `AboutMe.tsx`).
+- **DT slides:** white text on the dark-gold (`#83580D`) pills on Day frames (Overview `Public beta`, Timeline `Now` milestone, Design `Light`, also Night Design `Light`), about 6.2:1; Character sheet bullet now `8 looks, light and dark, matching dice` (one line), also in `phoneDecks.ts`. Same edits made in Figma (`YW7SgtMdRKfDmxVHpqp2jM`).
+- **Deviation:** the DT Figma frames are older than the shipped WebPs (Why I built it, subtitle, Design step cards, gold top bar), so only the changed regions were patched into the existing WebPs instead of a full re-export. Slide 3 (Build process) not re-exported. Bring Figma back in sync before the next full DT export.
+- Files touched: `src/scene/StudioCanvas.tsx`, `src/index.css`, `src/components/AboutMe.tsx`, `src/data/phoneDecks.ts`, `src/assets/slides/dt-{169,43}-{day,night}-{1,4}.webp`, `dt-{169,43}-day-2.webp`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Compact carport dashboard close button and click-outside dismiss for prop toasts
 - Moved `.ev-badge__close` inline into `.ev-badge__row` in `src/scene/SolarpunkProperty.tsx` and styled it as a `22px` visible circle with a `40px` invisible hit area (`::after { inset: -9px }`) and roomier card padding (`11px 14px`) in `src/index.css` so it no longer overlaps `+5.2 kW` or `5.2 kW`.
 - Added capture-phase `pointerdown` / `pointerup` outside-click listeners (ignoring camera drags >8 px) to both open prop toasts (`src/App.tsx`) and the carport dashboard (`src/scene/SolarpunkProperty.tsx`) so clicking anywhere outside closes them like normal popups.
