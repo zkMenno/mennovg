@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Move Recent builds titles above devices and buttons below
+- Moved `.about__device-cap` (title + subtitle) above each device screenshot in `src/components/AboutMe.tsx`, keeping `Open slide deck` buttons centered below each device.
+- Updated `.about__showcase` (`align-items: stretch`, `1.85fr / 0.85fr`) and `.about__device` (`height: 100%; justify-content: space-between`) in `src/components/about.css` so titles align across the top and buttons align across the bottom, and removed unused `.about__device-foot`.
+- Files touched: `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Swap phone screenshot to Dungeon Tracker nat 20 roll and set 3deg tilt
 - Converted `Dungeon_Tracker_nat20_roll_iPhone.png` to `src/assets/screenshots/dungeontracker-sheet.webp` (`473x1024`, 52 KB WebP) and updated `<img>` dimensions and alt text in `src/components/AboutMe.tsx`.
 - Set `.about__phone-frame` to `transform: rotate(3deg)` and `max-width: 186px`, and matched `.about__phone-screen` to `aspect-ratio: 473 / 1024` in `src/components/about.css` so the full roll card displays unclipped.
