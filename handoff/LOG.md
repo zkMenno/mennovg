@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Swap phone screenshot to Dungeon Tracker nat 20 roll and set 3deg tilt
+- Converted `Dungeon_Tracker_nat20_roll_iPhone.png` to `src/assets/screenshots/dungeontracker-sheet.webp` (`473x1024`, 52 KB WebP) and updated `<img>` dimensions and alt text in `src/components/AboutMe.tsx`.
+- Set `.about__phone-frame` to `transform: rotate(3deg)` and `max-width: 186px`, and matched `.about__phone-screen` to `aspect-ratio: 473 / 1024` in `src/components/about.css` so the full roll card displays unclipped.
+- Files touched: `src/assets/screenshots/dungeontracker-sheet.webp`, `src/components/AboutMe.tsx`, `src/components/about.css`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Update Dungeon Tracker showcase subtitle to D&D Beyond companion app
 - Updated the Dungeon Tracker `Recent builds` showcase subtitle in `src/components/AboutMe.tsx` to `D&D Beyond companion app`.
 - Files touched: `src/components/AboutMe.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
