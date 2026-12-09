@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "node --test server/*.test.mjs",
     "start": "node server/index.mjs",
-    "admin:totp-init": "node server/totp-setup.mjs"
+    "admin:totp-init": "node server/totp-setup.mjs",
+    "smoke": "node scripts/smoke/smoke.mjs dist"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",

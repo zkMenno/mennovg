@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import zlib from 'node:zlib';
@@ -58,9 +59,36 @@ function precompress(): Plugin {
   };
 }
 
+/**
+ * Writes dist/version.json ({ sha, builtAt }) so the deploy-lag check can tell which mennovg
+ * commit is live (9 Dec: a fix sat unshipped on main for hours without anyone noticing).
+ */
+function versionStamp(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'mennovg-version',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      let sha = process.env.GITHUB_SHA || 'unknown';
+      try {
+        sha = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+      } catch {
+        /* not a git checkout: keep the fallback */
+      }
+      writeFileSync(join(outDir, 'version.json'), `${JSON.stringify({ sha, builtAt: new Date().toISOString() })}\n`);
+    },
+  };
+}
+
 export default defineConfig({
   assetsInclude: ['**/*.glb'],
-  plugins: [react(), ...(isSingleFile ? [viteSingleFile()] : enablePrecompress ? [precompress()] : [])],
+  plugins: [
+    react(),
+    ...(isSingleFile ? [viteSingleFile()] : [versionStamp(), ...(enablePrecompress ? [precompress()] : [])]),
+  ],
   build: {
     target: 'es2020',
     // Fonts must ship as files: CSP font-src 'self' blocks data: URIs (T-028 #47).
