@@ -224,11 +224,8 @@ export function StationWrapper({
               }`}
               data-pin={id}
               aria-expanded={compact ? expanded : undefined}
-              aria-label={
-                station.pinBadge
-                  ? `${station.hoverVerb} ${station.pinBadge.label}: ${station.pinDescription}`
-                  : `${station.hoverVerb}: ${station.pinDescription}`
-              }
+              // Name = the visible text (verb + badge); the description is announced as a hint.
+              aria-describedby={`pin-desc-${id}`}
               onClick={(e) => {
                 e.stopPropagation();
                 // Phones (T-038 #100): first tap expands the compact pin, second tap opens it.
@@ -256,7 +253,7 @@ export function StationWrapper({
             >
               <span className="scene-pin__row">
                 <PinIcon icon={station.pinIcon} />
-                <span className="scene-pin__text">{station.hoverVerb}</span>
+                <span className="scene-pin__text">{station.hoverVerb}</span>{' '}
                 {station.pinBadge && (
                   <span
                     className={`scene-pin__badge ${
@@ -272,7 +269,7 @@ export function StationWrapper({
               </span>
               <span className="scene-pin__more" aria-hidden={expanded ? undefined : true}>
                 <span className="scene-pin__more-inner">
-                  <span className="scene-pin__desc">{station.pinDescription}</span>
+                  <span className="scene-pin__desc" id={`pin-desc-${id}`}>{station.pinDescription}</span>
                   <span className="scene-pin__open">
                     <span>{id === 'me' ? 'Open About me' : 'Open project'}</span>
                     <span className="scene-pin__open-arrow" aria-hidden="true">→</span>

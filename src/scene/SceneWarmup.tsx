@@ -11,6 +11,7 @@ import {
 import { highlightableMeshes, hoverHullMaterial, prewarmHulls } from './HoverHighlighter';
 import { sceneBus } from './sceneBus';
 import { PERF_PROBE } from './PerfProbe';
+import { safeCompileAsync } from './safeCompile';
 
 /**
  * T-011: moves one-off GPU work out of interaction frames and into idle time, so pan, zoom,
@@ -99,7 +100,7 @@ function compileHidden(
   try {
     // The traversal and program creation happen synchronously inside this call; only the wait
     // for KHR_parallel_shader_compile is async. No frame renders before the flags are restored.
-    return gl.compileAsync(scene, camera).catch(() => undefined);
+    return safeCompileAsync(gl, scene, camera);
   } finally {
     for (const o of extra) scene.remove(o);
     for (const l of lightsShown) l.visible = true;

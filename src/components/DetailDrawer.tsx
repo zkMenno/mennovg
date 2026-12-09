@@ -53,7 +53,7 @@ export function DetailDrawer({
     return idx >= 0 ? idx : 0;
   };
   const [slide, setSlide] = useState(resolveSlide);
-  const modalRef = useRef<HTMLElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   // Mount in the closed pose, then flip to open on the next frame so the entrance actually
   // transitions. CSS transitions reverse from wherever they are, so open/close is interruptible.
   const [entered, setEntered] = useState(false);
@@ -91,7 +91,7 @@ export function DetailDrawer({
       aria-hidden={!shown}
       onClick={onClose}
     >
-      <aside
+      <div
         ref={modalRef}
         className={`tablet-modal tablet-modal--wide ${deck ? 'tablet-modal--deck' : ''} ${shown ? 'tablet-modal--open' : ''}`}
         style={modalStyle}
@@ -153,7 +153,7 @@ export function DetailDrawer({
             )}
           </div>
         )}
-      </aside>
+      </div>
     </div>
   );
 }

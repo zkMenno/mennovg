@@ -6,6 +6,7 @@ import { LivingRoomScene } from './LivingRoomScene';
 import { QualityTier, tierDpr } from './qualityTier';
 import { PerfProbe } from './PerfProbe';
 import type { SceneIconName } from '../components/SceneIcon';
+import { safeCompileAsync } from './safeCompile';
 
 // Re-exported so the app shell reads it from this lazily loaded chunk (WalkingMenno pulls in three.js).
 export { nearestInteractable } from './WalkingMenno';
@@ -61,12 +62,7 @@ function FirstFrameGate({
       performance.mark('studio:compiled');
       if (!cancelled) onCompiled();
     };
-    const compile = (gl as THREE.WebGLRenderer & { compileAsync?: THREE.WebGLRenderer['compileAsync'] }).compileAsync;
-    if (compile) {
-      compile.call(gl, scene, camera).then(start, start);
-    } else {
-      start();
-    }
+    safeCompileAsync(gl, scene, camera).then(start, start);
     return () => {
       cancelled = true;
     };

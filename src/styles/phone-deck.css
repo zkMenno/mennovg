@@ -1181,6 +1181,13 @@
   }
 }
 
+/* 320-340 px: drop the brand mark so the label still fits. */
+@media (max-width: 340px) {
+  .pd-cta__mark {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pd-cta {
     transition: none;
