@@ -1179,18 +1179,17 @@ function EvChargeBadge({ onClose }: { onClose: () => void }) {
         role="group"
         aria-label="Carport energy dashboard"
       >
-        {/* Same close control as the prop toasts: 28 px visible circle, 40 px hit area, aria-label only. */}
-        <button type="button" className="ev-badge__close" aria-label="Close dashboard" onClick={onClose}>
-          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
-            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-          </svg>
-        </button>
         <div className="ev-badge__row">
           <span className="ev-badge__battery" aria-hidden="true">
             <span className="ev-badge__fill" style={{ width: `${energy.socPct}%` }} />
           </span>
           <span className="ev-badge__pct">{energy.socPct}%</span>
           <span className="ev-badge__kw">{isSolar ? `+${energy.kw.toFixed(1)} kW` : `-${Math.abs(energy.kw).toFixed(1)} kW`}</span>
+          <button type="button" className="ev-badge__close" aria-label="Close dashboard" onClick={onClose}>
+            <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" focusable="false">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" fill="none" />
+            </svg>
+          </button>
         </div>
         {rows.map(([label, value]) => (
           <div key={label} className="ev-badge__flow" style={{ display: 'flex', gap: 10, justifyContent: 'space-between' }}>
@@ -1496,10 +1495,33 @@ export function SolarpunkProperty({
         }
       }
     });
+    let downPos: { x: number; y: number } | null = null;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (target instanceof Element && target.closest('.ev-badge')) {
+        downPos = null;
+        return;
+      }
+      downPos = { x: e.clientX, y: e.clientY };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!downPos) return;
+      const dx = e.clientX - downPos.x;
+      const dy = e.clientY - downPos.y;
+      downPos = null;
+      if (Math.hypot(dx, dy) > 8) return;
+      const target = e.target;
+      if (target instanceof Element && target.closest('.ev-badge')) return;
+      setEvDashOpen(false);
+    };
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointerup', onPointerUp, true);
     observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
       observer.disconnect();
     };
   }, [evDashOpen]);

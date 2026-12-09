@@ -1472,13 +1472,13 @@ body,
 
 /* === EV Carport Live Battery + Solar / V2H Hover Badge === */
 .ev-badge {
-  pointer-events: none;
+  pointer-events: auto;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  min-width: 176px;
-  padding: 9px 13px;
+  gap: 6px;
+  min-width: 196px;
+  padding: 11px 14px;
   border-radius: 14px;
   background: var(--surface-strong);
   backdrop-filter: blur(10px);
@@ -1495,58 +1495,48 @@ body,
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-right: 26px; /* room for the close button */
+  margin-bottom: 2px;
 }
 
-/* T-031 #54: same close control as the prop toasts. 28 px visible circle, 40 px invisible hit area. */
+/* Compact inline close button: 22 px visible circle in the header row, 40 px invisible hit area. */
 .ev-badge__close {
   pointer-events: auto;
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 40px;
-  height: 40px;
+  position: relative;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
   display: grid;
   place-items: center;
   padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ev-badge__close::before {
-  content: '';
-  position: absolute;
-  inset: 4px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface-muted);
-  transition: background-color 150ms ease, border-color 150ms ease;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ev-badge__close::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
 }
 
 .ev-badge__close svg {
   position: relative;
-  color: var(--text);
+  color: inherit;
   opacity: 1;
-  transition: color 150ms ease;
 }
 
-.ev-badge__close:hover::before {
+.ev-badge__close:hover {
   background: var(--close-hover-bg);
   border-color: transparent;
-}
-
-.ev-badge__close:hover svg {
   color: var(--close-hover-text);
 }
 
 .ev-badge__close:focus-visible {
-  outline: none;
-}
-
-.ev-badge__close:focus-visible::before {
   outline: 2px solid var(--close-hover-bg);
   outline-offset: 2px;
 }
@@ -1566,7 +1556,7 @@ body,
   .ev-badge {
     animation-name: ev-badge-fade;
   }
-  .ev-badge__close::before {
+  .ev-badge__close {
     transition: none;
   }
 }
