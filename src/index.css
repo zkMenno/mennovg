@@ -636,10 +636,10 @@ body,
   white-space: pre-line;
   text-wrap: pretty;
   text-align: left;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 1.4;
-  color: #5a4a3c;
+  line-height: 1.45;
+  color: #3f3227;
 }
 
 .scene-pin--hover .scene-pin__more,
@@ -3128,8 +3128,8 @@ body {
   }
 }
 
-/* --- Phone dock: menu stacked above Get in touch, bottom-right in thumb reach, safe-area inset.
-   A column keeps the bottom row free for the view controls on 360 px screens. --- */
+/* --- Phone dock: Get in touch bottom-right in thumb reach, safe-area inset (menu lives top-right
+   in the header). --- */
 .hud-dock {
   position: fixed;
   right: max(14px, env(safe-area-inset-right));
@@ -3145,9 +3145,9 @@ body {
   position: static;
 }
 
-.hud-dock .hud-btn--icon {
-  width: 52px;
-  height: 52px;
+.hud-actions--compact .hud-btn--icon {
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -3211,7 +3211,8 @@ body {
 /* --- One-time touch hint --- */
 .touch-hint {
   position: fixed;
-  top: max(18px, env(safe-area-inset-top));
+  /* Below the header row (logo left, menu right). */
+  top: calc(max(12px, env(safe-area-inset-top)) + 62px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 19;
@@ -3376,7 +3377,8 @@ body {
 
   .scene-pin__desc {
     padding: 0 12px 0 4px;
-    font-size: 15px;
+    font-size: 17px;
+    line-height: 1.45;
   }
 
   /* The collapsed row keeps no padding, so a compact chip is 40 px tall, not 49. */
@@ -3395,8 +3397,8 @@ body {
   .action-toast--message.action-toast--centered {
     top: auto;
     left: 50%;
-    /* Above the dock column (Get in touch 52 + gap 8 + menu 52) with a 12 px gap. */
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 124px);
+    /* Above the Get in touch dock (52) with a 12 px gap. */
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px);
     transform: translateX(-50%) !important;
     width: max-content;
     max-width: calc(100vw - 32px);

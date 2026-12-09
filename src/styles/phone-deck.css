@@ -111,6 +111,7 @@
   min-height: 0;
   width: 100%;
   height: 100%;
+  position: relative;
   display: flex;
   flex-direction: column;
   background: var(--pd-bg);
@@ -394,7 +395,7 @@
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 4px 16px 10px;
+  padding: 2px 16px 8px;
   scroll-padding: 0 44px;
 }
 .pd-tabs::-webkit-scrollbar {
@@ -402,13 +403,13 @@
 }
 .pd-tab {
   flex: none;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: 40px;
+  padding: 0 14px;
   border: 1.5px solid var(--pd-edge);
   border-radius: 999px;
   background: var(--pd-card);
   color: var(--pd-ink);
-  font: 600 16px/1 var(--pd-body-font);
+  font: 600 15px/1 var(--pd-body-font);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -467,7 +468,7 @@
   max-width: 560px;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 18px 16px 24px;
+  padding: 18px 16px calc(24px + var(--pd-cta-h, 72px));
 }
 .pd :where(p, h3, ul, ol, dl, dd, figure, blockquote) {
   margin: 0;
@@ -1019,12 +1020,19 @@
 }
 
 /* --- Sticky CTA bar (#96, #119, #120, #125) --- */
+/* One row (main CTA + square GitHub button), laid over the slide so hiding it frees the height. */
 .pd-cta {
-  flex: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   background: var(--pd-bg);
   border-top: 1px solid var(--pd-edge);
   box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.06);
@@ -1042,6 +1050,19 @@
   box-sizing: border-box;
   border-radius: 14px;
   text-decoration: none;
+}
+.pd-cta--hidden {
+  transform: translateY(110%);
+}
+.pd-cta__primary {
+  flex: 1;
+  min-width: 0;
+}
+.pd-cta__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pd-cta__mark {
   flex: none;
@@ -1071,7 +1092,8 @@
   box-shadow: none;
 }
 .pd--dt .pd-cta__secondary {
-  min-height: 44px;
+  width: 48px;
+  min-height: 48px;
   border-radius: 999px;
   border-width: 1px;
 }
@@ -1095,7 +1117,11 @@
   box-shadow: none;
 }
 .pd-cta__secondary {
-  min-height: 44px;
+  flex: none;
+  width: 50px;
+  min-height: 50px;
+  margin: 0;
+  padding: 0;
   border: 1.5px solid var(--pd-edge);
   background: var(--pd-card);
   color: var(--pd-ink);
@@ -1146,7 +1172,19 @@
   font-weight: 700;
 }
 
+/* Small phones: the brand CTA label fits next to the GitHub button. */
+@media (max-width: 380px) {
+  .pd-cta__primary {
+    gap: 8px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pd-cta {
+    transition: none;
+  }
   .pd-tabs-wrap::before,
   .pd-tabs-wrap::after,
   .pd-more__btn svg {

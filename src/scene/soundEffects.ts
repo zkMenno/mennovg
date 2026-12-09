@@ -37,7 +37,7 @@ function isClipSound(id: SoundEffectId): id is ClipSoundId {
   return id in CLIPS;
 }
 
-/** Sound setting in the HUD menu. Auto = on at load, ambience stops after one full day cycle. */
+/** Sound setting in the HUD menu. Default Off (nothing plays until the visitor opts in); Auto = on, ambience stops after one full day cycle. */
 export type SoundMode = 'auto' | 'on' | 'off';
 const MODE_KEY = 'mennovg:sound-mode';
 
@@ -50,7 +50,7 @@ export function readSoundMode(): SoundMode {
   } catch {
     // Storage unavailable: fall through to the default.
   }
-  return 'auto';
+  return 'off';
 }
 
 export function writeSoundMode(mode: SoundMode): void {

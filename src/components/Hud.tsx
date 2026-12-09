@@ -439,9 +439,9 @@ export function Hud({
         >
           <BrandLockup size={compact ? 28 : 36} />
         </a>
-        {!compact && (
-        <div className="hud-actions">
-          <>
+        <div className={`hud-actions ${compact ? 'hud-actions--compact' : ''}`}>
+          {!compact && (
+            <>
               <button
                 type="button"
                 className="hud-btn hud-btn--reset"
@@ -452,17 +452,16 @@ export function Hud({
                 Reset view
               </button>
               <ContactButton ref={contactRef} open={showContact} onClick={toggleContact} />
-          </>
+            </>
+          )}
           {burger}
         </div>
-        )}
       </header>
 
-      {/* Phone: menu + Get in touch dock bottom-right for thumb reach (both popups open as bottom
-          sheets); zoom + reset bottom-left. */}
+      {/* Phone: menu top-right in the header (Menno, 9 Dec), Get in touch bottom-right for thumb
+          reach (both popups open as bottom sheets); zoom + reset bottom-left. */}
       {compact && (
         <div className="hud-dock">
-          {burger}
           <ContactButton ref={contactRef} variant="fab" open={showContact} onClick={toggleContact} />
         </div>
       )}

@@ -4,6 +4,7 @@ import {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactNode,
+  UIEvent as ReactUIEvent,
   useCallback,
   useEffect,
   useId,
@@ -100,6 +101,9 @@ export function PhoneDeck({
   const [dragPx, setDragPx] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<{ crop: Crop; title: string } | null>(null);
   const [tabOverflow, setTabOverflow] = useState({ left: false, right: false });
+  // The CTA bar slides away while reading down and comes back on scroll-up or at the end (Menno, 9 Dec).
+  const [ctaHidden, setCtaHidden] = useState(false);
+  const lastScroll = useRef(0);
 
   const sheetRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -108,6 +112,22 @@ export function PhoneDeck({
   const drag = useRef<Drag | null>(null);
 
   const count = data.slides.length;
+
+  useEffect(() => {
+    setCtaHidden(false);
+    lastScroll.current = 0;
+  }, [index]);
+
+  const onSlideScroll = (e: ReactUIEvent<HTMLDivElement>) => {
+    const el = e.target as HTMLElement;
+    if (!el.classList?.contains('pd-slide')) return;
+    const top = el.scrollTop;
+    const delta = top - lastScroll.current;
+    if (Math.abs(delta) < 6) return;
+    lastScroll.current = top;
+    const atEnd = top + el.clientHeight >= el.scrollHeight - 8;
+    setCtaHidden(delta > 0 && top > 48 && !atEnd);
+  };
   const theme = night ? 'night' : 'day';
   const headerLogo = LOGOS[data.prefix];
 
@@ -396,6 +416,7 @@ export function PhoneDeck({
       <div
         ref={viewportRef}
         className="pd-viewport"
+        onScrollCapture={onSlideScroll}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={(e) => endPointer(e, false)}
@@ -428,7 +449,7 @@ export function PhoneDeck({
         </div>
       </div>
 
-      <footer className="pd-cta">
+      <footer className={`pd-cta ${ctaHidden ? 'pd-cta--hidden' : ''}`}>
         {primary && (
           <a className="pd-cta__primary" href={primary.href} target="_blank" rel="noreferrer noopener">
             <img className="pd-cta__mark" src={ctaMark} alt="" width={24} height={24} />
@@ -439,12 +460,15 @@ export function PhoneDeck({
           </a>
         )}
         {code && (
-          <a className="pd-cta__secondary" href={code.href} target="_blank" rel="noreferrer noopener">
-            <Icon name="repo" size={20} />
-            <span>Open source code</span>
-            <span className="pd-cta__arrow" aria-hidden="true">
-              ↗
-            </span>
+          <a
+            className="pd-cta__secondary"
+            href={code.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label="Source code on GitHub (opens in new tab)"
+            title="Source code on GitHub"
+          >
+            <Icon name="repo" size={22} />
           </a>
         )}
       </footer>

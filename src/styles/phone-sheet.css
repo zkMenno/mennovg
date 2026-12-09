@@ -1,0 +1,68 @@
+/* ============================================================
+   Phone sheet (Menno, 9 Dec 2026): on phones the About view and the
+   project decks drop the device frame and fill the screen. The tablet
+   frame stays on desktop and tablets. The close X sits in the content's
+   own top row. Imported last from DetailDrawer.tsx; the extra
+   .tablet-backdrop ancestor outranks phone-deck.css whatever the chunk order.
+   ============================================================ */
+@media (max-width: 640px) {
+  .tablet-backdrop.tablet-backdrop,
+  .tablet-backdrop.tablet-backdrop--deck[data-phone-deck] {
+    padding: 0;
+    place-items: stretch;
+    backdrop-filter: none;
+  }
+
+  .tablet-backdrop .tablet-modal.tablet-modal--wide,
+  .tablet-backdrop .tablet-modal.tablet-modal--deck.tablet-modal--wide[data-phone-deck] {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--surface-strong);
+    box-shadow: none;
+    transform: translateY(24px);
+  }
+
+  .tablet-backdrop .tablet-modal.tablet-modal--open,
+  .tablet-backdrop .tablet-modal.tablet-modal--deck.tablet-modal--open[data-phone-deck] {
+    transform: none;
+  }
+
+  .tablet-backdrop .tablet-modal .tablet-screen,
+  .tablet-backdrop .tablet-modal--deck[data-phone-deck] .tablet-screen {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* The bezel row collapses to just the close X, pinned to the top-right of the content. */
+  .tablet-backdrop .tablet-modal .tablet-bezel__bar,
+  .tablet-backdrop .tablet-modal--deck[data-phone-deck] .tablet-bezel__bar {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 16px);
+    right: 12px;
+    z-index: 6;
+    padding: 0;
+  }
+
+  .tablet-backdrop .tablet-modal .tablet-bezel__cam {
+    display: none;
+  }
+
+  /* Room for the X in the About top bar and the deck header. */
+  .tablet-backdrop .tablet-modal .about__topbar-inner {
+    padding-right: 60px;
+  }
+
+  .tablet-backdrop .tablet-modal .pd-top__bar {
+    padding-right: 56px;
+  }
+}
