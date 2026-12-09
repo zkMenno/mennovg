@@ -95,8 +95,6 @@
   --pd-shadow: 0 2px 0 rgba(42, 34, 28, 0.16), 0 6px 14px rgba(42, 34, 28, 0.08);
   --pd-brand: #2f6494;
   --pd-brand-soft: rgba(47, 100, 148, 0.12);
-  --pd-me-bg: #2a221c;
-  --pd-me-text: #fff;
   --pd-cta: #2f6494;
   --pd-cta-text: #ffffff;
   --pd-cta-edge: rgba(0, 0, 0, 0.25);
@@ -140,8 +138,6 @@
   --pd-accent: #1e4e68;
   --pd-accent-text: #fbf7ec;
   --pd-focus: #83580d;
-  --pd-me-bg: #83580d;
-  --pd-me-text: #fbf7ec;
   --pd-cta: #1e4e68;
   --pd-cta-text: #fbf7ec;
   --pd-cta-edge: #1e4e68;
@@ -165,8 +161,6 @@
   --pd-accent: #72b4cf;
   --pd-accent-text: #0c141c;
   --pd-focus: #e2b04a;
-  --pd-me-bg: #e2b04a;
-  --pd-me-text: #0c141c;
   --pd-cta: #72b4cf;
   --pd-cta-text: #0c141c;
   --pd-cta-edge: #72b4cf;
@@ -197,8 +191,6 @@
   --pd-accent: #f2c230;
   --pd-accent-text: #12301f;
   --pd-focus: #12301f;
-  --pd-me-bg: #f2c230;
-  --pd-me-text: #12301f;
   --pd-cta: #f2c230;
   --pd-cta-text: #12301f;
   --pd-cta-edge: #12301f;
@@ -217,8 +209,6 @@
   --pd-accent: #f2c230;
   --pd-accent-text: #12301f;
   --pd-focus: #f2c230;
-  --pd-me-bg: #f2c230;
-  --pd-me-text: #12301f;
   --pd-cta: #f2c230;
   --pd-cta-text: #12301f;
   --pd-cta-edge: #12301f;
@@ -244,8 +234,6 @@
   --pd-accent: #3b78ae;
   --pd-accent-text: #ffffff;
   --pd-focus: #2f6494;
-  --pd-me-bg: #15202d;
-  --pd-me-text: #ffffff;
   --pd-cta: #3b78ae;
   --pd-cta-text: #ffffff;
   --pd-cta-edge: #2f6494;
@@ -264,8 +252,6 @@
   --pd-accent: #8ab6e8;
   --pd-accent-text: #0f1a26;
   --pd-focus: #8ab6e8;
-  --pd-me-bg: #8ab6e8;
-  --pd-me-text: #0f1a26;
   --pd-cta: #3b78ae;
   --pd-cta-text: #ffffff;
   --pd-cta-edge: #8ab6e8;
@@ -576,18 +562,34 @@
   color: var(--pd-brand);
 }
 
-/* Me badge + tags + badges */
+/* Person icon (bottom-right of cards/chips; inline in role banner) */
 .pd-me {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 8px;
-  border-radius: 999px;
-  background: var(--pd-me-bg);
-  color: var(--pd-me-text);
-  font: 700 14px/1.2 var(--pd-body-font);
-  vertical-align: middle;
+  justify-content: center;
+  color: var(--pd-brand);
   --icon-accent: currentColor;
+  pointer-events: none;
+  opacity: 0.88;
+}
+.pd--gl.pd--light .pd-me {
+  color: var(--pd-ink);
+}
+.pd--gl.pd--dark .pd-me {
+  color: #f2c230;
+}
+.pd-me--inline {
+  position: static;
+  vertical-align: -2px;
+  margin-right: 4px;
+  font-style: normal;
+  opacity: 1;
+}
+.pd-card.has-me > .pd-card__text {
+  padding-right: 22px;
 }
 .pd-tag {
   padding: 3px 10px;
@@ -672,10 +674,6 @@
 /* Role line */
 .pd-role__text {
   font-style: italic;
-}
-.pd-role .pd-me {
-  margin-right: 4px;
-  font-style: normal;
 }
 
 /* Quote */
@@ -878,11 +876,15 @@
   gap: 10px;
 }
 .pd-chip {
+  position: relative;
   width: 100%;
   box-sizing: border-box;
   border: 1.5px dashed var(--pd-edge);
   border-radius: 10px;
   padding: 10px 12px;
+}
+.pd-chip.has-me p {
+  padding-right: 22px;
 }
 .pd-chip__head {
   display: flex;

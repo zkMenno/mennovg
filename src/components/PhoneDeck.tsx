@@ -526,11 +526,15 @@ function More({ text }: { text?: string }) {
   );
 }
 
-function MeBadge() {
+function MeBadge({ inline }: { inline?: boolean }) {
   return (
-    <span className="pd-me">
-      <Icon name="about" size={14} />
-      Me
+    <span
+      className={inline ? 'pd-me pd-me--inline' : 'pd-me'}
+      role="img"
+      aria-label="My step"
+      title="My step"
+    >
+      <Icon name="about" size={16} />
     </span>
   );
 }
@@ -549,13 +553,13 @@ function ItemBody({ item }: { item: Item }) {
       {item.chips && (
         <ul className="pd-chips">
           {item.chips.map((c) => (
-            <li key={c.title} className="pd-chip">
+            <li key={c.title} className={`pd-chip ${c.me ? 'has-me' : ''}`}>
               <div className="pd-chip__head">
                 <strong>{c.title}</strong>
-                {c.me && <MeBadge />}
               </div>
               {c.text && <p>{c.text}</p>}
               <More text={c.more} />
+              {c.me && <MeBadge />}
             </li>
           ))}
         </ul>
@@ -588,7 +592,7 @@ function BlockView({
       return (
         <div className="pd-card pd-role">
           <p className="pd-role__text">
-            <MeBadge /> {block.text}
+            <MeBadge inline /> {block.text}
           </p>
           <More text={block.more} />
         </div>
@@ -619,7 +623,7 @@ function BlockView({
       return (
         <div className="pd-cards">
           {block.items.map((it) => (
-            <article key={it.title} className="pd-card">
+            <article key={it.title} className={`pd-card ${it.me ? 'has-me' : ''}`}>
               {it.crop && (
                 <button
                   type="button"
@@ -632,9 +636,9 @@ function BlockView({
               )}
               <div className="pd-card__head">
                 <h3 className="pd-card__title">{it.title}</h3>
-                {it.me && <MeBadge />}
               </div>
               <ItemBody item={it} />
+              {it.me && <MeBadge />}
             </article>
           ))}
         </div>
@@ -708,13 +712,13 @@ function BlockView({
                   </span>
                 )}
                 {showStage && <p className="pd-flow__stage">{st.stage}</p>}
-                <article className={`pd-card pd-step ${st.tone ? `pd-step--${st.tone}` : ''}`}>
+                <article className={`pd-card pd-step ${st.tone ? `pd-step--${st.tone}` : ''} ${st.me ? 'has-me' : ''}`}>
                   <div className="pd-card__head">
                     <h3 className="pd-card__title">{st.title}</h3>
                     {st.tag && <span className="pd-tag">{st.tag}</span>}
-                    {st.me && <MeBadge />}
                   </div>
                   <ItemBody item={st} />
+                  {st.me && <MeBadge />}
                 </article>
               </li>
             );
