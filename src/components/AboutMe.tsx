@@ -661,6 +661,10 @@ function FocusSection({
           onClick={() => onNavigateStation?.('garden')}
           aria-label="Open GardenLayer slide deck"
         >
+          <span className="about__device-cap">
+            <span className="about__device-name">GardenLayer</span>
+            <span className="about__device-sub">Plan your permaculture garden</span>
+          </span>
           <span className="about__laptop" aria-hidden="true">
             <span className="about__laptop-lid">
               <span className="about__laptop-cam" />
@@ -680,15 +684,9 @@ function FocusSection({
               <span className="about__laptop-notch" />
             </span>
           </span>
-          <span className="about__device-foot">
-            <span className="about__device-cap">
-              <span className="about__device-name">GardenLayer</span>
-              <span className="about__device-sub">Plan your permaculture garden</span>
-            </span>
-            <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-              <span>Open slide deck</span>
-              <Icon name="arrow-right" size={16} className="about__work-arrow" />
-            </span>
+          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
+            <span>Open slide deck</span>
+            <Icon name="arrow-right" size={16} className="about__work-arrow" />
           </span>
         </button>
 
@@ -698,6 +696,10 @@ function FocusSection({
           onClick={() => onNavigateStation?.('dnd')}
           aria-label="Open Dungeon Tracker slide deck"
         >
+          <span className="about__device-cap">
+            <span className="about__device-name">Dungeon Tracker</span>
+            <span className="about__device-sub">D&amp;D Beyond companion app</span>
+          </span>
           <span className="about__phone-frame" aria-hidden="true">
             <span className="about__phone-notch" />
             <span className="about__phone-screen">
@@ -712,15 +714,9 @@ function FocusSection({
               />
             </span>
           </span>
-          <span className="about__device-foot">
-            <span className="about__device-cap">
-              <span className="about__device-name">Dungeon Tracker</span>
-              <span className="about__device-sub">D&amp;D Beyond companion app</span>
-            </span>
-            <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-              <span>Open slide deck</span>
-              <Icon name="arrow-right" size={16} className="about__work-arrow" />
-            </span>
+          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
+            <span>Open slide deck</span>
+            <Icon name="arrow-right" size={16} className="about__work-arrow" />
           </span>
         </button>
       </div>
