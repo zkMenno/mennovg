@@ -704,10 +704,10 @@ function FocusSection({
               <span className="about__device-hover">Explore project</span>
               <img
                 src={dtSheetShot}
-                alt="Dungeon Tracker D&D Beyond character sheet on mobile"
+                alt="Dungeon Tracker character sheet rolling a natural 20 in 3D on mobile"
                 className="about__device-img"
-                width={600}
-                height={1169}
+                width={473}
+                height={1024}
                 loading="lazy"
               />
             </span>

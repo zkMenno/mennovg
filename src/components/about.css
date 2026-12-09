@@ -1087,7 +1087,7 @@
 .about__phone-frame {
   position: relative;
   width: 100%;
-  max-width: 196px;
+  max-width: 186px;
   padding: 8px 7px;
   border-radius: 26px;
   background: #161a1f;
@@ -1098,7 +1098,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: rotate(4deg); /* a slight tilt to the right, so the pair reads less static (Menno, 8 Dec) */
+  transform: rotate(3deg);
 }
 
 .about__phone-notch {
@@ -1111,7 +1111,7 @@
 
 .about__phone-screen {
   width: 100%;
-  aspect-ratio: 600 / 1169;
+  aspect-ratio: 473 / 1024;
   border-radius: 19px;
   overflow: hidden;
   background: #141c24;
