@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Replace Me tags with bottom-right person icons everywhere
+- Removed all floating `Me` / `ME` pill tags from the 8 Build process WebP slides (`gl-{169,43}-{day,night}-3.webp` and `dt-{169,43}-{day,night}-3.webp`) and drew a crisp stroked person icon (no `'Me'` text) in the bottom-right corner of each of the 5 boxes per slide.
+- Updated `MeBadge` in `src/components/PhoneDeck.tsx` and `.pd-me` in `src/styles/phone-deck.css` to render only the person icon in the bottom-right corner of `.pd-card`, `.pd-chip`, and `.pd-step` boxes (with an inline icon in `.pd-role`), and removed unused `--pd-me-bg` / `--pd-me-text` CSS variables.
+- Updated screen-reader `lead` copy in `src/data/decks.ts` from "The Me badges" to "The person icons".
+- Files touched: `src/assets/slides/{gl,dt}-{169,43}-{day,night}-3.webp`, `src/components/PhoneDeck.tsx`, `src/styles/phone-deck.css`, `src/data/decks.ts`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Move Recent builds titles above devices and buttons below
 - Moved `.about__device-cap` (title + subtitle) above each device screenshot in `src/components/AboutMe.tsx`, keeping `Open slide deck` buttons centered below each device.
 - Updated `.about__showcase` (`align-items: stretch`, `1.85fr / 0.85fr`) and `.about__device` (`height: 100%; justify-content: space-between`) in `src/components/about.css` so titles align across the top and buttons align across the bottom, and removed unused `.about__device-foot`.

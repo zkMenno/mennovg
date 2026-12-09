@@ -95,7 +95,7 @@ const DUNGEON_TRACKER: Deck = {
         id: 'build',
         title: 'Build process',
         fileIndex: 2,
-        lead: 'Roadmap, plan, build, two risk lanes, ship: a coordinator plans, builder chats work in parallel, a merge desk lands sensitive work in batches, and I QA-test every batch on staging before I say “ship it”. The Me badges mark where I decide.',
+        lead: 'Roadmap, plan, build, two risk lanes, ship: a coordinator plans, builder chats work in parallel, a merge desk lands sensitive work in batches, and I QA-test every batch on staging before I say “ship it”. The person icons mark where I decide.',
         hotspots: [
           h('Me', 'I decide what Dungeon Tracker becomes next; Claude never builds its own ideas unasked.', [316, 100, 140, 47], [467, 94, 140, 47]),
           h('Shipped work', 'When a batch lands, the planning hub reads the closed Ready: issues and refreshes the to-do list.', [908, 100, 243, 47], [44, 149, 243, 47]),
@@ -202,7 +202,7 @@ const GARDENLAYER: Deck = {
         id: 'build',
         title: 'Build process',
         fileIndex: 2,
-        lead: 'Roadmap, plan, build, two risk lanes, ship: a Coordinator, a Feedback chat and a Figma design hub feed the build agents; sensitive work gets a spec, an independent review and my choice; only the Merge chat opens PRs; I QA-test every batch on staging. The Me badges mark where I decide.',
+        lead: 'Roadmap, plan, build, two risk lanes, ship: a Coordinator, a Feedback chat and a Figma design hub feed the build agents; sensitive work gets a spec, an independent review and my choice; only the Merge chat opens PRs; I QA-test every batch on staging. The person icons mark where I decide.',
         hotspots: [
           h('PROJECT-BRIEF.md', 'The build brief and roadmap: goals, decisions, data sources, phases, ideas and open questions.', [297, 96, 172, 42], [490, 92, 165, 41]),
           h('TODO.md', 'The one to-do list. The Coordinator owns its plan; only the Merge chat logs what shipped.', [493, 96, 140, 42], [676, 92, 135, 41]),
