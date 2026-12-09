@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-08 | Gemini (Antigravity) | Rename 3D Studio wording to Builder Studio everywhere
+- Replaced all user-facing `3D Studio` / `Explore Studio in 3D` wording in `src/components/AboutMe.tsx` with `Builder Studio` (`Explore my Builder Studio`, `Builder Studio`, `Explore Builder Studio`, `Loading Builder Studio...`).
+- Updated metadata descriptions and image alt text in `index.html`, `server/index.mjs`, and `public/site.webmanifest` from `3D studio` to `builder studio`.
+- Verified with `npm test` (8/8) and `npm run build`.
+- Files touched: `src/components/AboutMe.tsx`, `index.html`, `server/index.mjs`, `public/site.webmanifest`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-08 | Gemini (Antigravity) | Keep last My AI journey timeline item on one line
 - Moved `max-width: 70ch` off `.about .ai-timeline__text` onto `.about .ai-timeline__intro` only in `src/components/about.css` so the `Late 2026` entry (`Building and shipping live web apps with multi-model AI coding agents (Claude & Gemini)`) sits on a single line on desktop instead of wrapping `Gemini)`.
 - Verified with `npm test` (8/8), `npm run build`, and headless Chromium screenshots at `1440x900` and `1280x800`.
