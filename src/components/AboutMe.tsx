@@ -322,7 +322,9 @@ export function AboutMe({
                 </h3>
               </div>
               <p className="about__section-lead">
-                Live products and experiments built with AI agent teams. Open any project for its full slide deck.
+                Live products and experiments built with AI agent teams.
+                <br />
+                Open any project for its full slide deck.
               </p>
             </div>
 

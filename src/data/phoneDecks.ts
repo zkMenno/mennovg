@@ -100,7 +100,7 @@ const DT: PhoneDeckData = {
           items: [
             {
               title: 'Character sheet',
-              bullets: ['3D dice rolls', '8 looks, each light and dark, with their own dice', 'HP, spells and rolls saved live'],
+              bullets: ['3D dice rolls', '8 looks, light and dark, matching dice', 'HP, spells and rolls saved live'],
               more: 'The sheet engine is plain JavaScript. Rolls, HP and spells save live and sync to everyone at the table.',
             },
             {
