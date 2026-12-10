@@ -1,6 +1,6 @@
-# mennovg - Interactive 3D Solarpunk Studio
+# mennovg - Agentic Builder Studio
 
-Menno's personal website: a Studio Ghibli / Solarpunk paper-cutout 3D Studio built with **React**, **TypeScript**, **Three.js**, and **React Three Fiber**.
+Menno's personal website and Agentic Builder Studio: a Studio Ghibli style paper-cutout scene built with **React**, **TypeScript**, **Three.js**, and **React Three Fiber**.
 
 The scene opens inside the Studio with four interactive stations (three project slide decks and an About Me popup), plus an outdoor Solarpunk property with a geodesic greenhouse dome, raised permaculture beds, pond, barrel sauna, beehive, solar carport, and charging EV:
 

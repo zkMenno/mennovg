@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-10 | Claude | Naming: Agentic Builder Studio
+- Menno: "Solarpunk studio" is out; the Studio is the Agentic Builder Studio (visible UI keeps "Builder Studio"). README title/intro and AGENTS.md intro updated. Visible copy already had no "Solarpunk studio" or "3D portfolio" wording (checked by grep); code comments left as is.
+- Tablet pass deployed: AppInfra #349, menno.vg/version.json = 468c578.
+
 ## 2026-12-10 | Claude | Tablet pass + agentic keywords
 - Tablets (641-1199 px, height > 520): About Me fills the screen (`index.css`); 601-1020 px containers get a two-row topbar (Resume, Builder Studio, Get in touch + section nav) and a two-column hero (`about.css`). Touch screens: 44 px controls, 44 px hit areas on inline links.
 - Render loop pauses whenever About Me or a deck is open, at every width (`StudioCanvas.tsx`, was phones only); lets tablet landscape screenshots finish.
