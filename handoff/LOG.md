@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-10 | Claude | About Me fixes, GL slide shadows, cat cabinet, toast X
+- About Me: subhead back to the 2-line version; card role is `Agentic Product Builder | QA & UX Review`; Dungeon Tracker phone centred in its cell; menno.vg and EV Shortlist card copy trimmed to 2 lines; topbar CTA order is now Resume, Get in touch (with arrow), Builder Studio.
+- GardenLayer Overview + Design WebPs (all 8): bottom card shadows (0,3 hard, 2x = 6 px) were clipped in the Figma export; patched in the pixels. The Figma frames are still older than the WebPs (copy differs); clip content is now off on those containers so a future re-export won't clip.
+- Removed the empty sage-topped cabinet where the cat used to sleep (StationMenno, WalkingMenno obstacle).
+- Prop toast X: cream ring, cream fill + moss X on hover, cream focus ring (was blue).
+- Deployed via AppInfra #350; version.json shows 14d339d.
+
 ## 2026-12-10 | Claude | Naming: Agentic Builder Studio
 - Menno: "Solarpunk studio" is out; the Studio is the Agentic Builder Studio (visible UI keeps "Builder Studio"). README title/intro and AGENTS.md intro updated. Visible copy already had no "Solarpunk studio" or "3D portfolio" wording (checked by grep); code comments left as is.
 - Tablet pass deployed: AppInfra #349, menno.vg/version.json = 468c578.
