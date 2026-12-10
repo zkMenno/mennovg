@@ -3424,7 +3424,7 @@ body {
     width: max-content;
     max-width: calc(100vw - 32px);
     min-height: 56px;
-    padding: 12px 52px 12px 14px;
+    padding: 12px 48px 12px 14px;
     gap: 10px;
     font-size: 17px;
     font-weight: 600;
@@ -3447,16 +3447,16 @@ body {
     height: 26px;
   }
 
-  /* 44 px tap target on the X, centred on the first line. */
+  /* Visible 30 px X centred on the first line (12 + 23.8 / 2 = 24); the 44 px tap target comes from ::before. */
   .action-toast .action-toast__close {
-    top: 6px;
-    right: 4px;
-    width: 44px;
-    height: 44px;
+    top: 9px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
   }
 
   .action-toast .action-toast__close::before {
-    inset: 0;
+    inset: -7px;
   }
 }
 
