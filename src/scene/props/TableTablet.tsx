@@ -1,15 +1,11 @@
 import { useEffect, useMemo } from 'react';
 import { Outlines } from '@react-three/drei';
 import * as THREE from 'three';
-import dtOverviewSlideUrl from '../../assets/slides/dt-169-day-1.webp';
 import { getToonGradient, INK_OUTLINE } from '../toon';
 
-/**
- * Map-mode crop inside the Dungeon Tracker overview slide (2400 x 1350 px):
- * the battle map thumbnail, cut to a 4:3 window around the two goblin tokens.
- * Reusing the slide keeps this zero extra bytes (no new asset).
- */
-const MAP_CROP = { x: 1065, y: 1044, w: 264, h: 198 };
+/** Screen canvas size (4:3), drawn once: a small dungeon battle map in Dungeon Tracker's map mode. */
+const MAP_W = 528;
+const MAP_H = 396;
 
 const BODY_W = 0.3;
 const BODY_D = 0.225;
@@ -19,23 +15,114 @@ const SCREEN_D = 0.201;
 
 function createMapScreenTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = MAP_CROP.w * 2;
-  canvas.height = MAP_CROP.h * 2;
+  canvas.width = MAP_W;
+  canvas.height = MAP_H;
   const ctx = canvas.getContext('2d')!;
-  // Dark map background until the slide image has loaded
-  ctx.fillStyle = '#121a24';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const cell = 33; // 16 x 12 grid
+
+  // Dark rock around the rooms
+  ctx.fillStyle = '#1b1712';
+  ctx.fillRect(0, 0, MAP_W, MAP_H);
+
+  // Rooms and a corridor (grid cells): stone floor
+  const rooms: [number, number, number, number][] = [
+    [1, 1, 6, 5], // west hall
+    [9, 2, 6, 7], // east chamber
+    [7, 3, 2, 2], // corridor
+    [3, 6, 2, 3], // south passage
+    [2, 9, 5, 2], // crypt
+  ];
+  ctx.fillStyle = '#8d7c62';
+  for (const [x, y, w, h] of rooms) ctx.fillRect(x * cell, y * cell, w * cell, h * cell);
+
+  // Worn flagstones: a few lighter and darker tiles
+  const tint = ['#9a896d', '#807055', '#94836a'];
+  for (const [x, y, w, h] of rooms) {
+    for (let i = x; i < x + w; i += 1) {
+      for (let j = y; j < y + h; j += 1) {
+        if ((i * 7 + j * 3) % 5 === 0) {
+          ctx.fillStyle = tint[(i + j) % 3];
+          ctx.fillRect(i * cell + 1, j * cell + 1, cell - 2, cell - 2);
+        }
+      }
+    }
+  }
+
+  // Water pool in the east chamber
+  ctx.fillStyle = '#3f6f8a';
+  ctx.beginPath();
+  ctx.ellipse(13.2 * cell, 7.2 * cell, 1.3 * cell, 0.8 * cell, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Grid lines over the floor
+  ctx.strokeStyle = 'rgba(30, 24, 16, 0.35)';
+  ctx.lineWidth = 1;
+  for (const [x, y, w, h] of rooms) {
+    for (let i = x; i <= x + w; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(i * cell + 0.5, y * cell);
+      ctx.lineTo(i * cell + 0.5, (y + h) * cell);
+      ctx.stroke();
+    }
+    for (let j = y; j <= y + h; j += 1) {
+      ctx.beginPath();
+      ctx.moveTo(x * cell, j * cell + 0.5);
+      ctx.lineTo((x + w) * cell, j * cell + 0.5);
+      ctx.stroke();
+    }
+  }
+
+  // Walls: thick ink outline around each room
+  ctx.strokeStyle = '#0d0b08';
+  ctx.lineWidth = 4;
+  for (const [x, y, w, h] of rooms) ctx.strokeRect(x * cell, y * cell, w * cell, h * cell);
+  // Open the doorways where rooms meet the corridor and passage
+  ctx.fillStyle = '#8d7c62';
+  ctx.fillRect(7 * cell - 3, 3 * cell + 3, 6, 2 * cell - 6);
+  ctx.fillRect(9 * cell - 3, 3 * cell + 3, 6, 2 * cell - 6);
+  ctx.fillRect(3 * cell + 3, 6 * cell - 3, 2 * cell - 6, 6);
+  ctx.fillRect(3 * cell + 3, 9 * cell - 3, 2 * cell - 6, 6);
+
+  // Tokens: party (warm) and goblins (green), ringed like Dungeon Tracker's painted tokens
+  const token = (gx: number, gy: number, fill: string, ring: string) => {
+    const cx = (gx + 0.5) * cell;
+    const cy = (gy + 0.5) * cell;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.arc(cx + 2, cy + 3, cell * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(cx, cy, cell * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  };
+  token(3, 2, '#c0392b', '#f1c40f');
+  token(4, 3, '#2e6fb0', '#f1c40f');
+  token(2, 4, '#7d4fa3', '#f1c40f');
+  token(11, 4, '#4f7a2e', '#1b1712');
+  token(12, 5, '#4f7a2e', '#1b1712');
+  token(10, 7, '#6b3d2a', '#c0392b');
+
+  // Movement ruler from the fighter to the goblins
+  ctx.strokeStyle = '#f1c40f';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  ctx.moveTo(4.5 * cell, 3.5 * cell);
+  ctx.lineTo(10.6 * cell, 4.5 * cell);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Fog of war over the unexplored crypt
+  ctx.fillStyle = 'rgba(12, 10, 8, 0.72)';
+  ctx.fillRect(2 * cell, 9 * cell, 5 * cell, 2 * cell);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-
-  const img = new Image();
-  img.onload = () => {
-    ctx.drawImage(img, MAP_CROP.x, MAP_CROP.y, MAP_CROP.w, MAP_CROP.h, 0, 0, canvas.width, canvas.height);
-    tex.needsUpdate = true;
-  };
-  img.src = dtOverviewSlideUrl;
   return tex;
 }
 
