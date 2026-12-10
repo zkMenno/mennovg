@@ -35,22 +35,8 @@ export interface StudioCanvasProps {
   onFirstFrame: () => void;
   /** The outdoor grounds have mounted (F / front door can glide outside). */
   onGroundsReady: () => void;
-  /** A detail sheet is open. On phones it covers the whole screen, so rendering pauses. */
+  /** A detail sheet is open. It covers the scene (blurred behind it on wider screens), so rendering pauses. */
   sheetOpen?: boolean;
-}
-
-const PHONE_SHEET_QUERY = '(max-width: 640px)';
-
-/** True while a phone-width viewport is active (the About/deck sheets are full-screen there). */
-function usePhoneSheet(): boolean {
-  const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE_SHEET_QUERY).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(PHONE_SHEET_QUERY);
-    const on = () => setMatch(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return match;
 }
 
 /**
@@ -112,9 +98,9 @@ export default function StudioCanvas({
   const [groundsReady, setGroundsReady] = useState(false);
   // Canvas re-applies its props on every render, so StudioCanvas is the single owner of frameloop:
   // hold 'never' until shaders compile (and after frame 2 in poster-capture), then 'demand' on low tier.
-  // Phones: nothing to draw behind a full-screen sheet, so save battery and main-thread time.
-  const phoneSheet = usePhoneSheet();
-  const covered = sheetOpen && phoneSheet && firstFrameDone;
+  // While About Me or a deck is open the scene is hidden or blurred, so hold the last frame and save
+  // battery and main-thread time on every screen size (was phones only).
+  const covered = sheetOpen && firstFrameDone;
   const frameloop: 'always' | 'demand' | 'never' =
     !compiled || (POSTER_CAPTURE && firstFrameDone) || covered
       ? 'never'

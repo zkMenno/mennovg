@@ -1165,6 +1165,15 @@ body,
   }
 }
 
+/* Tablets (iPad portrait and landscape): About Me fills the screen instead of a phone-width card.
+   Decks size themselves in tablet.css; short landscape phones keep their own sheet rules. */
+@media (min-width: 641px) and (max-width: 1199px) and (min-height: 521px) {
+  .tablet-modal--wide:not(.tablet-modal--deck) {
+    width: calc(100vw - 32px);
+    height: calc(100dvh - 32px);
+  }
+}
+
 .theme-evening .tablet-scroll {
   scrollbar-color: rgba(214, 182, 146, 0.36) transparent;
 }

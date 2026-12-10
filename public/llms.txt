@@ -1,8 +1,8 @@
 # Menno van Ginkel (menno.vg)
 
-> AI-Native Product Builder, LLM Evaluation, QA & UX Reviewer. Designing, building and testing products with AI agent teams.
+> Agentic Product Builder, LLM Evaluation, QA & UX Review. Designing, building and testing products with AI agent teams (agentic engineering).
 
-Menno van Ginkel directs AI agent teams to design, build and test real software, adding human judgement on product, UX, design and QA. He creates agentic workflows, evaluates model output, tests real user flows on desktop and phone, builds Markdown and Obsidian knowledge bases that agents can read and keep fresh, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
+Menno van Ginkel practices agentic engineering: he directs AI agent teams to design, build and test real software, adding human judgement on product, UX, design and QA. He creates agentic workflows, evaluates model output, tests real user flows on desktop and phone, builds Markdown and Obsidian knowledge bases that agents can read and keep fresh, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
 
 - Website: https://menno.vg/
 - Email: hi@menno.vg
