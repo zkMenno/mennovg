@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-10 | Claude | Desktop-first vs mobile-first, robot lines, pin copy
+- GardenLayer is desktop-first, Dungeon Tracker mobile-first: said in the About Me Portfolio lead, both Overview slides (new pill next to the status pill in all 8 WebPs, drawn in Figtree 700 / Alegreya SC 700 from @fontsource), deck leads + Live hotspot tooltips (`decks.ts`) and phone decks (badges + `more`).
+- Robot toast now rotates 5 "They don't know..." lines (`propLines.ts` `robot`).
+- Pin copy cut to 2 lines: Talk to Menno ("Hello! I design, build and test apps with AI agents and human judgement.") and Dungeon Tracker.
+- OG/Twitter title is `Agentic Product Builder | QA & UX Review`; phone prop-toast X is 30 px (44 px tap area via ::before).
+
 ## 2026-12-10 | Claude | About Me fixes, GL slide shadows, cat cabinet, toast X
 - About Me: subhead back to the 2-line version; card role is `Agentic Product Builder | QA & UX Review`; Dungeon Tracker phone centred in its cell; menno.vg and EV Shortlist card copy trimmed to 2 lines; topbar CTA order is now Resume, Get in touch (with arrow), Builder Studio.
 - GardenLayer Overview + Design WebPs (all 8): bottom card shadows (0,3 hard, 2x = 6 px) were clipped in the Figma export; patched in the pixels. The Figma frames are still older than the WebPs (copy differs); clip content is now off on those containers so a future re-export won't clip.

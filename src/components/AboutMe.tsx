@@ -316,7 +316,8 @@ export function AboutMe({
                 </h2>
               </div>
               <p className="about__section-lead">
-                Live products and experiments built with AI agent teams.
+                Live products built with AI agent teams. GardenLayer is desktop-first, Dungeon&nbsp;Tracker is mobile-first:
+                two very different design problems.
                 <br />
                 Open any project for its full slide deck.
               </p>

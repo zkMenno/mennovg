@@ -6,6 +6,7 @@ import { PAPER_PALETTE, prefersReducedMotion } from '../paperCraft';
 import { INK_OUTLINE } from '../toon';
 import { soundEffects } from '../soundEffects';
 import { HoverGlow } from './HoverGlow';
+import { nextPropLine } from '../../data/propLines';
 import type { SceneIconName } from '../../components/SceneIcon';
 
 interface RobotProps {
@@ -51,7 +52,7 @@ export function Robot({ position, rotation = [0, 0.7, 0], interactive = true, on
         if (!interactive) return;
         e.stopPropagation();
         soundEffects.play('robot');
-        onInspectProp?.("They don't know I'm three proofs into FrontierMath right now.", 'humanoid-robot');
+        onInspectProp?.(nextPropLine('robot'), 'humanoid-robot');
       }}
       onPointerOver={(e) => {
         if (!interactive) return;
