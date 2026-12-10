@@ -787,8 +787,8 @@ body,
 
 /* Scene prop toasts (T-022): stay open until X or Esc, one at a time. */
 .action-toast--message {
-  /* The toast is dark in both themes, so the ring uses the light tablet accent (evening --tablet-accent). */
-  --toast-focus: #8ab6e8;
+  /* The toast is moss green in both themes, so the X and its focus ring use the toast's warm cream. */
+  --toast-focus: #ffecb3;
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -837,6 +837,18 @@ body,
   position: absolute;
   top: 9px;
   right: 9px;
+}
+
+.action-toast--message .close-btn {
+  background: rgba(255, 236, 179, 0.1);
+  border-color: rgba(255, 236, 179, 0.4);
+  color: #fff6dc;
+}
+
+.action-toast--message .close-btn:hover {
+  background: #ffecb3;
+  border-color: #ffecb3;
+  color: #2f4430;
 }
 
 .action-toast--message .close-btn:focus-visible {

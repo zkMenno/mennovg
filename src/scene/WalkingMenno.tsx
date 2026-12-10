@@ -52,7 +52,6 @@ const CIRCLE_BLOCKERS: { x: number; z: number; r: number }[] = [
   { x: 3.23, z: -2.23, r: 0.3 }, // EV drafting stool
   { x: 1.0, z: -2.6, r: 0.4 }, // EV prototyping side stand
   { x: -2.37, z: 1.68, r: 0.34 }, // cognac leather desk chair
-  { x: -1.85, z: 2.6, r: 0.36 }, // oak studio supply cabinet
   { x: 4.82, z: -2.6, r: 0.32 }, // studio cat on its floor cushion (in front of the 3D printer stand)
   { x: -4.25, z: 2.75, r: 0.3 }, // studio architect floor lamp
   { x: -4.95, z: 3.2, r: 0.42 }, // helper robot (front-left corner group)
