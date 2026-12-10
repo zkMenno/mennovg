@@ -1,7 +1,7 @@
 {
-  "name": "Menno van Ginkel | AI-Native Product Builder",
+  "name": "Menno van Ginkel | Agentic Product Builder",
   "short_name": "menno.vg",
-  "description": "AI-native product builder, LLM evaluation, QA & UX reviewer. Interactive builder studio and portfolio.",
+  "description": "Agentic product builder, LLM evaluation, QA & UX review. Portfolio and Builder Studio.",
   "start_url": "/",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

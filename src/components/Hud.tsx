@@ -25,6 +25,8 @@ interface HudProps {
   onToggleExterior: () => void;
   /** The first 3D frame is up: the touch hint may show. */
   sceneReady: boolean;
+  /** About Me is open: its headline is the page's h1, so the HUD drops its own. */
+  aboutOpen?: boolean;
 }
 
 /**
@@ -361,6 +363,7 @@ export function Hud({
   onResetCamera,
   onToggleExterior,
   sceneReady,
+  aboutOpen = false,
 }: HudProps) {
   const isExterior = viewMode === 'exterior';
   const compact = useMediaQuery(COMPACT_QUERY);
@@ -426,7 +429,7 @@ export function Hud({
   return (
     <>
       <header className="hud-header">
-        <h1 className="sr-only">menno. Solarpunk Maker Studio</h1>
+        {!aboutOpen && <h1 className="sr-only">Menno van Ginkel, agentic product builder: Builder Studio</h1>}
         {/* Logo top-left (Menno, 4 Dec 2026): the Pixel sprout lockup; click returns to the overview. */}
         <a
           href="/"

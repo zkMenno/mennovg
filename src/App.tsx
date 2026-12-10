@@ -863,7 +863,7 @@ export function App() {
   const baseTitleRef = useRef<string | null>(null);
   useEffect(() => {
     if (baseTitleRef.current === null) {
-      baseTitleRef.current = document.title || 'Menno van Ginkel | AI-Native Product Builder';
+      baseTitleRef.current = document.title || 'Menno van Ginkel | Agentic Product Builder, LLM Evaluation & QA';
     }
     if (drawerStation && drawerStation !== 'me') {
       document.title = `${STATIONS[drawerStation].title} | Menno van Ginkel`;
@@ -939,6 +939,7 @@ export function App() {
         onResetCamera={resetCamera}
         onToggleExterior={() => selectView(viewModeRef.current === 'exterior' ? 'overview' : 'exterior')}
         sceneReady={sceneReady}
+        aboutOpen={drawerStation === 'me'}
       />
 
       {/* A hovered station already shows its expanded pin card: one label at a time (T-018). */}

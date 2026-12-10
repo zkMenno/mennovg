@@ -19,7 +19,7 @@ const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailt
 
 const HERO_HEADLINE = "Hey, I'm Menno. I design, build and test products with AI.";
 const HERO_SUBHEAD =
-  'I create agentic workflows, evaluate model output, test UX flows, and run thorough QA reviews.';
+  'I practice agentic engineering: I set up agentic workflows, direct AI agent teams, evaluate model output and run thorough QA and UX reviews.';
 
 type SectionId = 'portfolio' | 'focus' | 'journey' | 'past';
 
@@ -44,9 +44,9 @@ const FOCUS_ICONS: Record<FocusCardId, string> = {
 
 /**
  * About Me landing hero inside the tablet frame:
- * Sticky slim topbar + full-width Solarpunk studio folio hero (with live 3D Studio CTA),
- * Portfolio showcase (GardenLayer + Dungeon Tracker primary, menno.vg + EV Shortlist secondary),
- * What I do (focus cards + workflow story), My AI journey, Experience, and closing CTA.
+ * Sticky slim topbar + hero (Get in touch first, Builder Studio as a secondary button),
+ * Portfolio (device shots, then GardenLayer + Dungeon Tracker primary, menno.vg + EV Shortlist secondary),
+ * What I do (focus cards), My AI journey, Experience, and closing CTA.
  */
 export function AboutMe({
   station,
@@ -232,18 +232,18 @@ export function AboutMe({
                 </div>
               )}
 
-              <h2 className="about__headline">{HERO_HEADLINE}</h2>
+              <h1 className="about__headline">{HERO_HEADLINE}</h1>
               <p className="about__subhead">{HERO_SUBHEAD}</p>
 
               <div className="about__hero-actions">
-                {onClose && (
-                  <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} />
-                )}
                 <a className="cta-touch about__hero-cta" href={EMAIL_HREF}>
                   <Icon name="mail" size={20} className="cta-touch__icon" />
                   <span className="cta-touch__label">Get in touch</span>
                   <Icon name="arrow-right" size={17} className="cta-touch__arrow" />
                 </a>
+                {onClose && (
+                  <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} ghost />
+                )}
               </div>
 
               <div className="about__links-row" aria-label="Links and profiles">
@@ -281,7 +281,7 @@ export function AboutMe({
                     <span className="about__portrait-name">
                       {station.title}
                     </span>
-                    <span className="about__portrait-role">AI-Native Product Builder | QA &amp; UX Reviewer</span>
+                    <span className="about__portrait-role">Agentic Product Builder | LLM Evaluation | QA &amp; UX Review</span>
                   </div>
                   {resume && (
                     <a className="about__chip about__chip--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
@@ -310,15 +310,66 @@ export function AboutMe({
             <div className="about__section-head">
               <div>
                 <span className="about__kicker">Selected work</span>
-                <h3 className="about__section-title" id="about-portfolio-heading">
+                <h2 className="about__section-title" id="about-portfolio-heading">
                   Portfolio
-                </h3>
+                </h2>
               </div>
               <p className="about__section-lead">
                 Live products and experiments built with AI agent teams.
                 <br />
                 Open any project for its full slide deck.
               </p>
+            </div>
+
+            <div className="about__showcase">
+              <button
+                type="button"
+                className="about__device about__device--laptop"
+                onClick={() => onNavigateStation?.('garden')}
+                aria-label="Open GardenLayer slide deck"
+              >
+                <span className="about__laptop" aria-hidden="true">
+                  <span className="about__laptop-lid">
+                    <span className="about__laptop-cam" />
+                    <span className="about__laptop-screen">
+                      <span className="about__device-hover">Explore project</span>
+                      <img
+                        src={glMapShot}
+                        alt="GardenLayer permaculture map editor on desktop"
+                        className="about__device-img"
+                        width={1024}
+                        height={639}
+                        loading="lazy"
+                      />
+                    </span>
+                  </span>
+                  <span className="about__laptop-base">
+                    <span className="about__laptop-notch" />
+                  </span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="about__device about__device--phone"
+                onClick={() => onNavigateStation?.('dnd')}
+                aria-label="Open Dungeon Tracker slide deck"
+              >
+                <span className="about__phone-frame" aria-hidden="true">
+                  <span className="about__phone-notch" />
+                  <span className="about__phone-screen">
+                    <span className="about__device-hover">Explore project</span>
+                    <img
+                      src={dtSheetShot}
+                      alt="Dungeon Tracker character sheet rolling a natural 20 in 3D on mobile"
+                      className="about__device-img"
+                      width={473}
+                      height={1024}
+                      loading="lazy"
+                    />
+                  </span>
+                </span>
+              </button>
             </div>
 
             <div className="about__portfolio-main">
@@ -342,7 +393,7 @@ export function AboutMe({
                       {logoSrc ? (
                         <img src={logoSrc} alt={data.title} className="about__work-logo" height={30} />
                       ) : (
-                        <h4 className="about__work-title">{data.title}</h4>
+                        <h3 className="about__work-title">{data.title}</h3>
                       )}
                       <span className="about__work-badge">{badge}</span>
                     </div>
@@ -379,13 +430,13 @@ export function AboutMe({
                 <div className="about__work-top">
                   <div className="about__work-mark-title">
                     <BrandMark size={24} className="about__work-sprout" />
-                    <h4 className="about__work-title">menno.vg</h4>
+                    <h3 className="about__work-title">menno.vg</h3>
                   </div>
                   <span className="about__work-badge about__work-badge--subtle">This site</span>
                 </div>
                 <p className="about__work-desc">
-                  My interactive 3D portfolio: a paper-craft vision of my ideal maker studio for building with AI agents
-                  and nudging a Solarpunk future closer.
+                  My portfolio, built by an AI agent team with me as product owner and quality gate. The Builder
+                  Studio is the hand-drawn version you can wander around in.
                 </p>
                 {onClose && (
                   <div className="about__work-actions">
@@ -406,7 +457,7 @@ export function AboutMe({
                 <div className="about__work-top">
                   <div className="about__work-mark-title">
                     <img src={evMark} alt="" aria-hidden="true" className="about__work-ev-mark" width={24} height={24} />
-                    <h4 className="about__work-title">{ev.title}</h4>
+                    <h3 className="about__work-title">{ev.title}</h3>
                   </div>
                   <span className="about__work-badge about__work-badge--subtle">Early prototype</span>
                 </div>
@@ -437,9 +488,9 @@ export function AboutMe({
             <div className="about__section-head">
               <div>
                 <span className="about__kicker">How I help</span>
-                <h3 className="about__section-title" id="about-focus-heading">
+                <h2 className="about__section-title" id="about-focus-heading">
                   What I do
-                </h3>
+                </h2>
               </div>
               <p className="about__section-lead">
                 {station.subtitle}
@@ -461,9 +512,9 @@ export function AboutMe({
               <div className="about__section-head">
                 <div>
                   <span className="about__kicker">Timeline</span>
-                  <h3 className="about__section-title" id="about-ai-journey">
+                  <h2 className="about__section-title" id="about-ai-journey">
                     My AI journey
-                  </h3>
+                  </h2>
                 </div>
               </div>
               <TimelineSection station={station} />
@@ -483,9 +534,9 @@ export function AboutMe({
               <div className="about__section-head about__section-head--row">
                 <div>
                   <span className="about__kicker">Background</span>
-                  <h3 className="about__section-title" id="about-past-experience">
+                  <h2 className="about__section-title" id="about-past-experience">
                     Experience
-                  </h3>
+                  </h2>
                 </div>
                 {resume && (
                   <a className="about__proof-link about__resume-inline" href={resume.href} target="_blank" rel="noreferrer noopener">
@@ -502,21 +553,21 @@ export function AboutMe({
           {/* === CLOSING FOOTER CTA === */}
           <footer className="about__footer">
             <div className="about__footer-copy">
-              <h3 className="about__footer-title">Want to build something together or look around the Studio?</h3>
+              <h2 className="about__footer-title">Want to build something together?</h2>
               <p className="about__footer-line">
                 Always up for a chat about agentic workflows, QA and UX design, or anything building toward a
                 Solarpunk future.
               </p>
             </div>
             <div className="about__footer-actions">
-              {onClose && (
-                <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} />
-              )}
               <a className="cta-touch about__hero-cta" href={EMAIL_HREF}>
                 <Icon name="mail" size={20} className="cta-touch__icon" />
                 <span className="cta-touch__label">Get in touch</span>
                 <Icon name="arrow-right" size={17} className="cta-touch__arrow" />
               </a>
+              {onClose && (
+                <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} ghost />
+              )}
             </div>
           </footer>
         </div>
@@ -530,16 +581,19 @@ function StudioButton({
   studioReady,
   studioProgress,
   compact = false,
+  ghost = false,
 }: {
   onClose: () => void;
   studioReady: boolean;
   studioProgress: number;
   compact?: boolean;
+  /** Secondary outline style (hero and footer), so Get in touch stays the main action. */
+  ghost?: boolean;
 }) {
   return (
     <button
       type="button"
-      className={`about__btn about__btn--studio ${compact ? 'about__btn--studio-compact' : ''} ${studioReady ? '' : 'about__btn--studio-loading'}`}
+      className={`about__btn about__btn--studio ${compact ? 'about__btn--studio-compact' : ''} ${ghost ? 'about__btn--studio-ghost' : ''} ${studioReady ? '' : 'about__btn--studio-loading'}`}
       onClick={onClose}
       disabled={!studioReady}
       aria-busy={!studioReady || undefined}
@@ -597,7 +651,7 @@ function FocusSection({
                     height={36}
                   />
                 )}
-                <h4 className="about__card-title">{card.title}</h4>
+                <h3 className="about__card-title">{card.title}</h3>
               </div>
               <div className="about__card-line">
                 <RichText text={card.line} />
@@ -640,75 +694,6 @@ function FocusSection({
         })}
       </ul>
 
-      <h4 className="about__showcase-title" id="about-recent-builds">
-        Recent builds
-      </h4>
-      <div className="about__showcase" aria-labelledby="about-recent-builds">
-        <button
-          type="button"
-          className="about__device about__device--laptop"
-          onClick={() => onNavigateStation?.('garden')}
-          aria-label="Open GardenLayer slide deck"
-        >
-          <span className="about__device-cap">
-            <span className="about__device-name">GardenLayer</span>
-            <span className="about__device-sub">Plan your permaculture garden</span>
-          </span>
-          <span className="about__laptop" aria-hidden="true">
-            <span className="about__laptop-lid">
-              <span className="about__laptop-cam" />
-              <span className="about__laptop-screen">
-                <span className="about__device-hover">Explore project</span>
-                <img
-                  src={glMapShot}
-                  alt="GardenLayer permaculture map editor on desktop"
-                  className="about__device-img"
-                  width={1024}
-                  height={639}
-                  loading="lazy"
-                />
-              </span>
-            </span>
-            <span className="about__laptop-base">
-              <span className="about__laptop-notch" />
-            </span>
-          </span>
-          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-            <span>Open deck</span>
-            <Icon name="arrow-right" size={16} className="about__work-arrow" />
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="about__device about__device--phone"
-          onClick={() => onNavigateStation?.('dnd')}
-          aria-label="Open Dungeon Tracker slide deck"
-        >
-          <span className="about__device-cap">
-            <span className="about__device-name">Dungeon Tracker</span>
-            <span className="about__device-sub">D&amp;D Beyond companion app</span>
-          </span>
-          <span className="about__phone-frame" aria-hidden="true">
-            <span className="about__phone-notch" />
-            <span className="about__phone-screen">
-              <span className="about__device-hover">Explore project</span>
-              <img
-                src={dtSheetShot}
-                alt="Dungeon Tracker character sheet rolling a natural 20 in 3D on mobile"
-                className="about__device-img"
-                width={473}
-                height={1024}
-                loading="lazy"
-              />
-            </span>
-          </span>
-          <span className="about__work-btn about__work-btn--ghost about__device-btn" aria-hidden="true">
-            <span>Open deck</span>
-            <Icon name="arrow-right" size={16} className="about__work-arrow" />
-          </span>
-        </button>
-      </div>
     </>
   );
 }
@@ -732,7 +717,7 @@ function PastSection({ station }: { station: StationData }) {
       {(station.experience ?? []).map((job) => (
         <li key={`${job.role}-${job.years}`} className="about__job">
           <div className="about__job-head">
-            <h4 className="about__job-role">{job.role}</h4>
+            <h3 className="about__job-role">{job.role}</h3>
             <span className="about__job-years">{job.years}</span>
           </div>
           <p className="about__job-org">{job.org}</p>

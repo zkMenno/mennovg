@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-10 | Claude | Tablet pass + agentic keywords
+- Tablets (641-1199 px, height > 520): About Me fills the screen (`index.css`); 601-1020 px containers get a two-row topbar (Resume, Builder Studio, Get in touch + section nav) and a two-column hero (`about.css`). Touch screens: 44 px controls, 44 px hit areas on inline links.
+- Render loop pauses whenever About Me or a deck is open, at every width (`StudioCanvas.tsx`, was phones only); lets tablet landscape screenshots finish.
+- One h1: the About headline (HUD's sr-only h1 only when About is closed); section titles h2, card titles h3 (fixes axe heading-order). `html` ground colour before first paint.
+- Get in touch is the first hero/footer button; Builder Studio is an outline button there (`about__btn--studio-ghost`). Recent builds devices moved above the Portfolio cards (captions and duplicate buttons removed, dead CSS deleted).
+- Copy/SEO: "Agentic Product Builder | LLM Evaluation | QA & UX Review"; "agentic engineering" in subhead, meta, JSON-LD (`knowsAbout` adds Agentic Engineering, Multi-Agent Orchestration), llms.txt, manifest; no "3D portfolio" wording. Checked: build, smoke, headless shots at 820x1180 and 1180x820.
+
 ## 2026-12-09 | Claude | Removed the /admin CMS
 - Menno: not using it, can rebuild from history. Deleted `src/admin/` (AdminOverlay, InlineEditable, admin.css), `server/` (Node server, TOTP, tests), `Dockerfile`, `.github/workflows/build-image.yml`.
 - `src/data/contentStore.tsx` is now a static `useContent()` returning `STATIONS`; `ContentProvider` and the inline editing wrappers in `AboutMe.tsx` are gone.

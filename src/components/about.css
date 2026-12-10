@@ -344,6 +344,26 @@
     0 0 0 0 rgba(233, 196, 93, 0.55);
 }
 
+/* Secondary Builder Studio button (hero + footer): outline only, no glow, so Get in touch leads. */
+.about__btn--studio-ghost,
+.theme-evening .about__btn--studio-ghost {
+  background: var(--about-surface);
+  border-color: var(--about-border);
+  color: var(--about-ink);
+  --icon-accent: var(--about-sage);
+  box-shadow: none;
+  animation: none;
+}
+.about__btn--studio-ghost::before {
+  display: none;
+}
+.about__btn--studio-ghost:hover,
+.theme-evening .about__btn--studio-ghost:hover {
+  background: var(--about-surface);
+  border-color: var(--about-sage);
+  filter: none;
+}
+
 .theme-evening .about__btn--studio:hover {
   background: linear-gradient(135deg, #f1d074 0%, #dfb246 100%);
 }
@@ -957,15 +977,8 @@
   transform: translateX(3px);
 }
 
-/* Product screenshots showcase: GardenLayer (laptop frame) + Dungeon Tracker (mobile frame) */
-.about__showcase-title {
-  margin: 36px 0 14px;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1.1;
-  color: var(--about-ink);
-}
-
+/* Product screenshots above the Portfolio cards: GardenLayer (laptop frame) + Dungeon Tracker (mobile frame).
+   The cards below carry the names and buttons; each device opens its deck. */
 .about__showcase {
   display: grid;
   grid-template-columns: minmax(0, 1.85fr) minmax(0, 0.85fr);
@@ -981,6 +994,7 @@
   background-position: 0 0, 10px 10px;
   border: 1px solid var(--about-border);
   box-shadow: var(--about-shadow);
+  margin-bottom: 22px;
 }
 
 .about__device {
@@ -1150,42 +1164,6 @@
   .about__device-hover {
     display: none;
   }
-}
-
-/* the same light button as the Portfolio cards' "Open slide deck"; the whole device is the real button */
-.about__device-btn {
-  pointer-events: none;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.about__device:hover .about__device-btn {
-  border-color: var(--about-sage);
-}
-
-.about__device:hover .about__work-arrow {
-  transform: translateX(3px);
-}
-
-.about__device-cap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
-}
-
-.about__device-name {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  line-height: 1.15;
-  color: var(--about-ink);
-}
-
-.about__device-sub {
-  font-family: var(--about-mono);
-  font-size: 0.94rem;
-  color: var(--about-ink-muted);
 }
 
 /* === AI Journey timeline === */
@@ -1404,6 +1382,40 @@
   }
 }
 
+/* === Tablet containers (601-1020 px, e.g. iPad portrait and landscape): the section nav gets its own
+   row so Resume, Builder Studio and Get in touch all stay in the topbar; the hero keeps two columns. === */
+@container about (min-width: 601px) and (max-width: 1020px) {
+  .about__topbar-inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'brand actions'
+      'nav nav';
+    row-gap: 8px;
+  }
+  .about__brand {
+    grid-area: brand;
+  }
+  .about__topbar-actions {
+    grid-area: actions;
+    justify-content: flex-end;
+  }
+  .about__nav {
+    grid-area: nav;
+    justify-content: center;
+  }
+  .about__top-link,
+  .about__top-cta {
+    display: inline-flex;
+  }
+  .about__hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: 28px;
+  }
+  .about__hero-visual {
+    justify-content: flex-end;
+  }
+}
+
 /* === Phone containers (<= 600 px): nothing under 15 px, every control >= 44 px === */
 @container about (max-width: 600px) {
   .about__topbar-inner {
@@ -1413,7 +1425,9 @@
   }
 
   /* Phones: no section nav (Menno, 9 Dec); brand left, Studio right, the sheet's close X after it. */
-  .about__nav {
+  .about__nav,
+  .about__top-link,
+  .about__top-cta {
     display: none;
   }
 
@@ -1598,14 +1612,6 @@
     border-top: 1px dashed var(--about-border);
   }
 
-  .about__device-name {
-    font-size: 24px;
-  }
-
-  .about__device-sub {
-    font-size: 16px;
-  }
-
   .about .ai-timeline__intro,
   .about .ai-timeline__text {
     font-size: 18px;
@@ -1667,5 +1673,28 @@
 @container about (max-width: 359px) {
   .about__social-label {
     display: none;
+  }
+}
+
+/* === Touch screens at any width (tablets included): every control >= 44 px tall. Inline text links
+   keep their look and get the extra hit area as padding offset by negative margin. === */
+@media (pointer: coarse) {
+  .about__chip,
+  .about__top-link,
+  .about__top-cta,
+  .about__nav-link,
+  .about__work-btn,
+  .about__btn--studio-compact {
+    min-height: 44px;
+  }
+}
+/* Phones already give these 44 px boxes in the phone block; wider touch screens get the hit area only. */
+@container about (min-width: 601px) {
+  @media (pointer: coarse) {
+    .about__work-ext,
+    .about__proof-link {
+      padding-block: 12px;
+      margin-block: -12px;
+    }
   }
 }
