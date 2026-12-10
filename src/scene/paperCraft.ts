@@ -827,48 +827,6 @@ export function createPaperMeadowTexture(): THREE.CanvasTexture {
     ctx.fillStyle = '#89AD74';
     ctx.fillRect(0, 0, S, S);
 
-    // Overlapping torn-paper collage patches (tiled seamlessly across wrap boundaries)
-    const patchColors = ['#99BC84', '#7C9E69', '#A2CC98', '#70925F', '#8EB37A'];
-    for (let i = 0; i < 48; i++) {
-      const cx = rnd() * S;
-      const cy = rnd() * S;
-      const rx = 28 + rnd() * 64;
-      const ry = 22 + rnd() * 52;
-      const rot = rnd() * Math.PI;
-      const col = patchColors[Math.floor(rnd() * patchColors.length)];
-
-      // Draw at (cx, cy) and wrap offsets so tile edges never show seams
-      for (const ox of [-S, 0, S]) {
-        for (const oy of [-S, 0, S]) {
-          if (cx + ox + rx < 0 || cx + ox - rx > S || cy + oy + ry < 0 || cy + oy - ry > S) continue;
-          ctx.save();
-          ctx.translate(cx + ox, cy + oy);
-          ctx.rotate(rot);
-
-          // Soft paper drop shadow
-          ctx.fillStyle = 'rgba(42, 34, 28, 0.08)';
-          ctx.beginPath();
-          ctx.ellipse(3, 4, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Deckled cream paper rim
-          ctx.fillStyle = 'rgba(248, 243, 234, 0.24)';
-          ctx.beginPath();
-          ctx.ellipse(0, 0, rx + 2, ry + 2, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Cut-paper patch body
-          ctx.fillStyle = col;
-          ctx.globalAlpha = 0.62;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-
     // Fine ink botanical grass-stitch strokes
     ctx.lineCap = 'round';
     for (let i = 0; i < 420; i++) {
