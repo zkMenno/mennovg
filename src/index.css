@@ -796,7 +796,7 @@ body,
   max-width: calc(100vw - 24px);
   min-height: 46px;
   /* Top padding puts the first line's centre on the X's centre (9 + 14 = 23 px). */
-  padding: 14px 46px 14px 16px;
+  padding: 14px 44px 14px 16px;
   text-align: left;
   pointer-events: auto;
   /* `translate` (not transform) so the slide does not fight the inline positioning transform. */
@@ -835,8 +835,20 @@ body,
 /* X sits on the first text line, ~10 px from the top and right edge (T-028 #58). */
 .action-toast .action-toast__close {
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+}
+
+/* Small visible X; the 44 px hit area comes from ::before. */
+.action-toast .action-toast__close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.action-toast .action-toast__close::before {
+  inset: -10px;
 }
 
 .action-toast--message .close-btn {
@@ -3424,7 +3436,7 @@ body {
     width: max-content;
     max-width: calc(100vw - 32px);
     min-height: 56px;
-    padding: 12px 48px 12px 14px;
+    padding: 12px 46px 12px 14px;
     gap: 10px;
     font-size: 17px;
     font-weight: 600;
@@ -3447,16 +3459,21 @@ body {
     height: 26px;
   }
 
-  /* Visible 30 px X centred on the first line (12 + 23.8 / 2 = 24); the 44 px tap target comes from ::before. */
+  /* Visible 26 px X centred on the first line (12 + 23.8 / 2 = 24); the 44 px tap target comes from ::before. */
   .action-toast .action-toast__close {
-    top: 9px;
-    right: 10px;
-    width: 30px;
-    height: 30px;
+    top: 11px;
+    right: 11px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .action-toast .action-toast__close svg {
+    width: 15px;
+    height: 15px;
   }
 
   .action-toast .action-toast__close::before {
-    inset: -7px;
+    inset: -9px;
   }
 }
 
