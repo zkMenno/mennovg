@@ -19,7 +19,7 @@ const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailt
 
 const HERO_HEADLINE = "Hey, I'm Menno. I design, build and test products with AI.";
 const HERO_SUBHEAD =
-  'I practice agentic engineering: I set up agentic workflows, direct AI agent teams, evaluate model output and run thorough QA and UX reviews.';
+  'I create agentic workflows, evaluate model output, test UX flows, and run thorough QA reviews.';
 
 type SectionId = 'portfolio' | 'focus' | 'journey' | 'past';
 
@@ -209,13 +209,14 @@ export function AboutMe({
                 <Icon name="external" size={15} />
               </a>
             )}
-            {onClose && (
-              <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} compact />
-            )}
             <a className="cta-touch about__top-cta" href={EMAIL_HREF}>
               <Icon name="mail" size={17} className="cta-touch__icon" />
               <span className="cta-touch__label">Get in touch</span>
+              <Icon name="arrow-right" size={15} className="cta-touch__arrow" />
             </a>
+            {onClose && (
+              <StudioButton onClose={onClose} studioReady={studioReady} studioProgress={studioProgress} compact />
+            )}
           </div>
         </div>
       </header>
@@ -281,7 +282,7 @@ export function AboutMe({
                     <span className="about__portrait-name">
                       {station.title}
                     </span>
-                    <span className="about__portrait-role">Agentic Product Builder | LLM Evaluation | QA &amp; UX Review</span>
+                    <span className="about__portrait-role">Agentic Product Builder | QA &amp; UX Review</span>
                   </div>
                   {resume && (
                     <a className="about__chip about__chip--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
@@ -436,7 +437,7 @@ export function AboutMe({
                 </div>
                 <p className="about__work-desc">
                   My portfolio, built by an AI agent team with me as product owner and quality gate. The Builder
-                  Studio is the hand-drawn version you can wander around in.
+                  Studio is the hand-drawn version to explore.
                 </p>
                 {onClose && (
                   <div className="about__work-actions">

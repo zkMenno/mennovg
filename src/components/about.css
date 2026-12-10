@@ -1020,6 +1020,11 @@
   transform: translateY(-4px);
 }
 
+/* The phone is the only child, so centre it in the stretched grid cell. */
+.about__device--phone {
+  justify-content: center;
+}
+
 .about__device:focus-visible {
   outline: 2px solid var(--about-signal);
   outline-offset: 8px;

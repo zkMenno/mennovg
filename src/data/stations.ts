@@ -343,7 +343,7 @@ export const STATIONS: Record<StationId, StationData> = {
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',
     description:
-      'Find the right used EV for your life and budget. Compare real-world range, charging speeds, and used prices, with every number backed by traceable sources.',
+      'Find the right used EV for your life and budget. Compare real-world range, charging speeds, and used prices, all backed by traceable sources.',
     stats: [
       { label: 'Seed Catalogue', value: '40 Models' },
       { label: 'Open Sources', value: '7 Pipelines' },
