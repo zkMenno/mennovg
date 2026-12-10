@@ -26,8 +26,7 @@ interface StationMennoProps {
 /**
  * Menno's Studio Workstation: oak & black-steel desk with monitor riser, Second Brain ultrawide,
  * reference tablet, glowing brass architect task lamp, Menno standing right beside his desk,
- * clickable matte-black & brass studio floor lamp, and a rolling oak studio supply cabinet
- * with a sage felt top pad (for the sleeping studio cat!).
+ * and a clickable matte-black & brass studio floor lamp.
  */
 export function StationMenno({
   active,
@@ -295,50 +294,10 @@ export function StationMenno({
         </group>
       </StationWrapper>
 
-      {/* Not part of the Talk to Menno target: Menno (who walks around the Studio) and the cabinet */}
+      {/* Not part of the Talk to Menno target: Menno (who walks around the Studio) */}
       <group position={[-2.2, 0, 1.75]}>
           {/* Menno: walks to the station you point at, waves when you point at him */}
           <WalkingMenno origin={[-2.2, 0, 1.75]} />
-
-          {/* Compact oak & steel studio supply cabinet with sage felt top pad (cat naps here!) */}
-          <group position={[0.35, 0, 0.85]} rotation={[0, 0.22, 0]}>
-            {/* Matte-black caster feet */}
-            {[
-              [-0.22, 0.03, -0.18],
-              [0.22, 0.03, -0.18],
-              [-0.22, 0.03, 0.18],
-              [0.22, 0.03, 0.18],
-            ].map(([cx, cy, cz], idx) => (
-              <mesh key={idx} position={[cx, cy, cz]} castShadow>
-                <cylinderGeometry args={[0.026, 0.026, 0.06, 8]} />
-                <meshToonMaterial color="#2b2a29" gradientMap={grad} />
-              </mesh>
-            ))}
-            {/* Warm birch-oak cabinet carcass */}
-            <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
-              <boxGeometry args={[0.56, 0.32, 0.46]} />
-              <meshStandardMaterial color="#cfa574" roughness={0.78} />
-              <Outlines thickness={0.013} color={INK_OUTLINE} />
-            </mesh>
-            {/* Two clean drawer fronts with slim brass pulls */}
-            {[0.29, 0.15].map((dy, idx) => (
-              <group key={idx} position={[0, dy, 0.236]}>
-                <mesh castShadow>
-                  <boxGeometry args={[0.5, 0.115, 0.012]} />
-                  <meshStandardMaterial color="#dfd1b9" roughness={0.82} />
-                </mesh>
-                <mesh position={[0, 0.015, 0.014]}>
-                  <boxGeometry args={[0.14, 0.018, 0.016]} />
-                  <meshStandardMaterial color="#cfa052" metalness={0.72} roughness={0.32} />
-                </mesh>
-              </group>
-            ))}
-            {/* Soft sage-felt top cushion pad (top at y = 0.41 for the sleeping cat) */}
-            <mesh position={[0, 0.395, 0]} castShadow receiveShadow>
-              <boxGeometry args={[0.52, 0.03, 0.42]} />
-              <meshToonMaterial color="#708771" gradientMap={grad} />
-            </mesh>
-          </group>
       </group>
 
       {/* === Interactive Matte-Black & Brass Studio Architect Floor Lamp === */}
