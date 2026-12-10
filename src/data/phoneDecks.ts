@@ -91,9 +91,9 @@ const DT: PhoneDeckData = {
           kind: 'status',
           title: 'Live',
           url: 'dungeontracker.com',
-          badges: ['Public beta', 'Open source'],
+          badges: ['Public beta', 'Mobile-first', 'Open source'],
           meta: '9 weeks, built part-time',
-          more: 'Live at dungeontracker.com as a public beta. Every change is tested on staging first.',
+          more: 'Live at dungeontracker.com as a public beta. Built mobile-first, because it lives on a phone at the table. Every change is tested on staging first.',
         },
         {
           kind: 'cards',
@@ -348,9 +348,9 @@ const GL: PhoneDeckData = {
           kind: 'status',
           title: 'Live',
           url: 'gardenlayer.com',
-          badges: ['Invite-only alpha'],
+          badges: ['Invite-only alpha', 'Desktop-first'],
           meta: '9 weeks, built part-time',
-          more: 'Live at gardenlayer.com as an invite-only alpha. Every change lands on staging first.',
+          more: 'Live at gardenlayer.com as an invite-only alpha. Built desktop-first, because designing land needs a big screen. Every change lands on staging first.',
         },
         {
           kind: 'cards',

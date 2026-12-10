@@ -18,11 +18,18 @@ export const PROP_LINES = {
     'Purr-reviewed every commit today. All approved.',
     'Knocked a pen off the desk. Filed it as a bug report.',
   ],
+  robot: [
+    "They don't know I'm three proofs into FrontierMath right now.",
+    "They don't know I already refactored the whole repo. Waiting for them to ask.",
+    "They don't know I read the terms and conditions. All of them.",
+    "They don't know I named every houseplant after a sorting algorithm.",
+    "They don't know I passed the Turing test. Still acting like I need instructions.",
+  ],
 } as const;
 
 export type PropLineKey = keyof typeof PROP_LINES;
 
-const cursor: Record<PropLineKey, number> = { car: 0, cat: 0 };
+const cursor: Record<PropLineKey, number> = { car: 0, cat: 0, robot: 0 };
 
 /** The prop's next line; advances the shared rotation. */
 export function nextPropLine(key: PropLineKey): string {

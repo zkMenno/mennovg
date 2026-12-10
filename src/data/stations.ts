@@ -142,7 +142,7 @@ export const STATIONS: Record<StationId, StationData> = {
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
     pinDescription:
-      "Hey, I'm Menno. I design, build and test real apps with agentic workflows and human judgement.\n\nCome say hi.",
+      'Hello! I design, build and test apps with AI agents and human judgement.\n\nCome say hi.',
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',
@@ -296,7 +296,7 @@ export const STATIONS: Record<StationId, StationData> = {
     id: 'dnd',
     navLabel: 'Dungeon Tracker',
     hoverVerb: 'Join the campaign',
-    pinDescription: 'A side project that kept growing: an open-source D&D Beyond companion app, in public beta.',
+    pinDescription: 'A side project that grew into an open-source D&D Beyond companion app.',
     pinIcon: { kind: 'image', src: dtMark },
     pinBadge: { label: 'OPEN SOURCE', featured: true },
     tag: 'Recent Build: Open-Source Web App',
