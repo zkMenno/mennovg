@@ -1,6 +1,7 @@
 import {
   CSSProperties,
   HTMLAttributes,
+  Fragment,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactNode,
@@ -434,15 +435,24 @@ export function PhoneDeck({
               {...(i !== index ? INERT : {})}
             >
               <div className="pd-slide__inner">
-                {s.blocks.map((b, k) => (
-                  <BlockView
-                    key={k}
-                    block={b}
-                    prefix={data.prefix}
-                    theme={theme}
-                    onZoom={(crop, title) => setLightbox({ crop, title })}
-                  />
-                ))}
+                {s.blocks.map((b, k) => {
+                  const view = (
+                    <BlockView
+                      block={b}
+                      prefix={data.prefix}
+                      theme={theme}
+                      onZoom={(crop, title) => setLightbox({ crop, title })}
+                    />
+                  );
+                  return b.section ? (
+                    <section key={k} className="pd-sec">
+                      <h3 className="pd-sec__title">{b.section}</h3>
+                      {view}
+                    </section>
+                  ) : (
+                    <Fragment key={k}>{view}</Fragment>
+                  );
+                })}
               </div>
             </section>
           ))}
@@ -604,7 +614,15 @@ function BlockView({
   theme: 'day' | 'night';
   onZoom: (crop: Crop, title: string) => void;
 }): ReactNode {
+  // A section heading that repeats a block's own title replaces it.
+  const ownTitle = (t: string) => block.section !== t;
   switch (block.kind) {
+    case 'tldr':
+      return (
+        <div className="pd-card pd-tldr">
+          <p>{block.text}</p>
+        </div>
+      );
     case 'hero':
       return (
         <div className="pd-hero">
@@ -670,7 +688,7 @@ function BlockView({
     case 'quote':
       return (
         <div className="pd-card pd-story">
-          <h3 className="pd-card__title">{block.title}</h3>
+          {ownTitle(block.title) && <h3 className="pd-card__title">{block.title}</h3>}
           {block.text.split('\n\n').map((para, i) => (
             <p
               key={i}
@@ -753,7 +771,7 @@ function BlockView({
     case 'note':
       return (
         <div className="pd-card pd-note">
-          <h3 className="pd-card__title">{block.title}</h3>
+          {ownTitle(block.title) && <h3 className="pd-card__title">{block.title}</h3>}
           <p className="pd-card__text">{block.text}</p>
           <More text={block.more} />
         </div>
@@ -761,7 +779,7 @@ function BlockView({
     case 'docs':
       return (
         <div className="pd-docs">
-          <h3 className="pd-section-title">{block.title}</h3>
+          {ownTitle(block.title) && <h3 className="pd-section-title">{block.title}</h3>}
           <ul>
             {block.items.map((d) => (
               <li key={d.name} className="pd-doc">

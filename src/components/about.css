@@ -590,9 +590,13 @@
   color: var(--about-ink);
 }
 
+/* One line at every width (Menno, 11 Dec): nowrap, and sized so 39 DM Mono glyphs fit the
+   266 px tablet card. Phones scale with the viewport (container block below). */
 .about__portrait-role {
   font-family: var(--about-mono);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
   line-height: 1.4;
   color: var(--about-ink-muted);
   margin-top: 3px;
@@ -1532,7 +1536,7 @@
   }
 
   .about__portrait-role {
-    font-size: 15px;
+    font-size: clamp(11px, 3.4vw, 15px);
   }
 
   .about__kicker {

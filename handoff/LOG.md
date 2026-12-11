@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-11 | Claude | Phone deck sections, one-line role
+- Phone decks (all 3 projects, every tab) read as sectioned pages: an optional `section` on each block in `phoneDecks.ts` renders as a heading with a rule (`.pd-sec`, deck head font, 20 px). Overview: TL;DR, Status, Features, Why I built it, My role (EV: In numbers). Build process: TL;DR, How a change ships, Learning loop, The rulebook. Design: TL;DR, How I design, Light and dark (EV: Brand kit). Tech stack: TL;DR, Layer by layer. Timeline: Timeline.
+- New `tldr` block: a one-line summary card at the top of Build process, Design and Tech stack. A section heading that repeats a block's own title replaces it (quote, note, docs).
+- About Me card role `Agentic Product Builder | QA & UX Review` stays on one line at every width (nowrap, 0.72rem and -0.025em on desktop and tablet, `clamp(11px, 3.4vw, 15px)` on phones). Measured one line at 320 to 1440 px.
+- Checked: build, smoke, headless shots of all deck tabs at 390 px.
+
 ## 2026-12-10 | Claude | Desktop-first vs mobile-first, robot lines, pin copy
 - GardenLayer is desktop-first, Dungeon Tracker mobile-first: said in the About Me Portfolio lead, both Overview slides (new pill next to the status pill in all 8 WebPs, drawn in Figtree 700 / Alegreya SC 700 from @fontsource), deck leads + Live hotspot tooltips (`decks.ts`) and phone decks (badges + `more`).
 - Robot toast now rotates 5 "They don't know..." lines (`propLines.ts` `robot`).
