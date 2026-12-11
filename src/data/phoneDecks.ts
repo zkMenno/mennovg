@@ -36,7 +36,9 @@ export interface Item {
   chips?: Item[];
 }
 
-export type Block =
+/** `section` renders as a section heading above the block (TL;DR, Features, ...). */
+export type Block = { section?: string } & (
+  | { kind: 'tldr'; text: string }
   | { kind: 'hero'; title: string; text: string }
   | { kind: 'role'; text: string; more: string }
   | { kind: 'status'; title: string; url: string; badges: string[]; meta: string; more: string }
@@ -48,7 +50,8 @@ export type Block =
   | { kind: 'note'; title: string; text: string; more?: string }
   | { kind: 'docs'; title: string; items: { name: string; text: string }[] }
   | { kind: 'panels'; items: { title: string; text: string; crop: Crop }[] }
-  | { kind: 'layers'; items: { name: string; items: { title: string; text: string }[] }[] };
+  | { kind: 'layers'; items: { name: string; items: { title: string; text: string }[] }[] }
+);
 
 export interface PhoneSlide {
   id: string;
@@ -83,12 +86,12 @@ const DT: PhoneDeckData = {
       title: 'Overview',
       blocks: [
         {
-          kind: 'hero',
+          kind: 'hero', section: 'TL;DR',
           title: 'Your character, ready at the table.',
           text: 'A companion to D&D Beyond for players and DMs: the character sheet, the DM screen and a shared map.\nLive at the table, and right at home in an online campaign.',
         },
         {
-          kind: 'status',
+          kind: 'status', section: 'Status',
           title: 'Live',
           url: 'dungeontracker.com',
           badges: ['Public beta', 'Mobile-first', 'Open source'],
@@ -96,7 +99,7 @@ const DT: PhoneDeckData = {
           more: 'Live at dungeontracker.com as a public beta. Built mobile-first, because it lives on a phone at the table. Every change is tested on staging first.',
         },
         {
-          kind: 'cards',
+          kind: 'cards', section: 'Features',
           items: [
             {
               title: 'Character sheet',
@@ -121,19 +124,20 @@ const DT: PhoneDeckData = {
           ],
         },
         {
-          kind: 'quote',
+          kind: 'quote', section: 'Why I built it',
           title: 'Why I built it',
           text: 'As a newer D&D player, I wanted to fix two frustrations at the table:\n\n1. Key combat actions in the official app sat buried behind too many menus.\n2. Running a clean sheet, DM screen, and shared battle map meant juggling separate tools.\n\nWhat started as a custom character sheet grew into a full tabletop companion and my testing ground for multi-agent workflows.',
         },
-        { kind: 'role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code; Gemini gives second opinions.` },
+        { kind: 'role', section: 'My role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code; Gemini gives second opinions.` },
       ],
     },
     {
       id: 'build',
       title: 'Build process',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'Up to six Claude builders work in parallel. Every change passes an evidence gate and my QA on staging before it goes live.' },
         {
-          kind: 'flow',
+          kind: 'flow', section: 'How a change ships',
           steps: [
             {
               stage: '0. Roadmap and strategy',
@@ -205,13 +209,13 @@ const DT: PhoneDeckData = {
           ],
         },
         {
-          kind: 'note',
+          kind: 'note', section: 'Learning loop',
           title: 'Learning loop',
           text: 'Escaped bug, log the miss and the check, 2+ misses become a rule, unused rules are cut monthly. Tightened on 3 Dec 2026 after the AMS paper.',
           more: 'Every bug that escapes is logged with the check that would have caught it. A miss seen twice becomes a rule; rules nobody uses are cut each month.',
         },
         {
-          kind: 'docs',
+          kind: 'docs', section: 'The rulebook',
           title: 'The rulebook',
           items: [
             { name: 'CLAUDE.md', text: 'Read first by every chat: how changes ship, the two lanes and who does what.' },
@@ -227,8 +231,9 @@ const DT: PhoneDeckData = {
       id: 'design',
       title: 'Design',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'I set the concept and the brand, explore styles in Figma through its MCP, then build the design system the app runs on.' },
         {
-          kind: 'cards',
+          kind: 'cards', section: 'How I design',
           items: [
             { title: 'Concepts & brand direction', text: 'I come up with the concepts and brand direction: a tabletop companion with chart-paper Day and deep-sea Night themes.', me: true },
             { title: 'Style iteration with Figma MCP', text: "I use Figma's MCP to quickly explore and iterate different visual styles directly on the Figma canvas." },
@@ -237,7 +242,7 @@ const DT: PhoneDeckData = {
           ],
         },
         {
-          kind: 'panels',
+          kind: 'panels', section: 'Light and dark',
           items: [
             {
               title: 'Light: chart paper',
@@ -257,8 +262,9 @@ const DT: PhoneDeckData = {
       id: 'tech',
       title: 'Tech stack',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'Plain JavaScript in the browser and PocketBase behind it, on my own Hetzner server. Staging first, strict CSP, daily backups.' },
         {
-          kind: 'layers',
+          kind: 'layers', section: 'Layer by layer',
           items: [
             {
               name: 'Front end',
@@ -309,7 +315,7 @@ const DT: PhoneDeckData = {
       title: 'Timeline',
       blocks: [
         {
-          kind: 'timeline',
+          kind: 'timeline', section: 'Timeline',
           title: '9 weeks, built part-time',
           items: [
             { date: 'Early Oct', text: 'The idea. The first character sheets were claude.ai prototypes, eleven versions in all.' },
@@ -340,12 +346,12 @@ const GL: PhoneDeckData = {
       title: 'Overview',
       blocks: [
         {
-          kind: 'hero',
+          kind: 'hero', section: 'TL;DR',
           title: 'Plan every layer before you dig.',
           text: 'GardenLayer is a permaculture design platform: draw your land on a real map, place trees, beds and rows, and follow every plant from idea to harvest.',
         },
         {
-          kind: 'status',
+          kind: 'status', section: 'Status',
           title: 'Live',
           url: 'gardenlayer.com',
           badges: ['Invite-only alpha', 'Desktop-first'],
@@ -353,7 +359,7 @@ const GL: PhoneDeckData = {
           more: 'Live at gardenlayer.com as an invite-only alpha. Built desktop-first, because designing land needs a big screen. Every change lands on staging first.',
         },
         {
-          kind: 'cards',
+          kind: 'cards', section: 'Features',
           items: [
             {
               title: 'Map editor',
@@ -378,19 +384,20 @@ const GL: PhoneDeckData = {
           ],
         },
         {
-          kind: 'quote',
+          kind: 'quote', section: 'Why I built it',
           title: 'Why I built it',
           text: "This project grew out of three problems I ran into on my own land:\n\n1. Deciding which trees and plants belonged where.\n2. Keeping a living plan that tracks harvests over time.\n3. Collaborating with my permaculture designer without emailing files back and forth.\n\nGardenLayer solves all three and is now in invite-only alpha with real gardeners and designers. It has also become my testing ground for shipping a full-stack product with AI agents.",
         },
-        { kind: 'role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code.` },
+        { kind: 'role', section: 'My role', text: ROLE, more: `${ROLE_MORE} Claude agents write the code.` },
       ],
     },
     {
       id: 'build',
       title: 'Build process',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'A coordinator chat plans, up to six Claude agents build, and nothing goes live without tests, screenshots and my QA on staging.' },
         {
-          kind: 'flow',
+          kind: 'flow', section: 'How a change ships',
           steps: [
             {
               stage: '0. Roadmap and strategy',
@@ -468,13 +475,13 @@ const GL: PhoneDeckData = {
           ],
         },
         {
-          kind: 'note',
+          kind: 'note', section: 'Learning loop',
           title: 'Learning loop',
           text: 'A miss gets a regression label, 2+ PRs make a new rule, and a weekly review proposes changes that I OK.',
           more: 'Every bug that reached staging or live gets a regression label. A pattern in 2+ PRs becomes a rule; the weekly checks review proposes new and removed rules and I OK the list.',
         },
         {
-          kind: 'docs',
+          kind: 'docs', section: 'The rulebook',
           title: 'The rulebook',
           items: [
             { name: 'CLAUDE.md', text: 'Read first by every chat: stakes, how work ships and the standing rules.' },
@@ -491,8 +498,9 @@ const GL: PhoneDeckData = {
       id: 'design',
       title: 'Design',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'I set the concept and the brand, explore styles in Figma through its MCP, then build the design system with light and dark themes.' },
         {
-          kind: 'cards',
+          kind: 'cards', section: 'How I design',
           items: [
             { title: 'Concepts & brand direction', text: 'I come up with the concepts and brand direction: a warm, Solarpunk-bold palette with cream Day and Humus Night themes.', me: true },
             { title: 'Style iteration with Figma MCP', text: "I use Figma's MCP to quickly explore and iterate different visual styles directly on the Figma canvas." },
@@ -501,7 +509,7 @@ const GL: PhoneDeckData = {
           ],
         },
         {
-          kind: 'panels',
+          kind: 'panels', section: 'Light and dark',
           items: [
             {
               title: 'Light: cream and pigments',
@@ -521,8 +529,9 @@ const GL: PhoneDeckData = {
       id: 'tech',
       title: 'Tech stack',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'SvelteKit and MapLibre in the browser, PostGIS for the land data and a Python worker for terrain. Staging first, one-step rollback.' },
         {
-          kind: 'layers',
+          kind: 'layers', section: 'Layer by layer',
           items: [
             {
               name: 'Front end',
@@ -573,7 +582,7 @@ const GL: PhoneDeckData = {
       title: 'Timeline',
       blocks: [
         {
-          kind: 'timeline',
+          kind: 'timeline', section: 'Timeline',
           title: '9 weeks, built part-time',
           items: [
             { date: 'Early Oct', text: 'The idea, and the first prototypes of the app.' },
@@ -605,12 +614,12 @@ const EV: PhoneDeckData = {
       title: 'Overview',
       blocks: [
         {
-          kind: 'hero',
+          kind: 'hero', section: 'TL;DR',
           title: 'Find an electric car that actually fits your trips.',
           text: 'EV Shortlist is a free, independent finder for used electric cars: real-world range, charging speed and used prices per country, each with its source. A finder, not a marketplace.',
         },
         {
-          kind: 'status',
+          kind: 'status', section: 'Status',
           title: 'Working prototype',
           url: 'staging.evshortlist.com',
           badges: ['Prototype', 'Open source'],
@@ -618,7 +627,7 @@ const EV: PhoneDeckData = {
           more: "The code is open source; the app isn't public yet. I walk the launch checklist and approve the three launch guides before the go.",
         },
         {
-          kind: 'cards',
+          kind: 'cards', section: 'Features',
           items: [
             {
               title: 'Hero finder',
@@ -658,7 +667,7 @@ const EV: PhoneDeckData = {
           ],
         },
         {
-          kind: 'stats',
+          kind: 'stats', section: 'In numbers',
           items: [
             { value: '301', label: 'PRs merged', more: 'Merged pull requests in the EV Shortlist repo, each reviewed by a fresh agent before it landed.' },
             { value: '90', label: 'decisions logged', more: 'Every product and tech choice sits in DECISIONS.md with its date and reason, so a new chat never re-argues it.' },
@@ -666,7 +675,7 @@ const EV: PhoneDeckData = {
           ],
         },
         {
-          kind: 'role',
+          kind: 'role', section: 'My role',
           text: ROLE,
           more: `${ROLE_MORE} Claude and Gemini agents write the code, in Claude Code and Google Antigravity.`,
         },
@@ -676,8 +685,9 @@ const EV: PhoneDeckData = {
       id: 'build',
       title: 'Build process',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'Goals live in markdown files, batch chats build, a fresh agent reviews every PR, and I QA on staging before the launch go/no-go.' },
         {
-          kind: 'flow',
+          kind: 'flow', section: 'How a change ships',
           steps: [
             {
               stage: '0. Roadmap and strategy',
@@ -758,12 +768,12 @@ const EV: PhoneDeckData = {
           ],
         },
         {
-          kind: 'note',
+          kind: 'note', section: 'Learning loop',
           title: 'Learning loop',
           text: 'Every bug found after a merge gets a row in rules.md plus a test, CI job or REVIEW.md item that would have caught it. Each phase ends with a retro.',
         },
         {
-          kind: 'docs',
+          kind: 'docs', section: 'The rulebook',
           title: 'The rulebook',
           items: [
             { name: 'AGENTS.md', text: 'Read first by every agent: the repo map, engineering rules and how a change ships.' },
@@ -780,8 +790,9 @@ const EV: PhoneDeckData = {
       id: 'design',
       title: 'Design',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'I set a calm, readable direction, explore styles in Figma through its MCP, then build the brand kit and design system.' },
         {
-          kind: 'cards',
+          kind: 'cards', section: 'How I design',
           items: [
             { title: 'Concepts & brand direction', text: 'I come up with the concepts and brand direction: a calm Nordic light theme and graphite dark theme, both colour-blind safe.', me: true },
             { title: 'Style iteration with Figma MCP', text: "I use Figma's MCP to quickly explore and iterate different visual styles directly on the Figma canvas." },
@@ -790,7 +801,7 @@ const EV: PhoneDeckData = {
           ],
         },
         {
-          kind: 'panels',
+          kind: 'panels', section: 'Brand kit',
           items: [
             { title: 'Logo', text: 'The wordmark is outlined Bitter ExtraBold. The V of EV is a tick, with a sunflower sun above it.', crop: { slide: 2, rect: [440, 118, 354, 253] } },
             { title: 'Colours', text: 'Light theme: Nordic Daylight. Dark theme: Obsidian Graphite. Both built for WCAG 2.2 AA contrast.', crop: { slide: 2, rect: [806, 118, 354, 253] } },
@@ -804,8 +815,9 @@ const EV: PhoneDeckData = {
       id: 'tech',
       title: 'Tech stack',
       blocks: [
+        { kind: 'tldr', section: 'TL;DR', text: 'Next.js in the browser and a Python pipeline over 7 open data sources. Every number in the app traces back to its source.' },
         {
-          kind: 'layers',
+          kind: 'layers', section: 'Layer by layer',
           items: [
             {
               name: 'In the browser',

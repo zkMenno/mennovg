@@ -534,6 +534,42 @@
   white-space: pre-line;
 }
 
+/* Section headings (TL;DR, Features, ...) with a rule, so each tab reads as a sectioned page.
+   They sit outside the cards, which keeps them apart from the 22 px card titles. */
+.pd-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pd-sec + .pd-sec {
+  margin-top: 10px;
+}
+.pd-sec__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--pd-head-font);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--pd-ink);
+}
+.pd--dt .pd-sec__title {
+  font-weight: 700;
+}
+.pd-sec__title::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: var(--pd-edge);
+  opacity: 0.45;
+}
+.pd-tldr p {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--pd-ink);
+}
+
 .pd-section-title {
   font-family: var(--pd-head-font);
   font-weight: 800;
