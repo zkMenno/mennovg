@@ -4,6 +4,9 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-11 | Claude | EV phone deck CTA fits
+- Phone deck CTA `Visit EV Shortlist (coming soon)` -> `Visit EV Shortlist` (`phoneDecks.ts`), matching desktop; it was cut off at 390 px. The Status card still says Working prototype.
+
 ## 2026-12-11 | Claude | Phone deck sections, one-line role
 - Phone decks (all 3 projects, every tab) read as sectioned pages: an optional `section` on each block in `phoneDecks.ts` renders as a heading with a rule (`.pd-sec`, deck head font, 20 px). Overview: TL;DR, Status, Features, Why I built it, My role (EV: In numbers). Build process: TL;DR, How a change ships, Learning loop, The rulebook. Design: TL;DR, How I design, Light and dark (EV: Brand kit). Tech stack: TL;DR, Layer by layer. Timeline: Timeline.
 - New `tldr` block: a one-line summary card at the top of Build process, Design and Tech stack. A section heading that repeats a block's own title replaces it (quote, note, docs).

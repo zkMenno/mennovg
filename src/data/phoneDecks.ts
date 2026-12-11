@@ -606,7 +606,7 @@ const EV: PhoneDeckData = {
   station: 'ev',
   prefix: 'ev',
   name: 'EV Shortlist',
-  cta: 'Visit EV Shortlist (coming soon)',
+  cta: 'Visit EV Shortlist',
   code: true,
   slides: [
     {
