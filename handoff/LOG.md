@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-12 | Antigravity | Switch license to GNU AGPL v3.0
+- Replaced `LICENSE` (previously GNU GPL v3.0) with the official GNU Affero General Public License v3.0 (`AGPL-3.0`) text.
+- Confirmed no other source files or `package.json` referenced GPL-3.0.
+- Files touched: `LICENSE`, `handoff/STATUS.md`, `handoff/LOG.md`.
+
 ## 2026-12-12 | Antigravity | Clean up and integrate Portfolio showcase cards
 - Split `"Open any project for its full slide deck."` into its own paragraph with vertical spacing (`.about__section-lead + .about__section-lead { margin-top: 8px; }`).
 - Integrated the GardenLayer laptop and Dungeon Tracker phone device mockups directly into the two featured Portfolio cards (`src/components/AboutMe.tsx`, `src/components/about.css`), placing each product logo + status badge right above its drafting-dot-grid device stage, followed by the description and `Open deck` + live-link footer.
