@@ -429,7 +429,7 @@ export function Hud({
   return (
     <>
       <header className="hud-header">
-        {!aboutOpen && <h1 className="sr-only">Menno van Ginkel, agentic product builder: Builder Studio</h1>}
+        {!aboutOpen && <h1 className="sr-only">Menno van Ginkel, Agent Orchestration: Builder Studio</h1>}
         {/* Logo top-left (Menno, 4 Dec 2026): the Pixel sprout lockup; click returns to the overview. */}
         <a
           href="/"
