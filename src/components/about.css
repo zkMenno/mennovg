@@ -664,11 +664,17 @@
   color: var(--about-ink-muted);
 }
 
+.about__section-lead + .about__section-lead {
+  margin-top: 8px;
+}
+
 /* === Portfolio section === */
 .about__portfolio-main {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: 22px;
+  row-gap: 0;
 }
 
 .about__portfolio-secondary {
@@ -702,6 +708,44 @@
 .about__portfolio-main .about__work:hover {
   border-color: var(--about-sage);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--about-sage) 22%, transparent), var(--about-shadow);
+}
+
+.about__work--featured {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  gap: 0;
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.about__work--featured .about__work-top {
+  padding: 18px 22px 15px;
+}
+
+.about__work-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 22px;
+  background-color: color-mix(in srgb, var(--about-canvas) 48%, var(--about-surface));
+  background-image:
+    radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--about-sage) 8%, transparent) 0%, transparent 68%),
+    radial-gradient(circle, var(--about-grid-dot) 1.05px, transparent 1.05px);
+  background-size: 100% 100%, 20px 20px;
+  background-position: 0 0, 10px 10px;
+  border-top: 1px solid var(--about-border);
+  border-bottom: 1px solid var(--about-border);
+}
+
+.about__work--featured .about__work-desc {
+  padding: 18px 22px 16px;
+}
+
+.about__work--featured .about__work-actions {
+  margin: 0 22px 18px;
+  padding: 10px 0 0;
 }
 
 .about__work--secondary {
@@ -981,26 +1025,7 @@
   transform: translateX(3px);
 }
 
-/* Product screenshots above the Portfolio cards: GardenLayer (laptop frame) + Dungeon Tracker (mobile frame).
-   The cards below carry the names and buttons; each device opens its deck. */
-.about__showcase {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 0.85fr);
-  align-items: stretch;
-  gap: 32px;
-  padding: 28px 36px 26px;
-  border-radius: 20px;
-  background-color: var(--about-surface);
-  background-image:
-    radial-gradient(ellipse at 36% 42%, color-mix(in srgb, var(--about-sage) 8%, transparent) 0%, transparent 64%),
-    radial-gradient(circle, var(--about-grid-dot) 1.05px, transparent 1.05px);
-  background-size: 100% 100%, 20px 20px;
-  background-position: 0 0, 10px 10px;
-  border: 1px solid var(--about-border);
-  box-shadow: var(--about-shadow);
-  margin-bottom: 22px;
-}
-
+/* Product device frames inside featured Portfolio cards (GardenLayer laptop + Dungeon Tracker phone). */
 .about__device {
   appearance: none;
   background: none;
@@ -1012,8 +1037,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  justify-content: center;
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -1022,11 +1046,6 @@
 
 .about__device:hover {
   transform: translateY(-4px);
-}
-
-/* The phone is the only child, so centre it in the stretched grid cell. */
-.about__device--phone {
-  justify-content: center;
 }
 
 .about__device:focus-visible {
@@ -1389,6 +1408,18 @@
   .about__cards {
     grid-template-columns: 1fr;
   }
+
+  .about__portfolio-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 24px;
+  }
+
+  .about__work--featured {
+    display: flex;
+    flex-direction: column;
+    grid-row: auto;
+  }
 }
 
 /* === Tablet containers (601-1020 px, e.g. iPad portrait and landscape): the section nav gets its own
@@ -1605,20 +1636,25 @@
     min-height: 44px;
   }
 
-  .about__showcase {
-    grid-template-columns: 1fr;
-    gap: 40px;
+  .about__work--featured .about__work-top {
+    padding: 16px 16px 14px;
+  }
+
+  .about__work-stage {
     padding: 20px 16px 18px;
   }
 
-  .about__phone-frame {
-    max-width: 220px;
+  .about__work--featured .about__work-desc {
+    padding: 16px 16px 14px;
   }
 
-  /* Clear break between the two recent builds. */
-  .about__device--phone {
-    padding-top: 40px;
-    border-top: 1px dashed var(--about-border);
+  .about__work--featured .about__work-actions {
+    margin: 0 16px 16px;
+    padding: 10px 0 0;
+  }
+
+  .about__phone-frame {
+    max-width: 210px;
   }
 
   .about .ai-timeline__intro,

@@ -318,60 +318,8 @@ export function AboutMe({
               <p className="about__section-lead">
                 Live products built with AI agent teams. GardenLayer is desktop-first, Dungeon&nbsp;Tracker is mobile-first:
                 two very different design problems.
-                <br />
-                Open any project for its full slide deck.
               </p>
-            </div>
-
-            <div className="about__showcase">
-              <button
-                type="button"
-                className="about__device about__device--laptop"
-                onClick={() => onNavigateStation?.('garden')}
-                aria-label="Open GardenLayer slide deck"
-              >
-                <span className="about__laptop" aria-hidden="true">
-                  <span className="about__laptop-lid">
-                    <span className="about__laptop-cam" />
-                    <span className="about__laptop-screen">
-                      <span className="about__device-hover">Explore project</span>
-                      <img
-                        src={glMapShot}
-                        alt="GardenLayer permaculture map editor on desktop"
-                        className="about__device-img"
-                        width={1024}
-                        height={639}
-                        loading="lazy"
-                      />
-                    </span>
-                  </span>
-                  <span className="about__laptop-base">
-                    <span className="about__laptop-notch" />
-                  </span>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className="about__device about__device--phone"
-                onClick={() => onNavigateStation?.('dnd')}
-                aria-label="Open Dungeon Tracker slide deck"
-              >
-                <span className="about__phone-frame" aria-hidden="true">
-                  <span className="about__phone-notch" />
-                  <span className="about__phone-screen">
-                    <span className="about__device-hover">Explore project</span>
-                    <img
-                      src={dtSheetShot}
-                      alt="Dungeon Tracker character sheet rolling a natural 20 in 3D on mobile"
-                      className="about__device-img"
-                      width={473}
-                      height={1024}
-                      loading="lazy"
-                    />
-                  </span>
-                </span>
-              </button>
+              <p className="about__section-lead">Open any project for its full slide deck.</p>
             </div>
 
             <div className="about__portfolio-main">
@@ -380,17 +328,19 @@ export function AboutMe({
                   data: garden,
                   badge: 'Invite-only Alpha',
                   liveLabel: 'gardenlayer.com',
+                  device: 'laptop' as const,
                 },
                 {
                   data: dnd,
                   badge: 'Public Beta',
                   liveLabel: 'dungeontracker.com',
+                  device: 'phone' as const,
                 },
-              ].map(({ data, badge, liveLabel }) => {
+              ].map(({ data, badge, liveLabel, device }) => {
                 const primaryHref = data.links.find((l) => l.primary)?.href;
                 const logoSrc = data.logo ? (evening ? data.logo.dark : data.logo.light) : undefined;
                 return (
-                  <article key={data.id} className="about__work">
+                  <article key={data.id} className="about__work about__work--featured">
                     <div className="about__work-top">
                       {logoSrc ? (
                         <img src={logoSrc} alt={data.title} className="about__work-logo" height={30} />
@@ -399,7 +349,62 @@ export function AboutMe({
                       )}
                       <span className="about__work-badge">{badge}</span>
                     </div>
+
+                    <div className="about__work-stage">
+                      {device === 'laptop' ? (
+                        <button
+                          type="button"
+                          className="about__device about__device--laptop"
+                          onClick={() => onNavigateStation?.('garden')}
+                          aria-label="Open GardenLayer slide deck"
+                        >
+                          <span className="about__laptop" aria-hidden="true">
+                            <span className="about__laptop-lid">
+                              <span className="about__laptop-cam" />
+                              <span className="about__laptop-screen">
+                                <span className="about__device-hover">Explore project</span>
+                                <img
+                                  src={glMapShot}
+                                  alt="GardenLayer permaculture map editor on desktop"
+                                  className="about__device-img"
+                                  width={1024}
+                                  height={639}
+                                  loading="lazy"
+                                />
+                              </span>
+                            </span>
+                            <span className="about__laptop-base">
+                              <span className="about__laptop-notch" />
+                            </span>
+                          </span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="about__device about__device--phone"
+                          onClick={() => onNavigateStation?.('dnd')}
+                          aria-label="Open Dungeon Tracker slide deck"
+                        >
+                          <span className="about__phone-frame" aria-hidden="true">
+                            <span className="about__phone-notch" />
+                            <span className="about__phone-screen">
+                              <span className="about__device-hover">Explore project</span>
+                              <img
+                                src={dtSheetShot}
+                                alt="Dungeon Tracker character sheet rolling a natural 20 in 3D on mobile"
+                                className="about__device-img"
+                                width={473}
+                                height={1024}
+                                loading="lazy"
+                              />
+                            </span>
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
                     <p className="about__work-desc">{data.description}</p>
+
                     <div className="about__work-actions">
                       <button
                         type="button"

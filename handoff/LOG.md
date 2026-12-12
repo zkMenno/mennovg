@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-12 | Antigravity | Clean up and integrate Portfolio showcase cards
+- Split `"Open any project for its full slide deck."` into its own paragraph with vertical spacing (`.about__section-lead + .about__section-lead { margin-top: 8px; }`).
+- Integrated the GardenLayer laptop and Dungeon Tracker phone device mockups directly into the two featured Portfolio cards (`src/components/AboutMe.tsx`, `src/components/about.css`), placing each product logo + status badge right above its drafting-dot-grid device stage, followed by the description and `Open deck` + live-link footer.
+- Aligned both featured cards across all 4 rows on desktop via CSS subgrid (`minmax(0, 1.38fr) minmax(0, 1fr)`), stacking to single-column cards at `<= 860 px`, and removed the superseded `.about__showcase` styles.
+- Checked: `npm run build` clean; headless Chrome screenshots verified at 1440 px, 768 px, and 390 px; `npm test` passed all About Me layout, one-row action (`55/55/55/55`), keyboard focus, and axe checks across 320/360/390/1280 px.
+
 ## 2026-12-12 | Antigravity | Shift positioning to Agent Orchestration, promote tagline
 - Promoted `Agentic workflows. Human judgement.` to the About Me hero `h1`, paired with `"Hey, I'm Menno. I orchestrate AI agent teams to ship real products, and act as the quality gate on UX, design, LLM evaluation and QA."` (`src/components/AboutMe.tsx`).
 - Replaced `Agentic Product Builder` with `Agent Orchestration` across the portrait role (`Agent Orchestration | QA & UX Review`, 36 glyphs so it stays one line), first focus card, current experience role (`Independent Agent Orchestrator & AI Implementor`), Studio pin description, `index.html` (title, meta, OG/Twitter, JSON-LD, fallback), `src/App.tsx`, `src/components/Hud.tsx`, `public/llms.txt`, and `public/site.webmanifest`.
