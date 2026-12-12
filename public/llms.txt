@@ -1,8 +1,8 @@
 # Menno van Ginkel (menno.vg)
 
-> Agentic Product Builder, LLM Evaluation, QA & UX Review. Designing, building and testing products with AI agent teams (agentic engineering).
+> Agentic workflows. Human judgement. Agent Orchestration, LLM Evaluation, QA & UX Review.
 
-Menno van Ginkel practices agentic engineering: he directs AI agent teams to design, build and test real software, adding human judgement on product, UX, design and QA. He creates agentic workflows, evaluates model output, tests real user flows on desktop and phone, builds Markdown and Obsidian knowledge bases that agents can read and keep fresh, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
+Menno van Ginkel orchestrates AI agent teams to ship real products, adding human judgement on UX, design, LLM evaluation and QA. He creates agentic workflows, evaluates model output, tests real user flows on desktop and phone, builds Markdown and Obsidian knowledge bases that agents can read and keep fresh, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
 
 - Website: https://menno.vg/
 - Email: hi@menno.vg
@@ -12,7 +12,7 @@ Menno van Ginkel practices agentic engineering: he directs AI agent teams to des
 - Resume: https://docs.google.com/document/d/1SBAiWkowvqnd_c1PqCtAFBnLQki0r9CQMfhFpnH8Zck/edit?usp=sharing
 
 ## Focus & Specialty
-- Agentic Product Builder: takes ideas from rough sketch to live beta with AI agent teams (coordinator, parallel builders, review & merge desk, learning loop)
+- Agent Orchestration: orchestrates AI agent teams (coordinator, parallel builders, review & merge desk, learning loop) to take ideas from rough sketch to live product
 - QA & UX Reviewer: tests real user flows, AI outputs and edge cases on desktop and phone with clear, evidence-backed bug reports and UX feedback (QA beta tester at 0G.ai, 50+ issues)
 - AI workflow implementation: sets up agent roles, risk lanes, review rules, MCP workflows (Figma, Google Workspace, GitHub), and Markdown / Obsidian knowledge bases
 - EU self-hosting (Hetzner Arm VPS, Docker Compose, Caddy, PostgreSQL + PostGIS)

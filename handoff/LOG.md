@@ -4,6 +4,11 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-12 | Antigravity | Shift positioning to Agent Orchestration, promote tagline
+- Promoted `Agentic workflows. Human judgement.` to the About Me hero `h1`, paired with `"Hey, I'm Menno. I orchestrate AI agent teams to ship real products, and act as the quality gate on UX, design, LLM evaluation and QA."` (`src/components/AboutMe.tsx`).
+- Replaced `Agentic Product Builder` with `Agent Orchestration` across the portrait role (`Agent Orchestration | QA & UX Review`, 36 glyphs so it stays one line), first focus card, current experience role (`Independent Agent Orchestrator & AI Implementor`), Studio pin description, `index.html` (title, meta, OG/Twitter, JSON-LD, fallback), `src/App.tsx`, `src/components/Hud.tsx`, `public/llms.txt`, and `public/site.webmanifest`.
+- Checked: `npm run build` clean; `npm run smoke` passed all About Me layout, keyboard focus, and axe checks across 320/360/390/1280 px (pre-existing phone deck scroll-hide and SwiftShader WebGL context-loss recovery failures unrelated to copy).
+
 ## 2026-12-11 | Claude | EV phone deck CTA fits
 - Phone deck CTA `Visit EV Shortlist (coming soon)` -> `Visit EV Shortlist` (`phoneDecks.ts`), matching desktop; it was cut off at 390 px. The Status card still says Working prototype.
 

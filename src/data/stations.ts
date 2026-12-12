@@ -142,23 +142,23 @@ export const STATIONS: Record<StationId, StationData> = {
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
     pinDescription:
-      'Hello! I design, build and test apps with AI agents and human judgement.\n\nCome say hi.',
+      'Hello! I orchestrate AI agent teams to ship real products, with human judgement on UX, design and QA.\n\nCome say hi.',
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',
     title: 'Menno van Ginkel',
-    subtitle: "Agentic workflows. Human judgement. Here's how I put both to work.",
+    subtitle: 'How I put agent teams and human judgement to work.',
     status: 'Open to roles & freelance',
     description:
       // About Me intro: blank line = new paragraph, **text** = bold (rendered by AboutMe.tsx).
-      "Hey, I'm Menno. AI has been part of my working day since early 2023, and these days I **direct agent teams to build real software**, adding human judgement on UX, design and QA. So far I've shipped two live web apps, a third in prototype, and several AI knowledge bases (second brains).\n\nMy workflow and protocols to steer agent teams are constantly evolving. Every agent has a clear role: a coordinator plans the work, up to six builders code in parallel, and a merge desk reviews and merges the results if they pass. Sensitive changes get an independent review and my sign-off, and **a built-in learning loop turns every bug that sneaks past into a new rule** to improve the system.\n\nBefore this I worked across **data analysis, content marketing, design, and front-end** in climate tech, the EV sector, and web3. Different worlds, same curiosity: I love practical technology that nudges the future in a brighter direction.",
+      "Hey, I'm Menno. AI has been part of my working day since early 2023, and these days I **orchestrate AI agent teams to ship real products**, adding human judgement on UX, design and QA. So far I've shipped two live web apps, a third in prototype, and several AI knowledge bases (second brains).\n\nMy workflow and protocols to steer agent teams are constantly evolving. Every agent has a clear role: a coordinator plans the work, up to six builders code in parallel, and a merge desk reviews and merges the results if they pass. Sensitive changes get an independent review and my sign-off, and **a built-in learning loop turns every bug that sneaks past into a new rule** to improve the system.\n\nBefore this I worked across **data analysis, content marketing, design, and front-end** in climate tech, the EV sector, and web3. Different worlds, same curiosity: I love practical technology that nudges the future in a brighter direction.",
     stats: [],
     highlights: [],
     focusCards: [
       {
         id: 'product-building',
-        title: 'Agentic Product Builder',
-        line: 'I take ideas from a rough sketch to a live beta with AI agents doing the heavy lifting.\n\nI shape the product, design and UX; the agents write the code.',
+        title: 'Agent Orchestration',
+        line: 'I orchestrate AI agent teams to take ideas from a rough sketch to a live product.\n\nI shape the product, design and UX; the agents write and verify the code.',
         proof: 'GardenLayer, Dungeon Tracker',
         proofParts: [
           { label: 'GardenLayer', href: 'https://gardenlayer.com' },
@@ -189,7 +189,7 @@ export const STATIONS: Record<StationId, StationData> = {
         line: "Manual and automated QA and bug reporting for 0G's product suite (app.0g.ai): private model routing, onchain agents and multi-agent workflows, with dozens of beta issues and UX fixes.",
       },
       {
-        role: 'Independent AI Implementor & Product Builder',
+        role: 'Independent Agent Orchestrator & AI Implementor',
         org: 'Independent',
         years: 'Apr 2026 to present',
         line: "Product owner and QA for web apps built with AI coding agents (Claude & Gemini), plus agent-maintained AI second brains in Obsidian for my own and others' projects.",

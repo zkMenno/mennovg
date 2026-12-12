@@ -17,9 +17,9 @@ import './about.css';
 
 const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailto:hi@menno.vg';
 
-const HERO_HEADLINE = "Hey, I'm Menno. I design, build and test products with AI.";
+const HERO_HEADLINE = 'Agentic workflows. Human judgement.';
 const HERO_SUBHEAD =
-  'I create agentic workflows, evaluate model output, test UX flows, and run thorough QA reviews.';
+  "Hey, I'm Menno. I orchestrate AI agent teams to ship real products, and act as the quality gate on UX, design, LLM evaluation and QA.";
 
 type SectionId = 'portfolio' | 'focus' | 'journey' | 'past';
 
@@ -282,7 +282,7 @@ export function AboutMe({
                     <span className="about__portrait-name">
                       {station.title}
                     </span>
-                    <span className="about__portrait-role">Agentic Product Builder | QA &amp; UX Review</span>
+                    <span className="about__portrait-role">Agent Orchestration | QA &amp; UX Review</span>
                   </div>
                   {resume && (
                     <a className="about__chip about__chip--resume" href={resume.href} target="_blank" rel="noreferrer noopener">
