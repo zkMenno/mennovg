@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-12 | Antigravity | Enlarge portrait role text while keeping one line across all widths
+- Made `.about__portrait-meta` an inline-size container (`width: 100%; container-type: inline-size;`) and sized `.about__portrait-role` with `clamp(10.5px, 4.6cqi, 15.5px)` and `letter-spacing: -0.02em` in `src/components/about.css`, removing the redundant phone-only override.
+- Verified in headless Chrome across 320 / 360 / 390 / 768 / 1020 / 1440 px: 1 line and zero overflow at every width (`11.7 px` at 320, `13.5 px` at 360, `14.9 px` at 390, `12.2 px` at 768/1020, `15.5 px` at 1440), plus `npm run build` clean.
+
 ## 2026-12-12 | Antigravity | Switch license to GNU AGPL v3.0
 - Replaced `LICENSE` (previously GNU GPL v3.0) with the official GNU Affero General Public License v3.0 (`AGPL-3.0`) text.
 - Confirmed no other source files or `package.json` referenced GPL-3.0.
