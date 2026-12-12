@@ -580,7 +580,9 @@
 .about__portrait-meta {
   display: flex;
   flex-direction: column;
+  width: 100%;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .about__portrait-name {
@@ -590,12 +592,12 @@
   color: var(--about-ink);
 }
 
-/* One line at every width (Menno, 11 Dec): nowrap, and sized so 39 DM Mono glyphs fit the
-   266 px tablet card. Phones scale with the viewport (container block below). */
+/* One line at every width (Menno, 11-12 Dec): scales to .about__portrait-meta so desktop
+   reads at ~15.5 px while tablet and narrow phones stay on a single line without clipping. */
 .about__portrait-role {
   font-family: var(--about-mono);
-  font-size: 0.72rem;
-  letter-spacing: -0.025em;
+  font-size: clamp(10.5px, 4.6cqi, 15.5px);
+  letter-spacing: -0.02em;
   white-space: nowrap;
   line-height: 1.4;
   color: var(--about-ink-muted);
@@ -1564,10 +1566,6 @@
 
   .about__portrait-frame {
     aspect-ratio: 4 / 3;
-  }
-
-  .about__portrait-role {
-    font-size: clamp(11px, 3.4vw, 15px);
   }
 
   .about__kicker {
