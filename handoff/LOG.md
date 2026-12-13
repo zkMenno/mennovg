@@ -7,7 +7,7 @@ When this file passes about 40 entries, roll the oldest entries into a one-parag
 ## 2026-12-13 | Antigravity | Fix hover highlight border cut-offs on station edges
 - Replaced Three.js's area-weighted `computeVertexNormals()` with angle-weighted vertex normals (`computeAngleWeightedNormals`) in `src/scene/HoverHighlighter.tsx`.
 - Area-weighted normals collapsed corner normals onto the largest face on thin boxes (kitchen island countertop, Menno's desk, D&D tabletop, EV whiteboard) and flat cylinders (stools), leaving thin edges and corners with near-zero outward extrusion. Angle-weighted normals produce symmetric corner normals independent of aspect ratio and quad triangulation.
-- Verified with `npm run build` and before/after headless Chrome hover screenshots of all 4 stations (`me`, `garden`, `dnd`, `ev`); `npm run smoke` passed all About, Studio, keyboard, and axe checks (same pre-existing phone deck scroll-hide and SwiftShader context-loss failures as 12 Dec).
+- Verified with `npm run build` and before/after headless Chrome hover screenshots of all 4 stations (`me`, `garden`, `dnd`, `ev`); `npm run smoke` passed all About, Studio, keyboard, and axe checks; its 5 failures (phone deck footer scroll-hide, SwiftShader context-loss "scene comes back", and a desktop `Cannot read properties of null (reading 'trim')` page error after context loss) reproduce identically on the previous commit `6ff08bc`, so they are pre-existing.
 - Files touched: `src/scene/HoverHighlighter.tsx`, `handoff/STATUS.md`, `handoff/LOG.md`.
 
 ## 2026-12-12 | Antigravity | Enlarge portrait role text while keeping one line across all widths
