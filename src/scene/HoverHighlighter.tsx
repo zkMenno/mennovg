@@ -21,7 +21,80 @@ const GLOW = new THREE.Color('#ffd25e');
 const hullGeoms = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const ownedHulls = new Set<THREE.BufferGeometry>();
 
-/** Position-only clone with merged vertices and smooth normals, so box corners don't crack open. */
+/**
+ * Angle-weighted vertex normals on a merged position-only mesh.
+ * Three.js's `computeVertexNormals()` weights by triangle area, which collapses corner normals
+ * onto the largest face on thin boxes (tabletops, desks, whiteboard) and flat cylinders (stools),
+ * leaving thin edges and corners with almost zero outward rim.
+ */
+function computeAngleWeightedNormals(g: THREE.BufferGeometry): void {
+  const pos = g.getAttribute('position');
+  const count = pos.count;
+  const normals = new Float32Array(count * 3);
+  const index = g.index;
+  const triCount = (index ? index.count : count) / 3;
+
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const bc = new THREE.Vector3();
+  const fn = new THREE.Vector3();
+
+  for (let t = 0; t < triCount; t++) {
+    const i0 = index ? index.getX(t * 3) : t * 3;
+    const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+
+    a.fromBufferAttribute(pos, i0);
+    b.fromBufferAttribute(pos, i1);
+    c.fromBufferAttribute(pos, i2);
+
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    bc.subVectors(c, b);
+
+    fn.crossVectors(ab, ac);
+    if (fn.lengthSq() < 1e-12) continue;
+    fn.normalize();
+
+    const lenAB = ab.length();
+    const lenAC = ac.length();
+    const lenBC = bc.length();
+    if (lenAB < 1e-6 || lenAC < 1e-6 || lenBC < 1e-6) continue;
+
+    const w0 = Math.acos(THREE.MathUtils.clamp(ab.dot(ac) / (lenAB * lenAC), -1, 1));
+    const w1 = Math.acos(THREE.MathUtils.clamp(-ab.dot(bc) / (lenAB * lenBC), -1, 1));
+    const w2 = Math.PI - w0 - w1;
+
+    normals[i0 * 3] += fn.x * w0;
+    normals[i0 * 3 + 1] += fn.y * w0;
+    normals[i0 * 3 + 2] += fn.z * w0;
+
+    normals[i1 * 3] += fn.x * w1;
+    normals[i1 * 3 + 1] += fn.y * w1;
+    normals[i1 * 3 + 2] += fn.z * w1;
+
+    normals[i2 * 3] += fn.x * w2;
+    normals[i2 * 3 + 1] += fn.y * w2;
+    normals[i2 * 3 + 2] += fn.z * w2;
+  }
+
+  for (let i = 0; i < count; i++) {
+    const o = i * 3;
+    const len = Math.hypot(normals[o], normals[o + 1], normals[o + 2]);
+    if (len > 1e-6) {
+      normals[o] /= len;
+      normals[o + 1] /= len;
+      normals[o + 2] /= len;
+    }
+  }
+
+  g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+}
+
+/** Position-only clone with merged vertices and angle-weighted smooth normals, so edges and corners stay continuous. */
 function hullGeometry(src: THREE.BufferGeometry): THREE.BufferGeometry {
   let g = hullGeoms.get(src);
   if (g) return g;
@@ -30,7 +103,7 @@ function hullGeometry(src: THREE.BufferGeometry): THREE.BufferGeometry {
   if (src.index) pos.setIndex(src.index);
   g = mergeVertices(pos, 1e-3);
   pos.dispose();
-  g.computeVertexNormals();
+  computeAngleWeightedNormals(g);
   hullGeoms.set(src, g);
   ownedHulls.add(g);
   return g;
