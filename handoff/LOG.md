@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, move the oldest ones to `_archive/handoff/`.
 
 
+## 2026-12-17 | Claude | EV deck in first person
+- `decks.ts`: EV tooltips and role line say I/me/my instead of Menno.
+- Figma EV deck (`eVBs1ryKJ7gtiJcp8o1GQf`): tag "Me: ..." on all 16 frames, Build process labels (I set the direction, Calls for me, I QA-test every batch, I decide), Design frame label (I pick the look).
+- WebPs: Build process (`ev-*-2`) re-exported whole (Figma matched shipped apart from the edits); other 12 patched in the tag area only, because the Figma Design frames lag the shipped ones.
+- Checked: pixel diff limited to the edited areas, visual check of 4 slides, build + smoke.
+
 ## 2026-12-17 | Claude | Docs cleanup: `_archive/`
 - Moved finished task briefs + their screenshots (`collab/tasks/T-*`, `HUB-*`), `collab/reviews/`, the inbox archive, `handoff/PROMPTS.md` (unused since 3 Dec), LOG entries up to 8 Dec and the BOARD Done tables into `_archive/` (same sub-paths, `_archive/README.md` explains).
 - `AGENTS.md` §7: PROMPTS rule replaced by the archive rule. `SOUNDS.md`: dropped the deleted `printer3d.mp3` row. `README.md`: "Dungeon Tracker" spelling.

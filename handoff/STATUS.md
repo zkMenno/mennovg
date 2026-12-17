@@ -17,7 +17,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **17 Dec (smoke):** `npm run smoke` passes 69/69. Fixed the null `trim` page error after a WebGL context loss (`StudioCanvas.tsx` skips renders while the context is lost). The phone deck footer and "scene comes back" failures from 13 Dec did not reproduce here (likely that machine's headless Chrome); rerun smoke there if they show again.
 - **Mobile (9 Dec):** Sound Off by default. Phones (`<= 640px`): About Me and decks are full-screen sheets (`src/styles/phone-sheet.css`); phone deck footer is one row, hidden while scrolling down; HUD menu top-right, dock = Get in touch only.
 - **8 Dec:** carport dashboard and prop toasts close on tap-outside; `Me` pill tags replaced by a person icon on Build process slides and phone decks; `--about-sage` is forest green (`#245c36` / `#7fcf9a`); OG image `public/og-image.jpg` `?v=13`.
-- **Slides:** GL = invite-only alpha + `gardenlayer.com`; DT slides have gold accent bars + d20 watermarks. DT Figma frames lag the shipped WebPs: sync Figma before any full DT re-export.
+- **Slides:** GL = invite-only alpha + `gardenlayer.com`; DT slides have gold accent bars + d20 watermarks. DT Figma frames lag the shipped WebPs: sync Figma before any full DT re-export. EV Figma Design frames (`3 Design`) lag the shipped `ev-*-3.webp` (old "How design works" cards): patch regions only, never re-export them whole.
 - **Console on a normal visit:** zero console errors and zero `/api/*` requests.
 - **Performance (`T-011`, `T-042`, `T-043`):** instanced static props (Studio draw calls `547 -> 470`, exterior `762 -> 614`), idle warmup (`SceneWarmup.tsx`), event-driven `usePinLayout` (4 px hysteresis, 12 px viewport clamp), single-owner `frameloop`. Lighthouse (`T-042`, SwiftShader): Perf 61 / A11y 100 / BP 100 / SEO 100 on mobile and desktop.
 - **Phones (`T-038`, `T-040`, `T-041`, `T-043`):** Menno-centred portrait load view; pan, pinch, twist, double-tap, + / - / reset; expanded pins clamp inside 12 px margins with a 44 px touch CTA row; per-brand DT/GL/EV phone decks; 360 px Settings uses a 2x2 theme grid.
@@ -28,9 +28,8 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Details and guardrails in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
-- **Needs Figma (checked 17 Dec; GL/DT status, timeline and Design cards are already in the shipped WebPs):**
+- **Needs Figma (checked 17 Dec; slides are current, EV first person done 17 Dec):**
   - Replace the 3 placeholder focus-card SVGs in `src/assets/icons/about/` (`product-building.svg`, `ai-qa.svg`, `ai-workflow.svg`) with the paper-cutout icons from Figma (`T-040`).
-  - EV deck is still third person: the top-right tag on all 16 `ev-*.webp` reads "Menno: ..." (rule: "Me: ..."), and EV tooltips in `decks.ts` say "Menno ...". Fix in Figma `eVBs1ryKJ7gtiJcp8o1GQf` + re-export, and in `decks.ts`.
 - **Small follow-up:** code-split unused popup/deck CSS (~14 KiB) out of `index.css` (`T-042` verdict: later).
 
 ## Open questions (Menno / Claude)
