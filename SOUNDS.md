@@ -7,7 +7,6 @@ All interactive click sound effects in `src/assets/sounds/` are self-hosted mono
 | `src/assets/sounds/dog-bark.mp3` | Dog (daytime click) | 0.73 s | 9 KB | [single bark - small to medium dog](https://freesound.org/people/haulaway/sounds/630648/) | haulaway | CC0 1.0 | Trimmed leading silence, mono 96 kbps MP3, gentle tail fade |
 | `src/assets/sounds/dog-sleepy.mp3` | Dog (nighttime click) | 1.10 s | 14 KB | [18-SuspiroPerritoYMiniGuau.wav](https://freesound.org/people/Caap/sounds/427172/) | Caap | CC0 1.0 | Trimmed leading silence, 2.4 kHz low-pass for cozy softness, mono 96 kbps MP3, fade in/out |
 | `src/assets/sounds/beehive.mp3` | Beehive (click) | 1.38 s | 17 KB | [inside a beehive](https://freesound.org/people/pillonoise/sounds/353199/) | pillonoise | CC0 1.0 | 1.35 s slice with 0.35 s fade-in and 0.45 s fade-out swell, mono 96 kbps MP3 |
-| `src/assets/sounds/printer3d.mp3` | 3D Printer (legacy clip, unused at runtime) | 1.38 s | 17 KB | [3D Printer](https://freesound.org/people/johnchu/sounds/545642/) | johnchu | CC0 1.0 | 1.35 s stepper-motor whir & hum slice with 0.12 s fade-in and 0.30 s fade-out, mono 96 kbps MP3 (replaced at runtime by gentle Web Audio synth buzz) |
 
 ## Synthesized Sounds (Web Audio API)
 

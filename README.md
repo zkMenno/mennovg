@@ -6,7 +6,7 @@ The scene opens inside the Studio with four interactive stations (three project 
 
 1. **About Me** - Menno's desk corner, opening the About Me popup (bio, focus areas, experience, socials, and resume)
 2. **GardenLayer** - Farmhouse kitchen island with an unrolled permaculture site blueprint, opening the GardenLayer slide deck
-3. **DungeonTracker** - Walnut dining table with a DM behind a screen and 4 players on a battlemat, opening the DungeonTracker slide deck
+3. **Dungeon Tracker** - Walnut dining table with a DM behind a screen and 4 players on a battlemat, opening the Dungeon Tracker slide deck
 4. **EV Shortlist** - Prototyping whiteboard corner, opening the EV Shortlist slide deck
 
 ## Quick start
