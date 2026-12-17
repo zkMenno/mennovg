@@ -45,7 +45,7 @@ Next  →  Now (claimed)  →  Done (merged & deployed)
 5. **Review (Menno, 3 Dec 2026):** this is a personal website, so no separate or cross-model review. The Builder self-checks (`npm run build`, a visual check for UI/3D, acceptance criteria) and the Coordinator does a quick sanity look while merging, then ships. A separate review only when Menno asks for one. Exception: `AppInfra` / Caddy config changes still follow the reviewer checklist in `AGENTS.md`.
 6. **Merge & Deploy (Coordinator):**
    - Merge to `main`, mark task `Done` in `collab/BOARD.md`, and update `handoff/STATUS.md` if live state changed.
-   - While **Pre-V1 Fast Lane** is active (`AGENTS.md` §1), Coordinator may batch or immediately deploy `dist/*` to `zkMenno/AppInfra/caddy/mennovg/` via PR.
+   - Under the **Fast Lane** (`AGENTS.md` §1), Coordinator may batch or immediately deploy `dist/*` to `zkMenno/AppInfra/caddy/mennovg/` via PR.
 
 ## 5. Messaging Rules (`collab/INBOX.md`)
 - Tag every message: `### [YYYY-MM-DD | <Model> (<Host>) | <Role> → <Recipient>] <Subject>`

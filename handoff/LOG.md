@@ -4,6 +4,9 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-17 | Claude | V1 done, fast lane kept
+- Menno declared V1 done (17 Dec). Personal site, so direct-to-live deploys stay after build + smoke; ask first only for big visible changes. Updated AGENTS.md §1, CLAUDE.md, GEMINI.md, collab/WORKFLOW.md, handoff/STATUS.md. AppInfra guardrails unchanged.
+
 ## 2026-12-17 | Claude | Docs tidy: board, inbox archive, status snapshot
 - State checked: 0 open PRs, 0 open issues; live `menno.vg` serves `main` content.
 - `collab/BOARD.md`: removed the `T-015` row from Blocked (the `/admin` CMS was removed 9 Dec); Done history kept.

@@ -6,7 +6,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 
 ## Current state (17 Dec: 0 open PRs, 0 open issues, live `version.json` = `main` content)
 - **Logo (7 Dec):** green (`#2f7a3e`) + warm-white (`#f8f3ea`) rounded-square Pixel sprout badge (`Hero_mark.png`) everywhere: full favicon set, HUD top-left, About Me sidebar, boot loader, `src/assets/brand/*`.
-- **Phase / URL:** Pre-V1 Fast Lane (`https://menno.vg`; direct-to-live deploys via `zkMenno/AppInfra` PR until Menno declares V1 done; see [AGENTS.md](../AGENTS.md)).
+- **Phase / URL:** V1 done (17 Dec), fast lane kept (`https://menno.vg`; direct-to-live deploys via `zkMenno/AppInfra` PR after build + smoke; see [AGENTS.md](../AGENTS.md)).
 - **Positioning (12 Dec):** "Agent Orchestration" everywhere (About Me, portrait role `Agent Orchestration | QA & UX Review`, `index.html` SEO/OG/JSON-LD, `Hud.tsx`, `App.tsx`, `llms.txt`, `site.webmanifest`). About Me hero `h1` = `Agentic workflows. Human judgement.`; user-facing name for the 3D scene is `Builder Studio`. Contact: `hi@menno.vg`; socials include X (`https://x.com/zkMenno`), no Substack.
 - **About Me (10-12 Dec):** fills tablets (641-1199 px) with 44 px touch targets; single h1; Get in touch leads, Builder Studio is an outline button. Portrait role sized with container query units, one line at 320-1440 px. GardenLayer laptop and Dungeon Tracker phone screenshots sit inside their two featured Portfolio cards (CSS subgrid, stacked at `<= 860px`).
 - **Phone decks (11 Dec):** every tab is a sectioned page (`section` field in `phoneDecks.ts`, `.pd-sec` headings) with a `tldr` card on Build process, Design and Tech stack.
@@ -35,7 +35,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Small follow-up:** code-split unused popup/deck CSS (~14 KiB) out of `index.css` (`T-042` verdict: later).
 
 ## Open questions (Menno / Claude)
-- When Menno declares V1 done, switch `AppInfra` deploys back from Pre-V1 fast lane to standard Tier 1 merge approval.
+- None.
 
 ## Naming decisions
 - The building is always called **"Studio"** (never "cottage", "home", or "living room").
@@ -44,7 +44,7 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - Never use the middle dot character in any file; never say "Easter Egg" or "Secret" in any toast or hover label.
 
 ## Recent decisions (do not revert without asking)
-- **Pre-V1 fast lane (2 Dec):** direct-to-live deploys via `AppInfra/caddy/mennovg/` PRs until Menno declares V1 done ([AGENTS.md](../AGENTS.md) §1).
+- **Fast lane (2 Dec, kept after V1 on 17 Dec):** direct-to-live deploys via `AppInfra/caddy/mennovg/` PRs; ask first only for big visible changes ([AGENTS.md](../AGENTS.md) §1).
 - **Typography (3 Dec):** Aladin headings, Alegreya body, self-hosted woff2; no font switcher.
 - **Tablet modal (3 Dec):** one fixed larger size (max 1320 x 860); phone project decks share About Me's device frame (`T-041`).
 - **Day cycle (3 Dec):** 120 s = 24 h looping; default theme Light with `mennovg:theme` persistence (`T-032`).
