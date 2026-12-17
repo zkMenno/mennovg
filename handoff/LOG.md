@@ -4,6 +4,13 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
 
 
+## 2026-12-17 | Claude | Docs tidy: board, inbox archive, status snapshot
+- State checked: 0 open PRs, 0 open issues; live `menno.vg` serves `main` content.
+- `collab/BOARD.md`: removed the `T-015` row from Blocked (the `/admin` CMS was removed 9 Dec); Done history kept.
+- `collab/INBOX.md`: all resolved messages (round 4 and earlier, all merged and deployed) moved verbatim to the new `collab/INBOX-ARCHIVE.md`; Open Messages is empty.
+- `handoff/STATUS.md`: condensed the long 8 Dec bullets and repeats, dropped the stale admin 503 note, kept only Needs-Figma items and the CSS split as queued, added an open question on GL wording ("Private alpha" in the Figma todo vs "Invite-only alpha" in code).
+- Files touched: `collab/BOARD.md`, `collab/INBOX.md`, `collab/INBOX-ARCHIVE.md`, `handoff/STATUS.md`, `handoff/LOG.md`. Docs only.
+
 ## 2026-12-13 | Antigravity | Fix hover highlight border cut-offs on station edges
 - Replaced Three.js's area-weighted `computeVertexNormals()` with angle-weighted vertex normals (`computeAngleWeightedNormals`) in `src/scene/HoverHighlighter.tsx`.
 - Area-weighted normals collapsed corner normals onto the largest face on thin boxes (kitchen island countertop, Menno's desk, D&D tabletop, EV whiteboard) and flat cylinders (stools), leaving thin edges and corners with near-zero outward extrusion. Angle-weighted normals produce symmetric corner normals independent of aspect ratio and quad triangulation.
