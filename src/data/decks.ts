@@ -65,7 +65,7 @@ function withHeader(header: Hotspot, slides: Slide[]): Slide[] {
   return slides.map((s) => ({ ...s, hotspots: [header, ...s.hotspots] }));
 }
 
-const ROLE = 'Menno comes up with the features, sets the strategy and the design, reviews the work and QA-tests every batch on staging.';
+const ROLE = 'I come up with the features, set the strategy and the design, review the work and QA-test every batch on staging.';
 /** DT and GL speak in the first person (locked doc, 4 Dec 2026); EV keeps its own deck as it is. */
 const ROLE_ME = 'I come up with the features, set the strategy and the design, review the work and QA-test every batch on staging.';
 
@@ -306,7 +306,7 @@ const EV_SHORTLIST: Deck = {
           h('Compare and shortlist', 'Put up to four cars side by side and save a shortlist to come back to.', [556, 444, 244, 72], [496, 412, 488, 63]),
           h('Every number has a source', 'Each figure traces to a fact with its source, date, confidence and licence, from 7 open data sources. Estimates are labelled.', [40, 533, 374, 103], [40, 491, 466, 76]),
           h('A finder, not a marketplace', 'EV Shortlist sells nothing. Once you know which car fits, it points you to real listings.', [426, 533, 374, 103], [518, 491, 466, 76]),
-          h('Working prototype', "The code is open source; the app isn't public yet. Menno walks the launch checklist and approves the three launch guides first.", [830, 90, 330, 127], [40, 583, 227, 145]),
+          h('Working prototype', "The code is open source; the app isn't public yet. I walk the launch checklist and approve the three launch guides first.", [830, 90, 330, 127], [40, 583, 227, 145]),
           h('301 PRs merged', 'Merged pull requests in the EV Shortlist repo, each reviewed by a fresh agent before it landed.', [830, 229, 330, 127], [279, 583, 227, 145]),
           h('90 decisions logged', 'Every product and tech choice sits in DECISIONS.md with its date and reason, so no chat re-argues it.', [830, 369, 330, 127], [518, 583, 227, 145]),
           h('419 EVs', 'Variants on staging, each with range, charging and price figures that trace back to a source.', [830, 508, 330, 127], [757, 583, 227, 145]),
@@ -315,11 +315,11 @@ const EV_SHORTLIST: Deck = {
       {
         id: 'build',
         title: 'Build process',
-        lead: 'Roadmap, plan, build, review, ship: one coordinator chat owns the board, throwaway batch chats each take one task, a fresh agent reviews every PR against REVIEW.md, and Menno QA-tests on staging and makes the launch call.',
+        lead: 'Roadmap, plan, build, review, ship: one coordinator chat owns the board, throwaway batch chats each take one task, a fresh agent reviews every PR against REVIEW.md, and I QA-test on staging and make the launch call.',
         hotspots: [
-          h('Roadmap and strategy', 'Menno sets the goals and the order. Agents decide the small things themselves and log them; only money, launch, brand and scope questions come to him.', [40, 88, 1120, 66], [40, 88, 944, 100]),
+          h('Roadmap and strategy', 'I set the goals and the order. Agents decide the small things themselves and log them; only money, launch, brand and scope questions come to me.', [40, 88, 1120, 66], [40, 88, 944, 100]),
           h('ROADMAP.md', 'Phases with a status each; right now the public launch go/no-go is the active one.', [290, 100, 190, 42], [56, 134, 219, 42]),
-          h('QUESTIONS.md', 'Questions only Menno can answer, each with a recommended option, so agents keep working.', [494, 100, 190, 42], [287, 134, 219, 42]),
+          h('QUESTIONS.md', 'Questions only I can answer, each with a recommended option, so agents keep working.', [494, 100, 190, 42], [287, 134, 219, 42]),
           h('DECISIONS.md', 'Every logged decision, with its date and reason.', [698, 100, 210, 42], [518, 134, 219, 42]),
           h('BOARD.md', 'The board the coordinator owns: what is queued, running and done.', [922, 100, 190, 42], [749, 134, 219, 42]),
           h('Coordinator', 'The one long-lived chat: owns BOARD.md and the briefs, starts batches with /start-batch, merges reviewed PRs, never builds.', [40, 188, 220, 104], [40, 222, 180, 111]),
@@ -335,8 +335,8 @@ const EV_SHORTLIST: Deck = {
           h('Gate files in their own PR', 'CI, REVIEW.md, AGENTS.md and test config get their own PR; gate-guard blocks mixed ones.', [586, 352, 298, 34], [496, 386, 238, 34]),
           h('Screen check', 'Any change people can see gets screenshots at phone and laptop width in both themes, plus an axe accessibility scan against WCAG 2.2 AA.', [570, 406, 330, 118], [480, 440, 270, 140]),
           h('Merge', '/merge-pr merges only on green CI for the reviewed commit. Each merge goes to staging.', [930, 188, 230, 93], [780, 222, 204, 100]),
-          h('QA on staging', 'Menno walks each batch on staging.evshortlist.com and reports issues; a QA chat runs launch reviews.', [930, 299, 230, 93], [780, 340, 204, 100]),
-          h('Launch go/no-go', 'The public launch waits for Menno’s go, after a final QA walk and his OK on the launch guides.', [930, 410, 230, 114], [780, 458, 204, 122]),
+          h('QA on staging', 'I walk each batch on staging.evshortlist.com and report issues; a QA chat runs launch reviews.', [930, 299, 230, 93], [780, 340, 204, 100]),
+          h('Launch go/no-go', 'The public launch waits for my go, after a final QA walk and my OK on the launch guides.', [930, 410, 230, 114], [780, 458, 204, 122]),
           h('Learning loop', 'Every bug found after a merge gets a row in rules.md plus a test, CI job or REVIEW.md item that would have caught it. Each phase closes with a retro.', [40, 540, 1120, 40], [40, 594, 944, 40]),
           h('AGENTS.md', 'Read first by every agent: the repo map, engineering rules and how a change ships.', [170, 594, 157, 46], [160, 648, 268, 40]),
           h('GEMINI.md', 'Maps the Claude-era mechanics to Antigravity rules and slash workflows such as /merge-pr.', [337, 594, 157, 46], [438, 648, 268, 40]),
