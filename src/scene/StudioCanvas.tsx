@@ -156,6 +156,14 @@ export default function StudioCanvas({
   const handleCreated = useCallback(
     ({ gl }: { gl: THREE.WebGLRenderer }) => {
       const canvas = gl.domElement;
+      // Chrome fires webglcontextlost a few hundred ms after the context is gone, and three keeps
+      // drawing until then: the first use of any program reads a null info log and throws
+      // "reading 'trim'". Skip frames (scene and post-processing passes) while the context is lost.
+      const ctx = gl.getContext();
+      const render = gl.render.bind(gl);
+      gl.render = (scene, camera) => {
+        if (!ctx.isContextLost()) render(scene, camera);
+      };
       let remountTimer = 0;
       // r3f calls forceContextLoss when it disposes a Canvas: ignore events from a retired one.
       let retired = false;
