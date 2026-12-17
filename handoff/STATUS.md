@@ -28,10 +28,9 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 - **Visual direction:** Studio Ghibli / Solarpunk paper-craft isometric 3D diorama. Details and guardrails in [AGENTS.md](../AGENTS.md).
 
 ## In progress / queued
-- **Needs Figma:**
+- **Needs Figma (checked 17 Dec; GL/DT status, timeline and Design cards are already in the shipped WebPs):**
   - Replace the 3 placeholder focus-card SVGs in `src/assets/icons/about/` (`product-building.svg`, `ai-qa.svg`, `ai-workflow.svg`) with the paper-cutout icons from Figma (`T-040`).
-  - Update GL Overview + Timeline slides in Figma from "Invite-only beta" to "Invite-only alpha" (Menno, 17 Dec), alongside the GL 20 Oct and DT 22 Oct timeline copy; re-export `gl-{169,43}-{day,night}-{1,2}.webp` and `dt-{169,43}-{day,night}-2.webp`.
-  - Update the 4 "HOW DESIGN WORKS" cards on the Design slides in Figma (DT `YW7SgtMdRKfDmxVHpqp2jM`, GL `X7HUDVXLlvu6c02vat1cOI`, EV `eVBs1ryKJ7gtiJcp8o1GQf`) to: (1) Concepts & brand direction, (2) Style iteration with Figma MCP, (3) Brand identity & design system, (4) AI-assisted UX, user flows & customer journey; re-export `{dt,gl}-{169,43}-{day,night}-4.webp` and `ev-{169,43}-{day,night}-3.webp`. (`phoneDecks.ts` and `decks.ts` already updated.)
+  - EV deck is still third person: the top-right tag on all 16 `ev-*.webp` reads "Menno: ..." (rule: "Me: ..."), and EV tooltips in `decks.ts` say "Menno ...". Fix in Figma `eVBs1ryKJ7gtiJcp8o1GQf` + re-export, and in `decks.ts`.
 - **Small follow-up:** code-split unused popup/deck CSS (~14 KiB) out of `index.css` (`T-042` verdict: later).
 
 ## Open questions (Menno / Claude)
