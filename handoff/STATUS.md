@@ -30,13 +30,12 @@ Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.m
 ## In progress / queued
 - **Needs Figma:**
   - Replace the 3 placeholder focus-card SVGs in `src/assets/icons/about/` (`product-building.svg`, `ai-qa.svg`, `ai-workflow.svg`) with the paper-cutout icons from Figma (`T-040`).
-  - Update GL Overview + Timeline slides in Figma from "Invite-only beta" to the agreed GL wording (see open question), alongside the GL 20 Oct and DT 22 Oct timeline copy; re-export `gl-{169,43}-{day,night}-{1,2}.webp` and `dt-{169,43}-{day,night}-2.webp`.
+  - Update GL Overview + Timeline slides in Figma from "Invite-only beta" to "Invite-only alpha" (Menno, 17 Dec), alongside the GL 20 Oct and DT 22 Oct timeline copy; re-export `gl-{169,43}-{day,night}-{1,2}.webp` and `dt-{169,43}-{day,night}-2.webp`.
   - Update the 4 "HOW DESIGN WORKS" cards on the Design slides in Figma (DT `YW7SgtMdRKfDmxVHpqp2jM`, GL `X7HUDVXLlvu6c02vat1cOI`, EV `eVBs1ryKJ7gtiJcp8o1GQf`) to: (1) Concepts & brand direction, (2) Style iteration with Figma MCP, (3) Brand identity & design system, (4) AI-assisted UX, user flows & customer journey; re-export `{dt,gl}-{169,43}-{day,night}-4.webp` and `ev-{169,43}-{day,night}-3.webp`. (`phoneDecks.ts` and `decks.ts` already updated.)
 - **Small follow-up:** code-split unused popup/deck CSS (~14 KiB) out of `index.css` (`T-042` verdict: later).
 
 ## Open questions (Menno / Claude)
 - When Menno declares V1 done, switch `AppInfra` deploys back from Pre-V1 fast lane to standard Tier 1 merge approval.
-- **GL status wording:** the Figma todo says "Private alpha", but site code says "Invite-only alpha" everywhere (`stations.ts`, `decks.ts`, `phoneDecks.ts`, `AboutMe.tsx`, `index.html`, `llms.txt`). Which one?
 
 ## Naming decisions
 - The building is always called **"Studio"** (never "cottage", "home", or "living room").
