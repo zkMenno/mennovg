@@ -2,7 +2,7 @@
 
 The single live snapshot for every agent. Update it after every task; keep it at or under 80 lines.
 Standing engineering rules, CSP, deploy workflow, and full visual/station specs live in [AGENTS.md](../AGENTS.md).
-Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md) (resolved threads: [collab/INBOX-ARCHIVE.md](../collab/INBOX-ARCHIVE.md)).
+Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md) (old threads: [_archive/collab/INBOX-ARCHIVE.md](../_archive/collab/INBOX-ARCHIVE.md)).
 
 ## Current state (17 Dec: 0 open PRs, 0 open issues, live `version.json` = `main` content)
 - **Logo (7 Dec):** green (`#2f7a3e`) + warm-white (`#f8f3ea`) rounded-square Pixel sprout badge (`Hero_mark.png`) everywhere: full favicon set, HUD top-left, About Me sidebar, boot loader, `src/assets/brand/*`.

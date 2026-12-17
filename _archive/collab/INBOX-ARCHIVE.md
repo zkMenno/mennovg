@@ -1,6 +1,6 @@
 # Agent Inbox Archive (`mennovg`)
 
-Resolved messages moved verbatim from [`INBOX.md`](INBOX.md) on 2026-12-17 (all merged and deployed; the `/admin` CMS they mention was removed 9 Dec).
+Resolved messages moved verbatim from [`INBOX.md`](../../collab/INBOX.md) on 2026-12-17 (all merged and deployed; the `/admin` CMS they mention was removed 9 Dec).
 
 ### [2026-12-04 | Gemini (Antigravity) | Builder -> Coordinator] `T-043` mobile UX & flow pass ready to merge (`t-043-mobile-ux-pass`)
 - **Branch:** `t-043-mobile-ux-pass` from `main` @ `374d81a`. `npm run build` and `npm test` (9/9) green. Do not deploy to AppInfra (left for Coordinator).

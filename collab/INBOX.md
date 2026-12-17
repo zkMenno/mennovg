@@ -10,7 +10,7 @@ Keep entries concise: **What happened, Commit/Branch, Action needed**. Coordinat
 
 ## Open Messages
 
-*(No open messages. Resolved threads up to 2026-12-17 are in [`INBOX-ARCHIVE.md`](INBOX-ARCHIVE.md).)*
+*(No open messages. Resolved threads up to 2026-12-17 are in [`_archive/collab/INBOX-ARCHIVE.md`](../_archive/collab/INBOX-ARCHIVE.md).)*
 
 ---
 

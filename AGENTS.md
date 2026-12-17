@@ -76,5 +76,5 @@ At the start of every session: `git pull --rebase origin main`, then read `AGENT
 - **Read `handoff/STATUS.md` before starting any task.**
 - **After finishing any task, update `handoff/STATUS.md` (overwrite, keep under ~80 lines) and add a `handoff/LOG.md` entry at the top.**
 - When `handoff/LOG.md` passes about 40 entries, roll the oldest entries into a one-paragraph summary at the bottom.
-- Menno pastes incoming Claude prompts (title and date) into `handoff/PROMPTS.md` before work starts.
+- Finished task briefs, review screenshots and old log or inbox entries go to `_archive/` (same sub-path), not deleted.
 - Keep `handoff/` markdown-only and never duplicate rules already in `AGENTS.md` (link here instead). Never use the middle dot character in any file.
