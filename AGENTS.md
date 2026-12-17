@@ -4,18 +4,17 @@ Single source of truth for agents working on Menno's personal website (`zkMenno/
 
 The site is an Agentic Builder Studio drawn as a paper-cutout scene (name decided by Menno, 10 Dec 2026: "Solarpunk studio" and "3D studio" wording are out of all copy; visible UI says "Builder Studio"). Visitors look around the Studio and its garden, open a slide deck for each project (DungeonTracker, GardenLayer, EV Shortlist), and read About Me. The scene is built with Three.js, using paper-craft textures and flat paper standees.
 
-## 1. Deploy & Release Rule (Pre-V1 Fast Lane)
-- **Active rule (Menno, 2 Dec 2026):** Until Menno explicitly says **V1 is done**, changes to `mennovg` may be pushed **directly to live on `https://menno.vg`** without waiting for his "merge" approval.
+## 1. Deploy & Release Rule (Fast Lane)
+- **Active rule (Menno, 17 Dec 2026):** V1 is done. menno.vg is a personal site, so the fast lane stays: changes to `mennovg` may be pushed **directly to live on `https://menno.vg`** without waiting for Menno's "merge", as long as the build and smoke checks pass. Ask Menno first only for big visible changes he has not seen (new sections, positioning or headline copy).
 - **How a live push works:**
   1. Run `npm run build` in `zkMenno/mennovg` and confirm TypeScript + Vite succeed cleanly, then `npm run smoke` (first time: `cd scripts/smoke && npm install`; needs Chrome). It must print `All smoke checks passed.`
   2. Commit and push to `zkMenno/mennovg` (`main`).
   3. Replace the contents of `zkMenno/AppInfra/caddy/mennovg/` with `dist/*` (delete files that are not in the new `dist`, so old hashed assets don't pile up), including the `.br`, `.zst` and `.gz` copies the build writes next to each file (Caddy serves them; `AppInfra` check 9 fails a deploy without them), on a dated branch (e.g. `mennovg-<topic>-YYYY-MM-DD`), open a PR in `zkMenno/AppInfra`, wait for the `Deploy infra` PR check to pass, and merge it so `Deploy infra` deploys to the server.
   4. Check it is live: `curl -s https://menno.vg/version.json` shows the `mennovg` commit you built. The **Deploy lag check** workflow (`.github/workflows/deploy-lag.yml`, twice a day) fails and emails Menno when site changes on `main` are not live after 3 hours.
-- **Non-negotiable `AppInfra` guardrails (always apply, even in Pre-V1 fast lane):**
+- **Non-negotiable `AppInfra` guardrails (always apply, even in the fast lane):**
   - Only touch `caddy/mennovg/` (and `caddy/sites/mennovg.caddy` / `README.md` if headers change). Never touch `compose.yml`, databases, auth, secrets, or DNS without Menno's explicit approval.
   - If `caddy/sites/mennovg.caddy` or `AppInfra` config changes, run the independent `reviewer` checklist (`.claude/agents/reviewer.md`) before merging.
   - Never delete branches in `zkMenno/AppInfra` (Menno deletes branches) and never force-push.
-- **When Menno declares V1 done:** Switch back to standard `AppInfra` Tier 1 rules (wait for Menno's "merge" on `AppInfra` PRs).
 
 ## 2. Security & CSP Rules
 - **Strict self-hosted CSP:** `mennovg.caddy` enforces `default-src 'none'` with self-hosted scripts/images/fonts/media only (`script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'`).
