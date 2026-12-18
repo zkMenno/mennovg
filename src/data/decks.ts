@@ -5,9 +5,8 @@ import type { StationId } from './stations';
  * five (Overview, Build process, Design, Tech stack, Timeline); EV Shortlist has four (no Timeline).
  *
  * Source designs: the "Portfolio website slides" section in each project's Figma file
- * (Dungeon Tracker YW7SgtMdRKfDmxVHpqp2jM node 90:4469; GardenLayer board
- * X7HUDVXLlvu6c02vat1cOI node 94:8321; EV Shortlist on the PORTFOLIO page of
- * "Menno – La Poterie and Portfolio" eVBs1ryKJ7gtiJcp8o1GQf, node 2036:854).
+ * (Dungeon Tracker; GardenLayer board; EV Shortlist on the PORTFOLIO page of
+ * "Menno – La Poterie and Portfolio").
  * Every slide exists in 16:9 (1200 × 675) and 4:3 (1024 × 768), Day and Night, exported at 2x
  * as WebP into `src/assets/slides/<prefix>-<169|43>-<day|night>-<n>.webp`.
  *

@@ -24,4 +24,4 @@ Single source of truth for active and queued work. See [`collab/WORKFLOW.md`](WO
 |---|---|---|
 
 ## Done
-Finished work is logged in [`handoff/LOG.md`](../handoff/LOG.md). Older Done tables: [`_archive/collab/BOARD-done-to-2026-12-07.md`](../_archive/collab/BOARD-done-to-2026-12-07.md).
+Finished work is logged in [`handoff/LOG.md`](../handoff/LOG.md). Older Done tables are in git history.
