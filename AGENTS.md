@@ -16,6 +16,8 @@ The site is an Agentic Builder Studio drawn as a paper-cutout scene (name decide
   - If `caddy/sites/mennovg.caddy` or `AppInfra` config changes, run the independent `reviewer` checklist (`.claude/agents/reviewer.md`) before merging.
   - Never delete branches in `zkMenno/AppInfra` (Menno deletes branches) and never force-push.
 
+- **`main` ruleset (`main-safety`, 18 Dec 2026):** GitHub blocks force-pushes and deletion of `main` for everyone, with no bypass. Direct pushes still work. If a push is rejected as non-fast-forward, run `git pull --rebase origin main` and push again. Never try to work around the rule.
+
 ## 2. Security & CSP Rules
 - **Strict self-hosted CSP:** `mennovg.caddy` enforces `default-src 'none'` with self-hosted scripts/images/fonts/media only (`script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'`).
 - **Never add external CDNs, Google Fonts links, analytics scripts, or third-party asset URLs** in `index.html`, CSS, or 3D textures. Bundle all images, logos, and demo videos via Vite (`src/assets/`).
