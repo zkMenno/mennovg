@@ -1,12 +1,18 @@
 # Handoff Log
 
 Append-only task log, newest entry at the top. Keep entries short: date, prompt title, 3-5 bullets, files touched, and any deviations from the prompt.
-When this file passes about 40 entries, move the oldest ones to `_archive/handoff/`.
+When this file passes about 40 entries, delete the oldest ones (git history keeps them).
 
+
+## 2026-12-18 | Claude | Repo privacy cleanup
+- Deleted `_archive/` (502 files, about 112 MB): old builder logs, briefs, screenshots and Lighthouse reports. Git history keeps them.
+- Removed Figma file keys from `src/data/decks.ts` (comment only), `AGENTS.md` §5 and this log; files are named instead.
+- `AGENTS.md` §7: archive rule replaced by "delete, git history keeps it", plus keep keys, personal email and private notes out of this public repo. Links to `_archive/` removed from `collab/INBOX.md`, `collab/BOARD.md`, `handoff/STATUS.md` and this log.
+- Checked: build green; no site output change (comment only), so no deploy needed.
 
 ## 2026-12-17 | Claude | EV deck in first person
 - `decks.ts`: EV tooltips and role line say I/me/my instead of Menno.
-- Figma EV deck (`eVBs1ryKJ7gtiJcp8o1GQf`): tag "Me: ..." on all 16 frames, Build process labels (I set the direction, Calls for me, I QA-test every batch, I decide), Design frame label (I pick the look).
+- Figma EV deck: tag "Me: ..." on all 16 frames, Build process labels (I set the direction, Calls for me, I QA-test every batch, I decide), Design frame label (I pick the look).
 - WebPs: Build process (`ev-*-2`) re-exported whole (Figma matched shipped apart from the edits); other 12 patched in the tag area only, because the Figma Design frames lag the shipped ones.
 - Checked: pixel diff limited to the edited areas, visual check of 4 slides, build + smoke.
 
@@ -109,8 +115,8 @@ When this file passes about 40 entries, move the oldest ones to `_archive/handof
 ## 2026-12-09 | Claude | White-screen fix, Portfolio intro line break, DT slide contrast + bullet
 - **White screen:** root cause is WebGL context loss (canvas blanks, HTML pins/HUD stay). `src/scene/StudioCanvas.tsx` now listens for `webglcontextlost`/`webglcontextrestored`, shows the static poster (`.boot-poster.world-fallback`) while lost, and remounts the Canvas on a fresh context (on restore, or after 3 s); a second loss drops to the low tier. Ignores the loss r3f fires when it disposes a retired Canvas. Logs `[world]` warnings. Verified with `WEBGL_lose_context` in headless Chrome: poster during loss, live scene back after.
 - **Portfolio intro:** `Open any project for its full slide deck.` starts on its own line (`<br />` in `AboutMe.tsx`).
-- **DT slides:** white text on the dark-gold (`#83580D`) pills on Day frames (Overview `Public beta`, Timeline `Now` milestone, Design `Light`, also Night Design `Light`), about 6.2:1; Character sheet bullet now `8 looks, light and dark, matching dice` (one line), also in `phoneDecks.ts`. Same edits made in Figma (`YW7SgtMdRKfDmxVHpqp2jM`).
+- **DT slides:** white text on the dark-gold (`#83580D`) pills on Day frames (Overview `Public beta`, Timeline `Now` milestone, Design `Light`, also Night Design `Light`), about 6.2:1; Character sheet bullet now `8 looks, light and dark, matching dice` (one line), also in `phoneDecks.ts`. Same edits made in Figma.
 - **Deviation:** the DT Figma frames are older than the shipped WebPs (Why I built it, subtitle, Design step cards, gold top bar), so only the changed regions were patched into the existing WebPs instead of a full re-export. Slide 3 (Build process) not re-exported. Bring Figma back in sync before the next full DT export.
 - Files touched: `src/scene/StudioCanvas.tsx`, `src/index.css`, `src/components/AboutMe.tsx`, `src/data/phoneDecks.ts`, `src/assets/slides/dt-{169,43}-{day,night}-{1,4}.webp`, `dt-{169,43}-day-2.webp`, `handoff/STATUS.md`, `handoff/LOG.md`.
 
-Older entries (up to 8 Dec 2026): [`_archive/handoff/LOG-to-2026-12-08.md`](../_archive/handoff/LOG-to-2026-12-08.md).
+Older entries (up to 8 Dec 2026) are in git history (removed in the 18 Dec 2026 repo cleanup).
