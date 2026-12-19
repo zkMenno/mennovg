@@ -81,8 +81,10 @@ At the start of every session: `git pull --rebase origin main`, then read `AGENT
 - Finished task briefs, review screenshots and old log or inbox entries are deleted, not archived: git history keeps them. Keep screenshots, reports and logs out of the repo, and keep Figma file keys, personal email addresses and private notes out of committed files (this repo is public).
 - Keep `handoff/` markdown-only and never duplicate rules already in `AGENTS.md` (link here instead). Never use the middle dot character in any file.
 
-## Guardrails that run by themselves
-`.claude/settings.json` denies reading `.env` files, discarding work (`reset --hard`, `clean`, `restore`, stash drops),
-force pushes, and edits to the guardrail files. In cloud sessions a Stop hook runs `.claude/check.sh` and sends you
-back while it fails, up to 3 tries. Hosts that don't read the settings: run `bash .claude/check.sh` yourself before
-you finish. If a guardrail blocks something the job really needs, stop and tell Menno; don't route around it.
+## Guardrails
+Before you say a job is done, run `bash .claude/check.sh` (`npm run build`, about 15 seconds) and fix what fails; three rounds at most, then
+report what still fails. Never read `.env` files, discard uncommitted work (`reset --hard`, `clean`, `restore`, stash
+drops), force-push, or edit `.claude/` unless Menno asks: those can't be undone, or would let a change loosen its own checks.
+`.claude/settings.json` enforces all of this in Claude Code started from the repo root (deny rules, and a Stop hook that
+runs `check.sh` in cloud sessions). Cowork chats don't load that file, so there these rules are yours to keep. If one
+blocks something the job really needs, stop and tell Menno.
