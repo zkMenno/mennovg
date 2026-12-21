@@ -1,8 +1,8 @@
 # Menno van Ginkel (menno.vg)
 
-> Agentic workflows. Human judgement. Agent Orchestration, LLM Evaluation, QA & UX Review.
+> Agentic workflows. Human judgement. Agent Orchestration, UX, QA & Data Engineering.
 
-Menno van Ginkel orchestrates AI agent teams to ship real products, adding human judgement on UX, design, LLM evaluation and QA. He creates agentic workflows, evaluates model output, tests real user flows on desktop and phone, builds Markdown and Obsidian knowledge bases that agents can read and keep fresh, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
+Menno van Ginkel orchestrates AI agent teams to ship real products, acting as the quality gate on UX, design, data, and QA processes. He designs and verifies Python/PostGIS data pipelines and JSON Schema models, tests real user flows and AI outputs on desktop and phone, sets up agentic workflows and shared Markdown/Obsidian knowledge bases, and self-hosts independent web apps in the EU on a lean Hetzner Arm VPS stack (AppInfra, Caddy, PostgreSQL + PostGIS). Open to roles & freelance.
 
 - Website: https://menno.vg/
 - Email: hi@menno.vg
@@ -13,8 +13,8 @@ Menno van Ginkel orchestrates AI agent teams to ship real products, adding human
 
 ## Focus & Specialty
 - Agent Orchestration: orchestrates AI agent teams (coordinator, parallel builders, review & merge desk, learning loop) to take ideas from rough sketch to live product
-- QA & UX Reviewer: tests real user flows, AI outputs and edge cases on desktop and phone with clear, evidence-backed bug reports and UX feedback (QA beta tester at 0G.ai, 50+ issues)
-- AI workflow implementation: sets up agent roles, risk lanes, review rules, MCP workflows (Figma, Google Workspace, GitHub), and Markdown / Obsidian knowledge bases
+- UX, QA & Data Engineering: designs and verifies data pipelines, real user flows, and AI outputs, catching edge cases and turning them into clear fixes (QA beta tester at 0G.ai, 50+ issues; 3 years of Dutch EV market reporting at RVO)
+- Implementing AI workflows & shared knowledge bases: sets up agent roles, risk lanes, review rules, MCP workflows (Figma, Google Workspace, GitHub), and shared Markdown / Obsidian knowledge bases
 - EU self-hosting (Hetzner Arm VPS, Docker Compose, Caddy, PostgreSQL + PostGIS)
 
 ## Projects

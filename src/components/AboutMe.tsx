@@ -282,7 +282,7 @@ export function AboutMe({
                     <span className="about__portrait-name">
                       {station.title}
                     </span>
-                    <span className="about__portrait-role">Agent Orchestration | QA &amp; UX Review</span>
+                    <span className="about__portrait-role">Agent&nbsp;Orchestration | UX,&nbsp;QA&nbsp;&amp;&nbsp;Data</span>
                   </div>
                   {resume && (
                     <a className="about__chip about__chip--resume" href={resume.href} target="_blank" rel="noreferrer noopener">

@@ -142,7 +142,7 @@ export const STATIONS: Record<StationId, StationData> = {
     navLabel: 'About Me',
     hoverVerb: 'Talk to Menno',
     pinDescription:
-      'Hello! I orchestrate AI agent teams to ship real products, with human judgement on UX, design and QA.\n\nCome say hi.',
+      'Hello! I orchestrate AI agent teams to ship real products, with human judgement on UX, design, data and QA.\n\nCome say hi.',
     pinIcon: { kind: 'image', src: mennoAvatar, round: true },
     photo: { src: mennoPortrait, alt: 'Portrait of Menno van Ginkel' },
     tag: 'About: Builder Studio',
@@ -151,7 +151,7 @@ export const STATIONS: Record<StationId, StationData> = {
     status: 'Open to roles & freelance',
     description:
       // About Me intro: blank line = new paragraph, **text** = bold (rendered by AboutMe.tsx).
-      "Hey, I'm Menno. AI has been part of my working day since early 2023, and these days I **orchestrate AI agent teams to ship real products**, adding human judgement on UX, design and QA. So far I've shipped two live web apps, a third in prototype, and several AI knowledge bases (second brains).\n\nMy workflow and protocols to steer agent teams are constantly evolving. Every agent has a clear role: a coordinator plans the work, up to six builders code in parallel, and a merge desk reviews and merges the results if they pass. Sensitive changes get an independent review and my sign-off, and **a built-in learning loop turns every bug that sneaks past into a new rule** to improve the system.\n\nBefore this I worked across **data analysis, content marketing, design, and front-end** in climate tech, the EV sector, and web3. Different worlds, same curiosity: I love practical technology that nudges the future in a brighter direction.",
+      "Hey, I'm Menno. AI has been part of my working day since early 2023, and these days I **orchestrate AI agent teams to ship real products**, adding human judgement on UX, design, data and QA. So far I've shipped two live web apps, a third in prototype, and several AI knowledge bases (second brains).\n\nMy workflow and protocols to steer agent teams are constantly evolving. Every agent has a clear role: a coordinator plans the work, up to six builders code in parallel, and a merge desk reviews and merges the results if they pass. Sensitive changes get an independent review and my sign-off, and **a built-in learning loop turns every bug that sneaks past into a new rule** to improve the system.\n\nBefore this I worked across **data analysis, content marketing, design, and front-end** in climate tech, the EV sector, and web3. Different worlds, same curiosity: I love practical technology that nudges the future in a brighter direction.",
     stats: [],
     highlights: [],
     focusCards: [
@@ -168,15 +168,15 @@ export const STATIONS: Record<StationId, StationData> = {
       },
       {
         id: 'ai-qa',
-        title: 'QA & UX Reviewer',
-        line: 'I test real user flows, AI outputs and edge cases, turning them into clear bug reports and UX feedback.\n\nNothing ships until it feels right and holds up in practice.',
+        title: 'UX, QA & Data Engineering',
+        line: 'I design and verify data pipelines, real user flows, and AI outputs, catching edge cases and turning them into clear fixes.\n\nNothing ships until both the numbers and the UX hold up in practice.',
         proof: 'QA beta tester at 0G.ai, 50+ issues',
         proofParts: ['QA beta tester at ', { label: '0G.ai', href: 'https://app.0g.ai' }, ', 50+ issues'],
       },
       {
         id: 'ai-workflow',
-        title: 'AI workflow implementation',
-        line: 'I help teams set up agent roles, risk lanes and review rules that actually hold up in day-to-day work.\n\nI also build Markdown knowledge bases that agents can read and keep fresh.',
+        title: 'Implementing AI workflows & shared knowledge bases',
+        line: 'I help teams set up agent roles, risk lanes and review rules that actually hold up in day-to-day work.\n\nI also build shared Markdown knowledge bases that agents can read and keep fresh.',
         proof: 'The build process behind my apps',
         proofParts: [{ label: 'The build process behind my apps', station: 'garden', slideId: 'build' }],
       },
@@ -192,7 +192,7 @@ export const STATIONS: Record<StationId, StationData> = {
         role: 'Independent Agent Orchestrator & AI Implementor',
         org: 'Independent',
         years: 'Apr 2026 to present',
-        line: "Product owner and QA for web apps built with AI coding agents (Claude & Gemini), plus agent-maintained AI second brains in Obsidian for my own and others' projects.",
+        line: 'Product owner, data architecture and QA for web apps built with AI coding agents (Claude & Gemini), including Python/PostGIS data pipelines, JSON Schema models, and agent-maintained Obsidian knowledge bases.',
       },
       {
         role: 'Content Marketing, Growth & Social Media Lead',
@@ -229,7 +229,7 @@ export const STATIONS: Record<StationId, StationData> = {
       "I've been tinkering with AI every day since early 2023. Here's how it grew from curious first prompts into shipping live apps with agent teams.",
     timeline: [
       { date: 'Late 2022', text: 'First tests with ChatGPT right at launch' },
-      { date: 'Early 2023', text: 'Daily driver for copywriting and marketing' },
+      { date: 'Early 2023', text: 'Daily AI-assistance for copywriting and marketing' },
       { date: 'Late 2024', text: 'Custom instructions, a master prompt, and ChatGPT Projects' },
       { date: 'Early 2026', text: 'Switched to Claude as daily driver, first experiments with Claude Cowork' },
       { date: 'Mid 2026', text: 'Markdown file systems, Obsidian second brains, and Claude artifacts' },
@@ -343,7 +343,7 @@ export const STATIONS: Record<StationId, StationData> = {
     subtitle: 'Find the right used EV, then the right car',
     status: 'Phase 0 Prototype',
     description:
-      'Find the right used EV for your life and budget. Compare real-world range, charging speeds, and used prices, all backed by traceable sources.',
+      'Independent European used-EV finder built on a Python + PostGIS data pipeline and canonical vehicle schema. Ingests open registries and real-world range, charging and price data with source-level provenance.',
     stats: [
       { label: 'Seed Catalogue', value: '40 Models' },
       { label: 'Open Sources', value: '7 Pipelines' },

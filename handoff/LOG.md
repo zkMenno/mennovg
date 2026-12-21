@@ -4,6 +4,12 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, delete the oldest ones (git history keeps them).
 
 
+## 2026-12-21 | Antigravity | Data engineering positioning + timeline alignment
+- Portrait role updated to `Agent Orchestration | UX, QA & Data` (`AboutMe.tsx`, 35 chars so it stays one line at 320-1440 px).
+- Focus cards, EV Shortlist description, Independent experience, 3D pin, `index.html` SEO/JSON-LD, and `public/llms.txt` updated to highlight data engineering & analysis (`Python/PostGIS`, `JSON Schema`, `UX, QA & Data Engineering`, `Implementing AI workflows & shared knowledge bases`).
+- Timeline (`about.css`, `stations.ts`): centered bullets/dates with `1.08rem` text (`margin-top: 9px`, rail `top: 14px; bottom: -20px`) and updated Early 2023 to `Daily AI-assistance for copywriting and marketing`.
+- Checked: `bash .claude/check.sh`, deployed via `zkMenno/AppInfra` PR.
+
 ## 2026-12-21 | Antigravity | Landing page hero subhead copy update
 - Updated `HERO_SUBHEAD` in `src/components/AboutMe.tsx` from `UX, design, LLM evaluation and QA.` to `UX, design, data, and QA processes.`
 - Checked: `bash .claude/check.sh` (`npm run build`) and `npm run smoke`, deployed via `zkMenno/AppInfra` PR.

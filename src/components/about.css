@@ -1220,10 +1220,17 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--about-ink-muted);
+  padding-top: 3px;
 }
 
 .about .ai-timeline__dot {
   background: var(--about-signal);
+  margin-top: 9px;
+}
+
+.about .ai-timeline__item:not(:last-child) .ai-timeline__rail::after {
+  top: 14px;
+  bottom: -20px;
 }
 
 .about .ai-timeline__line {
