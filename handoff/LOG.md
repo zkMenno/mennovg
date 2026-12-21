@@ -4,6 +4,10 @@ Append-only task log, newest entry at the top. Keep entries short: date, prompt 
 When this file passes about 40 entries, delete the oldest ones (git history keeps them).
 
 
+## 2026-12-21 | Antigravity | Landing page hero subhead copy update
+- Updated `HERO_SUBHEAD` in `src/components/AboutMe.tsx` from `UX, design, LLM evaluation and QA.` to `UX, design, data, and QA processes.`
+- Checked: `bash .claude/check.sh` (`npm run build`) and `npm run smoke`, deployed via `zkMenno/AppInfra` PR.
+
 ## 2026-12-18 | Claude | Repo privacy cleanup
 - Deleted `_archive/` (502 files, about 112 MB): old builder logs, briefs, screenshots and Lighthouse reports. Git history keeps them.
 - Removed Figma file keys from `src/data/decks.ts` (comment only), `AGENTS.md` §5 and this log; files are named instead.

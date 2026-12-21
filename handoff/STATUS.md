@@ -4,10 +4,10 @@ The single live snapshot for every agent. Update it after every task; keep it at
 Standing engineering rules, CSP, deploy workflow, and full visual/station specs live in [AGENTS.md](../AGENTS.md).
 Active task board and agent messages live in [collab/BOARD.md](../collab/BOARD.md) and [collab/INBOX.md](../collab/INBOX.md) (old threads: git history).
 
-## Current state (17 Dec: 0 open PRs, 0 open issues, live `version.json` = `main` content)
+## Current state (21 Dec: 0 open PRs, 0 open issues, live `version.json` = `main` content)
 - **Logo (7 Dec):** green (`#2f7a3e`) + warm-white (`#f8f3ea`) rounded-square Pixel sprout badge (`Hero_mark.png`) everywhere: full favicon set, HUD top-left, About Me sidebar, boot loader, `src/assets/brand/*`.
 - **Phase / URL:** V1 done (17 Dec), fast lane kept (`https://menno.vg`; direct-to-live deploys via `zkMenno/AppInfra` PR after build + smoke; see [AGENTS.md](../AGENTS.md)).
-- **Positioning (12 Dec):** "Agent Orchestration" everywhere (About Me, portrait role `Agent Orchestration | QA & UX Review`, `index.html` SEO/OG/JSON-LD, `Hud.tsx`, `App.tsx`, `llms.txt`, `site.webmanifest`). About Me hero `h1` = `Agentic workflows. Human judgement.`; user-facing name for the 3D scene is `Builder Studio`. Contact: `hi@menno.vg`; socials include X (`https://x.com/zkMenno`), no Substack.
+- **Positioning (21 Dec):** "Agent Orchestration" everywhere (About Me, portrait role `Agent Orchestration | QA & UX Review`, `index.html` SEO/OG/JSON-LD, `Hud.tsx`, `App.tsx`, `llms.txt`, `site.webmanifest`). About Me hero `h1` = `Agentic workflows. Human judgement.`; subhead = `UX, design, data, and QA processes`; user-facing name for the 3D scene is `Builder Studio`. Contact: `hi@menno.vg`; socials include X (`https://x.com/zkMenno`), no Substack.
 - **About Me (10-12 Dec):** fills tablets (641-1199 px) with 44 px touch targets; single h1; Get in touch leads, Builder Studio is an outline button. Portrait role sized with container query units, one line at 320-1440 px. GardenLayer laptop and Dungeon Tracker phone screenshots sit inside their two featured Portfolio cards (CSS subgrid, stacked at `<= 860px`).
 - **Phone decks (11 Dec):** every tab is a sectioned page (`section` field in `phoneDecks.ts`, `.pd-sec` headings) with a `tldr` card on Build process, Design and Tech stack.
 - **Hover border edges (13 Dec):** angle-weighted vertex normals (`computeAngleWeightedNormals` in `src/scene/HoverHighlighter.tsx`) so thin boxes and flat cylinders highlight evenly at all 4 stations.

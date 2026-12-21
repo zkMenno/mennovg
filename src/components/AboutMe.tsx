@@ -19,7 +19,7 @@ const EMAIL_HREF = CONTACT_LINKS.find((l) => l.icon === 'email')?.href ?? 'mailt
 
 const HERO_HEADLINE = 'Agentic workflows. Human judgement.';
 const HERO_SUBHEAD =
-  "Hey, I'm Menno. I orchestrate AI agent teams to ship real products, and act as the quality gate on UX, design, LLM evaluation and QA.";
+  "Hey, I'm Menno. I orchestrate AI agent teams to ship real products, and act as the quality gate on UX, design, data, and QA processes.";
 
 type SectionId = 'portfolio' | 'focus' | 'journey' | 'past';
 
